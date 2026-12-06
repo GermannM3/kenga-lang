@@ -80,6 +80,7 @@ fn main() -> i64 {
     s = s + "      char e = s[*i];\n";
     s = s + "      if (e == 'n') c = '\\n';\n";
     s = s + "      else if (e == 't') c = '\\t';\n";
+    s = s + "      else if (e == 'r') c = '\\r';\n";
     s = s + "      else if (e == '\"' || e == '\\\\') c = e;\n";
     s = s + "      else die(\"bad string escape\");\n";
     s = s + "    }\n";

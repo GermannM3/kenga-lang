@@ -128,6 +128,13 @@ static int64_t k_write_file(const char *path, const char *data) {
   fclose(f); return 1;
 }
 
+static int64_t k_append_file(const char *path, const char *data) {
+  FILE *f = fopen(path, "ab"); if (!f) return 0;
+  size_t n = data ? strlen(data) : 0;
+  if (n && fwrite(data, 1, n, f) != n) { fclose(f); return 0; }
+  fclose(f); return 1;
+}
+
 typedef void (*KeHandler)(KVal);
 typedef struct { const char *name; KeHandler fn; int arity; } KeBind;
 static KeBind g_binds[64]; static int g_nbinds = 0;

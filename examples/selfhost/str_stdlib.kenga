@@ -1,0 +1,15 @@
+// Smoke for stdlib/str.kenga on lite/more. No GPU.
+import "../../stdlib/str.kenga";
+
+fn main() -> i64 {
+    assert(parse_i64("-42") == 0 - 42);
+    assert(parse_i64("7x") == 7);
+    assert(trim("  hi \n") == "hi");
+    assert(lower("AbC") == "abc");
+    assert(clip("abcdef", 3) == "abc");
+    assert(has_word("Hello World", "world") == 1);
+    assert(has_word("Hello World", "xyz") == 0);
+    assert(slice_from("abcdef", 3) == "def");
+    println("str stdlib ok");
+    return 0;
+}

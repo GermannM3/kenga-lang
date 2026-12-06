@@ -25,5 +25,9 @@ Lab Dialect. Columns: **SPEC** = portable subset (`docs/SPEC.md`); **lite** = `k
 | map / json_set | no | no | **yes** | no | no | no |
 | match string arm | exp. | no | **yes** | no | no | yes (parse) |
 | getenv / http / json | no | **yes** | **yes** | **yes** | no | no |
+| `append_file` | no | **yes** | **yes** | **yes** | no | no |
+| интерполяция `"a${x}b"` | no | **yes** | **yes** | **yes** | **yes** | no |
+| деструктуризация `let (a, b) = e` | no | **yes** | **yes** | no | no | no |
+| `\r` в строках + CRLF-исходники | yes | **yes** | **yes** | **yes** | **yes** | yes |
 
-Closed this pass: bitwise + hex/bin; `+=` / `step`; short-circuit; integer `match` and unit `enum`; string `slice`/`index_of`/`starts_with`/`split`; host I/O; `map_*` / `json_set`; string `match` on more; `lite.kenga` `for i in a..b` + `break`/`continue` + `match` i64.
+Closed this pass: bitwise + hex/bin; `+=` / `step`; short-circuit; integer `match` and unit `enum`; string `slice`/`index_of`/`starts_with`/`split`; host I/O; `map_*` / `json_set`; string `match` on more; `lite.kenga` `for i in a..b` + `break`/`continue` + `match` i64; `append_file`; интерполяция строк (`$$` → `$`); деструктуризация `let (a, b) = e`; `\r` и CRLF-исходники.

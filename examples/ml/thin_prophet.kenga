@@ -1,0 +1,109 @@
+// Tiny living Prophet: 12 weights + Memory on disk. Not a dense 480M.
+// Teacher is surprise. Second run continues the same file.
+//
+//   bootstrap\bin\kenga-lite.exe run examples\ml\thin_prophet.kenga
+
+import "../../stdlib/mind.kenga";
+
+fn physics(pos: i64, vel: i64, fuel: i64) -> list {
+    return [pos + vel + 0.0, vel + 0.0, fuel - 1 + 0.0];
+}
+
+fn pred(w: list, x: list) -> list {
+    let y = [0.0, 0.0, 0.0];
+    let r = 0;
+    while r < 3 {
+        let s = w[r * 4 + 3];
+        let k = 0;
+        while k < 3 {
+            s = s + w[r * 4 + k] * x[k];
+            k = k + 1;
+        }
+        y[r] = s;
+        r = r + 1;
+    }
+    return y;
+}
+
+fn step(w: list, x: list, y: list, lr: f64) -> f64 {
+    let p = pred(w, x);
+    let loss: f64 = 0.0;
+    let r = 0;
+    while r < 3 {
+        let e = p[r] - y[r];
+        loss = loss + e * e;
+        let k = 0;
+        while k < 3 {
+            w[r * 4 + k] = w[r * 4 + k] - lr * e * x[k];
+            k = k + 1;
+        }
+        w[r * 4 + 3] = w[r * 4 + 3] - lr * e;
+        r = r + 1;
+    }
+    return loss;
+}
+
+fn teach(w: list, mind: Memory, lr: f64) -> f64 {
+    let loss: f64 = 0.0;
+    let n: i64 = 0;
+    for pos in 0..12 {
+        for vel in 0..3 {
+            let v = vel - 1;
+            let x = [pos + 0.0, v + 0.0, 8.0];
+            let y = physics(pos, v, 8);
+            let e = step(w, x, y, lr);
+            loss = loss + e;
+            n = n + 1;
+            if e > 0.05 { remember_next(mind, x, y, 60); }
+        }
+    }
+    return loss / n;
+}
+
+fn holdout(w: list) -> list {
+    let hits: i64 = 0;
+    let total: i64 = 0;
+    for pos in 1..10 {
+        for vel in 0..3 {
+            let v = vel - 1;
+            let want = physics(pos, v, 7);
+            let got = pred(w, [pos + 0.0, v + 0.0, 7.0]);
+            total = total + 1;
+            if round(got[0]) == round(want[0]) && round(got[1]) == round(want[1]) && round(got[2]) == round(want[2]) {
+                hits = hits + 1;
+            }
+        }
+    }
+    return [hits, total];
+}
+
+fn main() -> i64 {
+    let path: str = "minds/_thin_prophet.km";
+    let was: i64 = mind_resumed(path);
+    let mind: Memory = mind_open(path, 5, 96, 32);
+    let w = [0.2, 0.1, 0.0, 0.0, 0.0, 0.2, 0.0, 0.0, 0.0, 0.0, 0.2, 0.0];
+    let e: i64 = 0;
+    while e < 40 {
+        let loss = teach(w, mind, 0.01);
+        if e % 10 == 0 { println(loss); }
+        e = e + 1;
+    }
+    consolidate(mind);
+
+    let sc = holdout(w);
+    let hits: i64 = sc[0];
+    let total: i64 = sc[1];
+    assert(mind_close(mind, path) == 1);
+    assert(mind_stamp(path, "thin-prophet", hits, total, 40, was) == 1);
+    assert(z_is_alive(path) == 1);
+    assert(z_verify(path) == 1);
+    assert(hits >= 20);
+
+    let again: Memory = mind_open(path, 5, 96, 32);
+    println(hits);
+    println(total);
+    println(was);
+    println(mind_tick(again, [5.0, 1.0, 6.0], 0.2));
+    println("thin prophet ok");
+    return 0;
+}

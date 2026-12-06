@@ -107,6 +107,39 @@ static size_t emit_stmt(const char *s, size_t i, size_t n, I64A *code, StrA *vna
   i = skip(s, i, n);
   if (starts_kw(s, i, n, "let")) {
     i = skip(s, i + 3, n);
+    if (i < n && s[i] == '(') {
+      StrA dn = {0};
+      size_t k;
+      i = skip(s, i + 1, n);
+      for (;;) {
+        Ident nm = parse_ident(s, i, n);
+        i = skip_type_annot(s, nm.i, n);
+        stra_push(&dn, nm.name);
+        i = skip(s, i, n);
+        if (i < n && s[i] == ',') { i = skip(s, i + 1, n); continue; }
+        break;
+      }
+      if (i >= n || s[i] != ')') die("expected ) in let destructuring");
+      i = skip(s, i + 1, n);
+      if (i >= n || s[i] != '=') die("expected = in let destructuring");
+      i = emit_cmp(s, i + 1, n, code, vnames, fnames, faddrs, fargc);
+      int tslot = slot_of(vnames, "__kenga_destr");
+      emit2(code, OP_STORE, tslot);
+      i64a_push(code, OP_POP);
+      for (k = 0; k < dn.len; k++) {
+        emit2(code, OP_LOAD, tslot);
+        emit2(code, OP_CONST, (int64_t)k);
+        i64a_push(code, OP_GET);
+        int dsl = slot_of(vnames, dn.data[k]);
+        emit2(code, OP_STORE, dsl);
+        i64a_push(code, OP_POP);
+      }
+      for (k = 0; k < dn.len; k++) free(dn.data[k]);
+      free(dn.data);
+      i = skip(s, i, n);
+      if (i < n && s[i] == ';') i++;
+      return i;
+    }
     Ident id = parse_ident(s, i, n);
     i = skip_type_annot(s, id.i, n);
     i = skip(s, i, n);

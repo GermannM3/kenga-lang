@@ -393,6 +393,23 @@ static int64_t vm_exec(Program *prog) {
       vala_push(&stack, V_i64(1));
       continue;
     }
+    case OP_APPEND_FILE: {
+      Value vc, vp;
+      const char *path, *body;
+      FILE *f;
+      if (stack.len < 2) die("stack underflow append_file");
+      vc = stack.data[--stack.len];
+      vp = stack.data[--stack.len];
+      if (vp.tag != TAG_STR || vc.tag != TAG_STR) die("append_file expects str, str");
+      path = strs->data[vp.payload];
+      body = strs->data[vc.payload];
+      f = fopen(path, "ab");
+      if (!f) die("append_file: cannot open");
+      fwrite(body, 1, strlen(body), f);
+      fclose(f);
+      vala_push(&stack, V_i64(1));
+      continue;
+    }
     case OP_EMIT: {
       Value vv, ve;
       const char *ev;

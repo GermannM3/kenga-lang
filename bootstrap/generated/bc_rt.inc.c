@@ -12,7 +12,7 @@
 #include <sys/wait.h>
 #endif
 
-enum { OP_MOD = 38, OP_AND = 39, OP_OR = 40, OP_NOT = 41, OP_TYPEOF = 42, OP_TO_STR = 43, OP_PRINT = 44, OP_SLEEP_MS = 45, OP_NOW_MS = 46, OP_T_FROM = 47, OP_T_GET = 48, OP_T_MATMUL = 49, OP_T_SHAPE = 50, OP_TENSOR = 51, OP_T_FILL = 52, OP_MEM_CONFIG = 53, OP_LEARN = 54, OP_PREDICT = 55, OP_AG_CLEAR = 56, OP_AG_PARAM = 57, OP_AG_CONST = 58, OP_AG_MATMUL = 59, OP_AG_MSE = 60, OP_AG_BACKWARD = 61, OP_AG_STEP = 62, OP_REMEMBER = 63, OP_UNROLL = 64, OP_SAVE_MIND = 65, OP_LOAD_MIND = 66, OP_REMEMBER_NEXT = 67, OP_SURPRISE = 68, OP_CONSOLIDATE = 69, OP_MEM_STATS = 70, OP_FORESEE = 71, OP_AG_ADD = 72, OP_AG_SUB = 73, OP_AG_MUL = 74, OP_AG_SCALE = 75, OP_AG_RELU = 76, OP_AG_NEG = 77, OP_AG_TRANSPOSE = 78, OP_AG_RESHAPE = 79, OP_AG_EXP = 80, OP_AG_LOG = 81, OP_AG_SOFTMAX = 82, OP_AG_SUM = 83, OP_AG_VALUE = 84, OP_AG_GRAD = 85, OP_FORESEE_N = 86, OP_T_SET = 87, OP_T_ADD = 88, OP_T_SUB = 89, OP_T_MUL = 90, OP_T_SCALE = 91, OP_T_TRANSPOSE = 92, OP_T_SOFTMAX = 93, OP_SAVE_TENSOR = 94, OP_LOAD_TENSOR = 95, OP_ARGC = 106, OP_ARG = 107, OP_FILE_EXISTS = 108, OP_READ_LINE = 109, OP_BAND = 110, OP_BOR = 111, OP_BXOR = 112, OP_BNOT = 113, OP_SHL = 114, OP_SHR = 115, OP_GETENV = 116, OP_HTTP_REQUEST = 117, OP_JSON_GET = 118, OP_JSON_ESCAPE = 119, OP_URL_ENCODE = 123, OP_HTML_TEXT = 124, OP_SLICE = 125, OP_INDEX_OF = 126, OP_STARTS_WITH = 127, OP_SPLIT = 128 };
+enum { OP_MOD = 38, OP_AND = 39, OP_OR = 40, OP_NOT = 41, OP_TYPEOF = 42, OP_TO_STR = 43, OP_PRINT = 44, OP_SLEEP_MS = 45, OP_NOW_MS = 46, OP_T_FROM = 47, OP_T_GET = 48, OP_T_MATMUL = 49, OP_T_SHAPE = 50, OP_TENSOR = 51, OP_T_FILL = 52, OP_MEM_CONFIG = 53, OP_LEARN = 54, OP_PREDICT = 55, OP_AG_CLEAR = 56, OP_AG_PARAM = 57, OP_AG_CONST = 58, OP_AG_MATMUL = 59, OP_AG_MSE = 60, OP_AG_BACKWARD = 61, OP_AG_STEP = 62, OP_REMEMBER = 63, OP_UNROLL = 64, OP_SAVE_MIND = 65, OP_LOAD_MIND = 66, OP_REMEMBER_NEXT = 67, OP_SURPRISE = 68, OP_CONSOLIDATE = 69, OP_MEM_STATS = 70, OP_FORESEE = 71, OP_AG_ADD = 72, OP_AG_SUB = 73, OP_AG_MUL = 74, OP_AG_SCALE = 75, OP_AG_RELU = 76, OP_AG_NEG = 77, OP_AG_TRANSPOSE = 78, OP_AG_RESHAPE = 79, OP_AG_EXP = 80, OP_AG_LOG = 81, OP_AG_SOFTMAX = 82, OP_AG_SUM = 83, OP_AG_VALUE = 84, OP_AG_GRAD = 85, OP_FORESEE_N = 86, OP_T_SET = 87, OP_T_ADD = 88, OP_T_SUB = 89, OP_T_MUL = 90, OP_T_SCALE = 91, OP_T_TRANSPOSE = 92, OP_T_SOFTMAX = 93, OP_SAVE_TENSOR = 94, OP_LOAD_TENSOR = 95, OP_ARGC = 106, OP_ARG = 107, OP_FILE_EXISTS = 108, OP_READ_LINE = 109, OP_BAND = 110, OP_BOR = 111, OP_BXOR = 112, OP_BNOT = 113, OP_SHL = 114, OP_SHR = 115, OP_GETENV = 116, OP_HTTP_REQUEST = 117, OP_JSON_GET = 118, OP_JSON_ESCAPE = 119, OP_URL_ENCODE = 123, OP_HTML_TEXT = 124, OP_SLICE = 125, OP_INDEX_OF = 126, OP_STARTS_WITH = 127, OP_SPLIT = 128, OP_APPEND_FILE = 129 };
 static int g_kargc = 0;
 static char **g_kargv = NULL;
 static void die(const char *m) { fprintf(stderr, "kenga: %s\n", m); exit(1); }
@@ -701,6 +701,20 @@ if (gGCp) { gGCp = 0; gc_sweep(stack, sp, slots, 4096); }
       FILE *f;
       if (pathv.tag != 3 || content.tag != 3) { fprintf(stderr, "write_file: expects str, str\n"); exit(1); }
       f = fopen(as_str(pathv), "wb");
+      if (!f) stack[sp++] = Vi(0);
+      else {
+        const char *body = as_str(content);
+        fwrite(body, 1, strlen(body), f);
+        fclose(f);
+        stack[sp++] = Vi(1);
+      }
+    }
+    else if (op == OP_APPEND_FILE) {
+      V content = stack[--sp];
+      V pathv = stack[--sp];
+      FILE *f;
+      if (pathv.tag != 3 || content.tag != 3) { fprintf(stderr, "append_file: expects str, str\n"); exit(1); }
+      f = fopen(as_str(pathv), "ab");
       if (!f) stack[sp++] = Vi(0);
       else {
         const char *body = as_str(content);

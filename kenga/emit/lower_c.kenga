@@ -1312,7 +1312,158 @@ fn resolve_imports(path: str, depth: i64) -> str {
     return acc + rest;
 }
 
+fn collapse_dollars(t: str) -> str {
+    let m: i64 = len(t);
+    let a: i64 = 0;
+    let o: str = "";
+    while a < m {
+        if t[a] == "$" {
+            if a + 1 < m {
+                if t[a + 1] == "$" { o = o + "$"; a = a + 2; continue; }
+            }
+        }
+        o = o + t[a];
+        a = a + 1;
+    }
+    return o;
+}
+
+// "a${x}b" becomes ("a" + to_str(x) + "b"); a doubled dollar collapses to one.
+fn desugar_interp(src: str) -> str {
+    let n: i64 = len(src);
+    let fi: i64 = 0;
+    let found: i64 = 0;
+    while fi + 1 < n {
+        if src[fi] == "$" {
+            if src[fi + 1] == "{" { found = 1; break; }
+            if src[fi + 1] == "$" { found = 1; break; }
+        }
+        fi = fi + 1;
+    }
+    if found == 0 { return src; }
+    let parts: list = [];
+    let last: i64 = 0;
+    let i: i64 = 0;
+    while i < n {
+        let c = src[i];
+        if c == "/" {
+            if i + 1 < n {
+                if src[i + 1] == "/" {
+                    while i < n { if src[i] == "\n" { break; } i = i + 1; }
+                    continue;
+                }
+                if src[i + 1] == "*" {
+                    i = i + 2;
+                    while i + 1 < n {
+                        if src[i] == "*" { if src[i + 1] == "/" { i = i + 2; break; } }
+                        i = i + 1;
+                    }
+                    continue;
+                }
+            }
+        }
+        if c == "\"" {
+            let lit_start: i64 = i;
+            let j: i64 = i + 1;
+            let interp: i64 = 0;
+            while j < n {
+                let ch = src[j];
+                if ch == "\\" { j = j + 2; continue; }
+                if ch == "\"" { break; }
+                if ch == "$" {
+                    if j + 1 < n {
+                        if src[j + 1] == "{" { interp = 1; break; }
+                        if src[j + 1] == "$" { j = j + 2; continue; }
+                    }
+                }
+                j = j + 1;
+            }
+            if interp == 0 {
+                let e: i64 = i + 1;
+                while e < n {
+                    if src[e] == "\\" { e = e + 2; continue; }
+                    if src[e] == "\"" { break; }
+                    e = e + 1;
+                }
+                parts = push(parts, slice(src, last, i));
+                parts = push(parts, "\"" + collapse_dollars(slice(src, i + 1, e)) + "\"");
+                last = e + 1;
+                i = e + 1;
+                continue;
+            }
+            parts = push(parts, slice(src, last, lit_start));
+            let expr_out: str = "";
+            let seg_start: i64 = i + 1;
+            let p: i64 = i + 1;
+            let first: i64 = 1;
+            while p < n {
+                let ch2 = src[p];
+                if ch2 == "\\" { p = p + 2; continue; }
+                if ch2 == "\"" { break; }
+                if ch2 == "$" {
+                    if p + 1 < n {
+                        if src[p + 1] == "{" {
+                            if p > seg_start {
+                                if first == 0 { expr_out = expr_out + " + "; }
+                                expr_out = expr_out + "\"" + collapse_dollars(slice(src, seg_start, p)) + "\"";
+                                first = 0;
+                            }
+                            let q: i64 = p + 2;
+                            let depth: i64 = 1;
+                            while q < n {
+                                let e2 = src[q];
+                                if e2 == "\"" {
+                                    q = q + 1;
+                                    while q < n {
+                                        let q2 = src[q];
+                                        if q2 == "\\" { q = q + 2; continue; }
+                                        q = q + 1;
+                                        if q2 == "\"" { break; }
+                                    }
+                                    continue;
+                                }
+                                if e2 == "{" { depth = depth + 1; }
+                                if e2 == "}" { depth = depth - 1; if depth == 0 { break; } }
+                                q = q + 1;
+                            }
+                            if first == 0 { expr_out = expr_out + " + "; }
+                            if q > p + 2 {
+                                expr_out = expr_out + "to_str(" + slice(src, p + 2, q) + ")";
+                            } else {
+                                expr_out = expr_out + "to_str(\"\")";
+                            }
+                            first = 0;
+                            p = q + 1;
+                            seg_start = p;
+                            continue;
+                        }
+                        if src[p + 1] == "$" { p = p + 2; continue; }
+                    }
+                }
+                p = p + 1;
+            }
+            if p > seg_start {
+                if first == 0 { expr_out = expr_out + " + "; }
+                expr_out = expr_out + "\"" + collapse_dollars(slice(src, seg_start, p)) + "\"";
+                first = 0;
+            }
+            if first == 1 { expr_out = expr_out + "\"\""; }
+            parts = push(parts, "(" + expr_out + ")");
+            last = p + 1;
+            i = p + 1;
+            continue;
+        }
+        i = i + 1;
+    }
+    if last < n { parts = push(parts, slice(src, last, n)); }
+    let out: str = "";
+    let k: i64 = 0;
+    while k < len(parts) { out = out + parts[k]; k = k + 1; }
+    return out;
+}
+
 fn lower_program(src: str) -> str {
+    src = desugar_interp(src);
     let fnames: list = [];
     let fparams: list = [];
     let fbodies: list = [];

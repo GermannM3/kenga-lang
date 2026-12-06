@@ -1,0 +1,128 @@
+// Portable string helpers. No new keywords � flatten-import into lite/more.
+// Built so a bot or a Prophet does not rewrite parse/trim/lower every file.
+
+fn parse_i64(s: str) -> i64 {
+    let n: i64 = 0;
+    let i: i64 = 0;
+    let sign: i64 = 1;
+    if len(s) > 0 && s[0] == "-" {
+        sign = 0 - 1;
+        i = 1;
+    }
+    while i < len(s) {
+        let d: i64 = ord(s[i]) - 48;
+        if d < 0 || d > 9 { break; }
+        n = n * 10 + d;
+        i = i + 1;
+    }
+    return n * sign;
+}
+
+fn slice_from(s: str, start: i64) -> str {
+    return slice(s, start, len(s));
+}
+
+fn slice_to(s: str, end: i64) -> str {
+    return slice(s, 0, end);
+}
+
+fn trim_left(s: str) -> str {
+    let i: i64 = 0;
+    while i < len(s) && (s[i] == " " || s[i] == "\t" || s[i] == "\n") {
+        i = i + 1;
+    }
+    return slice_from(s, i);
+}
+
+fn trim_right(s: str) -> str {
+    let i: i64 = len(s);
+    while i > 0 {
+        let c: str = s[i - 1];
+        if c == " " || c == "\t" || c == "\n" {
+            i = i - 1;
+            continue;
+        }
+        break;
+    }
+    return slice_to(s, i);
+}
+
+fn trim(s: str) -> str {
+    return trim_right(trim_left(s));
+}
+
+fn clip(s: str, n: i64) -> str {
+    if len(s) <= n { return s; }
+    return slice_to(s, n);
+}
+
+fn lower_ch(ch: str) -> str {
+    let c: i64 = ord(ch);
+    if c >= 65 && c <= 90 {
+        let abc: str = "abcdefghijklmnopqrstuvwxyz";
+        return abc[c - 65];
+    }
+    return ch;
+}
+
+fn lower(s: str) -> str {
+    let out: str = "";
+    let i: i64 = 0;
+    while i < len(s) {
+        out = out + lower_ch(s[i]);
+        i = i + 1;
+    }
+    return out;
+}
+
+fn is_word_char(ch: str) -> i64 {
+    let c: i64 = ord(ch);
+    if c >= 48 && c <= 57 { return 1; }
+    if c >= 65 && c <= 90 { return 1; }
+    if c >= 97 && c <= 122 { return 1; }
+    if c >= 128 { return 1; }
+    return 0;
+}
+
+fn next_word(s: str, i: i64) -> list {
+    let n: i64 = len(s);
+    while i < n && is_word_char(s[i]) == 0 {
+        i = i + 1;
+    }
+    if i >= n { return ["", i]; }
+    let w: str = "";
+    while i < n && is_word_char(s[i]) == 1 {
+        w = w + s[i];
+        i = i + 1;
+    }
+    return [w, i];
+}
+
+fn has_word(s: str, want: str) -> i64 {
+    let wfold: str = lower(want);
+    let i: i64 = 0;
+    while 1 == 1 {
+        let w = next_word(s, i);
+        let word: str = w[0];
+        i = w[1];
+        if word == "" { break; }
+        if lower(word) == wfold { return 1; }
+    }
+    return 0;
+}
+
+fn load_text(path: str) -> str {
+    if file_exists(path) == 0 { return ""; }
+    return read_file(path);
+}
+
+fn append_line(path: str, line: str) -> i64 {
+    if len(line) == 0 { return 0; }
+    let old: str = load_text(path);
+    if len(old) == 0 {
+        write_file(path, line + "\n");
+        return 1;
+    }
+    write_file(path, old + line + "\n");
+    return 1;
+}

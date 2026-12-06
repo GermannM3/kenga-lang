@@ -1,5 +1,18 @@
 # Kenga Language Changelog
 
+## lite / more / bc (2026-12-06)
+
+Синтаксический сахар и файловый I/O на всех живых диалектах.
+
+| Конструкция | Где | Пример |
+|---|---|---|
+| интерполяция `"a${x}b"` (`$$` → `$`) | lite C, more, `bc_src_c`, `lower_kv`, `lower_c` | `sugar.kenga` |
+| деструктуризация `let (a, b) = e` | lite C, more | `sugar.kenga` |
+| `append_file(path, data)` | lite C, more, `bc_src_c`, `lower_kv` | `sugar.kenga` |
+| `\r` в строках + CRLF-исходники | lite C, more, `bc_src_c`, `lower_kv`, `lower_c` | — |
+
+`kenga-lite selftest ok (107 cases)`; `kenga-more ok` (внутренний набор `run_lite`).
+
 ## lite / more (2026-08-30)
 
 То, чем живут `kenga-lite run` и self-host, не Rust-парсер.

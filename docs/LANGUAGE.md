@@ -52,6 +52,10 @@ struct Point { x: i64, y: i64 }
 let p = Point { x: 1, y: 2 };
 p.x = 3;
 on "tick"(n: i64) { emit("tick", n + 1); }
+let (a, b) = pair();            // деструктуризация списка
+let (x: i64, y: i64) = [1, 2];  // аннотации типов допустимы
+println("sum=${a + b}");        // интерполяция строк
+println("cost $$5");            // $$ — литеральный "$"
 ```
 
 Операторы: `+ - * / %` · `== != < <= > >=` · `&& ||` · `!` · `-` (unary) · битовые `& | ^ ~` · сдвиги `<< >>`.  
@@ -71,7 +75,7 @@ on "tick"(n: i64) { emit("tick", n + 1); }
 `map_new` `map_get` `map_set` `map_has` `json_set`  
 `now_ms` `sleep_ms` `sweep`  
 `listen` `emit` `pump` `pending` `after_ms`  
-`argc` `arg` `file_exists` `read_file` `write_file` `read_line`  
+`argc` `arg` `file_exists` `read_file` `write_file` `append_file` `read_line`  
 `getenv` `http_request` `json_get` `json_escape` `url_encode` `html_text`
 
 ## Строки
@@ -83,6 +87,21 @@ index_of("hello", "ll")      // 2, нет — -1
 starts_with("/start", "/")   // 1/0
 split("a,b,c", ",")          // ["a","b","c"]; sep "" — по символам
 ```
+
+Интерполяция: `"a${x}b"` компилируется в `("a" + to_str(x) + "b")` — без ручных
+конкатенаций. Внутри `${…}` любое выражение (`"${a + b}"`, `"${f(x)}"`).
+Литеральный доллар — `$$`. Экранирование: `\n` `\t` `\r` `\"` `\\`.
+Исходники с CRLF (Windows) читаются на всех диалектах.
+
+```kenga
+let name = "kenga";
+println("hi ${name}!");       // hi kenga!
+println("sum=${2 + 3}");      // sum=5
+println("cost $$5");          // cost $5
+let (a, b) = pair();          // деструктуризация: a = xs[0], b = xs[1]
+```
+
+Тест: `examples/selfhost/sugar.kenga` (lite C-хост и полный VM дают одинаковый вывод).
 
 `slice` на строке — memcpy в C (lite / `bc_src_c`), не конкатенация по буквам.
 Тест: `examples/selfhost/str_lab.kenga`.

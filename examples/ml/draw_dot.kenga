@@ -1,0 +1,16 @@
+// Tiny image generator in Kenga: write a 2x2 PPM, then see it back.
+// Not diffusion. The contract: body on disk, pixels you can reload.
+//
+//   bootstrap\bin\kenga-lite.exe run examples\ml\draw_dot.kenga
+
+import "../../stdlib/ppm_out.kenga";
+
+fn main() -> i64 {
+    let path: str = "minds/_dot_gen.ppm";
+    let pix = [[255, 0, 0], [0, 255, 0], [0, 0, 255], [255, 255, 255]];
+    assert(write_ppm3(path, 2, 2, pix) == 1);
+    let raw: str = read_file(path);
+    assert(starts_with(raw, "P3") == 1);
+    println("draw_dot ok");
+    return 0;
+}

@@ -112,6 +112,11 @@ fn main() -> i64 {
     s = s + "  size_t n = data ? strlen(data) : 0;\n";
     s = s + "  if (n && fwrite(data, 1, n, f) != n) { fclose(f); return 0; }\n";
     s = s + "  fclose(f); return 1;\n}\n\n";
+    s = s + "static int64_t k_append_file(const char *path, const char *data) {\n";
+    s = s + "  FILE *f = fopen(path, \"ab\"); if (!f) return 0;\n";
+    s = s + "  size_t n = data ? strlen(data) : 0;\n";
+    s = s + "  if (n && fwrite(data, 1, n, f) != n) { fclose(f); return 0; }\n";
+    s = s + "  fclose(f); return 1;\n}\n\n";
     // events
     s = s + "typedef void (*KeHandler)(KVal);\n";
     s = s + "typedef struct { const char *name; KeHandler fn; int arity; } KeBind;\n";

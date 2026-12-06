@@ -1,0 +1,23 @@
+// Write an ASCII P3 PPM (no new host builtin). Generation seed: a Prophet
+// that can see (load_ppm) should also be able to leave a picture on disk.
+
+fn ppm_header(w: i64, h: i64) -> str {
+    return "P3\n" + to_str(w) + " " + to_str(h) + "\n255\n";
+}
+
+fn ppm_pix(r: i64, g: i64, b: i64) -> str {
+    return to_str(r) + " " + to_str(g) + " " + to_str(b) + "\n";
+}
+
+fn write_ppm3(path: str, w: i64, h: i64, pixels: list) -> i64 {
+    let body: str = ppm_header(w, h);
+    let i: i64 = 0;
+    while i < len(pixels) {
+        let p = pixels[i];
+        body = body + ppm_pix(p[0], p[1], p[2]);
+        i = i + 1;
+    }
+    write_file(path, body);
+    if file_exists(path) == 1 { return 1; }
+    return 0;
+}

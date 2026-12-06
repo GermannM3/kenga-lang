@@ -117,6 +117,7 @@ fn OP_SLICE() -> i64 { return 125; }
 fn OP_INDEX_OF() -> i64 { return 126; }
 fn OP_STARTS_WITH() -> i64 { return 127; }
 fn OP_SPLIT() -> i64 { return 128; }
+fn OP_APPEND_FILE() -> i64 { return 129; }
 fn dirname_of(path: str) -> str {
     let i: i64 = len(path) - 1;
     while i >= 0 {
@@ -732,6 +733,19 @@ fn emit_factor(s: str, i: i64, code: list, vnames: list, fnames: list, faddrs: l
                                 assert(s[j] == ")");
                                 j = j + 1;
                                 code = push(code, OP_WRITE_FILE());
+                                i = j;
+                            } if id[0] == "append_file" {
+                                let ar = emit_cmp(s, j, code, vnames, fnames, faddrs, fargc, strbox);
+                                code = ar[0]; j = ar[1]; vnames = ar[2];
+                                j = skip(s, j);
+                                assert(s[j] == ",");
+                                j = j + 1;
+                                ar = emit_cmp(s, j, code, vnames, fnames, faddrs, fargc, strbox);
+                                code = ar[0]; j = ar[1]; vnames = ar[2];
+                                j = skip(s, j);
+                                assert(s[j] == ")");
+                                j = j + 1;
+                                code = push(code, OP_APPEND_FILE());
                                 i = j;
                             } if id[0] == "push" {
                                 let ar = emit_cmp(s, j, code, vnames, fnames, faddrs, fargc, strbox);
@@ -1908,7 +1922,158 @@ fn compile_body(s: str, i: i64, code: list, vnames: list, fnames: list, faddrs: 
     return [code, i + 1, vnames];
 }
 
+fn collapse_dollars(t: str) -> str {
+    let m: i64 = len(t);
+    let a: i64 = 0;
+    let o: str = "";
+    while a < m {
+        if t[a] == "$" {
+            if a + 1 < m {
+                if t[a + 1] == "$" { o = o + "$"; a = a + 2; continue; }
+            }
+        }
+        o = o + t[a];
+        a = a + 1;
+    }
+    return o;
+}
+
+// "a${x}b" becomes ("a" + to_str(x) + "b"); a doubled dollar collapses to one.
+fn desugar_interp(src: str) -> str {
+    let n: i64 = len(src);
+    let fi: i64 = 0;
+    let found: i64 = 0;
+    while fi + 1 < n {
+        if src[fi] == "$" {
+            if src[fi + 1] == "{" { found = 1; break; }
+            if src[fi + 1] == "$" { found = 1; break; }
+        }
+        fi = fi + 1;
+    }
+    if found == 0 { return src; }
+    let parts: list = [];
+    let last: i64 = 0;
+    let i: i64 = 0;
+    while i < n {
+        let c = src[i];
+        if c == "/" {
+            if i + 1 < n {
+                if src[i + 1] == "/" {
+                    while i < n { if src[i] == "\n" { break; } i = i + 1; }
+                    continue;
+                }
+                if src[i + 1] == "*" {
+                    i = i + 2;
+                    while i + 1 < n {
+                        if src[i] == "*" { if src[i + 1] == "/" { i = i + 2; break; } }
+                        i = i + 1;
+                    }
+                    continue;
+                }
+            }
+        }
+        if c == "\"" {
+            let lit_start: i64 = i;
+            let j: i64 = i + 1;
+            let interp: i64 = 0;
+            while j < n {
+                let ch = src[j];
+                if ch == "\\" { j = j + 2; continue; }
+                if ch == "\"" { break; }
+                if ch == "$" {
+                    if j + 1 < n {
+                        if src[j + 1] == "{" { interp = 1; break; }
+                        if src[j + 1] == "$" { j = j + 2; continue; }
+                    }
+                }
+                j = j + 1;
+            }
+            if interp == 0 {
+                let e: i64 = i + 1;
+                while e < n {
+                    if src[e] == "\\" { e = e + 2; continue; }
+                    if src[e] == "\"" { break; }
+                    e = e + 1;
+                }
+                parts = push(parts, slice(src, last, i));
+                parts = push(parts, "\"" + collapse_dollars(slice(src, i + 1, e)) + "\"");
+                last = e + 1;
+                i = e + 1;
+                continue;
+            }
+            parts = push(parts, slice(src, last, lit_start));
+            let expr_out: str = "";
+            let seg_start: i64 = i + 1;
+            let p: i64 = i + 1;
+            let first: i64 = 1;
+            while p < n {
+                let ch2 = src[p];
+                if ch2 == "\\" { p = p + 2; continue; }
+                if ch2 == "\"" { break; }
+                if ch2 == "$" {
+                    if p + 1 < n {
+                        if src[p + 1] == "{" {
+                            if p > seg_start {
+                                if first == 0 { expr_out = expr_out + " + "; }
+                                expr_out = expr_out + "\"" + collapse_dollars(slice(src, seg_start, p)) + "\"";
+                                first = 0;
+                            }
+                            let q: i64 = p + 2;
+                            let depth: i64 = 1;
+                            while q < n {
+                                let e2 = src[q];
+                                if e2 == "\"" {
+                                    q = q + 1;
+                                    while q < n {
+                                        let q2 = src[q];
+                                        if q2 == "\\" { q = q + 2; continue; }
+                                        q = q + 1;
+                                        if q2 == "\"" { break; }
+                                    }
+                                    continue;
+                                }
+                                if e2 == "{" { depth = depth + 1; }
+                                if e2 == "}" { depth = depth - 1; if depth == 0 { break; } }
+                                q = q + 1;
+                            }
+                            if first == 0 { expr_out = expr_out + " + "; }
+                            if q > p + 2 {
+                                expr_out = expr_out + "to_str(" + slice(src, p + 2, q) + ")";
+                            } else {
+                                expr_out = expr_out + "to_str(\"\")";
+                            }
+                            first = 0;
+                            p = q + 1;
+                            seg_start = p;
+                            continue;
+                        }
+                        if src[p + 1] == "$" { p = p + 2; continue; }
+                    }
+                }
+                p = p + 1;
+            }
+            if p > seg_start {
+                if first == 0 { expr_out = expr_out + " + "; }
+                expr_out = expr_out + "\"" + collapse_dollars(slice(src, seg_start, p)) + "\"";
+                first = 0;
+            }
+            if first == 1 { expr_out = expr_out + "\"\""; }
+            parts = push(parts, "(" + expr_out + ")");
+            last = p + 1;
+            i = p + 1;
+            continue;
+        }
+        i = i + 1;
+    }
+    if last < n { parts = push(parts, slice(src, last, n)); }
+    let out: str = "";
+    let k: i64 = 0;
+    while k < len(parts) { out = out + parts[k]; k = k + 1; }
+    return out;
+}
+
 fn compile_src(src: str) -> list {
+    src = desugar_interp(src);
     let fnames: list = [];
     let fparams: list = [];
     let fbodies: list = [];
@@ -2179,7 +2344,7 @@ fn write_runtime() -> str {
     s = s + "#include <sys/types.h>\n";
     s = s + "#include <sys/wait.h>\n";
     s = s + "#endif\n\n";
-    s = s + "enum { OP_MOD = 38, OP_AND = 39, OP_OR = 40, OP_NOT = 41, OP_TYPEOF = 42, OP_TO_STR = 43, OP_PRINT = 44, OP_SLEEP_MS = 45, OP_NOW_MS = 46, OP_T_FROM = 47, OP_T_GET = 48, OP_T_MATMUL = 49, OP_T_SHAPE = 50, OP_TENSOR = 51, OP_T_FILL = 52, OP_MEM_CONFIG = 53, OP_LEARN = 54, OP_PREDICT = 55, OP_AG_CLEAR = 56, OP_AG_PARAM = 57, OP_AG_CONST = 58, OP_AG_MATMUL = 59, OP_AG_MSE = 60, OP_AG_BACKWARD = 61, OP_AG_STEP = 62, OP_REMEMBER = 63, OP_UNROLL = 64, OP_SAVE_MIND = 65, OP_LOAD_MIND = 66, OP_REMEMBER_NEXT = 67, OP_SURPRISE = 68, OP_CONSOLIDATE = 69, OP_MEM_STATS = 70, OP_FORESEE = 71, OP_AG_ADD = 72, OP_AG_SUB = 73, OP_AG_MUL = 74, OP_AG_SCALE = 75, OP_AG_RELU = 76, OP_AG_NEG = 77, OP_AG_TRANSPOSE = 78, OP_AG_RESHAPE = 79, OP_AG_EXP = 80, OP_AG_LOG = 81, OP_AG_SOFTMAX = 82, OP_AG_SUM = 83, OP_AG_VALUE = 84, OP_AG_GRAD = 85, OP_FORESEE_N = 86, OP_T_SET = 87, OP_T_ADD = 88, OP_T_SUB = 89, OP_T_MUL = 90, OP_T_SCALE = 91, OP_T_TRANSPOSE = 92, OP_T_SOFTMAX = 93, OP_SAVE_TENSOR = 94, OP_LOAD_TENSOR = 95, OP_ARGC = 106, OP_ARG = 107, OP_FILE_EXISTS = 108, OP_READ_LINE = 109, OP_BAND = 110, OP_BOR = 111, OP_BXOR = 112, OP_BNOT = 113, OP_SHL = 114, OP_SHR = 115, OP_GETENV = 116, OP_HTTP_REQUEST = 117, OP_JSON_GET = 118, OP_JSON_ESCAPE = 119, OP_URL_ENCODE = 123, OP_HTML_TEXT = 124, OP_SLICE = 125, OP_INDEX_OF = 126, OP_STARTS_WITH = 127, OP_SPLIT = 128 };\n";
+    s = s + "enum { OP_MOD = 38, OP_AND = 39, OP_OR = 40, OP_NOT = 41, OP_TYPEOF = 42, OP_TO_STR = 43, OP_PRINT = 44, OP_SLEEP_MS = 45, OP_NOW_MS = 46, OP_T_FROM = 47, OP_T_GET = 48, OP_T_MATMUL = 49, OP_T_SHAPE = 50, OP_TENSOR = 51, OP_T_FILL = 52, OP_MEM_CONFIG = 53, OP_LEARN = 54, OP_PREDICT = 55, OP_AG_CLEAR = 56, OP_AG_PARAM = 57, OP_AG_CONST = 58, OP_AG_MATMUL = 59, OP_AG_MSE = 60, OP_AG_BACKWARD = 61, OP_AG_STEP = 62, OP_REMEMBER = 63, OP_UNROLL = 64, OP_SAVE_MIND = 65, OP_LOAD_MIND = 66, OP_REMEMBER_NEXT = 67, OP_SURPRISE = 68, OP_CONSOLIDATE = 69, OP_MEM_STATS = 70, OP_FORESEE = 71, OP_AG_ADD = 72, OP_AG_SUB = 73, OP_AG_MUL = 74, OP_AG_SCALE = 75, OP_AG_RELU = 76, OP_AG_NEG = 77, OP_AG_TRANSPOSE = 78, OP_AG_RESHAPE = 79, OP_AG_EXP = 80, OP_AG_LOG = 81, OP_AG_SOFTMAX = 82, OP_AG_SUM = 83, OP_AG_VALUE = 84, OP_AG_GRAD = 85, OP_FORESEE_N = 86, OP_T_SET = 87, OP_T_ADD = 88, OP_T_SUB = 89, OP_T_MUL = 90, OP_T_SCALE = 91, OP_T_TRANSPOSE = 92, OP_T_SOFTMAX = 93, OP_SAVE_TENSOR = 94, OP_LOAD_TENSOR = 95, OP_ARGC = 106, OP_ARG = 107, OP_FILE_EXISTS = 108, OP_READ_LINE = 109, OP_BAND = 110, OP_BOR = 111, OP_BXOR = 112, OP_BNOT = 113, OP_SHL = 114, OP_SHR = 115, OP_GETENV = 116, OP_HTTP_REQUEST = 117, OP_JSON_GET = 118, OP_JSON_ESCAPE = 119, OP_URL_ENCODE = 123, OP_HTML_TEXT = 124, OP_SLICE = 125, OP_INDEX_OF = 126, OP_STARTS_WITH = 127, OP_SPLIT = 128, OP_APPEND_FILE = 129 };\n";
     s = s + "static int g_kargc = 0;\nstatic char **g_kargv = NULL;\n";
     s = s + "static void die(const char *m) { fprintf(stderr, \"kenga: %s\\n\", m); exit(1); }\n";
     s = s + "static void *xrealloc(void *p, size_t n) {\n";
@@ -2860,6 +3025,20 @@ typedef double KREAL;
     s = s + "      FILE *f;\n";
     s = s + "      if (pathv.tag != 3 || content.tag != 3) { fprintf(stderr, \"write_file: expects str, str\\n\"); exit(1); }\n";
     s = s + "      f = fopen(as_str(pathv), \"wb\");\n";
+    s = s + "      if (!f) stack[sp++] = Vi(0);\n";
+    s = s + "      else {\n";
+    s = s + "        const char *body = as_str(content);\n";
+    s = s + "        fwrite(body, 1, strlen(body), f);\n";
+    s = s + "        fclose(f);\n";
+    s = s + "        stack[sp++] = Vi(1);\n";
+    s = s + "      }\n";
+    s = s + "    }\n";
+    s = s + "    else if (op == OP_APPEND_FILE) {\n";
+    s = s + "      V content = stack[--sp];\n";
+    s = s + "      V pathv = stack[--sp];\n";
+    s = s + "      FILE *f;\n";
+    s = s + "      if (pathv.tag != 3 || content.tag != 3) { fprintf(stderr, \"append_file: expects str, str\\n\"); exit(1); }\n";
+    s = s + "      f = fopen(as_str(pathv), \"ab\");\n";
     s = s + "      if (!f) stack[sp++] = Vi(0);\n";
     s = s + "      else {\n";
     s = s + "        const char *body = as_str(content);\n";

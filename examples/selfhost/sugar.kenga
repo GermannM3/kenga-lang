@@ -1,0 +1,30 @@
+// Синтаксический сахар: интерполяция строк, деструктуризация, append_file.
+// Работает на lite C-хосте и на полном VM (more.kenga).
+
+fn pair() -> list {
+    return [3, 4];
+}
+
+fn main() -> i64 {
+    // интерполяция: "a${expr}b" -> ("a" + to_str(expr) + "b")
+    let name = "kenga";
+    println("hi ${name}!");
+    let a = 2;
+    let b = 3;
+    println("sum=${a + b} end");
+
+    // двойной доллар — литеральный "$"
+    println("cost $$5");
+
+    // деструктуризация: let (x, y) = expr;
+    let (p, q) = pair();
+    println("p=${p} q=${q} sum=${p + q}");
+    let (m: i64, n: i64) = [10, 20];
+    println("m=${m} n=${n}");
+
+    // append_file: дописать в конец файла
+    write_file("minds/_sugar_out.txt", "start\n");
+    append_file("minds/_sugar_out.txt", "more\n");
+    println(read_file("minds/_sugar_out.txt"));
+    return 0;
+}

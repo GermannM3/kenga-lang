@@ -176,9 +176,7 @@ fn qa_of(line: str) -> list {
 
 fn remember_line(path: str, line: str) -> i64 {
     if len(line) == 0 { return 0; }
-    let old: str = load_text(path);
-    if old == "" { return write_file(path, line + "\n"); }
-    return write_file(path, old + line + "\n");
+    return append_file(path, line + "\n");
 }
 
 fn mind_path() -> str {
@@ -268,13 +266,11 @@ fn load_prev() -> str {
 fn hear_line(mind: list, prev: str, text: str) -> list {
     if len(text) == 0 { return [mind, prev, 0]; }
     if starts_with(text, "/") == 1 { return [mind, "", 0]; }
+    if is_junk(text) == 1 { return [mind, prev, 0]; }
     if prev == "" { return [mind, text, 0]; }
     if prev == text { return [mind, text, 0]; }
-    if is_junk(text) == 1 { return [mind, text, 0]; }
     if is_junk(prev) == 1 { return [mind, text, 0]; }
-    let n: i64 = bump_tick();
-    let r: i64 = n - (n / 3) * 3;
-    if r != 0 { return [mind, text, 0]; }
+    remember_qa(pairs_path(), prev, text);
     mind = nudge_mind(mind, prev, text);
     return [mind, text, 1];
 }
@@ -587,6 +583,9 @@ fn is_bot_canned(s: str) -> i64 {
 
 fn is_junk(s: str) -> i64 {
     if is_bot_canned(s) == 1 { return 1; }
+    if len(s) > 360 { return 1; }
+    if find_sub(s, "http") >= 0 { return 1; }
+    if find_sub(s, "t.me") >= 0 { return 1; }
     if starts_with(s, "И за подготовку") == 1 { return 1; }
     if find_sub(s, "сентябр") >= 0 { return 1; }
     if find_sub(s, "Посикун") >= 0 { return 1; }
@@ -658,7 +657,7 @@ fn think_chat(q: str) -> str {
 }
 
 fn help_text() -> str {
-    return "kenga bot: file memory + prophet net (16-d).\nlearns every line I see, even when I stay quiet.\nreply to me and I store that turn as Q|A and train Prophet.\n/start /help /stats\nremember: fact\nsearch: query  or a question with ?\nin groups: I listen always. I answer if you @mention me.";
+    return "kenga bot. i live in the room. every line I hear becomes a pair (prev | next) and feeds Prophet.\nI speak only if you @mention me or write in DM.\n/start /help /stats\nremember: fact\nsearch: query  or a question with ?";
 }
 
 fn think_cmd(mem_path: str, text: str) -> str {
@@ -700,6 +699,53 @@ fn think_seek(mem_path: str, text: str) -> str {
     return clip(found, 3500);
 }
 
+fn room_next(q: str) -> str {
+    let lines = mem_tail(load_text("minds/tg_memory.txt"), 90);
+    let best_a: str = "";
+    let best_s: i64 = 0;
+    let i: i64 = 0;
+    while i + 1 < len(lines) {
+        let a: str = lines[i];
+        let b: str = lines[i + 1];
+        let sc: i64 = 0;
+        if a != b {
+            if is_junk(a) == 0 {
+                if is_junk(b) == 0 { sc = score_line(q, a); }
+            }
+        }
+        if sc > best_s {
+            best_s = sc;
+            best_a = b;
+        }
+        i = i + 1;
+    }
+    if best_s >= 1 { return best_a; }
+    return "";
+}
+
+fn seed_from_room() -> i64 {
+    let old: str = load_text(pairs_path());
+    if count_lines(old) >= 40 { return 0; }
+    let lines = mem_tail(load_text("minds/tg_memory.txt"), 180);
+    let out: str = old;
+    let i: i64 = 1;
+    while i < len(lines) {
+        let a: str = clip(lines[i - 1], 240);
+        let b: str = clip(lines[i], 1200);
+        if a != b {
+            if is_junk(a) == 0 {
+                if is_junk(b) == 0 {
+                    out = out + a + " | " + b + "\n";
+                }
+            }
+        }
+        i = i + 1;
+    }
+    if out == old { return 0; }
+    write_file(pairs_path(), out);
+    return 1;
+}
+
 fn think(mem_path: str, mind: list, text: str, last_bot: str) -> list {
     let a: str = think_cmd(mem_path, text);
     if a != "" { return [a, mind, 0]; }
@@ -717,6 +763,8 @@ fn think(mem_path: str, mind: list, text: str, last_bot: str) -> list {
     let pairs: str = take_pairs("", 120);
     let hit: str = heard_of(pairs, q);
     if ok_say(q, hit, last_bot) == 1 { return [clip(hit, 3500), mind, 1]; }
+    let nxt: str = room_next(q);
+    if ok_say(q, nxt, last_bot) == 1 { return [clip(nxt, 3500), mind, 1]; }
     let pred = foresee(mind, text_vec(q));
     let near: str = nearest_by_vec(pairs, pred);
     if ok_say(q, near, last_bot) == 1 { return [clip(near, 3500), mind, 1]; }
@@ -859,13 +907,18 @@ fn main() -> i64 {
         println("need TELEGRAM_BOT_TOKEN or: kenga-lite run examples/telegram_bot.kenga <token>");
         return 2;
     }
+    let seeded: i64 = seed_from_room();
     let mind = boot_mind();
-    let mem: str = load_text("minds/tg_memory.txt");
-    if file_exists(mind_path()) == 0 {
-        mind = warm_mind(mind, mem);
+    if seeded == 1 {
+        mind = warm_mind(mind, load_text(pairs_path()));
         save_mind(mind, mind_path());
+    } else {
+        if file_exists(mind_path()) == 0 {
+            mind = warm_mind(mind, load_text(pairs_path()));
+            save_mind(mind, mind_path());
+        }
     }
-    println("kenga telegram bot: prophet + file memory. VPS: docs/VPS.md");
+    println("kenga telegram bot: hears the room, pairs prev|next, prophet on disk.");
     after_ms(0, "poll", 0);
     while 1 == 1 {
         pump(16);

@@ -77,6 +77,7 @@ static char *parse_string(const char *s, size_t *i, size_t n) {
       char e = s[*i];
       if (e == 'n') c = '\n';
       else if (e == 't') c = '\t';
+      else if (e == 'r') c = '\r';
       else if (e == '"' || e == '\\') c = e;
       else die("bad string escape");
     }

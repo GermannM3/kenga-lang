@@ -55,6 +55,7 @@
 #include "generated/rt_mem.inc.c"
 #include "generated/rt_val.inc.c"
 #include "generated/rt_arena.inc.c"
+#include "generated/rt_interp.inc.c"
 
 #include "generated/rt_events.inc.c"
 
