@@ -20,7 +20,7 @@ jobs:
             artifact: kenga-linux-x86_64
           - os: windows-latest
             artifact: kenga-windows-x86_64
-          - os: macos-latest
+          - os: macos-13
             artifact: kenga-macos
     steps:
       - uses: actions/checkout@v4
