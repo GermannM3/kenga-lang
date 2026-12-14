@@ -34,7 +34,7 @@ fn main() -> i64 {
 }
 ```
 
-Справочник: [docs/LANGUAGE.md](docs/LANGUAGE.md) · спека: [docs/SPEC.md](docs/SPEC.md) · self-host: [docs/SELFHOST.md](docs/SELFHOST.md). Подсветка `.kenga` — [Marketplace](https://marketplace.visualstudio.com/items?itemName=Kenga-ai.kenga) (3.13.0). Unix: [docs/UNIX.md](docs/UNIX.md).
+Справочник: [docs/LANGUAGE.md](docs/LANGUAGE.md) · спека: [docs/SPEC.md](docs/SPEC.md) · self-host: [docs/SELFHOST.md](docs/SELFHOST.md). Подсветка `.kenga` — [Marketplace](https://marketplace.visualstudio.com/items?itemName=Kenga-ai.kenga) (3.13.0). Unix: [docs/UNIX.md](docs/UNIX.md). Сайт языка: [germannm3.github.io/kenga-lang](https://germannm3.github.io/kenga-lang/) (`docs/index.html`, Pages через `.github/workflows/pages.yml`).
 
 GitHub Linguist ещё не знает `.kenga` (порог: тысячи публичных файлов у разных авторов). TextMate-грамматика уже отдельно: [kenga-grammar](https://github.com/GermannM3/kenga-grammar). Черновик PR: `editors/linguist/`. Полоска «Kenga» на github.com появится после их релиза, не после нашего пуша.
 
@@ -50,7 +50,7 @@ GitHub Linguist ещё не знает `.kenga` (порог: тысячи пуб
 
 ## Язык
 
-`fn` `let` `if`/`else if` `while` `for`/`step` `break`/`continue` · i64/f64/str/list/struct · `match`/`enum` · `+=` · `& | ^ ~ << >>` · `0x`/`0b` · `slice`/`index_of`/`starts_with`/`split` · `map_*`/`json_set` · import · events · HTTP/JSON · интерполяция `"a${x}b"` · деструктуризация `let (a, b) = e` · `append_file`.
+`fn` `let` `if`/`else if` `while` `for`/`step` `break`/`continue` · i64/f64/str/list/struct · `match`/`enum` · `+=` · `& | ^ ~ << >>` · `0x`/`0b` · `slice`/`index_of`/`starts_with`/`split` · `map_*`/`json_set` · import · events · HTTP/JSON · интерполяция `"a${x}b"` · деструктуризация `let (a, b) = e` · тернарник `c ? a : b` · `match` по строкам · int8-квантизация (`stdlib/quant.kenga`) · `append_file`.
 
 Три исполнения одного диалекта: lite C VM, more-VM, bytecode→native (`scripts\bc-run.cmd`). Дыры и таблица: [docs/DIALECT_GAP.md](docs/DIALECT_GAP.md).
 

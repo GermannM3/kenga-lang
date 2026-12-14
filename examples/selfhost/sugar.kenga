@@ -22,6 +22,17 @@ fn main() -> i64 {
     let (m: i64, n: i64) = [10, 20];
     println("m=${m} n=${n}");
 
+    // тернарник: самая низкая конструкция после ||
+    let x = 3;
+    let flag = x > 0 ? "yes" : "no";
+    println("flag=${flag}");
+
+    // match по строкам (на всех диалектах, кроме lower_kv)
+    match flag {
+        "yes" => { println("positive"); }
+        _ => { println("other"); }
+    }
+
     // append_file: дописать в конец файла
     write_file("minds/_sugar_out.txt", "start\n");
     append_file("minds/_sugar_out.txt", "more\n");

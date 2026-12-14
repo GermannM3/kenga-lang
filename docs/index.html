@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kenga — язык для людей и нейросетей</title>
+<meta name="description" content="Kenga: самодостаточный язык программирования — компилятор на самом себе, байткод-VM, выход в C99. Тензоры, autograd, память, события.">
+<style>
+:root{
+  --bg:#0d1117; --panel:#161b22; --line:#30363d; --text:#e6edf3; --dim:#9aa7b4;
+  --acc:#2ee6d6; --acc2:#5b9dff; --warn:#ffb86b; --code:#0b0f14;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--text);
+  font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+a{color:var(--acc2);text-decoration:none}
+a:hover{text-decoration:underline}
+code,pre{font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+header{padding:72px 0 40px;border-bottom:1px solid var(--line);
+  background:radial-gradient(900px 380px at 50% -120px,rgba(46,230,214,.14),transparent 70%)}
+h1{font-size:clamp(34px,6vw,60px);line-height:1.05;margin:0 0 14px;letter-spacing:-.02em}
+h1 span{color:var(--acc)}
+.lead{font-size:clamp(16px,2.2vw,20px);color:var(--dim);max-width:70ch;margin:0 0 26px}
+.badges{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 28px;padding:0;list-style:none}
+.badges img{height:22px}
+.cta{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-block;padding:11px 18px;border-radius:9px;border:1px solid var(--line);
+  background:var(--panel);color:var(--text);font-weight:600}
+.btn.primary{background:linear-gradient(180deg,#2ee6d6,#1fb8ab);color:#05221f;border-color:transparent}
+.btn:hover{text-decoration:none;filter:brightness(1.08)}
+section{padding:46px 0;border-bottom:1px solid var(--line)}
+h2{font-size:clamp(22px,3.2vw,30px);margin:0 0 18px;letter-spacing:-.01em}
+h3{font-size:17px;margin:0 0 8px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+.card p{margin:0;color:var(--dim);font-size:14.5px}
+pre{background:var(--code);border:1px solid var(--line);border-radius:12px;padding:14px 16px;
+  overflow:auto;font-size:13.5px;line-height:1.55;margin:0}
+.two{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+.k{color:var(--acc)} .s{color:#a5d6ff} .c{color:#7d8590} .n{color:var(--warn)}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line)}
+th{color:var(--dim);font-weight:600}
+td.y{color:var(--acc);font-weight:600}
+td.n2{color:var(--dim)}
+ul.tight{margin:0;padding-left:20px}
+ul.tight li{margin:4px 0;color:var(--dim)}
+footer{padding:34px 0 60px;color:var(--dim);font-size:14px}
+.pill{display:inline-block;padding:2px 9px;border-radius:999px;border:1px solid var(--line);
+  color:var(--dim);font-size:12.5px;margin-right:6px}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>Kenga — <span>язык</span> для людей и нейросетей</h1>
+    <p class="lead">
+      Самодостаточный язык: компилятор написан на самом Kenga, байткод-VM, выход в C99.
+      Хост — ~140 KB, без Rust и Python. Тензоры, autograd, память и события — в самом языке.
+    </p>
+    <ul class="badges">
+      <li><a href="https://github.com/GermannM3/kenga-lang/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/GermannM3/kenga-lang/actions/workflows/ci.yml/badge.svg"></a></li>
+      <li><a href="LICENSE"><img alt="MIT" src="https://img.shields.io/badge/license-MIT-2ee6d6?labelColor=12151a"></a></li>
+      <li><a href="https://marketplace.visualstudio.com/items?itemName=Kenga-ai.kenga"><img alt="VS Marketplace" src="https://img.shields.io/visual-studio-marketplace/v/Kenga-ai.kenga?label=VS%20Marketplace&color=5b9dff&labelColor=12151a"></a></li>
+      <li><a href="https://github.com/GermannM3/kenga-lang/releases"><img alt="release" src="https://img.shields.io/github/v/release/GermannM3/kenga-lang?include_prereleases&color=5b9dff&labelColor=12151a"></a></li>
+    </ul>
+    <div class="cta">
+      <a class="btn primary" href="https://github.com/GermannM3/kenga-lang">Репозиторий</a>
+      <a class="btn" href="https://github.com/GermannM3/kenga-lang/blob/main/docs/LANGUAGE.md">Справочник языка</a>
+      <a class="btn" href="https://github.com/GermannM3/kenga-lang/releases">Скачать</a>
+    </div>
+  </div>
+</header>
+
+<section>
+  <div class="wrap">
+    <h2>30 секунд</h2>
+    <div class="two">
+      <div>
+        <pre><code><span class="c"># Windows</span>
+git clone https://github.com/GermannM3/kenga-lang.git
+<span class="k">cd</span> kenga-lang
+bootstrap\build.cmd
+bootstrap\bin\kenga-lite.exe run examples\hello.kenga
+
+<span class="c"># Linux / macOS</span>
+bash bootstrap/build.sh
+./bootstrap/bin/kenga-lite run examples/hello.kenga</code></pre>
+      </div>
+      <div>
+        <pre><code><span class="k">fn</span> main() -&gt; i64 {
+    <span class="k">let</span> name = <span class="s">"kenga"</span>;
+    println(<span class="s">"hi ${name}!"</span>);          <span class="c">// интерполяция</span>
+    <span class="k">let</span> (a, b) = pair();          <span class="c">// деструктуризация</span>
+    println(a &gt; b ? <span class="s">"a"</span> : <span class="s">"b"</span>);  <span class="c">// тернарник</span>
+    <span class="k">return</span> <span class="n">0</span>;
+}</code></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Почему Kenga</h2>
+    <div class="grid">
+      <div class="card"><h3>Короткий синтаксис</h3>
+        <p>Интерполяция строк, деструктуризация, тернарник, <code>match</code> по строкам,
+           составные присваивания, <code>for … in</code> со <code>step</code>. Меньше строк — та же логика.</p></div>
+      <div class="card"><h3>Самодостаточность</h3>
+        <p>Компилятор и VM написаны на Kenga. Хост — C99 (~140 KB). Ни Rust, ни Python в сборке не нужны.</p></div>
+      <div class="card"><h3>Нейросети в языке</h3>
+        <p>Тензоры, tape-autograd, память <code>remember</code>/<code>foresee</code>, Пророки,
+           int8-квантизация — без внешних библиотек.</p></div>
+      <div class="card"><h3>Живые программы</h3>
+        <p>События и таймеры в самом языке: <code>on</code> / <code>emit</code> / <code>after_ms</code> / <code>pump</code>.
+           Агент слушает мир и учится на лету.</p></div>
+      <div class="card"><h3>Три исполнения одного диалекта</h3>
+        <p>lite C VM, more-VM и байткод → нативный C. Один и тот же исходник.</p></div>
+      <div class="card"><h3>Лёгкость на слабом железе</h3>
+        <p>Никакого GC-рантайма и тяжёлых зависимостей: один маленький бинарь,
+           int8-инференс в чистом Kenga, мгновенный старт.</p></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Код, который пишут нейросети</h2>
+    <div class="two">
+      <div>
+        <h3>Тензоры и autograd</h3>
+        <pre><code><span class="k">let</span> w = t_from([<span class="n">2</span>, <span class="n">3</span>], [<span class="n">0.1</span>, <span class="n">0.2</span>, <span class="n">0.3</span>,
+                        <span class="n">0.4</span>, <span class="n">0.5</span>, <span class="n">0.6</span>]);
+<span class="k">let</span> x = t_from([<span class="n">3</span>, <span class="n">1</span>], [<span class="n">1.0</span>, <span class="n">2.0</span>, <span class="n">3.0</span>]);
+<span class="k">let</span> y = t_matmul(w, x);
+println(<span class="s">"y[0]=${t_get(y, 0)}"</span>);
+
+<span class="c">// обучение с лентой autograd</span>
+<span class="k">let</span> g = ag_clear();
+<span class="k">let</span> p = ag_param(w);
+ag_backward(ag_mse(t_matmul(p, x), y));</code></pre>
+      </div>
+      <div>
+        <h3>Память и события</h3>
+        <pre><code><span class="k">let</span> mind = memory();
+learn(mind, x, y);
+println(predict(mind, x));
+
+<span class="k">on</span> <span class="s">"tick"</span>(n: i64) {
+    <span class="k">if</span> n &lt; <span class="n">3</span> { after_ms(<span class="n">20</span>, <span class="s">"tick"</span>, n + <span class="n">1</span>); }
+    println(<span class="s">"tick ${n}"</span>);
+}
+
+<span class="k">fn</span> main() -&gt; i64 {
+    after_ms(<span class="n">0</span>, <span class="s">"tick"</span>, <span class="n">1</span>);
+    <span class="k">while</span> pending() &gt; <span class="n">0</span> { pump(<span class="n">8</span>); sleep_ms(<span class="n">20</span>); }
+    <span class="k">return</span> <span class="n">0</span>;
+}</code></pre>
+      </div>
+    </div>
+    <div style="margin-top:16px">
+      <h3>int8-квантизация: лёгкий инференс</h3>
+      <pre><code><span class="k">import</span> <span class="s">"stdlib/quant.kenga"</span>;
+
+<span class="k">let</span> w  = [<span class="n">0.5</span>, <span class="n">-1.25</span>, <span class="n">2.0</span>, <span class="n">0.125</span>];
+<span class="k">let</span> sc = pick_scale(w);          <span class="c">// 127 / max|w|</span>
+<span class="k">let</span> qw = quantize(w, sc);        <span class="c">// int8 вместо f64</span>
+println(<span class="s">"qdot=${qdot(qw, quantize(x, sc))} argmax=${argmax(w)}"</span>);</code></pre>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Паритет диалектов</h2>
+    <table>
+      <thead><tr><th>Возможность</th><th>lite C VM</th><th>more-VM</th><th>bc → native</th></tr></thead>
+      <tbody>
+        <tr><td>интерполяция <code>"a${x}b"</code>, <code>$$</code></td><td class="y">да</td><td class="y">да</td><td class="y">да</td></tr>
+        <tr><td>деструктуризация <code>let (a,b)=e</code></td><td class="y">да</td><td class="y">да</td><td class="y">да</td></tr>
+        <tr><td>тернарник <code>c ? a : b</code></td><td class="y">да</td><td class="y">да</td><td class="y">да</td></tr>
+        <tr><td><code>match</code> по строкам</td><td class="y">да</td><td class="y">да</td><td class="y">да</td></tr>
+        <tr><td>тензоры / tape-autograd / память</td><td class="y">да</td><td class="y">да</td><td class="y">да</td></tr>
+        <tr><td>события и таймеры</td><td class="y">да</td><td class="y">да</td><td class="y">да</td></tr>
+        <tr><td>HTTP / JSON / файлы</td><td class="y">да</td><td class="y">да</td><td class="y">да</td></tr>
+      </tbody>
+    </table>
+    <p style="color:var(--dim);font-size:14px;margin-top:12px">
+      Полная таблица и дыры: <a href="https://github.com/GermannM3/kenga-lang/blob/main/docs/DIALECT_GAP.md">docs/DIALECT_GAP.md</a>.
+    </p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Куда смотреть дальше</h2>
+    <div class="grid">
+      <div class="card"><h3>Документация</h3>
+        <p><a href="https://github.com/GermannM3/kenga-lang/blob/main/docs/LANGUAGE.md">Справочник</a> ·
+           <a href="https://github.com/GermannM3/kenga-lang/blob/main/docs/SPEC.md">Спека</a> ·
+           <a href="https://github.com/GermannM3/kenga-lang/blob/main/docs/LEARN.md">Учебник</a> ·
+           <a href="https://github.com/GermannM3/kenga-lang/blob/main/docs/TOUR.md">Тур</a></p></div>
+      <div class="card"><h3>Примеры</h3>
+        <p><a href="https://github.com/GermannM3/kenga-lang/tree/main/examples">examples/</a> —
+           от <code>hello.kenga</code> до <code>ml/</code> и <code>telegram_bot.kenga</code>.</p></div>
+      <div class="card"><h3>Инструменты</h3>
+        <p>Подсветка и сниппеты для VS Code, TextMate-грамматика, GitHub Actions CI на трёх ОС.</p></div>
+      <div class="card"><h3>Книга</h3>
+        <p><a href="https://github.com/GermannM3/kenga-lang/tree/main/book">book/</a> — хроника языка: как он устроен и почему.</p></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span class="pill">MIT</span>
+    <span class="pill">C99 host ~140 KB</span>
+    <span class="pill">self-host</span>
+    <span class="pill">тензоры · autograd · память · события</span>
+    <p style="margin-top:14px">
+      Kenga AI / <a href="https://github.com/GermannM3">GermannM3</a> ·
+      исходники: <a href="https://github.com/GermannM3/kenga-lang">github.com/GermannM3/kenga-lang</a>
+    </p>
+  </div>
+</footer>
+</body>
+</html>

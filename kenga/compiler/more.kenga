@@ -816,7 +816,7 @@ fn vm_run(code: list, binds: list, start_ip: i64, init_slots: list, evq: list) -
                         stack[spi] = itoa(stack[spi]); spi = spi + 1;
                     } else {
                         if t == "f64" {
-                            stack[spi] = itoa(round(stack[spi])); spi = spi + 1;
+                            stack[spi] = f64_to_str(stack[spi]); spi = spi + 1;
                         } else {
                             stack[spi] = itoa(ord(t)); spi = spi + 1;
                         }
@@ -1276,6 +1276,30 @@ fn vm_run(code: list, binds: list, start_ip: i64, init_slots: list, evq: list) -
 fn vm_exec(code: list, binds: list) -> i64 {
     let r = vm_run(code, binds, 0, [], []);
     return r[0];
+}
+
+// f64 -> str с дробной частью (до 6 знаков, без хвостовых нулей).
+// Нужно для интерполяции: to_str раньше округлял до целого.
+fn f64_to_str(v: f64) -> str {
+    if v < 0.0 { return "-" + f64_to_str(0.0 - v); }
+    let scaled: i64 = round(v * 1000000.0);
+    let ip: i64 = scaled / 1000000;
+    let fr: i64 = scaled % 1000000;
+    if fr == 0 { return itoa(ip); }
+    let out: str = itoa(ip) + ".";
+    let digits: str = itoa(fr);
+    let pad: i64 = 6 - len(digits);
+    let k: i64 = 0;
+    while k < pad { out = out + "0"; k = k + 1; }
+    out = out + digits;
+    while len(out) > 0 {
+        if out[len(out) - 1] == "0" { out = slice(out, 0, len(out) - 1); }
+        else { break; }
+    }
+    if len(out) > 0 {
+        if out[len(out) - 1] == "." { out = slice(out, 0, len(out) - 1); }
+    }
+    return out;
 }
 
 fn is_space(ch: str) -> i64 {
@@ -1838,8 +1862,7 @@ fn emit_factor(s: str, i: i64, code: list, vnames: list, fnames: list, faddrs: l
                                                     if id[0] == "url_encode" { uop = OP_URL_ENCODE(); }
                                                     if id[0] == "html_text" { uop = OP_HTML_TEXT(); }
                                                     if uop != 0 {
-                                                        let ar = emit_cmp(s, j, code, vnames, fnames, faddrs, fargc, stypes, patches);
-                                                        code = ar[0]; j = ar[1]; vnames = ar[2]; patches = ar[3];
+                                                        let (code, j, vnames, patches) = emit_cmp(s, j, code, vnames, fnames, faddrs, fargc, stypes, patches);
                                                         j = skip(s, j); assert(s[j] == ")"); j = j + 1;
                                                         code = push(code, uop);
                                                         i = j;
@@ -2024,8 +2047,7 @@ fn emit_factor(s: str, i: i64, code: list, vnames: list, fnames: list, faddrs: l
         i = skip(s, i);
         if i >= len(s) { break; }
         if s[i] != "[" { break; }
-        let ix = emit_cmp(s, i + 1, code, vnames, fnames, faddrs, fargc, stypes, patches);
-        code = ix[0]; i = ix[1]; vnames = ix[2]; patches = ix[3];
+        let (code, i, vnames, patches) = emit_cmp(s, i + 1, code, vnames, fnames, faddrs, fargc, stypes, patches);
         i = skip(s, i); assert(s[i] == "]"); i = i + 1;
         code = push(code, OP_GET());
     }
@@ -2225,7 +2247,22 @@ fn emit_or(s: str, i: i64, code: list, vnames: list, fnames: list, faddrs: list,
 }
 
 fn emit_cmp(s: str, i: i64, code: list, vnames: list, fnames: list, faddrs: list, fargc: list, stypes: list, patches: list) -> list {
-    return emit_or(s, i, code, vnames, fnames, faddrs, fargc, stypes, patches);
+    let (code, i, vnames, patches) = emit_or(s, i, code, vnames, fnames, faddrs, fargc, stypes, patches);
+    i = skip(s, i);
+    if i >= len(s) { return [code, i, vnames, patches]; }
+    if s[i] != "?" { return [code, i, vnames, patches]; }
+    // ternary: cond ? a : b  (lowest precedence, right-assoc)
+    let jmpf_at: i64 = len(code);
+    code = emit2(code, OP_JMPF(), 0);
+    let (code, i, vnames, patches) = emit_cmp(s, i + 1, code, vnames, fnames, faddrs, fargc, stypes, patches);
+    let jmp_at: i64 = len(code);
+    code = emit2(code, OP_JMP(), 0);
+    code[jmpf_at + 1] = len(code);
+    i = skip(s, i);
+    assert(i < len(s)); assert(s[i] == ":"); i = i + 1;
+    let (code, i, vnames, patches) = emit_cmp(s, i, code, vnames, fnames, faddrs, fargc, stypes, patches);
+    code[jmp_at + 1] = len(code);
+    return [code, i, vnames, patches];
 }
 
 fn emit_block(s: str, i: i64, code: list, vnames: list, fnames: list, faddrs: list, fargc: list, stypes: list, patches: list, lctx: list) -> list {
@@ -2234,8 +2271,7 @@ fn emit_block(s: str, i: i64, code: list, vnames: list, fnames: list, faddrs: li
         i = skip(s, i);
         if i >= len(s) { break; }
         if s[i] == "}" { break; }
-        let st = emit_stmt(s, i, code, vnames, fnames, faddrs, fargc, stypes, patches, lctx);
-        code = st[0]; i = st[1]; vnames = st[2]; patches = st[3]; lctx = st[4];
+        let (code, i, vnames, patches, lctx) = emit_stmt(s, i, code, vnames, fnames, faddrs, fargc, stypes, patches, lctx);
     }
     assert(s[i] == "}");
     return [code, i + 1, vnames, patches, lctx];
@@ -2279,8 +2315,7 @@ fn emit_stmt(s: str, i: i64, code: list, vnames: list, fnames: list, faddrs: lis
                 }
                 assert(i < len(s)); assert(s[i] == ")"); i = skip(s, i + 1);
                 assert(i < len(s)); assert(s[i] == "="); i = i + 1;
-                let dstr_r = emit_cmp(s, i, code, vnames, fnames, faddrs, fargc, stypes, patches);
-                code = dstr_r[0]; i = dstr_r[1]; vnames = dstr_r[2]; patches = dstr_r[3];
+                let (code, i, vnames, patches) = emit_cmp(s, i, code, vnames, fnames, faddrs, fargc, stypes, patches);
                 let dstr_tsl = slot_of(vnames, "__kenga_destr"); vnames = dstr_tsl[1];
                 code = emit2(code, OP_STORE(), dstr_tsl[0]);
                 code = push(code, OP_POP());
@@ -2349,17 +2384,14 @@ fn emit_stmt(s: str, i: i64, code: list, vnames: list, fnames: list, faddrs: lis
     }
     if starts_kw(s, i, "while") == 1 {
         let loop_start: i64 = len(code);
-        let r = emit_cmp(s, i + 5, code, vnames, fnames, faddrs, fargc, stypes, patches);
-        code = r[0]; i = r[1]; vnames = r[2]; patches = r[3];
+        let (code, i, vnames, patches) = emit_cmp(s, i + 5, code, vnames, fnames, faddrs, fargc, stypes, patches);
         let jmpf_at: i64 = len(code);
         code = emit2(code, OP_JMPF(), 0);
         lctx = lctx_push(lctx, loop_start);
-        let bl = emit_block(s, i, code, vnames, fnames, faddrs, fargc, stypes, patches, lctx);
-        code = bl[0]; i = bl[1]; vnames = bl[2]; patches = bl[3]; lctx = bl[4];
+        let (code, i, vnames, patches, lctx) = emit_block(s, i, code, vnames, fnames, faddrs, fargc, stypes, patches, lctx);
         code = emit2(code, OP_JMP(), loop_start);
         code[jmpf_at + 1] = len(code);
-        let fin = lctx_pop_finish(code, lctx, len(code));
-        code = fin[0]; lctx = fin[1];
+        let (code, lctx) = lctx_pop_finish(code, lctx, len(code));
         return [code, i, vnames, patches, lctx];
     }
     if starts_kw(s, i, "for") == 1 {
@@ -2370,8 +2402,7 @@ fn emit_stmt(s: str, i: i64, code: list, vnames: list, fnames: list, faddrs: lis
         i = skip(s, i + 2);
         let sl = slot_of(vnames, var[0]); vnames = sl[1];
         let vslot: i64 = sl[0];
-        let r = emit_cmp(s, i, code, vnames, fnames, faddrs, fargc, stypes, patches);
-        code = r[0]; i = r[1]; vnames = r[2]; patches = r[3];
+        let (code, i, vnames, patches) = emit_cmp(s, i, code, vnames, fnames, faddrs, fargc, stypes, patches);
         i = skip(s, i);
         if starts_with(s, i, "..") == 1 {
             code = emit2(code, OP_STORE(), vslot);
@@ -2417,8 +2448,7 @@ fn emit_stmt(s: str, i: i64, code: list, vnames: list, fnames: list, faddrs: lis
             let jmpf_at: i64 = len(code);
             code = emit2(code, OP_JMPF(), 0);
             lctx = lctx_push(lctx, 0);
-            let bl = emit_block(s, i, code, vnames, fnames, faddrs, fargc, stypes, patches, lctx);
-            code = bl[0]; i = bl[1]; vnames = bl[2]; patches = bl[3]; lctx = bl[4];
+            let (code, i, vnames, patches, lctx) = emit_block(s, i, code, vnames, fnames, faddrs, fargc, stypes, patches, lctx);
             let cont_at: i64 = len(code);
             lctx = lctx_set_cont(lctx, cont_at);
             code = emit2(code, OP_LOAD(), vslot);
@@ -2432,8 +2462,7 @@ fn emit_stmt(s: str, i: i64, code: list, vnames: list, fnames: list, faddrs: lis
             code = push(code, OP_POP());
             code = emit2(code, OP_JMP(), loop_start);
             code[jmpf_at + 1] = len(code);
-            let fin = lctx_pop_finish(code, lctx, len(code));
-            code = fin[0]; lctx = fin[1];
+            let (code, lctx) = lctx_pop_finish(code, lctx, len(code));
             return [code, i, vnames, patches, lctx];
         }
         // list iteration
@@ -2472,8 +2501,7 @@ fn emit_stmt(s: str, i: i64, code: list, vnames: list, fnames: list, faddrs: lis
         code = emit2(code, OP_STORE(), vslot);
         code = push(code, OP_POP());
         lctx = lctx_push(lctx, 0);
-        let bl2 = emit_block(s, i, code, vnames, fnames, faddrs, fargc, stypes, patches, lctx);
-        code = bl2[0]; i = bl2[1]; vnames = bl2[2]; patches = bl2[3]; lctx = bl2[4];
+        let (code, i, vnames, patches, lctx) = emit_block(s, i, code, vnames, fnames, faddrs, fargc, stypes, patches, lctx);
         let cont_at2: i64 = len(code);
         lctx = lctx_set_cont(lctx, cont_at2);
         code = emit2(code, OP_LOAD(), islot);
@@ -2483,31 +2511,26 @@ fn emit_stmt(s: str, i: i64, code: list, vnames: list, fnames: list, faddrs: lis
         code = push(code, OP_POP());
         code = emit2(code, OP_JMP(), loop_start2);
         code[jmpf_at2 + 1] = len(code);
-        let fin2 = lctx_pop_finish(code, lctx, len(code));
-        code = fin2[0]; lctx = fin2[1];
+        let (code, lctx) = lctx_pop_finish(code, lctx, len(code));
         return [code, i, vnames, patches, lctx];
     }
     if starts_kw(s, i, "break") == 1 {
-        let br = lctx_add_break(code, lctx);
-        code = br[0]; lctx = br[1];
+        let (code, lctx) = lctx_add_break(code, lctx);
         i = skip(s, i + 5);
         if i < len(s) { if s[i] == ";" { i = i + 1; } }
         return [code, i, vnames, patches, lctx];
     }
     if starts_kw(s, i, "continue") == 1 {
-        let cr = lctx_add_continue(code, lctx);
-        code = cr[0]; lctx = cr[1];
+        let (code, lctx) = lctx_add_continue(code, lctx);
         i = skip(s, i + 8);
         if i < len(s) { if s[i] == ";" { i = i + 1; } }
         return [code, i, vnames, patches, lctx];
     }
     if starts_kw(s, i, "if") == 1 {
-        let r = emit_cmp(s, i + 2, code, vnames, fnames, faddrs, fargc, stypes, patches);
-        code = r[0]; i = r[1]; vnames = r[2]; patches = r[3];
+        let (code, i, vnames, patches) = emit_cmp(s, i + 2, code, vnames, fnames, faddrs, fargc, stypes, patches);
         let jmpf_at: i64 = len(code);
         code = emit2(code, OP_JMPF(), 0);
-        let th = emit_block(s, i, code, vnames, fnames, faddrs, fargc, stypes, patches, lctx);
-        code = th[0]; i = th[1]; vnames = th[2]; patches = th[3]; lctx = th[4];
+        let (code, i, vnames, patches, lctx) = emit_block(s, i, code, vnames, fnames, faddrs, fargc, stypes, patches, lctx);
         i = skip(s, i);
         if starts_kw(s, i, "else") == 1 {
             let jmp_at: i64 = len(code);
@@ -2518,8 +2541,7 @@ fn emit_stmt(s: str, i: i64, code: list, vnames: list, fnames: list, faddrs: lis
                 let el = emit_stmt(s, i, code, vnames, fnames, faddrs, fargc, stypes, patches, lctx);
                 code = el[0]; i = el[1]; vnames = el[2]; patches = el[3]; lctx = el[4];
             } else {
-                let el = emit_block(s, i, code, vnames, fnames, faddrs, fargc, stypes, patches, lctx);
-                code = el[0]; i = el[1]; vnames = el[2]; patches = el[3]; lctx = el[4];
+                let (code, i, vnames, patches, lctx) = emit_block(s, i, code, vnames, fnames, faddrs, fargc, stypes, patches, lctx);
             }
             code[jmp_at + 1] = len(code);
         } else {
@@ -2541,8 +2563,7 @@ fn emit_stmt(s: str, i: i64, code: list, vnames: list, fnames: list, faddrs: lis
                 code = emit2(code, OP_LOAD(), sl[0]);
                 j = j + 1;
                 let idx_at: i64 = j;
-                let ix = emit_cmp(s, j, code, vnames, fnames, faddrs, fargc, stypes, patches);
-                code = ix[0]; j = ix[1]; vnames = ix[2]; patches = ix[3];
+                let (code, j, vnames, patches) = emit_cmp(s, j, code, vnames, fnames, faddrs, fargc, stypes, patches);
                 j = skip(s, j); assert(s[j] == "]"); j = skip(s, j + 1);
                 if j < len(s) {
                     let cop = compound_at(s, j);
@@ -2562,8 +2583,7 @@ fn emit_stmt(s: str, i: i64, code: list, vnames: list, fnames: list, faddrs: lis
                     }
                     if s[j] == "=" {
                         if starts_with(s, j, "==") == 0 {
-                            let r = emit_cmp(s, j + 1, code, vnames, fnames, faddrs, fargc, stypes, patches);
-                            code = r[0]; j = r[1]; vnames = r[2]; patches = r[3];
+                            let (code, j, vnames, patches) = emit_cmp(s, j + 1, code, vnames, fnames, faddrs, fargc, stypes, patches);
                             code = push(code, OP_SET());
                             code = emit2(code, OP_STORE(), sl[0]);
                             code = push(code, OP_POP());
@@ -2590,8 +2610,7 @@ fn emit_stmt(s: str, i: i64, code: list, vnames: list, fnames: list, faddrs: lis
                                 let fidx: i64 = field_index_any(stypes, fld[0]);
                                 code = emit2(code, OP_LOAD(), sl[0]);
                                 code = emit2(code, OP_CONST(), fidx);
-                                let r = emit_cmp(s, j + 1, code, vnames, fnames, faddrs, fargc, stypes, patches);
-                                code = r[0]; j = r[1]; vnames = r[2]; patches = r[3];
+                                let (code, j, vnames, patches) = emit_cmp(s, j + 1, code, vnames, fnames, faddrs, fargc, stypes, patches);
                                 code = push(code, OP_SET());
                                 code = emit2(code, OP_STORE(), sl[0]);
                                 code = push(code, OP_POP());
@@ -2629,8 +2648,7 @@ fn emit_stmt(s: str, i: i64, code: list, vnames: list, fnames: list, faddrs: lis
             }
         }
     }
-    let r = emit_cmp(s, i, code, vnames, fnames, faddrs, fargc, stypes, patches);
-    code = r[0]; i = r[1]; vnames = r[2]; patches = r[3];
+    let (code, i, vnames, patches) = emit_cmp(s, i, code, vnames, fnames, faddrs, fargc, stypes, patches);
     i = skip(s, i);
     if i < len(s) {
         if s[i] == ";" {
@@ -2644,8 +2662,7 @@ fn emit_stmt(s: str, i: i64, code: list, vnames: list, fnames: list, faddrs: lis
 // Integer match: `match <expr> { 0 => { ... } Color.Red => { ... } _ => { ... } }`
 // Desugars to temp + if/else chain. Unit enum tags only; no payloads, no ident bindings.
 fn emit_match(s: str, i: i64, code: list, vnames: list, fnames: list, faddrs: list, fargc: list, stypes: list, patches: list, lctx: list) -> list {
-    let r = emit_cmp(s, i + 5, code, vnames, fnames, faddrs, fargc, stypes, patches);
-    code = r[0]; i = r[1]; vnames = r[2]; patches = r[3];
+    let (code, i, vnames, patches) = emit_cmp(s, i + 5, code, vnames, fnames, faddrs, fargc, stypes, patches);
     let tmpn: i64 = lctx[3];
     let mn: str = "__m" + itoa(tmpn);
     lctx = [lctx[0], lctx[1], lctx[2], tmpn + 1];
@@ -2702,15 +2719,13 @@ fn emit_match(s: str, i: i64, code: list, vnames: list, fnames: list, faddrs: li
             code = push(code, OP_EQ());
             let jmpf_at: i64 = len(code);
             code = emit2(code, OP_JMPF(), 0);
-            let bl = emit_block(s, i, code, vnames, fnames, faddrs, fargc, stypes, patches, lctx);
-            code = bl[0]; i = bl[1]; vnames = bl[2]; patches = bl[3]; lctx = bl[4];
+            let (code, i, vnames, patches, lctx) = emit_block(s, i, code, vnames, fnames, faddrs, fargc, stypes, patches, lctx);
             let jmp_at: i64 = len(code);
             code = emit2(code, OP_JMP(), 0);
             jmps = push(jmps, jmp_at);
             code[jmpf_at + 1] = len(code);
         } else {
-            let bl2 = emit_block(s, i, code, vnames, fnames, faddrs, fargc, stypes, patches, lctx);
-            code = bl2[0]; i = bl2[1]; vnames = bl2[2]; patches = bl2[3]; lctx = bl2[4];
+            let (code, i, vnames, patches, lctx) = emit_block(s, i, code, vnames, fnames, faddrs, fargc, stypes, patches, lctx);
         }
         i = skip(s, i);
         if i < len(s) {
@@ -3243,6 +3258,9 @@ fn main() -> i64 {
     assert(run_lite("fn main() { typeof(\"a\") == \"str\" }") == 1);
     assert(run_lite("fn main() { \"n=\" + to_str(42) == \"n=42\" }") == 1);
     assert(run_lite("fn main() { let (a, b) = [1, 2]; a + b }") == 3);
+    assert(run_lite("fn main() { 1 ? 2 : 3 }") == 2);
+    assert(run_lite("fn main() { 0 ? 2 : 3 }") == 3);
+    assert(run_lite("fn main() { let x = 5; x > 3 ? 10 : 20 }") == 10);
     assert(run_lite("fn main() { let x = 4; \"n=$${x}\" == \"n=4\" }") == 1);
     assert(run_lite("fn main() { \"a$$$$b\" == \"a$b\" }") == 1);
     assert(run_file("examples/selfhost/typeof_lite.kenga") == 0);

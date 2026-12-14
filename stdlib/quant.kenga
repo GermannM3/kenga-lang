@@ -1,0 +1,119 @@
+// int8-квантизация и лёгкий инференс на списках.
+// Чистый Kenga: работает на lite C-хосте, more-VM и bc -> native, без новых опкодов.
+//
+// Идея: веса и входы переводим в int8 (диапазон -128..127) с общим масштабом,
+// тогда скалярное произведение считается целочисленно — быстро и в 8 раз меньше памяти.
+
+fn max_abs(xs: list) -> f64 {
+    let m: f64 = 0.0;
+    let i: i64 = 0;
+    while i < len(xs) {
+        let v: f64 = xs[i];
+        if v < 0.0 { v = 0.0 - v; }
+        if v > m { m = v; }
+        i = i + 1;
+    }
+    return m;
+}
+
+// scale = 127 / max|x| — весь диапазон значений укладывается в int8.
+fn pick_scale(xs: list) -> f64 {
+    let m = max_abs(xs);
+    if m <= 0.0 { return 1.0; }
+    return 127.0 / m;
+}
+
+fn quantize(xs: list, scale: f64) -> list {
+    let out: list = [];
+    let i: i64 = 0;
+    while i < len(xs) {
+        let q: i64 = round(xs[i] * scale);
+        if q > 127 { q = 127; }
+        if q < -128 { q = -128; }
+        out = push(out, q);
+        i = i + 1;
+    }
+    return out;
+}
+
+fn dequantize(qs: list, scale: f64) -> list {
+    let out: list = [];
+    let i: i64 = 0;
+    while i < len(qs) {
+        out = push(out, qs[i] / scale);
+        i = i + 1;
+    }
+    return out;
+}
+
+// целочисленное скалярное произведение int8 x int8 -> i64
+fn qdot(a: list, b: list) -> i64 {
+    let s: i64 = 0;
+    let i: i64 = 0;
+    while i < len(a) {
+        s = s + a[i] * b[i];
+        i = i + 1;
+    }
+    return s;
+}
+
+// обычное f64-скалярное произведение — для сравнения
+fn dot_f(a: list, b: list) -> f64 {
+    let s: f64 = 0.0;
+    let i: i64 = 0;
+    while i < len(a) {
+        s = s + a[i] * b[i];
+        i = i + 1;
+    }
+    return s;
+}
+
+// int8-инференс: квантуем веса и вход своими масштабами, переводим результат обратно
+fn qdot_scaled(w: list, x: list) -> f64 {
+    let sw = pick_scale(w);
+    let sx = pick_scale(x);
+    let acc = qdot(quantize(w, sw), quantize(x, sx));
+    return acc / (sw * sx);
+}
+
+fn argmax(xs: list) -> i64 {
+    let best: i64 = 0;
+    let i: i64 = 1;
+    while i < len(xs) {
+        if xs[i] > xs[best] { best = i; }
+        i = i + 1;
+    }
+    return best;
+}
+
+// индексы k наибольших значений, по убыванию
+fn topk(xs: list, k: i64) -> list {
+    let idx: list = [];
+    let i: i64 = 0;
+    while i < len(xs) { idx = push(idx, i); i = i + 1; }
+    let out: list = [];
+    let t: i64 = 0;
+    while t < k {
+        if len(idx) == 0 { break; }
+        let b: i64 = 0;
+        let j: i64 = 1;
+        while j < len(idx) {
+            if xs[idx[j]] > xs[idx[b]] { b = j; }
+            j = j + 1;
+        }
+        out = push(out, idx[b]);
+        let nxt: list = [];
+        let m: i64 = 0;
+        while m < len(idx) {
+            if m != b { nxt = push(nxt, idx[m]); }
+            m = m + 1;
+        }
+        idx = nxt;
+        t = t + 1;
+    }
+    return out;
+}
+
+// память: int8 — 1 байт на вес, f64 — 8 байт
+fn bytes_i8(n: i64) -> i64 { return n; }
+fn bytes_f64(n: i64) -> i64 { return n * 8; }

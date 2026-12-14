@@ -166,7 +166,22 @@ static size_t emit_or(const char *s, size_t i, size_t n, I64A *code, StrA *vname
 }
 static size_t emit_cmp(const char *s, size_t i, size_t n, I64A *code, StrA *vnames,
                       StrA *fnames, I64A *faddrs, I64A *fargc) {
-  return emit_or(s, i, n, code, vnames, fnames, faddrs, fargc);
+  i = emit_or(s, i, n, code, vnames, fnames, faddrs, fargc);
+  i = skip(s, i, n);
+  if (i < n && s[i] == '?') {
+    size_t jmpf_at = code->len;
+    size_t jmp_at;
+    emit2(code, OP_JMPF, 0);
+    i = emit_cmp(s, i + 1, n, code, vnames, fnames, faddrs, fargc);
+    jmp_at = code->len;
+    emit2(code, OP_JMP, 0);
+    code->data[jmpf_at + 1] = (int64_t)code->len;
+    i = skip(s, i, n);
+    if (i >= n || s[i] != ':') die("expected : in ternary");
+    i = emit_cmp(s, i + 1, n, code, vnames, fnames, faddrs, fargc);
+    code->data[jmp_at + 1] = (int64_t)code->len;
+  }
+  return i;
 }
 static size_t emit_block(const char *s, size_t i, size_t n, I64A *code, StrA *vnames,
                         StrA *fnames, I64A *faddrs, I64A *fargc) {

@@ -946,7 +946,20 @@ fn lower_or(s: str, i: i64, decls: list) -> list {
 }
 
 fn lower_cmp(s: str, i: i64, decls: list) -> list {
-    return lower_or(s, i, decls);
+    let r = lower_or(s, i, decls);
+    i = skip(s, r[1]);
+    if i < len(s) {
+        if s[i] == "?" {
+            let a = lower_cmp(s, i + 1, decls);
+            i = skip(s, a[1]);
+            assert(i < len(s)); assert(s[i] == ":");
+            let b = lower_cmp(s, i + 1, decls);
+            let kind: i64 = r[2];
+            if a[2] != b[2] { kind = 0; } else { kind = a[2]; }
+            return ["(" + r[0] + " ? " + a[0] + " : " + b[0] + ")", b[1], kind];
+        }
+    }
+    return r;
 }
 
 fn compound_op(s: str, i: i64) -> str {
@@ -976,6 +989,36 @@ fn lower_stmt(s: str, i: i64, ind: i64, decls: list) -> list {
     let pad: str = indent(ind);
     if starts_kw(s, i, "let") == 1 {
         i = skip(s, i + 3);
+        if i < len(s) {
+            if s[i] == "(" {
+                let dnames: list = [];
+                i = skip(s, i + 1);
+                while true {
+                    let dn = parse_ident(s, i);
+                    assert(len(dn[0]) > 0);
+                    i = skip_type_annot(s, dn[1]);
+                    dnames = push(dnames, dn[0]);
+                    i = skip(s, i);
+                    if i < len(s) {
+                        if s[i] == "," { i = skip(s, i + 1); continue; }
+                    }
+                    break;
+                }
+                assert(i < len(s)); assert(s[i] == ")"); i = skip(s, i + 1);
+                assert(i < len(s)); assert(s[i] == "="); i = i + 1;
+                let dr = lower_cmp(s, i, decls);
+                i = dr[1]; i = skip(s, i); if i < len(s) { if s[i] == ";" { i = i + 1; } }
+                decls = ensure_decl(decls, "__kenga_destr", 1);
+                let stmt: str = pad + "__kenga_destr = " + dr[0] + ";\n";
+                let dk: i64 = 0;
+                while dk < len(dnames) {
+                    decls = ensure_decl(decls, dnames[dk], 0);
+                    stmt = stmt + pad + dnames[dk] + " = klist_get(&(__kenga_destr), " + itoa(dk) + ");\n";
+                    dk = dk + 1;
+                }
+                return [stmt, i, decls];
+            }
+        }
         let id = parse_ident(s, i);
         i = skip_type_annot(s, id[1]);
         i = skip(s, i);
@@ -1111,14 +1154,24 @@ fn lower_stmt(s: str, i: i64, ind: i64, decls: list) -> list {
             if s[i] == "}" { break; }
             let wild: i64 = 0;
             let lit: str = "";
+            let is_str: i64 = 0;
             if starts_kw(s, i, "_") == 1 {
                 wild = 1;
                 i = skip(s, i + 1);
             } else {
-                let pat = lower_factor(s, i, decls);
-                lit = pat[0];
-                i = skip(s, pat[1]);
+                if s[i] == "\"" {
+                    let ps = parse_string(s, i);
+                    lit = "\"" + c_escape(ps[0]) + "\"";
+                    i = skip(s, ps[1]);
+                    is_str = 1;
+                } else {
+                    let pat = lower_factor(s, i, decls);
+                    lit = pat[0];
+                    i = skip(s, pat[1]);
+                }
             }
+            let cond: str = mn + " == " + lit;
+            if is_str == 1 { cond = "strcmp(" + mn + ", " + lit + ") == 0"; }
             assert(starts_with(s, i, "=>") == 1);
             i = skip(s, i + 2);
             let bl = lower_block(s, i, ind + 1, decls);
@@ -1132,9 +1185,9 @@ fn lower_stmt(s: str, i: i64, ind: i64, decls: list) -> list {
                 }
             } else {
                 if seen == 0 {
-                    chain = chain + "if (" + mn + " == " + lit + ") {\n" + bl[0] + pad + "}";
+                    chain = chain + "if (" + cond + ") {\n" + bl[0] + pad + "}";
                 } else {
-                    chain = chain + " else if (" + mn + " == " + lit + ") {\n" + bl[0] + pad + "}";
+                    chain = chain + " else if (" + cond + ") {\n" + bl[0] + pad + "}";
                 }
             }
             seen = 1;
@@ -1149,7 +1202,11 @@ fn lower_stmt(s: str, i: i64, ind: i64, decls: list) -> list {
         }
         assert(s[i] == "}");
         i = i + 1;
-        return [pad + "{ int64_t " + mn + " = " + r[0] + "; " + chain + " }\n", i, decls];
+        let ty: str = "int64_t";
+        if r[2] == 1 { ty = "KList"; }
+        if r[2] == 2 { ty = "const char*"; }
+        if r[2] == 3 { ty = "double"; }
+        return [pad + "{ " + ty + " " + mn + " = " + r[0] + "; " + chain + " }\n", i, decls];
     }
     // xs[i] = v  or  x = v  or call
     if is_alpha(s[i]) == 1 {
@@ -1794,6 +1851,22 @@ fn main() -> i64 {
     assert(str_contains(em_enum_c, "#define Color_Green 1") == 1);
     assert(str_contains(em_enum_c, "#define Color_Blue 2") == 1);
     assert(str_contains(em_enum_c, "x = 1LL;") == 1);
+
+    let em_tern = lower_cmp("1 ? 7 : 9", 0, []);
+    assert(str_contains(em_tern[0], " ? ") == 1);
+    let em_destr = lower_stmt("let (a, b) = [1, 2];", 0, 1, []);
+    assert(str_contains(em_destr[0], "__kenga_destr = ") == 1);
+    assert(str_contains(em_destr[0], "a = klist_get(&(__kenga_destr), 0)") == 1);
+    let md: list = [["s", 2]];
+    let em_smatch = lower_stmt("match s { \"ab\" => { y = 1; } _ => { y = 2; } }", 0, 1, md);
+    assert(str_contains(em_smatch[0], "strcmp(__m0, \"ab\") == 0") == 1);
+    let feat = "fn main() -> i64 { let xs = [10, 20, 30]; let (a, b, c) = xs;\n"
+        + "println(a + b + c); let (p: i64, q: i64) = [4, 5]; println(p + q);\n"
+        + "println(1 ? 7 : 9); println(0 ? 7 : 9);\n"
+        + "let name = \"beta\"; match name { \"alpha\" => { println(1); }\n"
+        + " \"beta\" => { println(2); } _ => { println(3); } }\n"
+        + "return 0; }";
+    assert(write_file("bootstrap/bin/lower_feat.c", lower_program(feat)) == true);
 
     let logic = resolve_imports("examples/selfhost/lower_logic.kenga", 0);
     assert(write_file("bootstrap/bin/lower_logic.c", lower_program(logic)) == true);

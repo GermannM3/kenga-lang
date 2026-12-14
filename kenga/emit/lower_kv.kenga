@@ -240,6 +240,15 @@ fn decl_kind(decls: list, name: str) -> i64 {
     }
     return 0;
 }
+fn str_contains(hay: str, needle: str) -> i64 {
+    let i: i64 = 0;
+    while i + len(needle) <= len(hay) {
+        if starts_with(hay, i, needle) == 1 { return 1; }
+        i = i + 1;
+    }
+    return 0;
+}
+
 fn ensure_decl(decls: list, name: str, kind: i64) -> list {
     let i: i64 = 0;
     while i < len(decls) {
@@ -1160,7 +1169,19 @@ fn lower_or(s: str, i: i64, decls: list) -> list {
 }
 
 fn lower_cmp(s: str, i: i64, decls: list) -> list {
-    return lower_or(s, i, decls);
+    let r = lower_or(s, i, decls);
+    i = skip(s, r[1]);
+    if i < len(s) {
+        if s[i] == "?" {
+            let a = lower_cmp(s, i + 1, decls);
+            i = skip(s, a[1]);
+            assert(i < len(s)); assert(s[i] == ":");
+            let b = lower_cmp(s, i + 1, decls);
+            let pre: str = r[3] + a[3] + b[3];
+            return ["(kval_as_i64(" + r[0] + ") ? " + a[0] + " : " + b[0] + ")", b[1], r[2], pre];
+        }
+    }
+    return r;
 }
 
 fn wrap_if_pre(pre: str, inner: str) -> str {
@@ -1187,6 +1208,39 @@ fn lower_stmt(s: str, i: i64, ind: i64, decls: list, is_main: i64) -> list {
     let pad: str = indent(ind);
     if starts_kw(s, i, "let") == 1 {
         i = skip(s, i + 3);
+        if i < len(s) {
+            if s[i] == "(" {
+                let dnames: list = [];
+                i = skip(s, i + 1);
+                while true {
+                    let dn = parse_ident(s, i);
+                    assert(len(dn[0]) > 0);
+                    i = skip_type_annot(s, dn[1]);
+                    dnames = push(dnames, dn[0]);
+                    i = skip(s, i);
+                    if i < len(s) {
+                        if s[i] == "," { i = skip(s, i + 1); continue; }
+                    }
+                    break;
+                }
+                assert(i < len(s)); assert(s[i] == ")"); i = skip(s, i + 1);
+                assert(i < len(s)); assert(s[i] == "="); i = i + 1;
+                let dr = lower_cmp(s, i, decls);
+                i = dr[1]; i = skip(s, i); if i < len(s) { if s[i] == ";" { i = i + 1; } }
+                decls = ensure_decl(decls, "__kenga_destr", 0);
+                let stmt: str = pad + "__kenga_destr = " + dr[0] + ";\n";
+                if len(dr[3]) > 0 {
+                    stmt = pad + "{\n" + dr[3] + stmt + pad + "}\n";
+                }
+                let dk: i64 = 0;
+                while dk < len(dnames) {
+                    decls = ensure_decl(decls, dnames[dk], 0);
+                    stmt = stmt + pad + dnames[dk] + " = kval_index(__kenga_destr, " + itoa(dk) + ");\n";
+                    dk = dk + 1;
+                }
+                return [stmt, i, decls];
+            }
+        }
         let id = parse_ident(s, i);
         i = skip_type_annot(s, id[1]);
         i = skip(s, i);
@@ -1849,6 +1903,16 @@ fn main() -> i64 {
     assert(found_relu == 1);
     let em_print = lower_stmt("print(\"x\");", 0, 1, [], 1);
     assert(em_print[0] == "  kenga_print_val(kval_str(\"x\")); fflush(stdout);\n");
+
+    let em_tern = lower_cmp("1 ? 7 : 9", 0, []);
+    assert(str_contains(em_tern[0], " ? ") == 1);
+    let em_destr = lower_stmt("let (a, b) = [1, 2];", 0, 1, [], 1);
+    assert(str_contains(em_destr[0], "__kenga_destr = ") == 1);
+    assert(str_contains(em_destr[0], "a = kval_index(__kenga_destr, 0)") == 1);
+    let feat = "fn main() -> i64 { let xs = [10, 20, 30]; let (a, b, c) = xs;\n"
+        + "println(a + b + c); let (p: i64, q: i64) = [4, 5]; println(p + q);\n"
+        + "println(1 ? 7 : 9); println(0 ? 7 : 9); return 0; }";
+    assert(write_file("bootstrap/generated/lower_kv_feat.c", lower_program(feat)) == true);
 
     let logic = resolve_imports("examples/selfhost/lower_kv_logic.kenga", 0);
     assert(write_file("bootstrap/generated/lower_kv_logic.c", lower_program(logic)) == true);

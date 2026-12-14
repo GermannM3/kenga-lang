@@ -1381,7 +1381,26 @@ fn emit_or(s: str, i: i64, code: list, vnames: list, fnames: list, faddrs: list,
 }
 
 fn emit_cmp(s: str, i: i64, code: list, vnames: list, fnames: list, faddrs: list, fargc: list, strbox: list) -> list {
-    return emit_or(s, i, code, vnames, fnames, faddrs, fargc, strbox);
+    let r = emit_or(s, i, code, vnames, fnames, faddrs, fargc, strbox);
+    code = r[0]; i = r[1]; vnames = r[2];
+    i = skip(s, i);
+    if i >= len(s) { return [code, i, vnames]; }
+    if s[i] != "?" { return [code, i, vnames]; }
+    // ternary: cond ? a : b — lowest precedence (below ||), right-associative.
+    // JMPF pops the condition; the then-branch value stays on the stack.
+    let jmpf_at: i64 = len(code);
+    code = emit2(code, OP_JMPF(), 0);
+    let rt = emit_cmp(s, i + 1, code, vnames, fnames, faddrs, fargc, strbox);
+    code = rt[0]; i = rt[1]; vnames = rt[2];
+    let jmp_at: i64 = len(code);
+    code = emit2(code, OP_JMP(), 0);
+    code[jmpf_at + 1] = len(code);
+    i = skip(s, i);
+    assert(s[i] == ":");
+    let re = emit_cmp(s, i + 1, code, vnames, fnames, faddrs, fargc, strbox);
+    code = re[0]; i = re[1]; vnames = re[2];
+    code[jmp_at + 1] = len(code);
+    return [code, i, vnames];
 }
 
 fn loops_pop(loops: list) -> list {
@@ -1422,6 +1441,54 @@ fn emit_stmt(s: str, i: i64, code: list, vnames: list, fnames: list, faddrs: lis
     i = skip(s, i);
     if starts_kw(s, i, "let") == 1 {
         i = skip(s, i + 3);
+        if i < len(s) {
+            if s[i] == "(" {
+                // let (a, b, c) = expr;  — evaluate RHS once into a temp slot,
+                // then for each name k: LOAD temp, CONST k, GET, STORE name.
+                let dnames: list = [];
+                i = skip(s, i + 1);
+                while true {
+                    let dn = parse_ident(s, i);
+                    assert(len(dn[0]) > 0);
+                    i = skip(s, dn[1]);
+                    if i < len(s) {
+                        if s[i] == ":" {
+                            i = i + 1;
+                            let dty = parse_ident(s, i);
+                            i = skip(s, dty[1]);
+                        }
+                    }
+                    dnames = push(dnames, dn[0]);
+                    i = skip(s, i);
+                    if i < len(s) {
+                        if s[i] == "," { i = skip(s, i + 1); continue; }
+                    }
+                    break;
+                }
+                assert(s[i] == ")");
+                i = skip(s, i + 1);
+                assert(s[i] == "=");
+                i = i + 1;
+                let dr = emit_cmp(s, i, code, vnames, fnames, faddrs, fargc, strbox);
+                code = dr[0]; i = dr[1]; vnames = dr[2];
+                let dts = slot_of(vnames, "__kenga_destr");
+                vnames = dts[1];
+                code = emit2(code, OP_STORE(), dts[0]);
+                let dk: i64 = 0;
+                while dk < len(dnames) {
+                    code = emit2(code, OP_LOAD(), dts[0]);
+                    code = emit2(code, OP_CONST(), dk);
+                    code = push(code, OP_GET());
+                    let dsl = slot_of(vnames, dnames[dk]);
+                    vnames = dsl[1];
+                    code = emit2(code, OP_STORE(), dsl[0]);
+                    dk = dk + 1;
+                }
+                i = skip(s, i);
+                if i < len(s) { if s[i] == ";" { i = i + 1; } }
+                return [code, i, vnames];
+            }
+        }
         let id = parse_ident(s, i);
         i = skip(s, id[1]);
         if i < len(s) {
@@ -1843,10 +1910,21 @@ fn emit_match(s: str, i: i64, code: list, vnames: list, fnames: list, faddrs: li
         if s[i] == "}" { break; }
         let wild: i64 = 0;
         let lit: i64 = 0;
+        let is_str: i64 = 0;
+        let sidx: i64 = 0;
         if starts_kw(s, i, "_") == 1 {
             wild = 1;
             i = skip(s, i + 1);
         } else {
+            if s[i] == "\"" {
+                // string arm: "lit" => { ... }
+                let ps = parse_string(s, i);
+                let sip = str_in_pool(strbox[0], ps[0]);
+                strbox[0] = sip[1];
+                sidx = sip[0];
+                is_str = 1;
+                i = skip(s, ps[1]);
+            } else {
             if is_alpha(s[i]) == 1 {
                 let id = parse_ident(s, i);
                 i = skip(s, id[1]);
@@ -1869,12 +1947,17 @@ fn emit_match(s: str, i: i64, code: list, vnames: list, fnames: list, faddrs: li
                 if neg == 1 { lit = 0 - lit; }
                 i = skip(s, num[2]);
             }
+            }
         }
         assert(starts_with(s, i, "=>") == 1);
         i = skip(s, i + 2);
         if wild == 0 {
             code = emit2(code, OP_LOAD(), mslot);
-            code = emit2(code, OP_CONST(), lit);
+            if is_str == 1 {
+                code = emit2(code, OP_CONST_STR(), sidx);
+            } else {
+                code = emit2(code, OP_CONST(), lit);
+            }
             code = push(code, OP_EQ());
             let jmpf_at: i64 = len(code);
             code = emit2(code, OP_JMPF(), 0);

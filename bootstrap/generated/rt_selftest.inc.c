@@ -22,6 +22,10 @@ static int selftest(void) {
     int64_t want;
   } cases[] = {
       {"fn main() { 2 + 3 * 4 }", 14},
+      {"fn main() { 1 ? 2 : 3 }", 2},
+      {"fn main() { 0 ? 2 : 3 }", 3},
+      {"fn main() { let x = 5; x > 3 ? 10 : 20 }", 10},
+      {"fn main() { let s = \"ab\"; match s { \"ab\" => { 1 } _ => { 2 } } }", 1},
       {"fn main() { let (a, b) = [1, 2]; a + b }", 3},
       {"fn main() { let x = 4; \"n=${x}\" == \"n=4\" }", 1},
       {"fn main() { \"a$$b\" == \"a$b\" }", 1},

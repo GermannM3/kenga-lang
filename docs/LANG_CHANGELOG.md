@@ -1,5 +1,21 @@
 # Kenga Language Changelog
 
+## lite / more / bc / lower (2026-12-14)
+
+Второй заход по сахару и паритету диалектов.
+
+| Конструкция | Где | Пример |
+|---|---|---|
+| тернарник `c ? a : b` | lite C, more, `bc_src_c`, `lower_kv`, `lower_c` | `sugar.kenga` |
+| строковый `match` | lite C, more, `bc_src_c`, `lower_c` | `sugar.kenga` |
+| деструктуризация в бэкендах | `bc_src_c`, `lower_kv`, `lower_c` | `bc-run` smoke |
+| `to_str(f64)` с дробной частью | more (в хосте уже был `%g`) | `v=0.1` вместо `v=0` |
+| `stdlib/quant.kenga` (int8) | все диалекты | `quant_living.kenga` |
+| site на GitHub Pages | `docs/index.html`, `.github/workflows/pages.yml` | — |
+
+Свой компилятор переписан на своём же сахаре: 27 мест `let ar = f(); x = ar[0]; …`
+стали `let (x, …) = f();`, self-host `kenga-more ok` зелёный.
+
 ## lite / more / bc (2026-12-06)
 
 Синтаксический сахар и файловый I/O на всех живых диалектах.

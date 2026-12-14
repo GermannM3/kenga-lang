@@ -1,0 +1,124 @@
+// Живая и лёгкая модель: онлайн-обучение перцептрона + int8-инференс.
+// Запуск: bootstrap\bin\kenga-lite.exe run examples\ml\quant_living.kenga
+//
+// Идея: модель учится на потоке примеров (как живой агент), затем веса
+// квантуются в int8 и инференс идёт целочисленно — в 8 раз меньше памяти.
+
+import "../../stdlib/quant.kenga";
+
+fn predict_f(w: list, x: list) -> i64 {
+    let s = dot_f(w, x);
+    return s > 0.0 ? 1 : 0;
+}
+
+fn predict_q(w: list, x: list) -> i64 {
+    let s = qdot_scaled(w, x);
+    return s > 0.0 ? 1 : 0;
+}
+
+// один шаг онлайн-обучения (перцептрон, bias — отдельный признак со значением 1.0)
+fn train_step(w: list, x: list, y: i64, lr: f64) -> list {
+    let yhat = predict_f(w, x);
+    let out: list = [];
+    let i: i64 = 0;
+    while i < len(w) {
+        let wi: f64 = w[i];
+        if yhat != y {
+            let delta: f64 = (y - yhat) * lr;
+            wi = wi + delta * x[i];
+        }
+        out = push(out, wi);
+        i = i + 1;
+    }
+    return out;
+}
+
+fn main() -> i64 {
+    // данные: два класса, линейно разделимые; третий признак — bias = 1.0
+    let xs: list = [
+        [1.0, 1.0, 1.0], [2.0, 1.0, 1.0], [1.5, 2.0, 1.0],
+        [-1.0, -1.0, 1.0], [-2.0, -1.0, 1.0], [-1.5, -2.0, 1.0]
+    ];
+    let ys: list = [1, 1, 1, 0, 0, 0];
+    let w: list = [0.0, 0.0, 0.0];
+    let lr: f64 = 0.1;
+
+    // онлайн-обучение: проходим поток несколько эпох
+    let epoch: i64 = 0;
+    while epoch < 40 {
+        let i: i64 = 0;
+        while i < len(xs) {
+            w = train_step(w, xs[i], ys[i], lr);
+            i = i + 1;
+        }
+        epoch = epoch + 1;
+    }
+
+    println("weights: w0=${w[0]} w1=${w[1]} b=${w[2]}");
+
+    // точность f64 vs int8
+    let ok_f: i64 = 0;
+    let ok_q: i64 = 0;
+    let agree: i64 = 0;
+    let i: i64 = 0;
+    while i < len(xs) {
+        let pf = predict_f(w, xs[i]);
+        let pq = predict_q(w, xs[i]);
+        if pf == ys[i] { ok_f = ok_f + 1; }
+        if pq == ys[i] { ok_q = ok_q + 1; }
+        if pf == pq { agree = agree + 1; }
+        i = i + 1;
+    }
+    println("f64 accuracy: ${ok_f}/${len(xs)}");
+    println("int8 accuracy: ${ok_q}/${len(xs)}");
+    println("f64 vs int8 agreement: ${agree}/${len(xs)}");
+
+    // память: int8 в 8 раз меньше
+    let n = len(w);
+    println("weights: f64=${bytes_f64(n)} bytes, int8=${bytes_i8(n)} bytes");
+
+    // скорость: большой вектор, f64 против int8
+    let big: list = [];
+    let k: i64 = 0;
+    while k < 4000 {
+        big = push(big, (k % 17) * 0.125 - 1.0);
+        k = k + 1;
+    }
+    let t0 = now_ms();
+    let sf = dot_f(big, big);
+    let t1 = now_ms();
+    let qb = quantize(big, pick_scale(big));
+    let t2 = now_ms();
+    let sq = qdot(qb, qb);
+    let t3 = now_ms();
+    println("dot f64: ${t1 - t0} ms (${sf})");
+    println("quantize: ${t2 - t1} ms");
+    println("dot int8: ${t3 - t2} ms (${sq})");
+    println("note: int8 — в 8 раз меньше памяти; в VM скорость сопоставима, в native C int8 дешевле");
+
+    // argmax / top-k — готовые кирпичики для классификации
+    let scores: list = [0.1, 0.9, 0.4, 0.7];
+    let top2 = topk(scores, 2);
+    println("argmax=${argmax(scores)} top2=${top2[0]},${top2[1]}");
+
+    // живое обучение: концепт-дрейф — правила меняются, модель доучивается на лету
+    println("-- concept drift --");
+    let ys2: list = [0, 0, 0, 1, 1, 1];
+    let ep: i64 = 0;
+    while ep < 40 {
+        let k2: i64 = 0;
+        while k2 < len(xs) {
+            w = train_step(w, xs[k2], ys2[k2], lr);
+            k2 = k2 + 1;
+        }
+        ep = ep + 1;
+    }
+    let ok2: i64 = 0;
+    let k3: i64 = 0;
+    while k3 < len(xs) {
+        if predict_f(w, xs[k3]) == ys2[k3] { ok2 = ok2 + 1; }
+        k3 = k3 + 1;
+    }
+    println("after drift: ${ok2}/${len(xs)}");
+    return 0;
+}

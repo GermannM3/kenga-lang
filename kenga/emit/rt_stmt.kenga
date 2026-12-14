@@ -32,6 +32,8 @@ fn main() -> i64 {
     s = s + "  i++;\n";
     s = s + "  for (;;) {\n";
     s = s + "    int wild = 0;\n";
+    s = s + "    int is_str = 0;\n";
+    s = s + "    int sidx = 0;\n";
     s = s + "    int64_t lit = 0;\n";
     s = s + "    i = skip(s, i, n);\n";
     s = s + "    if (i >= n) die(\"unclosed match\");\n";
@@ -64,6 +66,13 @@ fn main() -> i64 {
     s = s + "      lit = (int64_t)fidx;\n";
     s = s + "      free(fld.name);\n";
     s = s + "      i = skip(s, fld.i, n);\n";
+    s = s + "    } else if (s[i] == '\"') {\n";
+    s = s + "      size_t si = i;\n";
+    s = s + "      char *slit = parse_string(s, &si, n);\n";
+    s = s + "      sidx = intern_str(slit);\n";
+    s = s + "      free(slit);\n";
+    s = s + "      is_str = 1;\n";
+    s = s + "      i = skip(s, si, n);\n";
     s = s + "    } else {\n";
     s = s + "      int neg = 0;\n";
     s = s + "      size_t ii;\n";
@@ -81,7 +90,8 @@ fn main() -> i64 {
     s = s + "    if (!wild) {\n";
     s = s + "      size_t jmpf_at, jmp_at;\n";
     s = s + "      emit2(code, OP_LOAD, mslot);\n";
-    s = s + "      emit2(code, OP_CONST, lit);\n";
+    s = s + "      if (is_str) emit2(code, OP_CONST_STR, sidx);\n";
+    s = s + "      else emit2(code, OP_CONST, lit);\n";
     s = s + "      i64a_push(code, OP_EQ);\n";
     s = s + "      jmpf_at = code->len;\n";
     s = s + "      emit2(code, OP_JMPF, 0);\n";

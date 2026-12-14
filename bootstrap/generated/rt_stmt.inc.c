@@ -27,6 +27,8 @@ static size_t emit_match(const char *s, size_t i, size_t n, I64A *code, StrA *vn
   i++;
   for (;;) {
     int wild = 0;
+    int is_str = 0;
+    int sidx = 0;
     int64_t lit = 0;
     i = skip(s, i, n);
     if (i >= n) die("unclosed match");
@@ -59,6 +61,13 @@ static size_t emit_match(const char *s, size_t i, size_t n, I64A *code, StrA *vn
       lit = (int64_t)fidx;
       free(fld.name);
       i = skip(s, fld.i, n);
+    } else if (s[i] == '"') {
+      size_t si = i;
+      char *slit = parse_string(s, &si, n);
+      sidx = intern_str(slit);
+      free(slit);
+      is_str = 1;
+      i = skip(s, si, n);
     } else {
       int neg = 0;
       size_t ii;
@@ -76,7 +85,8 @@ static size_t emit_match(const char *s, size_t i, size_t n, I64A *code, StrA *vn
     if (!wild) {
       size_t jmpf_at, jmp_at;
       emit2(code, OP_LOAD, mslot);
-      emit2(code, OP_CONST, lit);
+      if (is_str) emit2(code, OP_CONST_STR, sidx);
+      else emit2(code, OP_CONST, lit);
       i64a_push(code, OP_EQ);
       jmpf_at = code->len;
       emit2(code, OP_JMPF, 0);

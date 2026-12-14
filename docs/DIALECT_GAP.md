@@ -27,7 +27,12 @@ Lab Dialect. Columns: **SPEC** = portable subset (`docs/SPEC.md`); **lite** = `k
 | getenv / http / json | no | **yes** | **yes** | **yes** | no | no |
 | `append_file` | no | **yes** | **yes** | **yes** | no | no |
 | интерполяция `"a${x}b"` | no | **yes** | **yes** | **yes** | **yes** | no |
-| деструктуризация `let (a, b) = e` | no | **yes** | **yes** | no | no | no |
+| деструктуризация `let (a, b) = e` | no | **yes** | **yes** | **yes** | **yes** | no |
+| тернарник `c ? a : b` | no | **yes** | **yes** | **yes** | **yes** | no |
+| `match` по строкам | exp. | **yes** | **yes** | **yes** | **yes** | yes (parse) |
 | `\r` в строках + CRLF-исходники | yes | **yes** | **yes** | **yes** | **yes** | yes |
 
-Closed this pass: bitwise + hex/bin; `+=` / `step`; short-circuit; integer `match` and unit `enum`; string `slice`/`index_of`/`starts_with`/`split`; host I/O; `map_*` / `json_set`; string `match` on more; `lite.kenga` `for i in a..b` + `break`/`continue` + `match` i64; `append_file`; интерполяция строк (`$$` → `$`); деструктуризация `let (a, b) = e`; `\r` и CRLF-исходники.
+`lower_kv` (KVal-lowerer) тоже поддерживает деструктуризацию и тернарник, но `match` в нём
+пока нет совсем. `f64` в интерполяции печатается с дробной частью во всех диалектах.
+
+Closed this pass: bitwise + hex/bin; `+=` / `step`; short-circuit; integer `match` and unit `enum`; string `slice`/`index_of`/`starts_with`/`split`; host I/O; `map_*` / `json_set`; string `match` on more; `lite.kenga` `for i in a..b` + `break`/`continue` + `match` i64; `append_file`; интерполяция строк (`$$` → `$`); деструктуризация `let (a, b) = e`; `\r` и CRLF-исходники; тернарник `c ? a : b` на всех диалектах; строковый `match` на lite/bc/lower_c; f64 в `to_str`; int8-квантизация в `stdlib/quant.kenga`.
