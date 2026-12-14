@@ -1,6 +1,6 @@
 # Язык Kenga — справочник
 
-Версия хоста: **3.14.x**. Канон без Rust: `bootstrap/` + **`kenga/`**.  
+Версия хоста: **3.15.x**. Канон без Rust: `bootstrap/` + **`kenga/`**.  
 История замены Rust: `docs/REPLACE_RUST.md`. Путь свободы: `docs/INDEPENDENCE.md`. Smoke: `scripts/freedom-smoke.cmd`.  
 Kenga→C без Rust codegen: `kenga/emit/lower_c.kenga` (см. `docs/LEARN.md` §7).
 
