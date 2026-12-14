@@ -20,12 +20,12 @@ jobs:
             artifact: kenga-linux-x86_64
           - os: windows-latest
             artifact: kenga-windows-x86_64
-          - os: macos-13
-            artifact: kenga-macos
     steps:
       - uses: actions/checkout@v4
 
       # Self-host: один C99-хост на все ОС. Rust в дистрибутиве не участвует.
+      # macOS собирается отдельным workflow (release-macos.yml): раннеры macOS
+      # часто в очереди и не должны блокировать релиз.
       - name: Build self-host lite (Windows)
         if: runner.os == 'Windows'
         shell: pwsh
@@ -41,16 +41,6 @@ jobs:
           cc -O2 -std=c99 bootstrap/kenga_lite.c -lm -o bootstrap/bin/kenga-lite
           test -f bootstrap/bin/kenga-lite
           ./bootstrap/bin/kenga-lite > /dev/null   # selftest gate
-
-      - name: "Build self-host lite (macOS: arm64 + x86_64)"
-        if: runner.os == 'macOS'
-        run: |
-          mkdir -p bootstrap/bin
-          for arch in arm64 x86_64; do
-            cc -arch $arch -O2 -std=c99 bootstrap/kenga_lite.c -lm -o bootstrap/bin/kenga-lite-$arch
-            test -f bootstrap/bin/kenga-lite-$arch
-          done
-          ./bootstrap/bin/kenga-lite-arm64 > /dev/null
 
       - name: Pack (Windows)
         if: runner.os == 'Windows'
@@ -71,18 +61,6 @@ jobs:
           cp bootstrap/bin/kenga-lite "dist/${{ matrix.artifact }}"
           chmod +x dist/*
           cd dist && tar -czf "${{ matrix.artifact }}.tar.gz" kenga kenga-lite "${{ matrix.artifact }}"
-
-      - name: Pack (macOS)
-        if: runner.os == 'macOS'
-        run: |
-          mkdir -p dist
-          for arch in arm64 x86_64; do
-            cp "bootstrap/bin/kenga-lite-$arch" dist/kenga
-            cp "bootstrap/bin/kenga-lite-$arch" dist/kenga-lite
-            cp "bootstrap/bin/kenga-lite-$arch" "dist/kenga-macos-$arch"
-            chmod +x dist/kenga dist/kenga-lite "dist/kenga-macos-$arch"
-            tar -C dist -czf "dist/kenga-macos-$arch.tar.gz" kenga kenga-lite "kenga-macos-$arch"
-          done
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
