@@ -115,6 +115,11 @@ let (a, b) = pair();          // деструктуризация: a = xs[0], b 
 Пример с онлайн-обучением и концепт-дрейфом: `examples/ml/quant_living.kenga`
 (память 24→3 байта, native-dot 0 мс), пакетный замер: `examples/ml/qdot_batch_bench.kenga`.
 
+Нейросети целиком на Kenga: `stdlib/nn.kenga` — мини-фреймворк (`nn_init` / `nn_train_step`
+/ `nn_predict` / `nn_act` / `nn_sse`) поверх tape autograd; веса — обычные тензоры с
+`save_tensor` / `load_tensor`. Пример `examples/ml/nn_mlp.kenga`: MLP 2→3→1 учится
+до нулевой ошибки и сохраняет веса без внешних библиотек.
+
 `slice` на строке — memcpy в C (lite / `bc_src_c`), не конкатенация по буквам.
 Тест: `examples/selfhost/str_lab.kenga`.
 

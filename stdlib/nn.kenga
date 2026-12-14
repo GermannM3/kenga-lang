@@ -1,0 +1,77 @@
+// Мини-фреймворк нейросетей на чистом Kenga.
+// Модель — список слоёв [W, b] (тензоры); обучение — tape autograd ag_*.
+// Работает на всех диалектах: lite C-хост, more-VM, bc -> native, lower_*.
+
+// Малый детерминированный стартовый вес: воспроизводимые опыты без случайности.
+fn nn_init(in_n: i64, out_n: i64, seed: i64, bias0: f64) -> list {
+    let data: list = [];
+    let i: i64 = 0;
+    while i < in_n * out_n {
+        let v: f64 = ((((i * 13 + seed * 7) % 101) - 50) / 1000.0);
+        data = push(data, v);
+        i = i + 1;
+    }
+    let b: list = [];
+    let j: i64 = 0;
+    while j < out_n { b = push(b, bias0); j = j + 1; }
+    return [t_from([out_n, in_n], data), t_from([out_n, 1], b)];
+}
+
+// ReLU вне tape: для быстрого инференса без autograd.
+fn nn_act(t) {
+    let sh = t_shape(t);
+    let n: i64 = sh[0] * sh[1];
+    let out: list = [];
+    let i: i64 = 0;
+    while i < n {
+        let v = t_get(t, i);
+        if v < 0.0 { v = 0.0; }
+        out = push(out, v);
+        i = i + 1;
+    }
+    return t_from(sh, out);
+}
+
+// Инференс: X -> ... -> y без построения ленты.
+fn nn_predict(weights: list, x) {
+    let h = x;
+    let k: i64 = 0;
+    while k < len(weights) {
+        h = t_add(t_matmul(weights[k][0], h), weights[k][1]);
+        if k + 1 < len(weights) { h = nn_act(h); }
+        k = k + 1;
+    }
+    return h;
+}
+
+// Один шаг обучения: forward -> MSE -> backward -> SGD, возвращает новые веса.
+// Устойчивый lr для малых MLP: 0.02..0.1 (0.15+ может расходиться на нескольких примерах).
+fn nn_train_step(weights: list, x, y, lr: f64) -> list {
+    ag_clear();
+    let ids: list = [];
+    let h = ag_const(x);
+    let k: i64 = 0;
+    while k < len(weights) {
+        let wid = ag_param(weights[k][0]);
+        let bid = ag_param(weights[k][1]);
+        ids = push(ids, [wid, bid]);
+        h = ag_add(ag_matmul(wid, h), bid);
+        if k + 1 < len(weights) { h = ag_relu(h); }
+        k = k + 1;
+    }
+    let loss = ag_mse(h, ag_const(y));
+    ag_backward(loss);
+    let out: list = [];
+    let i: i64 = 0;
+    while i < len(ids) {
+        out = push(out, [ag_step(ids[i][0], lr), ag_step(ids[i][1], lr)]);
+        i = i + 1;
+    }
+    return out;
+}
+
+// Сумма квадратичной ошибки — удобная метрика для логов.
+fn nn_sse(pred, y) -> f64 {
+    let d = t_sub(pred, y);
+    return t_sum(t_mul(d, d));
+}

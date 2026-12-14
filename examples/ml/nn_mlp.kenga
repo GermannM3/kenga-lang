@@ -1,0 +1,43 @@
+// Нейросеть целиком на Kenga: MLP 2->3->1, онлайн-обучение и сохранение весов.
+// Запуск: bootstrap\bin\kenga-lite.exe run examples\ml\nn_mlp.kenga
+
+import "../../stdlib/nn.kenga";
+
+fn main() -> i64 {
+    let weights = [nn_init(2, 3, 1, 0.5), nn_init(3, 1, 7, 0.0)];
+
+    // поток примеров: y = x0 + 2*x1
+    let xs = [[1.0, 1.0], [2.0, -1.0], [-1.0, 2.0], [0.5, 0.5]];
+    let ys = [3.0, 0.0, 3.0, 1.5];
+
+    let epoch: i64 = 0;
+    while epoch < 300 {
+        let i: i64 = 0;
+        while i < len(xs) {
+            let x = t_from([2, 1], xs[i]);
+            let y = t_from([1, 1], [ys[i]]);
+            weights = nn_train_step(weights, x, y, 0.05);
+            i = i + 1;
+        }
+        epoch = epoch + 1;
+    }
+
+    let err: f64 = 0.0;
+    let i: i64 = 0;
+    while i < len(xs) {
+        let p = nn_predict(weights, t_from([2, 1], xs[i]));
+        let e = t_get(p, 0) - ys[i];
+        if e < 0.0 { e = 0.0 - e; }
+        err = err + e;
+        println("x=[${xs[i][0]},${xs[i][1]}] y=${ys[i]} pred=${t_get(p, 0)}");
+        i = i + 1;
+    }
+    println("nn mlp ok: total_err=${err}");
+
+    // веса — обычные тензоры: сохраняются и загружаются без внешних библиотек
+    save_tensor(weights[0][0], "minds/_nn_w1.kt");
+    save_tensor(weights[1][0], "minds/_nn_w2.kt");
+    let restored = load_tensor("minds/_nn_w1.kt");
+    println("persisted W[0]=${t_get(restored, 0)}");
+    return 0;
+}
