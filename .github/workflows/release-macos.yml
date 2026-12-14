@@ -17,7 +17,7 @@ on:
         required: true
         default: ""
       runner:
-        description: "macOS runner label (default macos-13 Intel; cross-compiles arm64+x86_64)"
+        description: "macOS runner label (default macos-latest; cross-compiles arm64+x86_64)"
         required: false
         default: ""
 
@@ -27,7 +27,7 @@ permissions:
 jobs:
   macos:
     name: build kenga-macos
-    runs-on: ${{ inputs.runner || 'macos-13' }}
+    runs-on: ${{ inputs.runner || 'macos-latest' }}
     timeout-minutes: 360
     steps:
       - uses: actions/checkout@v4
