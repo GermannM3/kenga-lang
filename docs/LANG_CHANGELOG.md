@@ -1,6 +1,6 @@
 # Kenga Language Changelog
 
-## 3.15 (2026-12-15)
+## 3.15 (2026-12-14)
 
 **Rust удалён из дерева.** `src/`, `tests/`, `Cargo.toml`, `Cargo.lock` и CI-job `test` убраны;
 архив — ветка `rust-legacy` (и теги ≤ v3.14). В `main` только Kenga + C99-хост.
