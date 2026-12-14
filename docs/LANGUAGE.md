@@ -108,8 +108,8 @@ let (a, b) = pair();          // деструктуризация: a = xs[0], b 
 
 Лёгкий инференс: `stdlib/quant.kenga` — int8-квантизация списков в чистом Kenga
 (`pick_scale` / `quantize` / `dequantize` / `qdot` / `qdot_scaled` / `argmax` / `topk`),
-работает на всех диалектах без новых опкодов: 1 байт на вес вместо 8. Нативный
-быстрый путь `qdot_i8(a, b)` (lite C-хост, more-VM, bc → native) считает скалярное
+всех диалектах без новых опкодов: 1 байт на вес вместо 8. Нативный
+быстрый путь `qdot_i8(a, b)` (lite C-хост, more-VM, bc → native, lower_c, lower_kv) считает скалярное
 произведение в C-цикле: `qdot_fast()` / `qdot_scaled_fast()` в `stdlib/quant.kenga`,
 в остальных бэкендах — переносимый `qdot()`. Пример с онлайн-обучением и
 концепт-дрейфом: `examples/ml/quant_living.kenga` (память 24→3 байта, native-dot 0 мс).

@@ -143,6 +143,14 @@ fn main() -> i64 {
     s = s + "    }\n";
     s = s + "  }\n";
     s = s + "  return done;\n}\n";
+    s = s + "static KVal k_qdot_i8(KVal a, KVal b) {\n";
+    s = s + "  int64_t ia = kval_as_list(a), ib = kval_as_list(b);\n";
+    s = s + "  KListObj *A = klist_obj(ia), *B = klist_obj(ib);\n";
+    s = s + "  size_t n = A->len < B->len ? A->len : B->len;\n";
+    s = s + "  int64_t sum = 0, i;\n";
+    s = s + "  for (i = 0; (size_t)i < n; i++) sum += kval_as_i64(A->data[i]) * kval_as_i64(B->data[i]);\n";
+    s = s + "  return kval_i64(sum);\n";
+    s = s + "}\n";
     s = s + "#endif /* KENGA_RT_KVAL_INC */\n";
 
     assert(write_file("bootstrap/generated/rt_kval.inc.c", s) == true);

@@ -163,4 +163,12 @@ static int64_t ke_pump(int64_t maxn) {
   }
   return done;
 }
+static KVal k_qdot_i8(KVal a, KVal b) {
+  int64_t ia = kval_as_list(a), ib = kval_as_list(b);
+  KListObj *A = klist_obj(ia), *B = klist_obj(ib);
+  size_t n = A->len < B->len ? A->len : B->len;
+  int64_t sum = 0, i;
+  for (i = 0; (size_t)i < n; i++) sum += kval_as_i64(A->data[i]) * kval_as_i64(B->data[i]);
+  return kval_i64(sum);
+}
 #endif /* KENGA_RT_KVAL_INC */

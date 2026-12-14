@@ -358,6 +358,11 @@ fn runtime_c() -> str {
     s = s + "static int64_t klist_get(KList *L, int64_t i) { return L->d[(size_t)i]; }\n";
     s = s + "static void klist_set(KList *L, int64_t i, int64_t v) { L->d[(size_t)i]=v; }\n";
     s = s + "static int64_t klist_len(KList *L) { return (int64_t)L->n; }\n";
+    s = s + "static int64_t k_qdot_i8(KList a, KList b) {\n";
+    s = s + "  size_t n = a.n < b.n ? a.n : b.n, i; int64_t sum = 0;\n";
+    s = s + "  for (i = 0; i < n; i++) sum += a.d[i] * b.d[i];\n";
+    s = s + "  return sum;\n";
+    s = s + "}\n";
     s = s + "static KList klist_push_ret(KList L, int64_t v) { klist_push(&L, v); return L; }\n";
     s = s + "static KList klist_of(const int64_t *a, size_t n) {\n";
     s = s + "  KList L = klist_new(); size_t i; for (i=0;i<n;i++) klist_push(&L, a[i]); return L;\n}\n";
@@ -640,6 +645,13 @@ fn lower_factor(s: str, i: i64, decls: list) -> list {
                 let ar = lower_cmp(s, j, decls);
                 j = skip(s, ar[1]); assert(s[j] == ")"); j = j + 1;
                 return ["((int64_t)llround((double)(" + ar[0] + ")))", j, 0];
+            }
+            if id[0] == "qdot_i8" {
+                let ar = lower_cmp(s, j, decls);
+                j = skip(s, ar[1]); assert(s[j] == ","); j = j + 1;
+                let av = lower_cmp(s, j, decls);
+                j = skip(s, av[1]); assert(s[j] == ")"); j = j + 1;
+                return ["k_qdot_i8(" + ar[0] + ", " + av[0] + ")", j, 0];
             }
             if id[0] == "sleep_ms" {
                 let ar = lower_cmp(s, j, decls);
@@ -1865,6 +1877,7 @@ fn main() -> i64 {
         + "println(1 ? 7 : 9); println(0 ? 7 : 9);\n"
         + "let name = \"beta\"; match name { \"alpha\" => { println(1); }\n"
         + " \"beta\" => { println(2); } _ => { println(3); } }\n"
+        + "println(qdot_i8([1, 2, 3, 4], [10, 20, 30, 40]));\n"
         + "return 0; }";
     assert(write_file("bootstrap/bin/lower_feat.c", lower_program(feat)) == true);
 

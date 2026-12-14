@@ -31,11 +31,11 @@ Lab Dialect. Columns: **SPEC** = portable subset (`docs/SPEC.md`); **lite** = `k
 | тернарник `c ? a : b` | no | **yes** | **yes** | **yes** | **yes** | no |
 | `match` по строкам | exp. | **yes** | **yes** | **yes** | **yes** | yes (parse) |
 | `\r` в строках + CRLF-исходники | yes | **yes** | **yes** | **yes** | **yes** | yes |
-| `qdot_i8` (нативный int8-dot) | no | **yes** | **yes** | **yes** | no | no |
+| `qdot_i8` (нативный int8-dot) | no | **yes** | **yes** | **yes** | **yes** | no |
 
 `lower_kv` поддерживает деструктуризацию, тернарник и `match` (включая строковые
 ветви). `f64` в интерполяции печатается с дробной частью во всех диалектах.
-`qdot_i8` есть в lite-хосте, more-VM и bc → native; в lower-бэкендах остаётся
-переносимый `qdot()` из `stdlib/quant.kenga`.
+`qdot_i8` есть во всех живых диалектах, включая `lower_c` и `lower_kv`
+(C-цикл поверх списков); переносимый `qdot()` остаётся как fallback.
 
 Closed this pass: bitwise + hex/bin; `+=` / `step`; short-circuit; integer `match` and unit `enum`; string `slice`/`index_of`/`starts_with`/`split`; host I/O; `map_*` / `json_set`; string `match` on more; `lite.kenga` `for i in a..b` + `break`/`continue` + `match` i64; `append_file`; интерполяция строк (`$$` → `$`); деструктуризация `let (a, b) = e`; `\r` и CRLF-исходники; тернарник `c ? a : b` на всех диалектах; строковый `match` на lite/bc/lower_c; f64 в `to_str`; int8-квантизация в `stdlib/quant.kenga`.

@@ -441,6 +441,14 @@ fn lower_factor(s: str, i: i64, decls: list) -> list {
                 j = skip(s, ar[1]); assert(s[j] == ")"); j = j + 1;
                 return ["kval_i64(k_round(kval_as_f64(" + ar[0] + ")))", j, 0, ar[3]];
             }
+            if id[0] == "qdot_i8" {
+                let ar = lower_cmp(s, j, decls);
+                j = skip(s, ar[1]); assert(s[j] == ","); j = j + 1;
+                let av = lower_cmp(s, j, decls);
+                j = skip(s, av[1]); assert(s[j] == ")"); j = j + 1;
+                let pre: str = merge_pre(ar[3], av[3]);
+                return ["k_qdot_i8(" + ar[0] + ", " + av[0] + ")", j, 0, pre];
+            }
             if id[0] == "read_file" {
                 let ar = lower_cmp(s, j, decls);
                 j = skip(s, ar[1]); assert(s[j] == ")"); j = j + 1;
@@ -1964,7 +1972,9 @@ fn main() -> i64 {
         + "println(a + b + c); let (p: i64, q: i64) = [4, 5]; println(p + q);\n"
         + "println(1 ? 7 : 9); println(0 ? 7 : 9);\n"
         + "let name = \"beta\"; match name { \"beta\" => { println(8); }\n"
-        + " _ => { println(9); } } return 0; }";
+        + " _ => { println(9); } }\n"
+        + "println(qdot_i8([1, 2, 3, 4], [10, 20, 30, 40]));\n"
+        + "return 0; }";
     assert(write_file("bootstrap/generated/lower_kv_feat.c", lower_program(feat)) == true);
 
     let logic = resolve_imports("examples/selfhost/lower_kv_logic.kenga", 0);

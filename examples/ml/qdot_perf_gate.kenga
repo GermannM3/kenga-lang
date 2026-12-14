@@ -1,0 +1,47 @@
+// Невязкий gate: qdot_i8 совпадает с qdot на фиксированных данных;
+// native-путь укладывается в мягкий wall-бюджет (защита от регрессии «опкод пропал»).
+
+fn pure_qdot(a: list, b: list) -> i64 {
+    let s: i64 = 0;
+    let i: i64 = 0;
+    while i < len(a) {
+        s = s + a[i] * b[i];
+        i = i + 1;
+    }
+    return s;
+}
+
+fn main() -> i64 {
+    let n: i64 = 4000;
+    let a: list = [];
+    let b: list = [];
+    let i: i64 = 0;
+    while i < n {
+        a = push(a, (i % 127) - 63);
+        b = push(b, ((i * 3) % 127) - 63);
+        i = i + 1;
+    }
+
+    let expected = pure_qdot(a, b);
+    let t0 = now_ms();
+    let got = qdot_i8(a, b);
+    let t1 = now_ms();
+    let dt = t1 - t0;
+
+    if got != expected {
+        println("qdot_perf_gate FAIL: mismatch");
+        println(got);
+        println(expected);
+        return 1;
+    }
+    // мягкий бюджет: 2000 мс на 4k элементов даже на медленном CI-раннере
+    if dt > 2000 {
+        println("qdot_perf_gate FAIL: too slow");
+        println(dt);
+        return 2;
+    }
+    println("qdot_perf_gate ok");
+    println(got);
+    println(dt);
+    return 0;
+}
