@@ -3,15 +3,18 @@ name: Release macOS
 # macOS-раннеры GitHub часто в очереди по 15+ минут и отменяются.
 # Поэтому macOS-сборка живёт отдельно и подцепляет ассеты к уже
 # опубликованному релизу; Linux/Windows релиз не блокируется.
+# Триггер — push тега (а не release: published: события от GITHUB_TOKEN
+# не запускают workflow). Если macOS-раннер не дали — перезапустить:
+#   gh workflow run release-macos.yml -f tag=vX.Y.Z
 
 on:
-  release:
-    types: [published]
+  push:
+    tags: ["v*"]
   workflow_dispatch:
     inputs:
       tag:
-        description: "Release tag to upload macOS assets to (empty = build only)"
-        required: false
+        description: "Release tag to attach macOS assets to (e.g. v3.15.0)"
+        required: true
         default: ""
 
 permissions:
@@ -25,7 +28,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.release.tag_name || inputs.tag || github.ref }}
+          ref: ${{ inputs.tag || github.ref_name }}
 
       - name: "Build self-host lite (macOS: arm64 + x86_64)"
         run: |
@@ -48,8 +51,17 @@ jobs:
           done
 
       - name: Upload to release
-        if: github.event_name == 'release' || inputs.tag != ''
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.event.release.tag_name || inputs.tag }}
-        run: gh release upload "$TAG" dist/kenga-macos-*.tar.gz --clobber
+          TAG: ${{ inputs.tag || github.ref_name }}
+        run: |
+          for i in $(seq 1 60); do
+            if gh release view "$TAG" > /dev/null 2>&1; then
+              gh release upload "$TAG" dist/kenga-macos-*.tar.gz --clobber
+              exit 0
+            fi
+            echo "waiting for release $TAG ..."
+            sleep 20
+          done
+          echo "release $TAG not found" >&2
+          exit 1
