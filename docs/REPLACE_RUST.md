@@ -1,7 +1,7 @@
 # Замена `src/` на `.kenga`
 
-Правило: **новый функционал — сначала в `kenga/` или `bootstrap/`, не в Rust.**  
-`src/` только чиним, пока Releases ещё собираются cargo.
+Правило: **новый функционал — только в `kenga/`, `bootstrap/`, `stdlib/`.**  
+`src/` удалён в 3.15; Rust-реализация сохранена в ветке `rust-legacy` и тегах ≤ v3.14.
 
 | Rust (`src/`) | Статус | Kenga / C |
 |---|---|---|
@@ -21,8 +21,8 @@
 
 1. `kenga/compiler/more.kenga` покрывает диалект `*_lite` + всё больше examples.  
 2. Emit из Kenga пишет C/bytecode. `kenga_lite.c` — каркас из `#include`.  
-3. Releases = только lite-бинарник; `cargo` уходит из README.  
-4. `src/` удаляем или архивируем в `legacy/`, когда п.2–3 зелёные.
+3. Releases = только lite-бинарник; `cargo` ушёл из README и CI.  
+4. ✅ `src/` удалён (3.15); архив — ветка `rust-legacy`.
 
 Проверка сегодня:
 

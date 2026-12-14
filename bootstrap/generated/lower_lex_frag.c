@@ -106,7 +106,7 @@ static KVal fn_is_alpha(KVal ch) {
 
 static KVal fn_skip(KVal s, KVal i) {
   while (kval_as_i64(kval_i64(kval_as_i64(i) < kval_as_i64(kval_i64(kval_len(s)))))) {
-    if (kval_as_i64(kval_i64(kval_as_i64(fn_is_space(kval_index(s, kval_as_i64(i)))) == kval_as_i64(kval_i64(1LL))))) {
+    if (kval_as_i64(kval_i64(kval_eq(fn_is_space(kval_index(s, kval_as_i64(i))), kval_i64(1LL))))) {
       i = kval_i64(kval_as_i64(i) + kval_as_i64(kval_i64(1LL)));
       continue;
     }
@@ -123,8 +123,8 @@ static KVal fn_parse_ident(KVal s, KVal i) {
   name = kval_str("");
   while (kval_as_i64(kval_i64(kval_as_i64(i) < kval_as_i64(kval_i64(kval_len(s)))))) {
     ch = kval_index(s, kval_as_i64(i));
-    if (kval_as_i64(kval_i64(kval_as_i64(fn_is_alpha(ch)) == kval_as_i64(kval_i64(0LL))))) {
-      if (kval_as_i64(kval_i64(kval_as_i64(fn_is_digit(ch)) == kval_as_i64(kval_i64(0LL))))) {
+    if (kval_as_i64(kval_i64(kval_eq(fn_is_alpha(ch), kval_i64(0LL))))) {
+      if (kval_as_i64(kval_i64(kval_eq(fn_is_digit(ch), kval_i64(0LL))))) {
         break;
       }
     }
@@ -147,7 +147,7 @@ int main(void) {
   src = kval_str("  foo42 + bar");
   id = fn_parse_ident(src, kval_i64(0LL));
   k_assert(kval_as_i64(kval_i64(kval_eq(kval_index(id, kval_as_i64(kval_i64(0LL))), kval_str("foo42")))));
-  k_assert(kval_as_i64(kval_i64(kval_as_i64(kval_index(id, kval_as_i64(kval_i64(1LL)))) == kval_as_i64(kval_i64(7LL)))));
+  k_assert(kval_as_i64(kval_i64(kval_eq(kval_index(id, kval_as_i64(kval_i64(1LL))), kval_i64(7LL)))));
   id2 = fn_parse_ident(src, kval_index(id, kval_as_i64(kval_i64(1LL))));
   k_assert(kval_as_i64(kval_i64(kval_eq(kval_index(id2, kval_as_i64(kval_i64(0LL))), kval_str("")))));
   kenga_println_val(kval_index(id, kval_as_i64(kval_i64(0LL))));

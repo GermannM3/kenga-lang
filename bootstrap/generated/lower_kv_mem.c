@@ -85,7 +85,7 @@ int main(void) {
   klist_push_val(_lk113, kval_i64(3LL));
     p = k_predict(m, kval_list(_lk113));
   }
-  k_assert(kval_as_i64(kval_i64(kval_as_i64(kval_i64(kval_len(p))) == kval_as_i64(kval_i64(3LL)))));
+  k_assert(kval_as_i64(kval_i64(kval_eq(kval_i64(kval_len(p)), kval_i64(3LL)))));
   {
   int64_t _lk173 = klist_new();
   klist_push_val(_lk173, kval_i64(1LL));
@@ -93,7 +93,7 @@ int main(void) {
   klist_push_val(_lk173, kval_i64(3LL));
     f = k_foresee(m, kval_list(_lk173));
   }
-  k_assert(kval_as_i64(kval_i64(kval_as_i64(kval_i64(kval_len(f))) == kval_as_i64(kval_i64(3LL)))));
+  k_assert(kval_as_i64(kval_i64(kval_eq(kval_i64(kval_len(f)), kval_i64(3LL)))));
   {
   int64_t _lk236 = klist_new();
   klist_push_val(_lk236, kval_i64(1LL));
@@ -101,21 +101,21 @@ int main(void) {
   klist_push_val(_lk236, kval_i64(3LL));
     fn = k_foresee_n(m, kval_list(_lk236), kval_i64(2LL));
   }
-  k_assert(kval_as_i64(kval_i64(kval_as_i64(kval_i64(kval_len(fn))) == kval_as_i64(kval_i64(2LL)))));
-  k_assert(kval_as_i64(kval_i64(kval_as_i64(kval_i64(k_round(kval_as_f64(kval_f64(kval_as_f64(kval_index(kval_index(fn, kval_as_i64(kval_i64(0LL))), kval_as_i64(kval_i64(0LL)))) * kval_as_f64(kval_f64(100.0))))))) == kval_as_i64(kval_i64(k_round(kval_as_f64(kval_f64(kval_as_f64(kval_index(f, kval_as_i64(kval_i64(0LL)))) * kval_as_f64(kval_f64(100.0))))))))));
+  k_assert(kval_as_i64(kval_i64(kval_eq(kval_i64(kval_len(fn)), kval_i64(2LL)))));
+  k_assert(kval_as_i64(kval_i64(kval_eq(kval_i64(k_round(kval_as_f64(kval_f64(kval_as_f64(kval_index(kval_index(fn, kval_as_i64(kval_i64(0LL))), kval_as_i64(kval_i64(0LL)))) * kval_as_f64(kval_f64(100.0)))))), kval_i64(k_round(kval_as_f64(kval_f64(kval_as_f64(kval_index(f, kval_as_i64(kval_i64(0LL)))) * kval_as_f64(kval_f64(100.0))))))))));
 {
   int64_t _lk360 = klist_new();
   klist_push_val(_lk360, kval_i64(9LL));
   klist_push_val(_lk360, kval_i64(0LL));
   klist_push_val(_lk360, kval_i64(9LL));
-  k_assert(kval_as_i64(kval_i64(kval_as_i64(k_remember(m, kval_list(_lk360), kval_i64(80LL))) == kval_as_i64(kval_i64(1LL)))));
+  k_assert(kval_as_i64(kval_i64(kval_eq(k_remember(m, kval_list(_lk360), kval_i64(80LL)), kval_i64(1LL)))));
 }
 {
   int64_t _lk405 = klist_new();
   klist_push_val(_lk405, kval_i64(1LL));
   klist_push_val(_lk405, kval_i64(1LL));
   klist_push_val(_lk405, kval_i64(1LL));
-  k_assert(kval_as_i64(kval_i64(kval_as_i64(k_remember(m, kval_list(_lk405), kval_f64(0.01))) == kval_as_i64(kval_i64(0LL)))));
+  k_assert(kval_as_i64(kval_i64(kval_eq(k_remember(m, kval_list(_lk405), kval_f64(0.01)), kval_i64(0LL)))));
 }
 {
   int64_t _lk450 = klist_new();
@@ -135,7 +135,7 @@ int main(void) {
   klist_push_val(_lk502, kval_i64(3LL));
     traj = k_unroll(m, kval_list(_lk502), kval_i64(2LL));
   }
-  k_assert(kval_as_i64(kval_i64(kval_as_i64(kval_i64(kval_len(traj))) == kval_as_i64(kval_i64(2LL)))));
+  k_assert(kval_as_i64(kval_i64(kval_eq(kval_i64(kval_len(traj)), kval_i64(2LL)))));
   folded = k_consolidate(m);
   k_assert(kval_as_i64(kval_i64(kval_as_i64(folded) > kval_as_i64(kval_i64(0LL)))));
   st = k_mem_stats(m);
@@ -157,7 +157,7 @@ int main(void) {
   klist_push_val(_lk764, kval_i64(3LL));
     p_saved = k_predict(m, kval_list(_lk764));
   }
-  k_assert(kval_as_i64(kval_i64(kval_as_i64(k_save_mind(m, kval_str("kv_mind.km"))) == kval_as_i64(kval_i64(1LL)))));
+  k_assert(kval_as_i64(kval_i64(kval_eq(k_save_mind(m, kval_str("kv_mind.km")), kval_i64(1LL)))));
   m2 = k_load_mind(kval_str("kv_mind.km"));
   {
   int64_t _lk884 = klist_new();
@@ -166,8 +166,8 @@ int main(void) {
   klist_push_val(_lk884, kval_i64(3LL));
     p2 = k_predict(m2, kval_list(_lk884));
   }
-  k_assert(kval_as_i64(kval_i64(kval_as_i64(kval_i64(kval_len(p2))) == kval_as_i64(kval_i64(3LL)))));
-  k_assert(kval_as_i64(kval_i64(kval_as_i64(kval_i64(k_round(kval_as_f64(kval_f64(kval_as_f64(kval_index(p2, kval_as_i64(kval_i64(0LL)))) * kval_as_f64(kval_f64(100.0))))))) == kval_as_i64(kval_i64(k_round(kval_as_f64(kval_f64(kval_as_f64(kval_index(p_saved, kval_as_i64(kval_i64(0LL)))) * kval_as_f64(kval_f64(100.0))))))))));
+  k_assert(kval_as_i64(kval_i64(kval_eq(kval_i64(kval_len(p2)), kval_i64(3LL)))));
+  k_assert(kval_as_i64(kval_i64(kval_eq(kval_i64(k_round(kval_as_f64(kval_f64(kval_as_f64(kval_index(p2, kval_as_i64(kval_i64(0LL)))) * kval_as_f64(kval_f64(100.0)))))), kval_i64(k_round(kval_as_f64(kval_f64(kval_as_f64(kval_index(p_saved, kval_as_i64(kval_i64(0LL)))) * kval_as_f64(kval_f64(100.0))))))))));
   kenga_println_val(kval_str("mem kv ok"));
   return (int)kval_as_i64(kval_i64(0LL));
   return 0;

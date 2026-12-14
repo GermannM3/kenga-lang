@@ -1,5 +1,22 @@
 # Kenga Language Changelog
 
+## 3.15 (2026-12-15)
+
+**Rust удалён из дерева.** `src/`, `tests/`, `Cargo.toml`, `Cargo.lock` и CI-job `test` убраны;
+архив — ветка `rust-legacy` (и теги ≤ v3.14). В `main` только Kenga + C99-хост.
+
+| Что | Где |
+|---|---|
+| `src/` удалён; CI = один job `kenga-lite` | репозиторий, `.github/workflows/ci.yml` |
+| `kenga emit-c --kv <in> -o out.c` | `lower_kv` в argv-режиме (KVal, строки, гетеро-списки) |
+| `lower_kv`: `==` / `!=` всегда через `kval_eq` | сравнение строк/списков из индексов больше не падает |
+| `lower_kv` argv-режим для self-host компиляции | `kenga/emit/lower_kv.kenga` |
+| `scripts/unix-smoke.sh` без cargo | собирает `kenga-lite` из C99-хоста |
+| docs/scripts без `cargo install` | README, BOOTSTRAP, UNIX, LEARN, SPEC, INDEPENDENCE, ROADMAP, SHARE |
+
+Полный chicken-egg из `kenga_lite.kenga` (без Rust-хоста) — в работе: `lower_c` не тянет
+вложенные списки, `lower_kv`-путь компилируется, но пока не проходит весь self-test.
+
 ## 3.14 (2026-12-14)
 
 Второй заход по сахару и паритету диалектов.

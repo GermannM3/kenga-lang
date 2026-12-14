@@ -1,6 +1,6 @@
 # Учим Kenga за один вечер
 
-Не по наитию — по шагам. Друзьям проще начать **без Rust**: бинарник с Releases или `bootstrap/`. Полный `cargo install` — если хочешь GPU/legacy path.
+Не по наитию — по шагам. Rust не нужен: `bootstrap/` или бинарник с Releases (он же `kenga`). Начни с `bootstrap\build.cmd`.
 
 ```bat
 bootstrap\build.cmd

@@ -2,7 +2,7 @@
 
 Здесь растёт **нативный** код Kenga, который со временем вытеснит `src/*.rs`.
 
-C99 `bootstrap/` — временный runtime. Rust `src/` — legacy-хост для Releases, пока лестница не закроется.
+C99 `bootstrap/` — runtime. Rust-реализация удалена в 3.15 (ветка `rust-legacy`).
 
 ```bat
 bootstrap\bin\kenga-lite.exe run kenga\compiler\more.kenga

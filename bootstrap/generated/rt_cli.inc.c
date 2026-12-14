@@ -8,7 +8,7 @@ static void cli_usage(void) {
   printf("  kenga                      self-tests\n");
   printf("  kenga run <file.kenga>     execute\n");
   printf("  kenga eval '<src>'         evaluate expression source\n");
-  printf("  kenga emit-c <in> [-o out.c]   Kenga -> C99\n");
+  printf("  kenga emit-c [--kv] <in> [-o out.c]   Kenga -> C99\n");
   printf("  kenga build <in> [-o exe]      Kenga -> native binary\n");
   printf("  kenga chat [mind.km] [--script file]\n");
   printf("  kenga demo                 run examples/showcase.kenga\n");
@@ -63,18 +63,23 @@ int main(int argc, char **argv) {
     return 0;
   }
   if (argc >= 3 && strcmp(argv[1], "emit-c") == 0) {
-    const char *in_path = argv[2];
+    int kv = 0, ai = 2;
+    const char *in_path;
     const char *out_path = "out.c";
     const char *lc;
     static char *abuf[4];
     char *src;
     int64_t r;
     int i;
-    for (i = 3; i < argc; i++) {
+    if (strcmp(argv[2], "--kv") == 0) { kv = 1; ai = 3; }
+    if (ai >= argc) { cli_usage(); return 2; }
+    in_path = argv[ai];
+    for (i = ai + 1; i < argc; i++) {
       if (strcmp(argv[i], "-o") == 0 && i + 1 < argc) out_path = argv[++i];
     }
-    lc = find_kenga_file("kenga/emit/lower_c.kenga", "kenga\\emit\\lower_c.kenga");
-    if (!lc) { fprintf(stderr, "cannot find kenga/emit/lower_c.kenga\n"); return 1; }
+    lc = kv ? find_kenga_file("kenga/emit/lower_kv.kenga", "kenga\\emit\\lower_kv.kenga")
+            : find_kenga_file("kenga/emit/lower_c.kenga", "kenga\\emit\\lower_c.kenga");
+    if (!lc) { fprintf(stderr, "cannot find lower backend\n"); return 1; }
     abuf[0] = (char *)lc;
     abuf[1] = (char *)in_path;
     abuf[2] = (char *)out_path;

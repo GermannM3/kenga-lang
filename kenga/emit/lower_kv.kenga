@@ -1114,21 +1114,13 @@ fn lower_rel(s: str, i: i64, decls: list) -> list {
     if starts_with(s, i, "==") == 1 {
         r = lower_sum(s, i + 2, decls);
         pre = merge_pre(pre, r[3]);
-        if kind == 2 { return ["kval_i64(kval_eq(" + out + ", " + r[0] + "))", r[1], 0, pre]; }
-        if r[2] == 2 { return ["kval_i64(kval_eq(" + out + ", " + r[0] + "))", r[1], 0, pre]; }
-        if kind == 3 { if r[2] == 3 {
-            return ["kval_i64(kval_as_f64(" + out + ") == kval_as_f64(" + r[0] + "))", r[1], 0, pre];
-        } }
-        if kind == 3 { return ["kval_i64(kval_as_f64(" + out + ") == kval_as_f64(" + r[0] + "))", r[1], 0, pre]; }
-        if r[2] == 3 { return ["kval_i64(kval_as_f64(" + out + ") == kval_as_f64(" + r[0] + "))", r[1], 0, pre]; }
-        return ["kval_i64(kval_as_i64(" + out + ") == kval_as_i64(" + r[0] + "))", r[1], 0, pre];
+        // kval_eq тегово-корректен: i64 / f64 / str / list / mem / tensor.
+        return ["kval_i64(kval_eq(" + out + ", " + r[0] + "))", r[1], 0, pre];
     }
     if starts_with(s, i, "!=") == 1 {
         r = lower_sum(s, i + 2, decls);
         pre = merge_pre(pre, r[3]);
-        if kind == 2 { return ["kval_i64(!kval_eq(" + out + ", " + r[0] + "))", r[1], 0, pre]; }
-        if r[2] == 2 { return ["kval_i64(!kval_eq(" + out + ", " + r[0] + "))", r[1], 0, pre]; }
-        return ["kval_i64(kval_as_i64(" + out + ") != kval_as_i64(" + r[0] + "))", r[1], 0, pre];
+        return ["kval_i64(!kval_eq(" + out + ", " + r[0] + "))", r[1], 0, pre];
     }
     if s[i] == "<" {
         r = lower_sum(s, i + 1, decls);
@@ -1900,6 +1892,15 @@ fn lower_program(src: str) -> str {
 }
 
 fn main() -> i64 {
+    // CLI mode: kenga emit-c --kv <in.kenga> <out.c>
+    if argc() >= 3 {
+        let in_path: str = arg(1);
+        let out_path: str = arg(2);
+        let user_src: str = resolve_imports(in_path, 0);
+        assert(write_file(out_path, lower_program(user_src)) == true);
+        println("wrote " + out_path);
+        return 0;
+    }
     let strkv = resolve_imports("examples/selfhost/str_kv.kenga", 0);
     assert(write_file("bootstrap/generated/lower_str_kv.c", lower_program(strkv)) == true);
 

@@ -106,13 +106,13 @@ int main(void) {
   }
   pred = k_predict(mind, a);
   err = k_surprise(pred, b);
-  k_assert(kval_as_i64(kval_i64(kval_as_i64(kval_i64(kval_len(pred))) == kval_as_i64(kval_i64(6LL)))));
+  k_assert(kval_as_i64(kval_i64(kval_eq(kval_i64(kval_len(pred)), kval_i64(6LL)))));
   k_assert(kval_as_i64(kval_i64(kval_as_f64(err) < kval_as_f64(kval_f64(2.0)))));
-  k_assert(kval_as_i64(kval_i64(kval_as_i64(k_save_mind(mind, kval_str("kv_living.km"))) == kval_as_i64(kval_i64(1LL)))));
+  k_assert(kval_as_i64(kval_i64(kval_eq(k_save_mind(mind, kval_str("kv_living.km")), kval_i64(1LL)))));
   mind2 = k_load_mind(kval_str("kv_living.km"));
   pred2 = k_predict(mind2, a);
-  k_assert(kval_as_i64(kval_i64(kval_as_i64(kval_i64(kval_len(pred2))) == kval_as_i64(kval_i64(6LL)))));
-  k_assert(kval_as_i64(kval_i64(kval_as_i64(kval_i64(k_round(kval_as_f64(kval_f64(kval_as_f64(kval_index(pred2, kval_as_i64(kval_i64(0LL)))) * kval_as_f64(kval_f64(100.0))))))) == kval_as_i64(kval_i64(k_round(kval_as_f64(kval_f64(kval_as_f64(kval_index(pred, kval_as_i64(kval_i64(0LL)))) * kval_as_f64(kval_f64(100.0))))))))));
+  k_assert(kval_as_i64(kval_i64(kval_eq(kval_i64(kval_len(pred2)), kval_i64(6LL)))));
+  k_assert(kval_as_i64(kval_i64(kval_eq(kval_i64(k_round(kval_as_f64(kval_f64(kval_as_f64(kval_index(pred2, kval_as_i64(kval_i64(0LL)))) * kval_as_f64(kval_f64(100.0)))))), kval_i64(k_round(kval_as_f64(kval_f64(kval_as_f64(kval_index(pred, kval_as_i64(kval_i64(0LL)))) * kval_as_f64(kval_f64(100.0))))))))));
   kenga_println_val(kval_str("living kv ok"));
   return (int)kval_as_i64(kval_i64(0LL));
   return 0;

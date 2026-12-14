@@ -13,7 +13,6 @@
 | `editors/vscode/` | расширение |
 | `minds/*.km` | демо chat |
 | `scripts/` | smoke |
-| `src/` | legacy Rust |
 
 ## Нет на GitHub
 

@@ -3,22 +3,11 @@
 PowerShell ≠ bash. В bash `#` — комментарий **до конца строки**, а вставка
 целого блока из чата иногда глотает следующие команды. Запускай **по одной**.
 
-## PATH
+## Установка
 
-```bash
-export PATH="$HOME/.cargo/bin:$PATH"
-kenga version
-```
+Бинарь `kenga` (он же `kenga-lite`) — один C99-хост, Rust не нужен.
 
-Git Bash на Windows: `~/.cargo/bin` → `/c/Users/<you>/.cargo/bin`.
-
-Положи в `~/.bashrc`:
-
-```bash
-export PATH="$HOME/.cargo/bin:$PATH"
-```
-
-## Без установки Rust (друзья)
+## Без Rust
 
 1. Скачай архив с [Releases](https://github.com/GermannM3/kenga-lang/releases)  
    (`kenga-linux-x86_64.tar.gz` / `kenga-macos-arm64.tar.gz` / …).
@@ -26,7 +15,7 @@ export PATH="$HOME/.cargo/bin:$PATH"
 3. `git clone` репо (нужны `examples/`).
 4. `kenga demo`
 
-Lite без Rust вообще (только C-компилятор):
+Сборка из исходников (только C-компилятор):
 
 ```bash
 bash bootstrap/build.sh
@@ -39,20 +28,14 @@ kenga run --lite examples/selfhost/for_lite.kenga
 
 macOS: если нет `cc` → `xcode-select --install`.
 
-Chicken-egg (нужен `kenga` один раз для emit-c):
-
-```bash
-bash bootstrap/rebuild-from-kenga.sh
-```
-
 ## Smoke
 
 ```bash
 bash scripts/unix-smoke.sh
 ```
 
-## Что ещё на Rust-хосте
+## Что умеет `kenga`
 
-Полный язык (Memory, Tensor, `ag_*`, events) — бинарник `kenga` из Releases
-или `cargo install`. Lite растёт: уже f64, else if, assert, type annotations,
-stubs `tensor`/`sweep`. Дорога: `docs/ROADMAP.md`.
+Memory, Tensor, tape-autograd (`ag_*`), события, HTTP/JSON, int8-инференс и
+`stdlib/nn` — всё в одном self-host бинаре. Rust-реализация — в ветке `rust-legacy`.
+Дорога: `docs/ROADMAP.md`.

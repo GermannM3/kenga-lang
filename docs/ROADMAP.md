@@ -71,9 +71,9 @@
 | ✅ | **`bc_src_c`**: тест **`bc_argc.kenga`** → `bootstrap/generated/bc_from_argc.c` (asserts на opcode seq); native `bc_one_out.exe` собирается штатным `gcc`/`cl` — **полный bootstrap без Rust** |
 | ✅ | **`kenga/emit/{expr_c,control_c,core_c}.kenga`** + `scripts/freedom-smoke.cmd` |
 | ✅ | Emit lite runtime: **`rt_types` / Prophet / tensor / tape / compiler / VM / selftest** — `kenga_lite.c` каркас |
-| ✅ | CI job `lite` без cargo; release **требует** `kenga-lite` (cargo `kenga` ещё legacy в архиве) |
+| ✅ | CI job `lite` без cargo; release собирает `kenga`/`kenga-lite` из C99-хоста |
 | ✅ | `kenga-lite run file` → more VM; eval/selftest ML на списках. `kenga/emit/*` остаётся lite bootstrap |
-| ⬜ | Archive / удалить `src/` когда Releases = lite-only |
+| ✅ | `src/` удалён (3.15); Rust — в ветке `rust-legacy` |
 | ✅ | Битовые `& \| ^ ~ << >>` и `0x`/`0b` на lite C VM, more, `lower_c`, `bc_src_c` (`examples/selfhost/bitops.kenga`, `hex_lab.kenga`)
 | ✅ | Host I/O: `getenv` / `http_request` / `json_get` / `json_escape` / `url_encode` / `html_text` — lite, more, `bc_src_c`. Бот: `examples/telegram_bot.kenga` (слышит чат, память сначала, сеть если не слышал) |
 | ✅ | Cooperative timers: `after_ms` + `pump` (`examples/async_tick.kenga`). VPS: `docs/VPS.md` |

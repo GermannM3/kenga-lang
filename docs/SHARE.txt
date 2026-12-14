@@ -8,15 +8,9 @@ Kenga 2.8 — язык для живого ИИ.
   2) скачай kenga-windows-x86_64.zip с Releases → kenga.exe в PATH
   3) kenga demo
 
-Lite без Rust вообще (C99):
+Сборка из исходников (только C99, без Rust):
   bootstrap\build.cmd
   kenga run examples/selfhost/fact_lite.kenga
-
-Chicken-egg lite из .kenga:
-  bootstrap\rebuild-from-kenga.cmd
-
-Сборка из исходников (опционально):
-  cargo install --path . --force --locked
 
 Учить: docs/LEARN.md · справочник: docs/LANGUAGE.md
 Marketplace: docs/MARKETPLACE.md (нужен publisher-аккаунт)

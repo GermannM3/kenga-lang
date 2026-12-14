@@ -42,9 +42,9 @@ GitHub Linguist ещё не знает `.kenga` (порог: тысячи пуб
 
 ## Что это
 
-Язык. Компилятор `kenga/compiler/more.kenga` написан на Kenga. Байткод-VM. Emit в C (`lower_c`, `bc_src_c`). Новый код — в `kenga/` и `bootstrap/`, не в `src/` (там legacy Rust).
+Язык. Компилятор `kenga/compiler/more.kenga` написан на Kenga. Байткод-VM. Emit в C (`lower_c`, `lower_kv`, `bc_src_c`). Весь код — в `kenga/` и `bootstrap/`.
 
-Rust в `src/` остался **только** для старых релизных бинарей `kenga`. Для сборки и разработки языка он не нужен: `bootstrap\build.cmd` собирает `kenga-lite` из C99, self-host и все тесты идут на Kenga. В CI главный гейт — job `kenga-lite`; job `test` (Rust) информационный и не блокирующий.
+Rust из дерева удалён (3.15): сборка, CI, Release и тесты идут только на Kenga + C99-хост. Исходная Rust-реализация сохранена в ветке `rust-legacy` и в истории git (теги ≤ v3.14).
 
 В языке же: тензоры, tape-autograd, память `remember` / `foresee`, события. Это библиотека рантайма, не отдельный продукт.
 
@@ -85,9 +85,9 @@ Native exe из своего файла (нужен gcc или cl):
 scripts\bc-run.cmd examples\hello.kenga
 ```
 
-Пересобрать lite из `.kenga`: `bootstrap\rebuild-from-kenga.cmd`.
+Пересобрать хост: `bootstrap\build.cmd`. Свои программы компилировать в нативный C/exe: `kenga emit-c` / `kenga build` (см. ниже). Полный chicken-egg из `kenga_lite.kenga` — в работе.
 
-CLI `kenga` из [Releases](https://github.com/GermannM3/kenga-lang/releases) — self-host сборка из C99-хоста (`bootstrap/kenga_lite.c`), без Rust. В архиве также `kenga-lite`. Legacy `src/` остаётся только в истории.
+CLI `kenga` из [Releases](https://github.com/GermannM3/kenga-lang/releases) — self-host сборка из C99-хоста (`bootstrap/kenga_lite.c`), без Rust. В архиве также `kenga-lite`. Rust-реализация — в ветке `rust-legacy`.
 
 ```
 kenga run <file.kenga>        # исполнение
@@ -110,7 +110,7 @@ kenga/            канон: compiler + emit
 bootstrap/        C99 host
 examples/         язык, selfhost, упражнения
 editors/vscode/   грамматика (VSIX 3.13.0)
-src/              legacy Rust, новый код сюда не идёт
+stdlib/           модули на Kenga (quant, nn, str, mind, ...)
 ```
 
 Учить: [docs/LEARN.md](docs/LEARN.md) · упражнения: [docs/EXERCISES.md](docs/EXERCISES.md) · тур: [docs/TOUR.md](docs/TOUR.md) · карта вместо Rust: [docs/REPLACE_RUST.md](docs/REPLACE_RUST.md).

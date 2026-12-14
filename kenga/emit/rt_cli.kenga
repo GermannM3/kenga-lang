@@ -15,7 +15,7 @@ fn main() -> i64 {
     s = s + "  printf(\"  kenga                      self-tests\\n\");\n";
     s = s + "  printf(\"  kenga run <file.kenga>     execute\\n\");\n";
     s = s + "  printf(\"  kenga eval '<src>'         evaluate expression source\\n\");\n";
-    s = s + "  printf(\"  kenga emit-c <in> [-o out.c]   Kenga -> C99\\n\");\n";
+    s = s + "  printf(\"  kenga emit-c [--kv] <in> [-o out.c]   Kenga -> C99\\n\");\n";
     s = s + "  printf(\"  kenga build <in> [-o exe]      Kenga -> native binary\\n\");\n";
     s = s + "  printf(\"  kenga chat [mind.km] [--script file]\\n\");\n";
     s = s + "  printf(\"  kenga demo                 run examples/showcase.kenga\\n\");\n";
@@ -71,20 +71,25 @@ fn main() -> i64 {
     s = s + "    printf(\"%lld\\n\", (long long)r);\n";
     s = s + "    return 0;\n";
     s = s + "  }\n";
-    // emit-c: reuse kenga/emit/lower_c.kenga in argv mode
+    // emit-c: reuse lower_c (i64 lists) or lower_kv (tagged KVal, strings/hetero) in argv mode
     s = s + "  if (argc >= 3 && strcmp(argv[1], \"emit-c\") == 0) {\n";
-    s = s + "    const char *in_path = argv[2];\n";
+    s = s + "    int kv = 0, ai = 2;\n";
+    s = s + "    const char *in_path;\n";
     s = s + "    const char *out_path = \"out.c\";\n";
     s = s + "    const char *lc;\n";
     s = s + "    static char *abuf[4];\n";
     s = s + "    char *src;\n";
     s = s + "    int64_t r;\n";
     s = s + "    int i;\n";
-    s = s + "    for (i = 3; i < argc; i++) {\n";
+    s = s + "    if (strcmp(argv[2], \"--kv\") == 0) { kv = 1; ai = 3; }\n";
+    s = s + "    if (ai >= argc) { cli_usage(); return 2; }\n";
+    s = s + "    in_path = argv[ai];\n";
+    s = s + "    for (i = ai + 1; i < argc; i++) {\n";
     s = s + "      if (strcmp(argv[i], \"-o\") == 0 && i + 1 < argc) out_path = argv[++i];\n";
     s = s + "    }\n";
-    s = s + "    lc = find_kenga_file(\"kenga/emit/lower_c.kenga\", \"kenga\\\\emit\\\\lower_c.kenga\");\n";
-    s = s + "    if (!lc) { fprintf(stderr, \"cannot find kenga/emit/lower_c.kenga\\n\"); return 1; }\n";
+    s = s + "    lc = kv ? find_kenga_file(\"kenga/emit/lower_kv.kenga\", \"kenga\\\\emit\\\\lower_kv.kenga\")\n";
+    s = s + "            : find_kenga_file(\"kenga/emit/lower_c.kenga\", \"kenga\\\\emit\\\\lower_c.kenga\");\n";
+    s = s + "    if (!lc) { fprintf(stderr, \"cannot find lower backend\\n\"); return 1; }\n";
     s = s + "    abuf[0] = (char *)lc;\n";
     s = s + "    abuf[1] = (char *)in_path;\n";
     s = s + "    abuf[2] = (char *)out_path;\n";

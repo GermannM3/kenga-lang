@@ -2,7 +2,7 @@
 
 Kenga должна **жить на себе**. C и Rust — подмости.
 
-## Сейчас (3.14)
+## Сейчас (3.15)
 
 | Слой | Без Rust? | Без C? |
 |---|---|---|
@@ -12,16 +12,16 @@ Kenga должна **жить на себе**. C и Rust — подмости.
 | Emit на Kenga | ✅ **`lower_c`** + **`lower_kv`/`rt_kval`** + **`bc_src_c`** | ❌ gcc/cl |
 | Native из `.kenga` | ✅ agent / net / **birth** (`bc_from_birth.c` → пишет `kenga_born.kenga`) / **`argc_more`** (`bc_from_argc.c` через `g_kargc`/`g_kargv`) | ❌ |
 | Каталог замены Rust | ✅ **`kenga/`** + `docs/REPLACE_RUST.md` + `bootstrap/generated/_bc_path.txt` (host → guest) | — |
-| Полный CLI `src/` | 🟡 legacy | — |
+| Полный CLI | ✅ self-host `kenga` (C99-хост), без Rust | ❌ |
 
 ## Лестница
 
 1. Lite host (C) — living без Rust.  
-2. **`kenga/compiler`** вытесняет `src/compiler.rs` + кусок VM.  
+2. **`kenga/compiler`** — компилятор и VM на Kenga (заменил `src/compiler.rs`).  
 3. **`lower_c` / `lower_kv`** вытесняют `codegen.rs`.  
 4. **`bc_src_c`**: parse `.kenga` → bytecode → generated C VM. Сетка: **`kenga_net.kenga`**. Birth: **`kenga_birth.kenga`** → native C пишет программу. Запуск одного файла: **`scripts\bc-run.cmd`**.  
 5. Emit lite runtime закрыт: `kenga_lite.c` только includes. Дальше — VM на Kenga без C.  
-6. Releases: `kenga-lite` обязателен в CI/zip; cargo `kenga` ещё legacy. `src/` → archive, когда zip = только lite.  
+6. Releases: `kenga` и `kenga-lite` собираются из C99-хоста; `src/` удалён (ветка `rust-legacy`).  
 7. Пользовательский `kenga-lite run file.kenga` — **more VM**. `kenga-lite chat` — `chat.kenga` + `ml_host` (списки). Lite compiler без C-fallback на `t_*`/`ag_*`/`memory_*`: только `ml_host`. `read_bytes` — CRT в VM. OpenCL / C Prophet / C tensor / C tape **не линкуются**. C host = CRT + events.
 
 Карта модулей: **`docs/REPLACE_RUST.md`**.
@@ -72,4 +72,4 @@ bootstrap\bin\kenga-lite.exe run kenga\emit\lower_kv.kenga
 
 Большая LLM / GPU — позже. Сейчас: **компилятор и LM на том же языке**, что память.  
 Бот `examples/telegram_bot.kenga` — тот же more + Prophet, без Python.  
-Rust в `src/` ещё собирает Releases — но новый код туда не кладём.
+Rust-реализация — в ветке `rust-legacy`; в `main` её больше нет.

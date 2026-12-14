@@ -25,17 +25,18 @@ bootstrap\bin\kenga-lite.exe run examples\prophet.kenga
 kenga run --lite examples\prophet.kenga
 ```
 
-### Chicken-egg: lite из `.kenga` без ручного C
-
-Tagged emit-c (`KVal`) умеет nested/hetero lists + strings:
+### Emit: Kenga → C
 
 ```bat
-bootstrap\rebuild-from-kenga.cmd
+kenga emit-c in.kenga -o out.c          :: lower_c: i64-списки, быстрый C
+kenga emit-c --kv in.kenga -o out.c     :: lower_kv: KVal, строки и гетеро-списки
+kenga build in.kenga -o app             :: emit-c + компиляция в нативный бинарь
 ```
 
-Цепочка: `examples/selfhost/kenga_lite.kenga` → `emit-c` → `kenga-lite-gen.exe` (Rust только на машине сборки).
+Полный chicken-egg из `examples/selfhost/kenga_lite.kenga` (без Rust-хоста) — в работе:
+нужна поддержка всех конструкций self-host компилятора в lower-бэкендах.
 
-## Лестница на чистой Kenga (lab, хост всё ещё Rust)
+## Лестница на чистой Kenga (хост C99, без Rust)
 
 | Step | File | What |
 |---|---|---|

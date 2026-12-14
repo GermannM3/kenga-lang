@@ -91,10 +91,10 @@ static KVal fn_encode(KVal img_path, KVal wav_path, KVal t) {
 }
 
 static KVal fn_scene(KVal i) {
-  if (kval_as_i64(kval_i64(kval_as_i64(i) == kval_as_i64(kval_i64(0LL))))) {
+  if (kval_as_i64(kval_i64(kval_eq(i, kval_i64(0LL))))) {
     return fn_encode(kval_str("../../examples/ml/assets/frame0.ppm"), kval_str("../../examples/ml/assets/tone0.wav"), kval_f64(0.0));
   }
-  if (kval_as_i64(kval_i64(kval_as_i64(i) == kval_as_i64(kval_i64(1LL))))) {
+  if (kval_as_i64(kval_i64(kval_eq(i, kval_i64(1LL))))) {
     return fn_encode(kval_str("../../examples/ml/assets/frame1.ppm"), kval_str("../../examples/ml/assets/tone1.wav"), kval_f64(1.0));
   }
   return fn_encode(kval_str("../../examples/ml/assets/frame2.ppm"), kval_str("../../examples/ml/assets/tone2.wav"), kval_f64(2.0));
@@ -215,14 +215,14 @@ int main(void) {
   s0 = fn_scene(kval_i64(0LL));
   s1 = fn_scene(kval_i64(1LL));
   pred = k_predict(mind, s0);
-  k_assert(kval_as_i64(kval_i64(kval_as_i64(kval_i64(kval_len(pred))) == kval_as_i64(kval_i64(9LL)))));
+  k_assert(kval_as_i64(kval_i64(kval_eq(kval_i64(kval_len(pred)), kval_i64(9LL)))));
   err = k_surprise(pred, s1);
   kenga_println_val(kval_str("predict s0->s1 rmse"));
   kenga_println_val(err);
   k_assert(kval_as_i64(kval_i64(kval_as_f64(err) < kval_as_f64(kval_f64(0.55)))));
   kenga_println_val(kval_str("unroll 3 from scene0"));
   traj = k_unroll(mind, s0, kval_i64(3LL));
-  k_assert(kval_as_i64(kval_i64(kval_as_i64(kval_i64(kval_len(traj))) == kval_as_i64(kval_i64(3LL)))));
+  k_assert(kval_as_i64(kval_i64(kval_eq(kval_i64(kval_len(traj)), kval_i64(3LL)))));
   kenga_println_val(kval_index(traj, kval_as_i64(kval_i64(0LL))));
   kenga_println_val(kval_index(traj, kval_as_i64(kval_i64(1LL))));
   kenga_println_val(kval_index(traj, kval_as_i64(kval_i64(2LL))));
@@ -233,24 +233,24 @@ int main(void) {
   kenga_println_val(odd_s);
   stored = kval_i64(0LL);
   if (kval_as_i64(kval_i64(kval_as_f64(odd_s) > kval_as_f64(kval_f64(0.12))))) {
-    if (kval_as_i64(kval_i64(kval_as_i64(k_remember(mind, odd, odd_s)) == kval_as_i64(kval_i64(1LL))))) {
+    if (kval_as_i64(kval_i64(kval_eq(k_remember(mind, odd, odd_s), kval_i64(1LL))))) {
       stored = kval_i64(1LL);
       kenga_println_val(kval_str("stored odd episode"));
     }
   }
-  k_assert(kval_as_i64(kval_i64(kval_as_i64(stored) == kval_as_i64(kval_i64(1LL)))));
+  k_assert(kval_as_i64(kval_i64(kval_eq(stored, kval_i64(1LL)))));
   folded = k_consolidate(mind);
   kenga_println_val(kval_str("sleep folded"));
   kenga_println_val(folded);
   k_assert(kval_as_i64(kval_i64(kval_as_i64(folded) > kval_as_i64(kval_i64(0LL)))));
   kenga_println_val(k_mem_stats(mind));
   pred_saved = k_predict(mind, s0);
-  k_assert(kval_as_i64(kval_i64(kval_as_i64(k_save_mind(mind, kval_str("kv_living_full.km"))) == kval_as_i64(kval_i64(1LL)))));
+  k_assert(kval_as_i64(kval_i64(kval_eq(k_save_mind(mind, kval_str("kv_living_full.km")), kval_i64(1LL)))));
   kenga_println_val(kval_str("saved kv_living_full.km"));
   mind2 = k_load_mind(kval_str("kv_living_full.km"));
   pred_loaded = k_predict(mind2, s0);
-  k_assert(kval_as_i64(kval_i64(kval_as_i64(kval_i64(kval_len(pred_loaded))) == kval_as_i64(kval_i64(9LL)))));
-  k_assert(kval_as_i64(kval_i64(kval_as_i64(kval_i64(k_round(kval_as_f64(kval_f64(kval_as_f64(kval_index(pred_loaded, kval_as_i64(kval_i64(0LL)))) * kval_as_f64(kval_f64(100.0))))))) == kval_as_i64(kval_i64(k_round(kval_as_f64(kval_f64(kval_as_f64(kval_index(pred_saved, kval_as_i64(kval_i64(0LL)))) * kval_as_f64(kval_f64(100.0))))))))));
+  k_assert(kval_as_i64(kval_i64(kval_eq(kval_i64(kval_len(pred_loaded)), kval_i64(9LL)))));
+  k_assert(kval_as_i64(kval_i64(kval_eq(kval_i64(k_round(kval_as_f64(kval_f64(kval_as_f64(kval_index(pred_loaded, kval_as_i64(kval_i64(0LL)))) * kval_as_f64(kval_f64(100.0)))))), kval_i64(k_round(kval_as_f64(kval_f64(kval_as_f64(kval_index(pred_saved, kval_as_i64(kval_i64(0LL)))) * kval_as_f64(kval_f64(100.0))))))))));
   kenga_println_val(kval_str("living multimodal full ok"));
   return (int)kval_as_i64(kval_i64(0LL));
   return 0;

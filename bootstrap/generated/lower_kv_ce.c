@@ -106,9 +106,9 @@ int main(void) {
   }
   p = k_t_softmax(k_t_matmul(w, x));
   k_assert(kval_as_i64(kval_i64(kval_as_i64(kval_i64(k_round(kval_as_f64(kval_f64(kval_as_f64(k_t_get(p, kval_i64(1LL))) * kval_as_f64(kval_f64(100.0))))))) > kval_as_i64(kval_i64(k_round(kval_as_f64(kval_f64(kval_as_f64(k_t_get(p, kval_i64(0LL))) * kval_as_f64(kval_f64(100.0))))))))));
-  k_assert(kval_as_i64(kval_i64(kval_as_i64(k_save_tensor_v(w, kval_str("kv_ce_w.kt"))) == kval_as_i64(kval_i64(1LL)))));
+  k_assert(kval_as_i64(kval_i64(kval_eq(k_save_tensor_v(w, kval_str("kv_ce_w.kt")), kval_i64(1LL)))));
   w2 = k_load_tensor_v(kval_str("kv_ce_w.kt"));
-  k_assert(kval_as_i64(kval_i64(kval_as_i64(kval_i64(k_round(kval_as_f64(kval_f64(kval_as_f64(k_t_get(w2, kval_i64(0LL))) * kval_as_f64(kval_f64(10.0))))))) == kval_as_i64(kval_i64(k_round(kval_as_f64(kval_f64(kval_as_f64(k_t_get(w, kval_i64(0LL))) * kval_as_f64(kval_f64(10.0))))))))));
+  k_assert(kval_as_i64(kval_i64(kval_eq(kval_i64(k_round(kval_as_f64(kval_f64(kval_as_f64(k_t_get(w2, kval_i64(0LL))) * kval_as_f64(kval_f64(10.0)))))), kval_i64(k_round(kval_as_f64(kval_f64(kval_as_f64(k_t_get(w, kval_i64(0LL))) * kval_as_f64(kval_f64(10.0))))))))));
   kenga_println_val(kval_str("ce kv ok"));
   return (int)kval_as_i64(kval_i64(0LL));
   return 0;

@@ -72,9 +72,9 @@ int main(void) {
   KVal xs = kval_i64(0);
   KVal back = kval_i64(0);
   s = kval_str("ab12");
-  k_assert(kval_as_i64(kval_i64(kval_as_i64(kval_i64(kval_len(s))) == kval_as_i64(kval_i64(4LL)))));
-  k_assert(kval_as_i64(kval_i64(kval_as_i64(kval_i64(k_ord(kval_as_str(kval_index(s, kval_as_i64(kval_i64(0LL))))))) == kval_as_i64(kval_i64(97LL)))));
-  k_assert(kval_as_i64(kval_i64(kval_as_i64(fn_is_digit(kval_index(s, kval_as_i64(kval_i64(2LL))))) == kval_as_i64(kval_i64(1LL)))));
+  k_assert(kval_as_i64(kval_i64(kval_eq(kval_i64(kval_len(s)), kval_i64(4LL)))));
+  k_assert(kval_as_i64(kval_i64(kval_eq(kval_i64(k_ord(kval_as_str(kval_index(s, kval_as_i64(kval_i64(0LL)))))), kval_i64(97LL)))));
+  k_assert(kval_as_i64(kval_i64(kval_eq(fn_is_digit(kval_index(s, kval_as_i64(kval_i64(2LL)))), kval_i64(1LL)))));
   t = kval_str(kstr_concat(kval_as_str(kval_str("x")), kval_as_str(kval_str("y"))));
   k_assert(kval_as_i64(kval_i64(kval_eq(t, kval_str("xy")))));
   {
@@ -84,10 +84,10 @@ int main(void) {
     xs = kval_list(_lk179);
   }
   xs = kval_list(klist_push_ret(kval_as_list(xs), kval_str("c")));
-  k_assert(kval_as_i64(kval_i64(kval_as_i64(kval_i64(kval_len(xs))) == kval_as_i64(kval_i64(3LL)))));
+  k_assert(kval_as_i64(kval_i64(kval_eq(kval_i64(kval_len(xs)), kval_i64(3LL)))));
   k_assert(kval_as_i64(kval_i64(kval_eq(kval_index(xs, kval_as_i64(kval_i64(1LL))), kval_str("b")))));
   kenga_println_val(kval_i64(kval_as_i64(kval_i64(kval_len(s))) + kval_as_i64(kval_i64(kval_len(xs)))));
-  k_assert(kval_as_i64(kval_i64(kval_as_i64(kval_i64(k_write_file(kval_as_str(kval_str("str_kv_out.txt")), kval_as_str(kval_str("ok"))))) == kval_as_i64(kval_i64(1LL)))));
+  k_assert(kval_as_i64(kval_i64(kval_eq(kval_i64(k_write_file(kval_as_str(kval_str("str_kv_out.txt")), kval_as_str(kval_str("ok")))), kval_i64(1LL)))));
   back = kval_str(k_read_file(kval_as_str(kval_str("str_kv_out.txt"))));
   k_assert(kval_as_i64(kval_i64(kval_eq(back, kval_str("ok")))));
   kenga_println_val(kval_str("str_kv ok"));

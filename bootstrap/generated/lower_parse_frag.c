@@ -109,7 +109,7 @@ static KVal fn_is_alpha(KVal ch) {
 
 static KVal fn_skip(KVal s, KVal i) {
   while (kval_as_i64(kval_i64(kval_as_i64(i) < kval_as_i64(kval_i64(kval_len(s)))))) {
-    if (kval_as_i64(kval_i64(kval_as_i64(fn_is_space(kval_index(s, kval_as_i64(i)))) == kval_as_i64(kval_i64(1LL))))) {
+    if (kval_as_i64(kval_i64(kval_eq(fn_is_space(kval_index(s, kval_as_i64(i))), kval_i64(1LL))))) {
       i = kval_i64(kval_as_i64(i) + kval_as_i64(kval_i64(1LL)));
       continue;
     }
@@ -151,15 +151,15 @@ static KVal fn_starts_with(KVal s, KVal i, KVal w) {
 
 static KVal fn_starts_kw(KVal s, KVal i, KVal w) {
   KVal n = kval_i64(0);
-  if (kval_as_i64(kval_i64(kval_as_i64(fn_starts_with(s, i, w)) == kval_as_i64(kval_i64(0LL))))) {
+  if (kval_as_i64(kval_i64(kval_eq(fn_starts_with(s, i, w), kval_i64(0LL))))) {
     return kval_i64(0LL);
   }
   if (kval_as_i64(kval_i64(kval_as_i64(kval_i64(kval_as_i64(i) + kval_as_i64(kval_i64(kval_len(w))))) < kval_as_i64(kval_i64(kval_len(s)))))) {
     n = kval_index(s, kval_as_i64(kval_i64(kval_as_i64(i) + kval_as_i64(kval_i64(kval_len(w))))));
-    if (kval_as_i64(kval_i64(kval_as_i64(fn_is_alpha(n)) == kval_as_i64(kval_i64(1LL))))) {
+    if (kval_as_i64(kval_i64(kval_eq(fn_is_alpha(n), kval_i64(1LL))))) {
       return kval_i64(0LL);
     }
-    if (kval_as_i64(kval_i64(kval_as_i64(fn_is_digit(n)) == kval_as_i64(kval_i64(1LL))))) {
+    if (kval_as_i64(kval_i64(kval_eq(fn_is_digit(n), kval_i64(1LL))))) {
       return kval_i64(0LL);
     }
   }
@@ -174,8 +174,8 @@ static KVal fn_parse_ident(KVal s, KVal i) {
   name = kval_str("");
   while (kval_as_i64(kval_i64(kval_as_i64(i) < kval_as_i64(kval_i64(kval_len(s)))))) {
     ch = kval_index(s, kval_as_i64(i));
-    if (kval_as_i64(kval_i64(kval_as_i64(fn_is_alpha(ch)) == kval_as_i64(kval_i64(0LL))))) {
-      if (kval_as_i64(kval_i64(kval_as_i64(fn_is_digit(ch)) == kval_as_i64(kval_i64(0LL))))) {
+    if (kval_as_i64(kval_i64(kval_eq(fn_is_alpha(ch), kval_i64(0LL))))) {
+      if (kval_as_i64(kval_i64(kval_eq(fn_is_digit(ch), kval_i64(0LL))))) {
         break;
       }
     }
@@ -208,7 +208,7 @@ static KVal fn_parse_string(KVal s, KVal i) {
     out = kval_str(kstr_concat(kval_as_str(out), kval_as_str(kval_index(s, kval_as_i64(i)))));
     i = kval_i64(kval_as_i64(i) + kval_as_i64(kval_i64(1LL)));
   }
-  k_assert(kval_as_i64(kval_i64(kval_as_i64(kval_i64(0LL)) == kval_as_i64(kval_i64(1LL)))));
+  k_assert(kval_as_i64(kval_i64(kval_eq(kval_i64(0LL), kval_i64(1LL)))));
 {
   int64_t _lk221 = klist_new();
   klist_push_val(_lk221, out);
@@ -225,8 +225,8 @@ int main(void) {
   KVal ps = kval_i64(0);
   src = kval_str("  // cnfn main() { let x = \"hi\"; }");
   i = fn_skip(src, kval_i64(0LL));
-  k_assert(kval_as_i64(kval_i64(kval_as_i64(fn_starts_kw(src, i, kval_str("fn"))) == kval_as_i64(kval_i64(1LL)))));
-  k_assert(kval_as_i64(kval_i64(kval_as_i64(fn_starts_kw(src, i, kval_str("f"))) == kval_as_i64(kval_i64(0LL)))));
+  k_assert(kval_as_i64(kval_i64(kval_eq(fn_starts_kw(src, i, kval_str("fn")), kval_i64(1LL)))));
+  k_assert(kval_as_i64(kval_i64(kval_eq(fn_starts_kw(src, i, kval_str("f")), kval_i64(0LL)))));
   id = fn_parse_ident(src, kval_i64(kval_as_i64(i) + kval_as_i64(kval_i64(2LL))));
   k_assert(kval_as_i64(kval_i64(kval_eq(kval_index(id, kval_as_i64(kval_i64(0LL))), kval_str("main")))));
   i = fn_skip(src, kval_index(id, kval_as_i64(kval_i64(1LL))));

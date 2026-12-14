@@ -83,7 +83,7 @@ int main(void) {
   (void)(kval_i64(ke_emit(kval_as_str(kval_str("sense")), kval_i64(0LL))));
   n = kval_i64(ke_pump(kval_as_i64(kval_i64(32LL))));
   kenga_println_val(n);
-  k_assert(kval_as_i64(kval_i64(kval_as_i64(kval_i64(ke_pending())) == kval_as_i64(kval_i64(0LL)))));
+  k_assert(kval_as_i64(kval_i64(kval_eq(kval_i64(ke_pending()), kval_i64(0LL)))));
   return (int)kval_as_i64(kval_i64(0LL));
   return 0;
 }

@@ -62,14 +62,14 @@ static KVal fn_in_range(KVal n, KVal lo, KVal hi) {
 int main(void) {
   KVal x = kval_i64(0);
   x = kval_i64(1LL);
-  k_assert(kval_as_i64(kval_i64(kval_as_i64(x) == kval_as_i64(kval_i64(1LL)))));
-  k_assert(kval_as_i64(kval_i64(kval_as_i64(kval_i64(kval_as_i64(kval_i64(1LL)) + kval_as_i64(kval_i64(2LL)))) == kval_as_i64(kval_i64(3LL)))));
-  k_assert(kval_as_i64(kval_i64(kval_as_i64(kval_i64(kval_as_i64(kval_i64(10LL)) % kval_as_i64(kval_i64(3LL)))) == kval_as_i64(kval_i64(1LL)))));
+  k_assert(kval_as_i64(kval_i64(kval_eq(x, kval_i64(1LL)))));
+  k_assert(kval_as_i64(kval_i64(kval_eq(kval_i64(kval_as_i64(kval_i64(1LL)) + kval_as_i64(kval_i64(2LL))), kval_i64(3LL)))));
+  k_assert(kval_as_i64(kval_i64(kval_eq(kval_i64(kval_as_i64(kval_i64(10LL)) % kval_as_i64(kval_i64(3LL))), kval_i64(1LL)))));
   k_assert(kval_as_i64(kval_i64(kval_as_i64(kval_i64(1LL)) && kval_as_i64(kval_i64(1LL)))));
   k_assert(kval_as_i64(kval_i64(!kval_as_i64((kval_i64(kval_as_i64(kval_i64(1LL)) && kval_as_i64(kval_i64(0LL))))))));
   k_assert(kval_as_i64(kval_i64(kval_as_i64(kval_i64(0LL)) || kval_as_i64(kval_i64(1LL)))));
   k_assert(kval_as_i64(kval_i64(!kval_as_i64(kval_i64(0LL)))));
-  k_assert(kval_as_i64(kval_i64(!kval_as_i64((kval_i64(kval_as_i64(kval_i64(1LL)) == kval_as_i64(kval_i64(2LL))))))));
+  k_assert(kval_as_i64(kval_i64(!kval_as_i64((kval_i64(kval_eq(kval_i64(1LL), kval_i64(2LL))))))));
   k_assert(kval_as_i64(fn_in_range(kval_i64(3LL), kval_i64(1LL), kval_i64(5LL))));
   k_assert(kval_as_i64(kval_i64(!kval_as_i64(fn_in_range(kval_i64(9LL), kval_i64(1LL), kval_i64(5LL))))));
   if (kval_as_i64(kval_i64(kval_as_i64(kval_i64(kval_as_i64(kval_i64(1LL)) < kval_as_i64(kval_i64(2LL)))) && kval_as_i64(kval_i64(kval_as_i64(kval_i64(3LL)) > kval_as_i64(kval_i64(0LL))))))) {

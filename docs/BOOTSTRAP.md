@@ -4,8 +4,8 @@
 
 ```bash
 git clone https://github.com/GermannM3/kenga-lang.git
-cd kenga-lang && cargo install --path . --force
-kenga demo
+cd kenga-lang && bash bootstrap/build.sh
+./bootstrap/bin/kenga-lite demo
 ```
 
 См. `docs/FOR_FRIENDS.md`.

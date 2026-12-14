@@ -1,6 +1,6 @@
 # Dialect gap (2026-08-30)
 
-Lab Dialect. Columns: **SPEC** = portable subset (`docs/SPEC.md`); **lite** = `kenga/emit/rt_*.kenga` ? `kenga-lite`; **more** = `kenga/compiler/more.kenga`; **bc** = `kenga/emit/bc_src_c.kenga`; **lower_c** = `kenga/emit/lower_c.kenga`; **rust** = `src/parser.rs` + lexer (read-only).
+Lab Dialect. Columns: **SPEC** = portable subset (`docs/SPEC.md`); **lite** = `kenga/emit/rt_*.kenga` → `kenga-lite`; **more** = `kenga/compiler/more.kenga`; **bc** = `kenga/emit/bc_src_c.kenga`; **lower_c** = `kenga/emit/lower_c.kenga`; **rust** — удалён в 3.15 (ветка `rust-legacy`), колонка оставлена для истории.
 
 | Feature | SPEC | lite | more | bc | lower_c | rust |
 |---|---|---|---|---|---|---|

@@ -91,20 +91,20 @@ int main(void) {
     b = k_t_from(kval_list(_lk82), kval_list(_lk90));
   }
   c = k_t_matmul(a, b);
-  k_assert(kval_as_i64(kval_i64(kval_as_i64(kval_i64(k_round(kval_as_f64(k_t_get(c, kval_i64(0LL)))))) == kval_as_i64(kval_i64(4LL)))));
-  k_assert(kval_as_i64(kval_i64(kval_as_i64(kval_i64(k_round(kval_as_f64(k_t_get(c, kval_i64(1LL)))))) == kval_as_i64(kval_i64(5LL)))));
-  k_assert(kval_as_i64(kval_i64(kval_as_i64(kval_i64(k_round(kval_as_f64(k_t_get(c, kval_i64(2LL)))))) == kval_as_i64(kval_i64(10LL)))));
-  k_assert(kval_as_i64(kval_i64(kval_as_i64(kval_i64(k_round(kval_as_f64(k_t_get(c, kval_i64(3LL)))))) == kval_as_i64(kval_i64(11LL)))));
+  k_assert(kval_as_i64(kval_i64(kval_eq(kval_i64(k_round(kval_as_f64(k_t_get(c, kval_i64(0LL))))), kval_i64(4LL)))));
+  k_assert(kval_as_i64(kval_i64(kval_eq(kval_i64(k_round(kval_as_f64(k_t_get(c, kval_i64(1LL))))), kval_i64(5LL)))));
+  k_assert(kval_as_i64(kval_i64(kval_eq(kval_i64(k_round(kval_as_f64(k_t_get(c, kval_i64(2LL))))), kval_i64(10LL)))));
+  k_assert(kval_as_i64(kval_i64(kval_eq(kval_i64(k_round(kval_as_f64(k_t_get(c, kval_i64(3LL))))), kval_i64(11LL)))));
   sh = k_t_shape(c);
-  k_assert(kval_as_i64(kval_i64(kval_as_i64(kval_index(sh, kval_as_i64(kval_i64(0LL)))) == kval_as_i64(kval_i64(2LL)))));
-  k_assert(kval_as_i64(kval_i64(kval_as_i64(kval_index(sh, kval_as_i64(kval_i64(1LL)))) == kval_as_i64(kval_i64(2LL)))));
+  k_assert(kval_as_i64(kval_i64(kval_eq(kval_index(sh, kval_as_i64(kval_i64(0LL))), kval_i64(2LL)))));
+  k_assert(kval_as_i64(kval_i64(kval_eq(kval_index(sh, kval_as_i64(kval_i64(1LL))), kval_i64(2LL)))));
   z = k_t_fill(k_tensor(kval_as_i64(kval_i64(2LL)), kval_as_i64(kval_i64(2LL))), kval_f64(3.0));
   w = k_t_add(z, z);
-  k_assert(kval_as_i64(kval_i64(kval_as_i64(kval_i64(k_round(kval_as_f64(k_t_get(w, kval_i64(0LL)))))) == kval_as_i64(kval_i64(6LL)))));
+  k_assert(kval_as_i64(kval_i64(kval_eq(kval_i64(k_round(kval_as_f64(k_t_get(w, kval_i64(0LL))))), kval_i64(6LL)))));
   (void)(k_t_set(z, kval_i64(0LL), kval_f64(9.0)));
-  k_assert(kval_as_i64(kval_i64(kval_as_i64(kval_i64(k_round(kval_as_f64(k_t_get(z, kval_i64(0LL)))))) == kval_as_i64(kval_i64(9LL)))));
+  k_assert(kval_as_i64(kval_i64(kval_eq(kval_i64(k_round(kval_as_f64(k_t_get(z, kval_i64(0LL))))), kval_i64(9LL)))));
   d = k_t_sub(w, z);
-  k_assert(kval_as_i64(kval_i64(kval_as_i64(kval_i64(k_round(kval_as_f64(k_t_get(d, kval_i64(0LL)))))) == kval_as_i64(kval_i64(-kval_as_i64(kval_i64(3LL)))))));
+  k_assert(kval_as_i64(kval_i64(kval_eq(kval_i64(k_round(kval_as_f64(k_t_get(d, kval_i64(0LL))))), kval_i64(-kval_as_i64(kval_i64(3LL)))))));
   {
   int64_t _lk627 = klist_new();
   klist_push_val(_lk627, kval_i64(2LL));
@@ -113,7 +113,7 @@ int main(void) {
   klist_push_val(_lk632, kval_f64(0.0));
     sm = k_t_softmax(k_t_from(kval_list(_lk627), kval_list(_lk632)));
   }
-  k_assert(kval_as_i64(kval_i64(kval_as_i64(kval_i64(k_round(kval_as_f64(kval_f64(kval_as_f64(k_t_get(sm, kval_i64(0LL))) * kval_as_f64(kval_f64(10.0))))))) == kval_as_i64(kval_i64(5LL)))));
+  k_assert(kval_as_i64(kval_i64(kval_eq(kval_i64(k_round(kval_as_f64(kval_f64(kval_as_f64(k_t_get(sm, kval_i64(0LL))) * kval_as_f64(kval_f64(10.0)))))), kval_i64(5LL)))));
   {
   int64_t _lk712 = klist_new();
   klist_push_val(_lk712, kval_i64(2LL));
@@ -127,7 +127,7 @@ int main(void) {
     img = k_t_from(kval_list(_lk712), kval_list(_lk723));
   }
   m = k_t_mean(img);
-  k_assert(kval_as_i64(kval_i64(kval_as_i64(kval_i64(k_round(kval_as_f64(k_t_get(m, kval_i64(0LL)))))) == kval_as_i64(kval_i64(2LL)))));
+  k_assert(kval_as_i64(kval_i64(kval_eq(kval_i64(k_round(kval_as_f64(k_t_get(m, kval_i64(0LL))))), kval_i64(2LL)))));
   kenga_println_val(kval_str("tensor kv ok"));
   return (int)kval_as_i64(kval_i64(0LL));
   return 0;

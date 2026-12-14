@@ -37,9 +37,9 @@ kenga chat --lite minds\multi.km
 
 | Есть без Rust | Ещё нужно |
 |---|---|
-| Living runtime целиком из `rt_*.kenga` | C glue + Releases ещё `src/` |
+| Living runtime целиком из `rt_*.kenga` | C glue + Releases из C99-хоста |
 | Word-LM / tape / tensor / Prophet / events | Self-host VM без C glue |
-| `emit_c_seed.kenga` пишет `.c` через `write_file` | Archive `src/` когда Releases = lite-only |
+| `emit_c_seed.kenga` пишет `.c` через `write_file` | `src/` удалён в 3.15 (ветка `rust-legacy`) |
 | Лестница `examples/selfhost/` | GPU + большой корпус |
 
 Итог: **друзьям Rust не нужен**. C — временный host. Цель — язык, который компилирует и учит себя сам.

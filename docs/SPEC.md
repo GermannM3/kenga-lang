@@ -1,16 +1,15 @@
 # Kenga — спецификация языка для человека
 
 Статус: описывает **портативное подмножество** Kenga — то, что исполняется
-одинаково на полном Rust-VM и в bootstrap-раннере `bootstrap/bin/kenga-lite.exe`.
-Грамматика в коде: `src/parser.rs` (тесты: `tests/lang.rs`), примеры:
+одинаково на полном VM (`kenga run`) и в bootstrap-раннере `bootstrap/bin/kenga-lite.exe`.
+Грамматика в коде: `kenga/compiler/more.kenga` + `kenga/emit/*.kenga`, примеры:
 `examples/ml/kenga_seed_*.kenga` (базовое), `kenga/emit/rt_*.kenga` (продвинутое).
 Справочник по полному языку: `docs/LANGUAGE.md`.
 
 ## 1. Философия
 
 **Self-hosting.** Kenga существует не «рядом с» своим компилятором, а ради его
-переписывания. Сегодняшний Rust-компилятор (`src/*.rs`) — временный строительный
-кран: целевая цепочка — `examples/selfhost/kenga_lite.kenga` (компилятор lite-диалекта,
+переписывания. Цепочка: `examples/selfhost/kenga_lite.kenga` (компилятор lite-диалекта,
 написанный на самой Kenga) → `kenga emit-c` → чистый C99 → `bootstrap/kenga-lite.exe`,
 который уже ничего не знает про Rust. Каждая новая конструкция языка обязана рано
 или поздно доехать до этой лестницы (шаги 1–13 описаны в `docs/SELFHOST.md`),
@@ -178,7 +177,7 @@ fn имя(a: i64, b: i64) -> i64 {
 
 ## 10. Отличия lite от полного компилятора
 
-Колонки: **Rust VM** = `cargo run` / `kenga run` (полный компилятор);
+Колонки: **more VM** = `kenga run` (полный компилятор);
 **lite-exe** = `bootstrap/bin/kenga-lite.exe` / `kenga run --lite`;
 **self-host src** = диалект, который реально компилирует `kenga/compiler/lite.kenga`.
 

@@ -95,7 +95,7 @@ int main(void) {
     w = k_ag_step(wid, kval_f64(0.05));
     i = kval_i64(kval_as_i64(i) + kval_as_i64(kval_i64(1LL)));
   }
-  k_assert(kval_as_i64(kval_i64(kval_as_i64(kval_i64(k_round(kval_as_f64(kval_f64(kval_as_f64(k_t_get(k_t_matmul(w, x), kval_i64(0LL))) * kval_as_f64(kval_f64(10.0))))))) == kval_as_i64(kval_i64(40LL)))));
+  k_assert(kval_as_i64(kval_i64(kval_eq(kval_i64(k_round(kval_as_f64(kval_f64(kval_as_f64(k_t_get(k_t_matmul(w, x), kval_i64(0LL))) * kval_as_f64(kval_f64(10.0)))))), kval_i64(40LL)))));
   kenga_println_val(kval_str("tape kv ok"));
   return (int)kval_as_i64(kval_i64(0LL));
   return 0;
