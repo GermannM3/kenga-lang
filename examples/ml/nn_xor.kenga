@@ -1,0 +1,37 @@
+// Нелинейная задача XOR: MLP 2->4->1 на tape autograd учится только благодаря ReLU.
+// Запуск: bootstrap\bin\kenga-lite.exe run examples\ml\nn_xor.kenga
+
+import "../../stdlib/nn.kenga";
+
+fn main() -> i64 {
+    let weights = [nn_init(2, 4, 3, 0.5), nn_init(4, 1, 11, 0.0)];
+
+    let xs = [[0.0, 0.0], [0.0, 1.0], [1.0, 0.0], [1.0, 1.0]];
+    let ys = [0.0, 1.0, 1.0, 0.0];
+
+    let epoch: i64 = 0;
+    while epoch < 600 {
+        let i: i64 = 0;
+        while i < len(xs) {
+            let x = t_from([2, 1], xs[i]);
+            let y = t_from([1, 1], [ys[i]]);
+            weights = nn_train_step(weights, x, y, 0.1);
+            i = i + 1;
+        }
+        epoch = epoch + 1;
+    }
+
+    let ok: i64 = 0;
+    let i: i64 = 0;
+    while i < len(xs) {
+        let p = nn_predict(weights, t_from([2, 1], xs[i]));
+        let v = t_get(p, 0);
+        let pred: i64 = 0;
+        if v > 0.5 { pred = 1; }
+        if pred == round(ys[i]) { ok = ok + 1; }
+        println("xor(${xs[i][0]},${xs[i][1]}) -> ${v}");
+        i = i + 1;
+    }
+    println("nn xor ok: ${ok}/${len(xs)}");
+    return 0;
+}

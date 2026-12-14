@@ -121,6 +121,7 @@ let (a, b) = pair();          // деструктуризация: a = xs[0], b 
 до нулевой ошибки и сохраняет веса без внешних библиотек. Есть и слои:
 `nn_conv1d` / `nn_pool1d` / `nn_tanh` / `nn_rnn_step` / `nn_predict_batch`
 (пример `examples/ml/nn_layers.kenga`, одинаковый вывод на lite и more).
+`examples/ml/nn_xor.kenga` — нелинейная XOR через MLP 2→4→1: 4/4 после обучения.
 
 `slice` на строке — memcpy в C (lite / `bc_src_c`), не конкатенация по буквам.
 Тест: `examples/selfhost/str_lab.kenga`.

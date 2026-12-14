@@ -55,6 +55,7 @@
 | [`examples/ml/mm_bench.kenga`](../examples/ml/mm_bench.kenga) | микро-бенчмарк: накладные расходы t_get в цикле | 20 |
 | [`examples/ml/nn_layers.kenga`](../examples/ml/nn_layers.kenga) | Слои нейросети на чистом Kenga: conv1d -> maxpool -> RNN cell -> batch. | 34 |
 | [`examples/ml/nn_mlp.kenga`](../examples/ml/nn_mlp.kenga) | Нейросеть целиком на Kenga: MLP 2->3->1, онлайн-обучение и сохранение весов. | 43 |
+| [`examples/ml/nn_xor.kenga`](../examples/ml/nn_xor.kenga) | Нелинейная задача XOR: MLP 2->4->1 на tape autograd учится только благодаря ReLU. | 37 |
 | [`examples/ml/pico_birth_single.kenga`](../examples/ml/pico_birth_single.kenga) | pico_birth_single: suffix-LM matches a prompt in a seed file, walks the | 134 |
 | [`examples/ml/prophet_400m.kenga`](../examples/ml/prophet_400m.kenga) | Prophet 400M — industrial body for CPU. Z rank-curriculum + Kenga mix. | 53 |
 | [`examples/ml/qdot_batch_bench.kenga`](../examples/ml/qdot_batch_bench.kenga) | Пакетный int8-инференс: 64 строк x 2048 признаков. | 37 |
