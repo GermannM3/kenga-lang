@@ -1,4 +1,5 @@
 /* Kenga-lite bootstrap — C99 compiler+VM, no Rust.
+ * feat: POSIX declarations for mkstemp/usleep under strict -std=c99 (CI).
  *
  * Dialect:
  *   fn / let / while / if-else / return / calls
@@ -27,6 +28,13 @@
  *   kenga-lite run file.kenga
  *   kenga-lite eval 'fn main(){ 2+3 }'
  */
+#ifndef _POSIX_C_SOURCE
+#define _POSIX_C_SOURCE 200809L
+#endif
+#ifndef _DEFAULT_SOURCE
+#define _DEFAULT_SOURCE 1
+#endif
+
 #include <ctype.h>
 #include <math.h>
 #include <stdint.h>
