@@ -92,7 +92,15 @@ fn parse_string(s: str, i: i64) -> list {
         if s[i] == "\"" { return [out, i + 1]; }
         if s[i] == "\\" {
             if i + 1 < len(s) {
-                out = out + s[i + 1];
+                let e: str = s[i + 1];
+                if e == "n" { out = out + "\n"; }
+                else {
+                    if e == "t" { out = out + "\t"; }
+                    else {
+                        if e == "r" { out = out + "\r"; }
+                        else { out = out + e; }
+                    }
+                }
                 i = i + 2;
                 continue;
             }
@@ -113,7 +121,19 @@ fn c_escape(s: str) -> str {
             if s[i] == "\"" {
                 out = out + "\\\"";
             } else {
-                out = out + s[i];
+                if s[i] == "\n" {
+                    out = out + "\\n";
+                } else {
+                    if s[i] == "\t" {
+                        out = out + "\\t";
+                    } else {
+                        if s[i] == "\r" {
+                            out = out + "\\r";
+                        } else {
+                            out = out + s[i];
+                        }
+                    }
+                }
             }
         }
         i = i + 1;

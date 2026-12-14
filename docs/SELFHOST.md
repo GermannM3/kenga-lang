@@ -33,8 +33,14 @@ kenga emit-c --kv in.kenga -o out.c     :: lower_kv: KVal, строки и ге�
 kenga build in.kenga -o app             :: emit-c + компиляция в нативный бинарь
 ```
 
-Полный chicken-egg из `examples/selfhost/kenga_lite.kenga` (без Rust-хоста) — в работе:
-нужна поддержка всех конструкций self-host компилятора в lower-бэкендах.
+Полный chicken-egg из `examples/selfhost/kenga_lite.kenga` (без Rust-хоста):
+
+```bat
+bootstrap\rebuild-from-kenga.cmd
+```
+
+Цепочка: `kenga_lite.kenga` → `kenga emit-c --kv` → C99 → `kenga-lite-gen.exe` → `kenga-lite ok`.
+Скрипт `bootstrap/rebuild-from-kenga.sh` — то же для Unix.
 
 ## Лестница на чистой Kenga (хост C99, без Rust)
 

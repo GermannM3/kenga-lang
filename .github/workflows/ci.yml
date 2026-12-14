@@ -34,6 +34,12 @@ jobs:
           cc -O2 -std=c99 /tmp/crlf.c -lm -o /tmp/crlf_out
           /tmp/crlf_out
 
+      - name: Chicken-egg (Kenga -> C -> native, no Rust)
+        run: |
+          ./bootstrap/bin/kenga-lite emit-c --kv examples/selfhost/kenga_lite.kenga -o /tmp/kenga_lite.gen.c
+          cc -O2 -std=c99 -Ibootstrap/generated /tmp/kenga_lite.gen.c -lm -o /tmp/kenga-lite-gen
+          /tmp/kenga-lite-gen | tail -1
+
       - name: Examples (no Rust)
         run: |
           ./bootstrap/bin/kenga-lite version

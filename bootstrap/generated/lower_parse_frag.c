@@ -65,10 +65,10 @@ static KVal fn_is_space(KVal ch) {
   if (kval_as_i64(kval_i64(kval_eq(ch, kval_str(" "))))) {
     return kval_i64(1LL);
   }
-  if (kval_as_i64(kval_i64(kval_eq(ch, kval_str("t"))))) {
+  if (kval_as_i64(kval_i64(kval_eq(ch, kval_str("\t"))))) {
     return kval_i64(1LL);
   }
-  if (kval_as_i64(kval_i64(kval_eq(ch, kval_str("n"))))) {
+  if (kval_as_i64(kval_i64(kval_eq(ch, kval_str("\n"))))) {
     return kval_i64(1LL);
   }
   return kval_i64(0LL);
@@ -118,7 +118,7 @@ static KVal fn_skip(KVal s, KVal i) {
         if (kval_as_i64(kval_i64(kval_eq(kval_index(s, kval_as_i64(kval_i64(kval_as_i64(i) + kval_as_i64(kval_i64(1LL))))), kval_str("/"))))) {
           i = kval_i64(kval_as_i64(i) + kval_as_i64(kval_i64(2LL)));
           while (kval_as_i64(kval_i64(kval_as_i64(i) < kval_as_i64(kval_i64(kval_len(s)))))) {
-            if (kval_as_i64(kval_i64(kval_eq(kval_index(s, kval_as_i64(i)), kval_str("n"))))) {
+            if (kval_as_i64(kval_i64(kval_eq(kval_index(s, kval_as_i64(i)), kval_str("\n"))))) {
               break;
             }
             i = kval_i64(kval_as_i64(i) + kval_as_i64(kval_i64(1LL)));
@@ -223,7 +223,7 @@ int main(void) {
   KVal i = kval_i64(0);
   KVal id = kval_i64(0);
   KVal ps = kval_i64(0);
-  src = kval_str("  // cnfn main() { let x = \"hi\"; }");
+  src = kval_str("  // c\nfn main() { let x = \"hi\"; }");
   i = fn_skip(src, kval_i64(0LL));
   k_assert(kval_as_i64(kval_i64(kval_eq(fn_starts_kw(src, i, kval_str("fn")), kval_i64(1LL)))));
   k_assert(kval_as_i64(kval_i64(kval_eq(fn_starts_kw(src, i, kval_str("f")), kval_i64(0LL)))));

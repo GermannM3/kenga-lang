@@ -62,10 +62,10 @@ static KVal fn_is_space(KVal ch) {
   if (kval_as_i64(kval_i64(kval_eq(ch, kval_str(" "))))) {
     return kval_i64(1LL);
   }
-  if (kval_as_i64(kval_i64(kval_eq(ch, kval_str("t"))))) {
+  if (kval_as_i64(kval_i64(kval_eq(ch, kval_str("\t"))))) {
     return kval_i64(1LL);
   }
-  if (kval_as_i64(kval_i64(kval_eq(ch, kval_str("n"))))) {
+  if (kval_as_i64(kval_i64(kval_eq(ch, kval_str("\n"))))) {
     return kval_i64(1LL);
   }
   return kval_i64(0LL);

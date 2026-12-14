@@ -18,16 +18,10 @@ jobs:
         include:
           - os: ubuntu-latest
             artifact: kenga-linux-x86_64
-            cflags: ""
           - os: windows-latest
             artifact: kenga-windows-x86_64
-            cflags: ""
           - os: macos-latest
-            artifact: kenga-macos-arm64
-            cflags: ""
-          - os: macos-latest
-            artifact: kenga-macos-x86_64
-            cflags: "-arch x86_64"
+            artifact: kenga-macos
     steps:
       - uses: actions/checkout@v4
 
@@ -40,13 +34,23 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "bootstrap\build.cmd failed" }
           if (-not (Test-Path "bootstrap\bin\kenga-lite.exe")) { throw "kenga-lite.exe missing" }
 
-      - name: Build self-host lite (Unix)
-        if: runner.os != 'Windows'
+      - name: Build self-host lite (Linux)
+        if: runner.os == 'Linux'
         run: |
           mkdir -p bootstrap/bin
-          cc ${{ matrix.cflags }} -O2 -std=c99 bootstrap/kenga_lite.c -lm -o bootstrap/bin/kenga-lite
-          test -f bootstrap/bin/kenga-lite || { echo "kenga-lite missing" >&2; exit 1; }
+          cc -O2 -std=c99 bootstrap/kenga_lite.c -lm -o bootstrap/bin/kenga-lite
+          test -f bootstrap/bin/kenga-lite
           ./bootstrap/bin/kenga-lite > /dev/null   # selftest gate
+
+      - name: "Build self-host lite (macOS: arm64 + x86_64)"
+        if: runner.os == 'macOS'
+        run: |
+          mkdir -p bootstrap/bin
+          for arch in arm64 x86_64; do
+            cc -arch $arch -O2 -std=c99 bootstrap/kenga_lite.c -lm -o bootstrap/bin/kenga-lite-$arch
+            test -f bootstrap/bin/kenga-lite-$arch
+          done
+          ./bootstrap/bin/kenga-lite-arm64 > /dev/null
 
       - name: Pack (Windows)
         if: runner.os == 'Windows'
@@ -58,8 +62,8 @@ jobs:
           Copy-Item "bootstrap\bin\kenga-lite.exe" "dist\${{ matrix.artifact }}.exe"
           Compress-Archive -Path "dist\kenga.exe","dist\kenga-lite.exe","dist\${{ matrix.artifact }}.exe" -DestinationPath "dist\${{ matrix.artifact }}.zip" -Force
 
-      - name: Pack (Unix)
-        if: runner.os != 'Windows'
+      - name: Pack (Linux)
+        if: runner.os == 'Linux'
         run: |
           mkdir -p dist
           cp bootstrap/bin/kenga-lite dist/kenga
@@ -67,6 +71,18 @@ jobs:
           cp bootstrap/bin/kenga-lite "dist/${{ matrix.artifact }}"
           chmod +x dist/*
           cd dist && tar -czf "${{ matrix.artifact }}.tar.gz" kenga kenga-lite "${{ matrix.artifact }}"
+
+      - name: Pack (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          mkdir -p dist
+          for arch in arm64 x86_64; do
+            cp "bootstrap/bin/kenga-lite-$arch" dist/kenga
+            cp "bootstrap/bin/kenga-lite-$arch" dist/kenga-lite
+            cp "bootstrap/bin/kenga-lite-$arch" "dist/kenga-macos-$arch"
+            chmod +x dist/kenga dist/kenga-lite "dist/kenga-macos-$arch"
+            tar -C dist -czf "dist/kenga-macos-$arch.tar.gz" kenga kenga-lite "kenga-macos-$arch"
+          done
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
