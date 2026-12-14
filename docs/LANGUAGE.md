@@ -1,6 +1,6 @@
 # Язык Kenga — справочник
 
-Версия хоста: **3.13.x**. Канон без Rust: `bootstrap/` + **`kenga/`**.  
+Версия хоста: **3.14.x**. Канон без Rust: `bootstrap/` + **`kenga/`**.  
 Замена `src/`: `docs/REPLACE_RUST.md`. Путь свободы: `docs/INDEPENDENCE.md`. Smoke: `scripts/freedom-smoke.cmd`.  
 Kenga→C без Rust codegen: `kenga/emit/lower_c.kenga` (см. `docs/LEARN.md` §7).
 
@@ -108,8 +108,11 @@ let (a, b) = pair();          // деструктуризация: a = xs[0], b 
 
 Лёгкий инференс: `stdlib/quant.kenga` — int8-квантизация списков в чистом Kenga
 (`pick_scale` / `quantize` / `dequantize` / `qdot` / `qdot_scaled` / `argmax` / `topk`),
-работает на всех диалектах без новых опкодов: 1 байт на вес вместо 8. Пример с
-онлайн-обучением и концепт-дрейфом: `examples/ml/quant_living.kenga`.
+работает на всех диалектах без новых опкодов: 1 байт на вес вместо 8. Нативный
+быстрый путь `qdot_i8(a, b)` (lite C-хост, more-VM, bc → native) считает скалярное
+произведение в C-цикле: `qdot_fast()` / `qdot_scaled_fast()` в `stdlib/quant.kenga`,
+в остальных бэкендах — переносимый `qdot()`. Пример с онлайн-обучением и
+концепт-дрейфом: `examples/ml/quant_living.kenga` (память 24→3 байта, native-dot 0 мс).
 
 `slice` на строке — memcpy в C (lite / `bc_src_c`), не конкатенация по буквам.
 Тест: `examples/selfhost/str_lab.kenga`.

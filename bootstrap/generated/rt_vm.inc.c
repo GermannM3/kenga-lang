@@ -410,6 +410,24 @@ static int64_t vm_exec(Program *prog) {
       vala_push(&stack, V_i64(1));
       continue;
     }
+    case OP_QDOT_I8: {
+      Value vb, va;
+      ValA *A, *B;
+      size_t k, lim;
+      int64_t sum = 0;
+      if (stack.len < 2) die("stack underflow qdot_i8");
+      vb = stack.data[--stack.len];
+      va = stack.data[--stack.len];
+      if (va.tag != TAG_LIST || vb.tag != TAG_LIST) die("qdot_i8 expects lists");
+      if (va.payload < 0 || (size_t)va.payload >= lists.len ||
+          vb.payload < 0 || (size_t)vb.payload >= lists.len) die("qdot_i8: bad list");
+      A = &lists.data[va.payload];
+      B = &lists.data[vb.payload];
+      lim = A->len < B->len ? A->len : B->len;
+      for (k = 0; k < lim; k++) sum += A->data[k].payload * B->data[k].payload;
+      vala_push(&stack, V_i64(sum));
+      continue;
+    }
     case OP_EMIT: {
       Value vv, ve;
       const char *ev;

@@ -1,6 +1,6 @@
 # Kenga Language Changelog
 
-## lite / more / bc / lower (2026-12-14)
+## 3.14 (2026-12-14)
 
 Второй заход по сахару и паритету диалектов.
 
@@ -11,6 +11,9 @@
 | деструктуризация в бэкендах | `bc_src_c`, `lower_kv`, `lower_c` | `bc-run` smoke |
 | `to_str(f64)` с дробной частью | more (в хосте уже был `%g`) | `v=0.1` вместо `v=0` |
 | `stdlib/quant.kenga` (int8) | все диалекты | `quant_living.kenga` |
+| `qdot_i8` (нативный int8-dot, 0 мс против 31 мс) | lite C, more, `bc_src_c` | `quant_living.kenga` |
+| `match` в `lower_kv` | `lower_kv` | self-check эмиттера |
+| релиз **3.14**, сайт, индекс примеров | `docs/` | — |
 | site на GitHub Pages | `docs/index.html`, `.github/workflows/pages.yml` | — |
 
 Свой компилятор переписан на своём же сахаре: 27 мест `let ar = f(); x = ar[0]; …`

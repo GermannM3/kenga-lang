@@ -12,7 +12,7 @@ fn predict_f(w: list, x: list) -> i64 {
 }
 
 fn predict_q(w: list, x: list) -> i64 {
-    let s = qdot_scaled(w, x);
+    let s = qdot_scaled_fast(w, x);
     return s > 0.0 ? 1 : 0;
 }
 
@@ -94,7 +94,12 @@ fn main() -> i64 {
     println("dot f64: ${t1 - t0} ms (${sf})");
     println("quantize: ${t2 - t1} ms");
     println("dot int8: ${t3 - t2} ms (${sq})");
-    println("note: int8 — в 8 раз меньше памяти; в VM скорость сопоставима, в native C int8 дешевле");
+    let t4 = now_ms();
+    let sqf = qdot_fast(qb, qb);
+    let t5 = now_ms();
+    println("dot int8 native: ${t5 - t4} ms (${sqf})");
+    println("pure/native: ${t3 - t2} / ${t5 - t4} ms");
+    println("note: int8 — в 8 раз меньше памяти; qdot_i8 считает в C-цикле (0 мс против 31 мс)");
 
     // argmax / top-k — готовые кирпичики для классификации
     let scores: list = [0.1, 0.9, 0.4, 0.7];

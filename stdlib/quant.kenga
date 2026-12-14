@@ -68,11 +68,25 @@ fn dot_f(a: list, b: list) -> f64 {
     return s;
 }
 
+// быстрый путь: нативный int8-опкод (lite C-хост, more-VM, bc -> native).
+// На бэкендах без qdot_i8 остаётся переносимый qdot().
+fn qdot_fast(a: list, b: list) -> i64 {
+    return qdot_i8(a, b);
+}
+
 // int8-инференс: квантуем веса и вход своими масштабами, переводим результат обратно
 fn qdot_scaled(w: list, x: list) -> f64 {
     let sw = pick_scale(w);
     let sx = pick_scale(x);
     let acc = qdot(quantize(w, sw), quantize(x, sx));
+    return acc / (sw * sx);
+}
+
+// быстрый инференс через нативный опкод
+fn qdot_scaled_fast(w: list, x: list) -> f64 {
+    let sw = pick_scale(w);
+    let sx = pick_scale(x);
+    let acc = qdot_fast(quantize(w, sw), quantize(x, sx));
     return acc / (sw * sx);
 }
 

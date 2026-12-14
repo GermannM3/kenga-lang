@@ -7,7 +7,7 @@ bootstrap\build.cmd
 bootstrap\bin\kenga-lite.exe version
 ```
 
-или с Releases: `kenga version` (3.13+).
+или с Releases: `kenga version` (3.14+).
 
 ## 0. Demo
 

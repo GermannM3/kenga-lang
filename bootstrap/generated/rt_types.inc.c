@@ -73,7 +73,8 @@ enum {
   OP_INDEX_OF,
   OP_STARTS_WITH,
   OP_SPLIT,
-  OP_APPEND_FILE
+  OP_APPEND_FILE,
+  OP_QDOT_I8
 };
 static int g_kargc = 0;
 static char **g_kargv = NULL;
