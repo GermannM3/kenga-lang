@@ -94,8 +94,20 @@ jobs:
           ulimit -s unlimited
           ./bootstrap/bin/kenga-lite
 
+      - name: CRLF source (Windows users)
+        run: |
+          printf 'fn main() -> i64 {\r\n    let (a, b) = [3, 4];\r\n    println("sum=${a+b}");\r\n    return 0;\r\n}\r\n' > /tmp/crlf.kenga
+          ./bootstrap/bin/kenga-lite run /tmp/crlf.kenga
+          ./bootstrap/bin/kenga-lite emit-c /tmp/crlf.kenga -o /tmp/crlf.c
+          cc -O2 -std=c99 /tmp/crlf.c -lm -o /tmp/crlf_out
+          /tmp/crlf_out
+
       - name: Examples (no Rust)
         run: |
+          ./bootstrap/bin/kenga-lite version
+          ./bootstrap/bin/kenga-lite help > /dev/null
+          ./bootstrap/bin/kenga-lite emit-c examples/hello.kenga -o /tmp/hello_c.c
+          test -s /tmp/hello_c.c
           ./bootstrap/bin/kenga-lite run examples/hello.kenga
           ./bootstrap/bin/kenga-lite run examples/selfhost/bitops.kenga
           ./bootstrap/bin/kenga-lite run examples/selfhost/hex_lab.kenga

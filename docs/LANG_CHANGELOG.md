@@ -20,6 +20,9 @@
 | user-site хаб экосистемы | GitHub Pages | `germannm3.github.io` |
 | conv1d / pool / RNN-cell / batch в `stdlib/nn` | все диалекты | `nn_layers.kenga` |
 | Release без Rust: `kenga` собран из C99-хоста | `.github/workflows/release.yml` | 4 архива |
+| CLI: `version` / `help` / `emit-c` / `build` / `demo` | self-host C99-хост | CI smoke |
+| `\r` в лексерах lower_c / lower_kv / bc_src_c (CRLF-исходники) | все lower-бэкенды | CI «CRLF source» |
+| `bc_src_c` работает без `_bc_path.txt` (чистый клон) | bc-бэкенд | `bc_src_c ok` |
 | `match` в `lower_kv` | `lower_kv` | self-check эмиттера |
 | релиз **3.14**, сайт, индекс примеров | `docs/` | — |
 | site на GitHub Pages | `docs/index.html`, `.github/workflows/pages.yml` | — |

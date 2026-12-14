@@ -90,10 +90,16 @@ scripts\bc-run.cmd examples\hello.kenga
 CLI `kenga` из [Releases](https://github.com/GermannM3/kenga-lang/releases) — self-host сборка из C99-хоста (`bootstrap/kenga_lite.c`), без Rust. В архиве также `kenga-lite`. Legacy `src/` остаётся только в истории.
 
 ```
-kenga-lite run <file.kenga>
-kenga-lite eval '<src>'
-kenga-lite chat [mind.km]
+kenga run <file.kenga>        # исполнение
+kenga eval '<src>'            # выражение
+kenga emit-c <in> -o out.c    # Kenga -> C99
+kenga build <in> -o app       # Kenga -> нативный бинарь
+kenga chat [mind.km] [--script file]
+kenga demo                    # examples/showcase.kenga
+kenga version | help
 ```
+
+`kenga-lite` — то же самое имя команд (в архивах Release лежат оба: `kenga` и `kenga-lite`).
 
 ---
 

@@ -7,6 +7,7 @@ fn is_space(ch: str) -> i64 {
     if ch == " " { return 1; }
     if ch == "\t" { return 1; }
     if ch == "\n" { return 1; }
+    if ch == "\r" { return 1; }
     return 0;
 }
 fn is_digit(ch: str) -> i64 {

@@ -16,6 +16,7 @@ fn is_space(ch: str) -> i64 {
     if ch == " " { return 1; }
     if ch == "\t" { return 1; }
     if ch == "\n" { return 1; }
+    if ch == "\r" { return 1; }
     return 0;
 }
 fn is_digit(ch: str) -> i64 {
@@ -1749,6 +1750,15 @@ fn lower_program(src: str) -> str {
 }
 
 fn main() -> i64 {
+    // CLI mode: kenga emit-c <in.kenga> <out.c>
+    if argc() >= 3 {
+        let in_path: str = arg(1);
+        let out_path: str = arg(2);
+        let user_src: str = resolve_imports(in_path, 0);
+        assert(write_file(out_path, lower_program(user_src)) == true);
+        println("wrote " + out_path);
+        return 0;
+    }
     let fact: str = "fn main() -> i64 { let n = 1; let i = 1; while i <= 6 { n = n * i; i = i + 1; } println(n); assert(n == 720); return 0; }";
     assert(write_file("bootstrap/bin/lower_fact.c", lower_program(fact)) == true);
 

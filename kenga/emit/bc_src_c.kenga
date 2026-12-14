@@ -233,7 +233,7 @@ fn is_space(ch: str) -> i64 {
     if ch == " " { return 1; }
     if ch == "\t" { return 1; }
     if ch == "\n" { return 1; }
-    if ord(ch) == 13 { return 1; }
+    if ch == "\r" { return 1; }
     return 0;
 }
 fn is_digit(ch: str) -> i64 {
@@ -3765,8 +3765,11 @@ fn main() -> i64 {
     assert(code_has_seq(renum[0], [OP_EQ()]) == 1);
     assert(code_has_seq(renum[0], [OP_JMPF()]) == 1);
 
-    let raw: str = read_file("bootstrap/generated/_bc_path.txt");
-    let one: str = trim_path(raw);
+    let one: str = "";
+    if file_exists("bootstrap/generated/_bc_path.txt") == 1 {
+        let raw: str = read_file("bootstrap/generated/_bc_path.txt");
+        one = trim_path(raw);
+    }
     if len(one) > 0 {
         let r17 = compile_src(resolve_imports(one, 0));
         assert(write_file("bootstrap/generated/bc_one_out.c", write_c_driver(r17[0], r17[1], r17[2], r17[3])) == true);
