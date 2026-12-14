@@ -11,7 +11,10 @@ env:
 
 jobs:
   test:
-    name: legacy Rust (informational, non-blocking)
+    name: legacy Rust (disabled — enable manually when working on src/)
+    # Не гейт языка: Rust нужен только для старых release-бинарей.
+    # Включать вручную при работе над src/; Basic gate — job kenga-lite.
+    if: false
     continue-on-error: true
     runs-on: ${{ matrix.os }}
     strategy:
