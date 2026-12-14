@@ -55,6 +55,7 @@
 | [`examples/ml/mm_bench.kenga`](../examples/ml/mm_bench.kenga) | микро-бенчмарк: накладные расходы t_get в цикле | 20 |
 | [`examples/ml/pico_birth_single.kenga`](../examples/ml/pico_birth_single.kenga) | pico_birth_single: suffix-LM matches a prompt in a seed file, walks the | 134 |
 | [`examples/ml/prophet_400m.kenga`](../examples/ml/prophet_400m.kenga) | Prophet 400M — industrial body for CPU. Z rank-curriculum + Kenga mix. | 53 |
+| [`examples/ml/qdot_batch_bench.kenga`](../examples/ml/qdot_batch_bench.kenga) | Пакетный int8-инференс: 64 строк x 2048 признаков. | 37 |
 | [`examples/ml/qdot_lower_smoke.kenga`](../examples/ml/qdot_lower_smoke.kenga) | Smoke: qdot_i8 на всех диалектах, включая lower_c / lower_kv. | 8 |
 | [`examples/ml/qdot_perf_gate.kenga`](../examples/ml/qdot_perf_gate.kenga) | Невязкий gate: qdot_i8 совпадает с qdot на фиксированных данных; | 47 |
 | [`examples/ml/quant_living.kenga`](../examples/ml/quant_living.kenga) | Живая и лёгкая модель: онлайн-обучение перцептрона + int8-инференс. | 129 |

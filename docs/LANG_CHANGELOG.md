@@ -13,6 +13,9 @@
 | `stdlib/quant.kenga` (int8) | все диалекты | `quant_living.kenga` |
 | `qdot_i8` (нативный int8-dot, 0 мс против 31 мс) | lite C, more, `bc_src_c`, `lower_c`, `lower_kv` | `quant_living.kenga` |
 | невязкий perf-gate в CI | lite C | `qdot_perf_gate.kenga` |
+| `qdot_batch` + SIMD-ядро для больших N | все диалекты | `qdot_batch_bench.kenga` |
+| Rust в CI — информационный job, не гейт | CI | `ci.yml` |
+| сайт: таблица паритета 5 движков | GitHub Pages | `docs/index.html` |
 | `match` в `lower_kv` | `lower_kv` | self-check эмиттера |
 | релиз **3.14**, сайт, индекс примеров | `docs/` | — |
 | site на GitHub Pages | `docs/index.html`, `.github/workflows/pages.yml` | — |

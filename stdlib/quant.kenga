@@ -90,6 +90,17 @@ fn qdot_scaled_fast(w: list, x: list) -> f64 {
     return acc / (sw * sx);
 }
 
+// пакетный инференс: scores[i] = qdot_i8(rows[i], w), нативный C-цикл на каждую строку
+fn qdot_batch(rows: list, w: list) -> list {
+    let out: list = [];
+    let i: i64 = 0;
+    while i < len(rows) {
+        out = push(out, qdot_i8(rows[i], w));
+        i = i + 1;
+    }
+    return out;
+}
+
 fn argmax(xs: list) -> i64 {
     let best: i64 = 0;
     let i: i64 = 1;

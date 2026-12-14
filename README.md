@@ -44,6 +44,8 @@ GitHub Linguist ещё не знает `.kenga` (порог: тысячи пуб
 
 Язык. Компилятор `kenga/compiler/more.kenga` написан на Kenga. Байткод-VM. Emit в C (`lower_c`, `bc_src_c`). Новый код — в `kenga/` и `bootstrap/`, не в `src/` (там legacy Rust).
 
+Rust в `src/` остался **только** для старых релизных бинарей `kenga`. Для сборки и разработки языка он не нужен: `bootstrap\build.cmd` собирает `kenga-lite` из C99, self-host и все тесты идут на Kenga. В CI главный гейт — job `kenga-lite`; job `test` (Rust) информационный и не блокирующий.
+
 В языке же: тензоры, tape-autograd, память `remember` / `foresee`, события. Это библиотека рантайма, не отдельный продукт.
 
 ---

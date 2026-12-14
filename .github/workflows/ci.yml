@@ -11,7 +11,8 @@ env:
 
 jobs:
   test:
-    name: build & test (${{ matrix.os }})
+    name: legacy Rust (informational, non-blocking)
+    continue-on-error: true
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -104,4 +105,5 @@ jobs:
           ./bootstrap/bin/kenga-lite run examples/ml/matmul_cl.kenga
           ./bootstrap/bin/kenga-lite run examples/ml/quant_living.kenga
           ./bootstrap/bin/kenga-lite run examples/ml/qdot_perf_gate.kenga
+          ./bootstrap/bin/kenga-lite run examples/ml/qdot_batch_bench.kenga
           ./bootstrap/bin/kenga-lite chat minds/agent.km --script examples/ml/chat_script_lite.txt

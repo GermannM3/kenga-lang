@@ -1,0 +1,37 @@
+// Пакетный int8-инференс: 64 строк x 2048 признаков.
+// qdot_i8 считает в SIMD-дружелюбном C-цикле (restrict + vectorize hints).
+
+import "../../stdlib/quant.kenga";
+
+fn main() -> i64 {
+    let dim: i64 = 2048;
+    let batches: i64 = 64;
+    let w: list = [];
+    let i: i64 = 0;
+    while i < dim {
+        w = push(w, (i % 251) - 125);
+        i = i + 1;
+    }
+    let row: list = [];
+    let j: i64 = 0;
+    while j < dim {
+        row = push(row, ((j * 7) % 251) - 125);
+        j = j + 1;
+    }
+    let rows: list = [];
+    let r: i64 = 0;
+    while r < batches {
+        rows = push(rows, row);
+        r = r + 1;
+    }
+
+    let t0 = now_ms();
+    let scores = qdot_batch(rows, w);
+    let t1 = now_ms();
+
+    let acc: i64 = 0;
+    let k: i64 = 0;
+    while k < len(scores) { acc = acc + scores[k]; k = k + 1; }
+    println("qdot_batch ok: rows=${len(scores)} dim=${dim} dt=${t1 - t0} ms acc=${acc}");
+    return 0;
+}
