@@ -14,6 +14,17 @@ static void cli_usage(void) {
   printf("  kenga demo                 run examples/showcase.kenga\n");
   printf("  kenga version              print version\n");
 }
+static int src_wants_kv(const char *src) {
+  static const char *marks = " t_from( tensor( t_matmul( t_get( t_add( t_sub( t_mul( t_scale( t_sum( t_exp( t_log( t_shape( t_fill( t_dot( t_mean( t_softmax( t_mse( t_reshape( t_transpose( t_set( t_linear_grad( t_patch_mean( ag_ memory( memory_config( learn( predict( unroll( foresee remember recall( consolidate( mem_stats( save_mind( load_mind( save_tensor( load_tensor( load_ppm( load_wav( append_file( read_file( write_file( file_exists( getenv( map_new( map_get( map_set( map_has( json_set( json_get( split( slice( index_of( starts_with( qdot_i8( qdot_batch( http_request( url_encode( html_text( ";
+  char buf[1024];
+  char *p;
+  if (strlen(marks) >= sizeof buf) return 0;
+  strcpy(buf, marks);
+  p = strtok(buf, " ");
+  while (p) { if (strstr(src, p)) return 1; p = strtok(NULL, " "); }
+  return 0;
+}
+
 int main(int argc, char **argv) {
   if (argc == 1) return selftest();
   if (strcmp(argv[1], "version") == 0 || strcmp(argv[1], "--version") == 0) {
@@ -77,6 +88,7 @@ int main(int argc, char **argv) {
     for (i = ai + 1; i < argc; i++) {
       if (strcmp(argv[i], "-o") == 0 && i + 1 < argc) out_path = argv[++i];
     }
+    if (!kv) { char *fs = read_file(in_path); kv = src_wants_kv(fs); free(fs); }
     lc = kv ? find_kenga_file("kenga/emit/lower_kv.kenga", "kenga\\emit\\lower_kv.kenga")
             : find_kenga_file("kenga/emit/lower_c.kenga", "kenga\\emit\\lower_c.kenga");
     if (!lc) { fprintf(stderr, "cannot find lower backend\n"); return 1; }
@@ -91,7 +103,8 @@ int main(int argc, char **argv) {
     return (int)r;
   }
   if (argc >= 3 && strcmp(argv[1], "build") == 0) {
-    const char *in_path = argv[2];
+    int kv = 0, ai = 2;
+    const char *in_path;
     const char *exe = "kenga-out";
     const char *lc;
     static char *abuf[4];
@@ -100,11 +113,16 @@ int main(int argc, char **argv) {
     char cmd[4096];
     int64_t r;
     int i, rc;
-    for (i = 3; i < argc; i++) {
+    if (strcmp(argv[2], "--kv") == 0) { kv = 1; ai = 3; }
+    if (ai >= argc) { cli_usage(); return 2; }
+    in_path = argv[ai];
+    for (i = ai + 1; i < argc; i++) {
       if (strcmp(argv[i], "-o") == 0 && i + 1 < argc) exe = argv[++i];
     }
-    lc = find_kenga_file("kenga/emit/lower_c.kenga", "kenga\\emit\\lower_c.kenga");
-    if (!lc) { fprintf(stderr, "cannot find kenga/emit/lower_c.kenga\n"); return 1; }
+    if (!kv) { char *fs = read_file(in_path); kv = src_wants_kv(fs); free(fs); }
+    lc = kv ? find_kenga_file("kenga/emit/lower_kv.kenga", "kenga\\emit\\lower_kv.kenga")
+            : find_kenga_file("kenga/emit/lower_c.kenga", "kenga\\emit\\lower_c.kenga");
+    if (!lc) { fprintf(stderr, "cannot find lower backend\n"); return 1; }
     snprintf(cfile, sizeof cfile, "%s.c", exe);
     abuf[0] = (char *)lc;
     abuf[1] = (char *)in_path;
@@ -116,9 +134,9 @@ int main(int argc, char **argv) {
     free(src);
     if (r != 0) return (int)r;
 #ifdef _WIN32
-    snprintf(cmd, sizeof cmd, "gcc -O2 -std=c99 \"%s\" -o \"%s.exe\" -lm 2>nul", cfile, exe);
+    snprintf(cmd, sizeof cmd, "gcc -O2 -std=c99 -Ibootstrap/generated \"%s\" -o \"%s.exe\" -lm 2>nul", cfile, exe);
 #else
-    snprintf(cmd, sizeof cmd, "cc -O2 -std=c99 '%s' -o '%s' -lm 2>/dev/null", cfile, exe);
+    snprintf(cmd, sizeof cmd, "cc -O2 -std=c99 -Ibootstrap/generated '%s' -o '%s' -lm 2>/dev/null", cfile, exe);
 #endif
     rc = system(cmd);
     if (rc != 0) {
@@ -128,6 +146,7 @@ int main(int argc, char **argv) {
     printf("built %s from %s\n", exe, cfile);
     return 0;
   }
+
   if (argc >= 2 && strcmp(argv[1], "demo") == 0) {
     const char *more = find_more_path();
     const char *demo = "examples/showcase.kenga";

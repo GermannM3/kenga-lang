@@ -27,6 +27,15 @@ static const char *k_f64_to_str(double n) {
   o = (char *)malloc(strlen(buf) + 1); if (!o) k_die("oom");
   memcpy(o, buf, strlen(buf) + 1); return o;
 }
+static const char *k_val_to_str(KVal v) {
+  if (v.tag == KV_F64) return k_f64_to_str(v.u.f);
+  if (v.tag == KV_I64) return k_i64_to_str(v.u.i);
+  if (v.tag == KV_STR) return v.u.s ? v.u.s : "";
+  if (v.tag == KV_LIST) return "[list]";
+  if (v.tag == KV_MEM) return "memory";
+  if (v.tag == KV_TENSOR) return "tensor";
+  return "?";
+}
 static KVal k_sleep_ms(int64_t n) {
 #ifdef _WIN32
   Sleep((DWORD)n);

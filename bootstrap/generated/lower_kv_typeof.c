@@ -27,6 +27,15 @@ static const char *k_f64_to_str(double n) {
   o = (char *)malloc(strlen(buf) + 1); if (!o) k_die("oom");
   memcpy(o, buf, strlen(buf) + 1); return o;
 }
+static const char *k_val_to_str(KVal v) {
+  if (v.tag == KV_F64) return k_f64_to_str(v.u.f);
+  if (v.tag == KV_I64) return k_i64_to_str(v.u.i);
+  if (v.tag == KV_STR) return v.u.s ? v.u.s : "";
+  if (v.tag == KV_LIST) return "[list]";
+  if (v.tag == KV_MEM) return "memory";
+  if (v.tag == KV_TENSOR) return "tensor";
+  return "?";
+}
 static KVal k_sleep_ms(int64_t n) {
 #ifdef _WIN32
   Sleep((DWORD)n);
@@ -56,7 +65,7 @@ static int64_t k_now_ms(void) {
 int main(void) {
   k_assert(kval_as_i64(kval_i64(kval_eq(kval_str("i64"), kval_str("i64")))));
   k_assert(kval_as_i64(kval_i64(kval_eq(kval_str("str"), kval_str("str")))));
-  k_assert(kval_as_i64(kval_i64(kval_eq(kval_str(kstr_concat(kval_as_str(kval_str("n=")), kval_as_str(kval_str(k_i64_to_str(kval_as_i64(kval_i64(42LL))))))), kval_str("n=42")))));
+  k_assert(kval_as_i64(kval_i64(kval_eq(kval_str(kstr_concat(kval_as_str(kval_str("n=")), kval_as_str(kval_str(k_val_to_str(kval_i64(42LL)))))), kval_str("n=42")))));
   kenga_println_val(kval_str("lower kv typeof ok"));
   return (int)kval_as_i64(kval_i64(0LL));
   return 0;

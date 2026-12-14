@@ -239,6 +239,13 @@ kenga run --lite examples/selfhost/for_lite.kenga
 `lower_kv` → tagged KVal C, тот же диалект + str/ord + `now_ms` + Memory + Tensor/tape как lite (включая CE: `ag_softmax`/`ag_log`/`ag_neg`/`ag_sum`).  
 `bc_src_c` → bytecode C VM: то же плюс birth/net/agent + `now_ms`.
 
+`kenga emit-c` и `kenga build` **сами выбирают бэкенд**: если исходник использует
+KV-возможности (tensor/`t_*`, `ag_*`, memory, файлы, map, split/slice, `qdot_i8`,
+HTTP/JSON) — берётся `lower_kv`; иначе `lower_c`. Явно: `--kv`.
+`kenga build in.kenga -o app` компилирует и линкует через `gcc`/`cc` (`-Ibootstrap/generated`).
+`to_str` в `lower_kv` диспетчеризуется по KVal-тегу в рантайме (i64/f64/str/…):
+`"x=${xs[0]}"` с f64-значением печатает `0.5`, а не `0`.
+
 ## Примеры по темам
 
 | Тема | Файл |

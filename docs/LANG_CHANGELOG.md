@@ -13,6 +13,8 @@
 | `lower_kv` argv-режим для self-host компиляции | `kenga/emit/lower_kv.kenga` |
 | **chicken-egg**: `kenga_lite.kenga` → `emit-c --kv` → C99 → exe → `kenga-lite ok` | `bootstrap/rebuild-from-kenga.*`, CI step |
 | lower_c / lower_kv: escape-последовательности `\n` `\t` `\r` в строках | раньше `"\t"` превращался в `"t"` |
+| `lower_kv`: `to_str` диспетчеризуется по KVal-тегу в рантайме | f64 в интерполяции больше не обрезается (`0.5` вместо `0`) |
+| `kenga emit-c`/`build`: авто-выбор lower_c / lower_kv по builtins, `--kv` | `nn_mlp.kenga`, `sugar.kenga` собираются и работают |
 | `scripts/unix-smoke.sh` без cargo | собирает `kenga-lite` из C99-хоста |
 | docs/scripts без `cargo install` | README, BOOTSTRAP, UNIX, LEARN, SPEC, INDEPENDENCE, ROADMAP, SHARE |
 

@@ -307,6 +307,14 @@ fn runtime_c() -> str {
     s = s + "  snprintf(buf, sizeof(buf), \"%g\", n);\n";
     s = s + "  o = (char *)malloc(strlen(buf) + 1); if (!o) k_die(\"oom\");\n";
     s = s + "  memcpy(o, buf, strlen(buf) + 1); return o;\n}\n";
+    s = s + "static const char *k_val_to_str(KVal v) {\n";
+    s = s + "  if (v.tag == KV_F64) return k_f64_to_str(v.u.f);\n";
+    s = s + "  if (v.tag == KV_I64) return k_i64_to_str(v.u.i);\n";
+    s = s + "  if (v.tag == KV_STR) return v.u.s ? v.u.s : \"\";\n";
+    s = s + "  if (v.tag == KV_LIST) return \"[list]\";\n";
+    s = s + "  if (v.tag == KV_MEM) return \"memory\";\n";
+    s = s + "  if (v.tag == KV_TENSOR) return \"tensor\";\n";
+    s = s + "  return \"?\";\n}\n";
     s = s + "static KVal k_sleep_ms(int64_t n) {\n";
     s = s + "#ifdef _WIN32\n";
     s = s + "  Sleep((DWORD)n);\n";
@@ -529,10 +537,8 @@ fn lower_factor(s: str, i: i64, decls: list) -> list {
                 if ar[2] == 2 {
                     return [ar[0], j, 2, ar[3]];
                 }
-                if ar[2] == 3 {
-                    return ["kval_str(k_f64_to_str(kval_as_f64(" + ar[0] + ")))", j, 2, ar[3]];
-                }
-                return ["kval_str(k_i64_to_str(kval_as_i64(" + ar[0] + ")))", j, 2, ar[3]];
+                // рантайм-диспетчер: KVal-тег решает i64/f64/str
+                return ["kval_str(k_val_to_str(" + ar[0] + "))", j, 2, ar[3]];
             }
             if id[0] == "sleep_ms" {
                 let ar = lower_cmp(s, j, decls);
@@ -1945,7 +1951,9 @@ fn main() -> i64 {
     let em_typeof = lower_cmp("typeof(1)", 0, []);
     assert(em_typeof[0] == "kval_str(\"i64\")");
     let em_tostr = lower_cmp("to_str(42)", 0, []);
-    assert(em_tostr[0] == "kval_str(k_i64_to_str(kval_as_i64(kval_i64(42LL))))");
+    assert(em_tostr[0] == "kval_str(k_val_to_str(kval_i64(42LL)))");
+    let em_tostr_idx = lower_cmp("to_str(xs[0])", 0, []);
+    assert(em_tostr_idx[0] == "kval_str(k_val_to_str(kval_index(xs, kval_as_i64(kval_i64(0LL)))))");
     let em_sleep = lower_cmp("sleep_ms(0)", 0, []);
     assert(em_sleep[0] == "k_sleep_ms(kval_as_i64(kval_i64(0LL)))");
     let em_now = lower_cmp("now_ms()", 0, []);

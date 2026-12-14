@@ -40,6 +40,13 @@ jobs:
           cc -O2 -std=c99 -Ibootstrap/generated /tmp/kenga_lite.gen.c -lm -o /tmp/kenga-lite-gen
           /tmp/kenga-lite-gen | tail -1
 
+      - name: build auto backend (lower_c / lower_kv)
+        run: |
+          ./bootstrap/bin/kenga-lite build examples/ml/nn_mlp.kenga -o /tmp/nn_auto
+          /tmp/nn_auto | tail -1
+          ./bootstrap/bin/kenga-lite build examples/selfhost/sugar.kenga -o /tmp/sugar_auto
+          /tmp/sugar_auto > /dev/null
+
       - name: Examples (no Rust)
         run: |
           ./bootstrap/bin/kenga-lite version
