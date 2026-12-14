@@ -66,8 +66,8 @@ static KVal fn_is_digit(KVal ch);
 static KVal fn_is_digit(KVal ch) {
   KVal c = kval_i64(0);
   c = kval_i64(k_ord(kval_as_str(ch)));
-  if (kval_as_i64(kval_i64(kval_as_i64(c) >= kval_as_i64(kval_i64(48LL))))) {
-    if (kval_as_i64(kval_i64(kval_as_i64(c) <= kval_as_i64(kval_i64(57LL))))) {
+  if (kval_as_i64(k_ge(c, kval_i64(48LL)))) {
+    if (kval_as_i64(k_le(c, kval_i64(57LL)))) {
       return kval_i64(1LL);
     }
   }
@@ -75,7 +75,8 @@ static KVal fn_is_digit(KVal ch) {
   return kval_i64(0);
 }
 
-int main(void) {
+int main(int argc, char **argv) {
+  g_kargc = argc; g_kargv = argv;
   KVal s = kval_i64(0);
   KVal t = kval_i64(0);
   KVal xs = kval_i64(0);
@@ -95,7 +96,7 @@ int main(void) {
   xs = kval_list(klist_push_ret(kval_as_list(xs), kval_str("c")));
   k_assert(kval_as_i64(kval_i64(kval_eq(kval_i64(kval_len(xs)), kval_i64(3LL)))));
   k_assert(kval_as_i64(kval_i64(kval_eq(kval_index(xs, kval_as_i64(kval_i64(1LL))), kval_str("b")))));
-  kenga_println_val(kval_i64(kval_as_i64(kval_i64(kval_len(s))) + kval_as_i64(kval_i64(kval_len(xs)))));
+  kenga_println_val(k_add(kval_i64(kval_len(s)), kval_i64(kval_len(xs))));
   k_assert(kval_as_i64(kval_i64(kval_eq(kval_i64(k_write_file(kval_as_str(kval_str("str_kv_out.txt")), kval_as_str(kval_str("ok")))), kval_i64(1LL)))));
   back = kval_str(k_read_file(kval_as_str(kval_str("str_kv_out.txt"))));
   k_assert(kval_as_i64(kval_i64(kval_eq(back, kval_str("ok")))));

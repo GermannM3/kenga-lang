@@ -62,7 +62,8 @@ static int64_t k_now_ms(void) {
 }
 
 
-int main(void) {
+int main(int argc, char **argv) {
+  g_kargc = argc; g_kargv = argv;
   KVal w = kval_i64(0);
   KVal x = kval_i64(0);
   KVal y = kval_i64(0);
@@ -95,14 +96,14 @@ int main(void) {
     y = k_t_from(kval_list(_lk92), kval_list(_lk100));
   }
   i = kval_i64(0LL);
-  while (kval_as_i64(kval_i64(kval_as_i64(i) < kval_as_i64(kval_i64(40LL))))) {
+  while (kval_as_i64(k_lt(i, kval_i64(40LL)))) {
     (void)(k_ag_clear());
     wid = k_ag_param(w);
     pred = k_ag_matmul(wid, k_ag_const(x));
     loss = k_ag_mse(pred, k_ag_const(y));
     (void)(k_ag_backward(loss));
     w = k_ag_step(wid, kval_f64(0.05));
-    i = kval_i64(kval_as_i64(i) + kval_as_i64(kval_i64(1LL)));
+    i = k_add(i, kval_i64(1LL));
   }
   k_assert(kval_as_i64(kval_i64(kval_eq(kval_i64(k_round(kval_as_f64(kval_f64(kval_as_f64(k_t_get(k_t_matmul(w, x), kval_i64(0LL))) * kval_as_f64(kval_f64(10.0)))))), kval_i64(40LL)))));
   kenga_println_val(kval_str("tape kv ok"));

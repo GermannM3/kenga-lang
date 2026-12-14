@@ -12,6 +12,10 @@
 | `lower_kv`: `==` / `!=` всегда через `kval_eq` | сравнение строк/списков из индексов больше не падает |
 | `lower_kv` argv-режим для self-host компиляции | `kenga/emit/lower_kv.kenga` |
 | **chicken-egg**: `kenga_lite.kenga` → `emit-c --kv` → C99 → exe → `kenga-lite ok` | `bootstrap/rebuild-from-kenga.*`, CI step |
+| **chicken-egg полного `more.kenga`** → C99 → exe → весь self-test `kenga-more ok` | `bootstrap/rebuild-more.*`, CI step |
+| lower-бэкенды: `slice()` вместо посимвольной сборки (25 КБ: 294 с → 1 с) | `lower_c`, `lower_kv` |
+| `lower_kv`: битовые `& \| ^ ~ << >>`, builtins argc/arg/file_exists/read_line/getenv/read_bytes/slice/after_ms/flush_due/timer_n/json_*/url_encode/html_text, динамические `+ - * / < > <= >=` и `typeof` по KVal-тегу | `rt_kval`, `lower_kv` |
+| `lower_kv`: унарные `~ - !` применяются после постфиксной индексации (`~stack[spi]`) | `lower_kv` |
 | lower_c / lower_kv: escape-последовательности `\n` `\t` `\r` в строках | раньше `"\t"` превращался в `"t"` |
 | `lower_kv`: `to_str` диспетчеризуется по KVal-тегу в рантайме | f64 в интерполяции больше не обрезается (`0.5` вместо `0`) |
 | `kenga emit-c`/`build`: авто-выбор lower_c / lower_kv по builtins, `--kv` | `nn_mlp.kenga`, `sugar.kenga` собираются и работают |

@@ -40,6 +40,12 @@ jobs:
           cc -O2 -std=c99 -Ibootstrap/generated /tmp/kenga_lite.gen.c -lm -o /tmp/kenga-lite-gen
           /tmp/kenga-lite-gen | tail -1
 
+      - name: Chicken-egg full (more.kenga -> C -> native)
+        run: |
+          ./bootstrap/bin/kenga-lite emit-c --kv kenga/compiler/more.kenga -o /tmp/more.gen.c
+          cc -O2 -std=c99 -Ibootstrap/generated /tmp/more.gen.c -lm -o /tmp/kenga-more-gen
+          /tmp/kenga-more-gen | tail -1
+
       - name: build auto backend (lower_c / lower_kv)
         run: |
           ./bootstrap/bin/kenga-lite build examples/ml/nn_mlp.kenga -o /tmp/nn_auto

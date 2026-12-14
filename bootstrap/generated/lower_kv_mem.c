@@ -62,7 +62,8 @@ static int64_t k_now_ms(void) {
 }
 
 
-int main(void) {
+int main(int argc, char **argv) {
+  g_kargc = argc; g_kargv = argv;
   KVal m = kval_i64(0);
   KVal loss = kval_i64(0);
   KVal p = kval_i64(0);
@@ -146,9 +147,9 @@ int main(void) {
   }
   k_assert(kval_as_i64(kval_i64(kval_eq(kval_i64(kval_len(traj)), kval_i64(2LL)))));
   folded = k_consolidate(m);
-  k_assert(kval_as_i64(kval_i64(kval_as_i64(folded) > kval_as_i64(kval_i64(0LL)))));
+  k_assert(kval_as_i64(k_gt(folded, kval_i64(0LL))));
   st = k_mem_stats(m);
-  k_assert(kval_as_i64(kval_i64(kval_as_i64(kval_index(st, kval_as_i64(kval_i64(0LL)))) > kval_as_i64(kval_i64(0LL)))));
+  k_assert(kval_as_i64(k_gt(kval_index(st, kval_as_i64(kval_i64(0LL))), kval_i64(0LL))));
   {
   int64_t _lk675 = klist_new();
   klist_push_val(_lk675, kval_f64(1.0));
@@ -158,7 +159,7 @@ int main(void) {
   klist_push_val(_lk687, kval_f64(1.0));
     err = k_surprise(kval_list(_lk675), kval_list(_lk687));
   }
-  k_assert(kval_as_i64(kval_i64(kval_as_i64(kval_i64(k_round(kval_as_f64(kval_f64(kval_as_f64(err) * kval_as_f64(kval_f64(10.0))))))) > kval_as_i64(kval_i64(0LL)))));
+  k_assert(kval_as_i64(k_gt(kval_i64(k_round(kval_as_f64(kval_f64(kval_as_f64(err) * kval_as_f64(kval_f64(10.0)))))), kval_i64(0LL))));
   {
   int64_t _lk764 = klist_new();
   klist_push_val(_lk764, kval_i64(1LL));

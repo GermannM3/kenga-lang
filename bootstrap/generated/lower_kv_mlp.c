@@ -62,7 +62,8 @@ static int64_t k_now_ms(void) {
 }
 
 
-int main(void) {
+int main(int argc, char **argv) {
+  g_kargc = argc; g_kargv = argv;
   KVal w = kval_i64(0);
   KVal b = kval_i64(0);
   KVal x = kval_i64(0);
@@ -116,7 +117,7 @@ int main(void) {
     y = k_t_from(kval_list(_lk152), kval_list(_lk160));
   }
   i = kval_i64(0LL);
-  while (kval_as_i64(kval_i64(kval_as_i64(i) < kval_as_i64(kval_i64(80LL))))) {
+  while (kval_as_i64(k_lt(i, kval_i64(80LL)))) {
     (void)(k_ag_clear());
     wid = k_ag_param(w);
     bid = k_ag_param(b);
@@ -128,15 +129,15 @@ int main(void) {
     (void)(k_ag_backward(loss));
     w = k_ag_step(wid, kval_f64(0.2));
     b = k_ag_step(bid, kval_f64(0.2));
-    i = kval_i64(kval_as_i64(i) + kval_as_i64(kval_i64(1LL)));
+    i = k_add(i, kval_i64(1LL));
   }
   pred = k_t_add(k_t_matmul(w, x), b);
   p0 = kval_i64(k_round(kval_as_f64(kval_f64(kval_as_f64(k_t_get(pred, kval_i64(0LL))) * kval_as_f64(kval_f64(10.0))))));
   p1 = kval_i64(k_round(kval_as_f64(kval_f64(kval_as_f64(k_t_get(pred, kval_i64(1LL))) * kval_as_f64(kval_f64(10.0))))));
-  k_assert(kval_as_i64(kval_i64(kval_as_i64(p0) > kval_as_i64(kval_i64(7LL)))));
-  k_assert(kval_as_i64(kval_i64(kval_as_i64(p0) < kval_as_i64(kval_i64(13LL)))));
-  k_assert(kval_as_i64(kval_i64(kval_as_i64(p1) > kval_as_i64(kval_i64(17LL)))));
-  k_assert(kval_as_i64(kval_i64(kval_as_i64(p1) < kval_as_i64(kval_i64(23LL)))));
+  k_assert(kval_as_i64(k_gt(p0, kval_i64(7LL))));
+  k_assert(kval_as_i64(k_lt(p0, kval_i64(13LL))));
+  k_assert(kval_as_i64(k_gt(p1, kval_i64(17LL))));
+  k_assert(kval_as_i64(k_lt(p1, kval_i64(23LL))));
   kenga_println_val(kval_str("mlp kv ok"));
   return (int)kval_as_i64(kval_i64(0LL));
   return 0;

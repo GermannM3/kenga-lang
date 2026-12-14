@@ -85,7 +85,8 @@ static KVal fn_encode(KVal img_path, KVal wav_path, KVal t) {
   return kval_i64(0);
 }
 
-int main(void) {
+int main(int argc, char **argv) {
+  g_kargc = argc; g_kargv = argv;
   KVal img0 = kval_i64(0);
   KVal img1 = kval_i64(0);
   KVal wav0 = kval_i64(0);
@@ -108,15 +109,15 @@ int main(void) {
   mind = k_memory_config(kval_as_f64(kval_f64(0.05)), kval_as_i64(kval_i64(16LL)), kval_as_i64(kval_i64(8LL)));
   e = kval_i64(0LL);
   loss0 = k_learn(mind, a, b);
-  while (kval_as_i64(kval_i64(kval_as_i64(e) < kval_as_i64(kval_i64(8LL))))) {
+  while (kval_as_i64(k_lt(e, kval_i64(8LL)))) {
     (void)(k_learn(mind, a, b));
     (void)(k_remember_next(mind, a, b, kval_i64(40LL)));
-    e = kval_i64(kval_as_i64(e) + kval_as_i64(kval_i64(1LL)));
+    e = k_add(e, kval_i64(1LL));
   }
   pred = k_predict(mind, a);
   err = k_surprise(pred, b);
   k_assert(kval_as_i64(kval_i64(kval_eq(kval_i64(kval_len(pred)), kval_i64(6LL)))));
-  k_assert(kval_as_i64(kval_i64(kval_as_f64(err) < kval_as_f64(kval_f64(2.0)))));
+  k_assert(kval_as_i64(k_lt(err, kval_f64(2.0))));
   k_assert(kval_as_i64(kval_i64(kval_eq(k_save_mind(mind, kval_str("kv_living.km")), kval_i64(1LL)))));
   mind2 = k_load_mind(kval_str("kv_living.km"));
   pred2 = k_predict(mind2, a);

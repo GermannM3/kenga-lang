@@ -354,6 +354,7 @@ fn lower_factor(s: str, i: i64, decls: list) -> list {
     }
     if s[i] == "-" {
         let r = lower_factor(s, i + 1, decls);
+        r = lower_index(s, r[1], decls, r[0], r[2], r[3]);
         if r[2] == 3 {
             return ["kval_f64(-kval_as_f64(" + r[0] + "))", r[1], 3, r[3]];
         }
@@ -361,7 +362,13 @@ fn lower_factor(s: str, i: i64, decls: list) -> list {
     }
     if s[i] == "!" {
         let r = lower_factor(s, i + 1, decls);
+        r = lower_index(s, r[1], decls, r[0], r[2], r[3]);
         return ["kval_i64(!kval_as_i64(" + r[0] + "))", r[1], 0, r[3]];
+    }
+    if s[i] == "~" {
+        let r = lower_factor(s, i + 1, decls);
+        r = lower_index(s, r[1], decls, r[0], r[2], r[3]);
+        return ["kval_i64(~kval_as_i64(" + r[0] + "))", r[1], 0, r[3]];
     }
     if s[i] == "\"" {
         let ps = parse_string(s, i);
@@ -399,15 +406,12 @@ fn lower_factor(s: str, i: i64, decls: list) -> list {
                 if i + 1 < len(s) {
                     if s[i + 1] != "." {
                         if is_digit(s[i + 1]) == 1 {
-                            let lit: str = "";
-                            let k: i64 = start;
-                            while k < i { lit = lit + s[k]; k = k + 1; }
-                            lit = lit + ".";
                             i = i + 1;
                             while i < len(s) {
                                 if is_digit(s[i]) == 0 { break; }
-                                lit = lit + s[i]; i = i + 1;
+                                i = i + 1;
                             }
+                            let lit: str = slice(s, start, i);
                             return ["kval_f64(" + lit + ")", i, 3, ""];
                         }
                     }
@@ -525,11 +529,8 @@ fn lower_factor(s: str, i: i64, decls: list) -> list {
             if id[0] == "typeof" {
                 let ar = lower_cmp(s, j, decls);
                 j = skip(s, ar[1]); assert(s[j] == ")"); j = j + 1;
-                let tn: str = "i64";
-                if ar[2] == 1 { tn = "list"; }
-                if ar[2] == 2 { tn = "str"; }
-                if ar[2] == 3 { tn = "f64"; }
-                return ["kval_str(\"" + tn + "\")", j, 2, ar[3]];
+                // рантайм-проверка тега (KVal гетерогенен)
+                return ["kval_str(k_typeof(" + ar[0] + "))", j, 2, ar[3]];
             }
             if id[0] == "to_str" {
                 let ar = lower_cmp(s, j, decls);
@@ -544,6 +545,101 @@ fn lower_factor(s: str, i: i64, decls: list) -> list {
                 let ar = lower_cmp(s, j, decls);
                 j = skip(s, ar[1]); assert(s[j] == ")"); j = j + 1;
                 return ["k_sleep_ms(kval_as_i64(" + ar[0] + "))", j, 0, ar[3]];
+            }
+            if id[0] == "argc" {
+                assert(s[j] == ")"); j = j + 1;
+                return ["kval_i64(k_argc())", j, 0, ""];
+            }
+            if id[0] == "read_line" {
+                assert(s[j] == ")"); j = j + 1;
+                return ["kval_str(k_read_line())", j, 2, ""];
+            }
+            if id[0] == "arg" {
+                let ar = lower_cmp(s, j, decls);
+                j = skip(s, ar[1]); assert(s[j] == ")"); j = j + 1;
+                return ["kval_str(k_arg(kval_as_i64(" + ar[0] + ")))", j, 2, ar[3]];
+            }
+            if id[0] == "file_exists" {
+                let ar = lower_cmp(s, j, decls);
+                j = skip(s, ar[1]); assert(s[j] == ")"); j = j + 1;
+                return ["kval_i64(k_file_exists(kval_as_str(" + ar[0] + ")))", j, 0, ar[3]];
+            }
+            if id[0] == "getenv" {
+                let ar = lower_cmp(s, j, decls);
+                j = skip(s, ar[1]); assert(s[j] == ")"); j = j + 1;
+                return ["kval_str(k_getenv_s(kval_as_str(" + ar[0] + ")))", j, 2, ar[3]];
+            }
+            if id[0] == "read_bytes" {
+                let ar = lower_cmp(s, j, decls);
+                j = skip(s, ar[1]); assert(s[j] == ")"); j = j + 1;
+                return ["k_read_bytes(kval_as_str(" + ar[0] + "))", j, 1, ar[3]];
+            }
+            if id[0] == "json_escape" {
+                let ar = lower_cmp(s, j, decls);
+                j = skip(s, ar[1]); assert(s[j] == ")"); j = j + 1;
+                return ["kval_str(k_json_escape(kval_as_str(" + ar[0] + ")))", j, 2, ar[3]];
+            }
+            if id[0] == "url_encode" {
+                let ar = lower_cmp(s, j, decls);
+                j = skip(s, ar[1]); assert(s[j] == ")"); j = j + 1;
+                return ["kval_str(k_url_encode(kval_as_str(" + ar[0] + ")))", j, 2, ar[3]];
+            }
+            if id[0] == "html_text" {
+                let ar = lower_cmp(s, j, decls);
+                j = skip(s, ar[1]); assert(s[j] == ")"); j = j + 1;
+                return ["kval_str(k_html_text(kval_as_str(" + ar[0] + ")))", j, 2, ar[3]];
+            }
+            if id[0] == "json_get" {
+                let ar = lower_cmp(s, j, decls);
+                j = skip(s, ar[1]); assert(s[j] == ","); j = j + 1;
+                let av = lower_cmp(s, j, decls);
+                j = skip(s, av[1]); assert(s[j] == ")"); j = j + 1;
+                let pre: str = merge_pre(ar[3], av[3]);
+                return ["kval_str(k_json_get(kval_as_str(" + ar[0] + "), kval_as_str(" + av[0] + ")))", j, 2, pre];
+            }
+            if id[0] == "http_request" {
+                let a1 = lower_cmp(s, j, decls);
+                j = skip(s, a1[1]); assert(s[j] == ","); j = j + 1;
+                let a2 = lower_cmp(s, j, decls);
+                j = skip(s, a2[1]); assert(s[j] == ","); j = j + 1;
+                let a3 = lower_cmp(s, j, decls);
+                j = skip(s, a3[1]); assert(s[j] == ","); j = j + 1;
+                let a4 = lower_cmp(s, j, decls);
+                j = skip(s, a4[1]); assert(s[j] == ")"); j = j + 1;
+                let pre: str = merge_pre(a1[3], a2[3]);
+                pre = merge_pre(pre, a3[3]);
+                pre = merge_pre(pre, a4[3]);
+                return ["kval_str(k_http_request(kval_as_str(" + a1[0] + "), kval_as_str(" + a2[0] + "), kval_as_str(" + a3[0] + "), kval_as_str(" + a4[0] + ")))", j, 2, pre];
+            }
+            if id[0] == "slice" {
+                let a1 = lower_cmp(s, j, decls);
+                j = skip(s, a1[1]); assert(s[j] == ","); j = j + 1;
+                let a2 = lower_cmp(s, j, decls);
+                j = skip(s, a2[1]); assert(s[j] == ","); j = j + 1;
+                let a3 = lower_cmp(s, j, decls);
+                j = skip(s, a3[1]); assert(s[j] == ")"); j = j + 1;
+                let pre: str = merge_pre(a1[3], a2[3]);
+                pre = merge_pre(pre, a3[3]);
+                return ["k_slice(" + a1[0] + ", kval_as_i64(" + a2[0] + "), kval_as_i64(" + a3[0] + "))", j, 0, pre];
+            }
+            if id[0] == "after_ms" {
+                let a1 = lower_cmp(s, j, decls);
+                j = skip(s, a1[1]); assert(s[j] == ","); j = j + 1;
+                let a2 = lower_cmp(s, j, decls);
+                j = skip(s, a2[1]); assert(s[j] == ","); j = j + 1;
+                let a3 = lower_cmp(s, j, decls);
+                j = skip(s, a3[1]); assert(s[j] == ")"); j = j + 1;
+                let pre: str = merge_pre(a1[3], a2[3]);
+                pre = merge_pre(pre, a3[3]);
+                return ["kval_i64(kt_after_ms(kval_as_i64(" + a1[0] + "), kval_as_str(" + a2[0] + "), " + a3[0] + "))", j, 0, pre];
+            }
+            if id[0] == "flush_due" {
+                assert(s[j] == ")"); j = j + 1;
+                return ["kt_flush_due()", j, 1, ""];
+            }
+            if id[0] == "timer_n" {
+                assert(s[j] == ")"); j = j + 1;
+                return ["kval_i64(kt_timer_n())", j, 0, ""];
             }
             if id[0] == "memory_config" {
                 let ar = lower_cmp(s, j, decls);
@@ -1042,7 +1138,9 @@ fn lower_term(s: str, i: i64, decls: list) -> list {
             if kind == 3 {
                 out = "kval_f64(kval_as_f64(" + out + ") * kval_as_f64(" + r[0] + "))";
             } else {
-                out = "kval_i64(kval_as_i64(" + out + ") * kval_as_i64(" + r[0] + "))";
+                // динамика: f64 или i64 решает рантайм (k_mul)
+                out = "k_mul(" + out + ", " + r[0] + ")";
+                if kind == 0 { kind = 5; }
             }
             i = r[1];
         } else {
@@ -1054,7 +1152,8 @@ fn lower_term(s: str, i: i64, decls: list) -> list {
                 if kind == 3 {
                     out = "kval_f64(kval_as_f64(" + out + ") / kval_as_f64(" + r[0] + "))";
                 } else {
-                    out = "kval_i64(kval_as_i64(" + out + ") / kval_as_i64(" + r[0] + "))";
+                    out = "k_div(" + out + ", " + r[0] + ")";
+                    if kind == 0 { kind = 5; }
                 }
                 i = r[1];
             } else {
@@ -1080,24 +1179,49 @@ fn lower_sum(s: str, i: i64, decls: list) -> list {
         if s[i] == "+" {
             r = lower_term(s, i + 1, decls);
             pre = merge_pre(pre, r[3]);
+            // kind 5 = динамический KVal (k_add решает по тегу: str+str / f64 / i64)
             if kind == 2 {
                 if r[2] == 2 {
                     out = "kval_str(kstr_concat(kval_as_str(" + out + "), kval_as_str(" + r[0] + ")))";
                     kind = 2;
                 } else {
-                    if kind == 3 { kind = 3; } else { if r[2] == 3 { kind = 3; } else { kind = 0; } }
-                    if kind == 3 {
-                        out = "kval_f64(kval_as_f64(" + out + ") + kval_as_f64(" + r[0] + "))";
-                    } else {
-                        out = "kval_i64(kval_as_i64(" + out + ") + kval_as_i64(" + r[0] + "))";
-                    }
+                    out = "k_add(" + out + ", " + r[0] + ")";
+                    kind = 5;
                 }
             } else {
-                if kind == 3 { kind = 3; } else { if r[2] == 3 { kind = 3; } else { kind = 0; } }
-                if kind == 3 {
-                    out = "kval_f64(kval_as_f64(" + out + ") + kval_as_f64(" + r[0] + "))";
+                if kind == 5 {
+                    out = "k_add(" + out + ", " + r[0] + ")";
                 } else {
-                    out = "kval_i64(kval_as_i64(" + out + ") + kval_as_i64(" + r[0] + "))";
+                    if r[2] == 5 {
+                        out = "k_add(" + out + ", " + r[0] + ")";
+                        kind = 5;
+                    } else {
+                        if r[2] == 2 {
+                            out = "k_add(" + out + ", " + r[0] + ")";
+                            kind = 5;
+                        } else {
+                            if kind == 0 {
+                                out = "k_add(" + out + ", " + r[0] + ")";
+                                kind = 5;
+                            } else {
+                                if r[2] == 0 {
+                                    out = "k_add(" + out + ", " + r[0] + ")";
+                                    kind = 5;
+                                } else {
+                                    if kind == 3 {
+                                        out = "kval_f64(kval_as_f64(" + out + ") + kval_as_f64(" + r[0] + "))";
+                                    } else {
+                                        if r[2] == 3 {
+                                            out = "kval_f64(kval_as_f64(" + out + ") + kval_as_f64(" + r[0] + "))";
+                                            kind = 3;
+                                        } else {
+                                            out = "kval_i64(kval_as_i64(" + out + ") + kval_as_i64(" + r[0] + "))";
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
                 }
             }
             i = r[1];
@@ -1109,7 +1233,8 @@ fn lower_sum(s: str, i: i64, decls: list) -> list {
                 if kind == 3 {
                     out = "kval_f64(kval_as_f64(" + out + ") - kval_as_f64(" + r[0] + "))";
                 } else {
-                    out = "kval_i64(kval_as_i64(" + out + ") - kval_as_i64(" + r[0] + "))";
+                    out = "k_sub(" + out + ", " + r[0] + ")";
+                    if kind == 0 { kind = 5; }
                 }
                 i = r[1];
             } else { break; }
@@ -1118,60 +1243,121 @@ fn lower_sum(s: str, i: i64, decls: list) -> list {
     return [out, i, kind, pre];
 }
 
-fn lower_rel(s: str, i: i64, decls: list) -> list {
+fn lower_shift(s: str, i: i64, decls: list) -> list {
     let r = lower_sum(s, i, decls);
+    let out: str = r[0]; i = r[1]; let kind: i64 = r[2]; let pre: str = r[3];
+    while true {
+        i = skip(s, i); if i >= len(s) { break; }
+        if starts_with(s, i, "<<") == 1 {
+            r = lower_sum(s, i + 2, decls);
+            pre = merge_pre(pre, r[3]);
+            out = "kval_i64(kval_as_i64(" + out + ") << kval_as_i64(" + r[0] + "))";
+            i = r[1]; kind = 0;
+        } else {
+            if starts_with(s, i, ">>") == 1 {
+                r = lower_sum(s, i + 2, decls);
+                pre = merge_pre(pre, r[3]);
+                out = "kval_i64(kval_as_i64(" + out + ") >> kval_as_i64(" + r[0] + "))";
+                i = r[1]; kind = 0;
+            } else { break; }
+        }
+    }
+    return [out, i, kind, pre];
+}
+
+fn lower_bitand(s: str, i: i64, decls: list) -> list {
+    let r = lower_rel(s, i, decls);
+    let out: str = r[0]; i = r[1]; let kind: i64 = r[2]; let pre: str = r[3];
+    while true {
+        i = skip(s, i); if i >= len(s) { break; }
+        if s[i] == "&" {
+            if starts_with(s, i, "&&") == 1 { break; }
+            r = lower_rel(s, i + 1, decls);
+            pre = merge_pre(pre, r[3]);
+            out = "kval_i64(kval_as_i64(" + out + ") & kval_as_i64(" + r[0] + "))";
+            i = r[1]; kind = 0;
+        } else { break; }
+    }
+    return [out, i, kind, pre];
+}
+
+fn lower_bitxor(s: str, i: i64, decls: list) -> list {
+    let r = lower_bitand(s, i, decls);
+    let out: str = r[0]; i = r[1]; let kind: i64 = r[2]; let pre: str = r[3];
+    while true {
+        i = skip(s, i); if i >= len(s) { break; }
+        if s[i] == "^" {
+            r = lower_bitand(s, i + 1, decls);
+            pre = merge_pre(pre, r[3]);
+            out = "kval_i64(kval_as_i64(" + out + ") ^ kval_as_i64(" + r[0] + "))";
+            i = r[1]; kind = 0;
+        } else { break; }
+    }
+    return [out, i, kind, pre];
+}
+
+fn lower_bitor(s: str, i: i64, decls: list) -> list {
+    let r = lower_bitxor(s, i, decls);
+    let out: str = r[0]; i = r[1]; let kind: i64 = r[2]; let pre: str = r[3];
+    while true {
+        i = skip(s, i); if i >= len(s) { break; }
+        if s[i] == "|" {
+            if starts_with(s, i, "||") == 1 { break; }
+            r = lower_bitxor(s, i + 1, decls);
+            pre = merge_pre(pre, r[3]);
+            out = "kval_i64(kval_as_i64(" + out + ") | kval_as_i64(" + r[0] + "))";
+            i = r[1]; kind = 0;
+        } else { break; }
+    }
+    return [out, i, kind, pre];
+}
+
+fn lower_rel(s: str, i: i64, decls: list) -> list {
+    let r = lower_shift(s, i, decls);
     let out: str = r[0]; i = r[1]; let kind: i64 = r[2]; let pre: str = r[3];
     i = skip(s, i);
     if i >= len(s) { return [out, i, kind, pre]; }
     if starts_with(s, i, "<=") == 1 {
-        r = lower_sum(s, i + 2, decls);
+        r = lower_shift(s, i + 2, decls);
         pre = merge_pre(pre, r[3]);
-        if kind == 3 { return ["kval_i64(kval_as_f64(" + out + ") <= kval_as_f64(" + r[0] + "))", r[1], 0, pre]; }
-        if r[2] == 3 { return ["kval_i64(kval_as_f64(" + out + ") <= kval_as_f64(" + r[0] + "))", r[1], 0, pre]; }
-        return ["kval_i64(kval_as_i64(" + out + ") <= kval_as_i64(" + r[0] + "))", r[1], 0, pre];
+        return ["k_le(" + out + ", " + r[0] + ")", r[1], 0, pre];
     }
     if starts_with(s, i, ">=") == 1 {
-        r = lower_sum(s, i + 2, decls);
+        r = lower_shift(s, i + 2, decls);
         pre = merge_pre(pre, r[3]);
-        if kind == 3 { return ["kval_i64(kval_as_f64(" + out + ") >= kval_as_f64(" + r[0] + "))", r[1], 0, pre]; }
-        if r[2] == 3 { return ["kval_i64(kval_as_f64(" + out + ") >= kval_as_f64(" + r[0] + "))", r[1], 0, pre]; }
-        return ["kval_i64(kval_as_i64(" + out + ") >= kval_as_i64(" + r[0] + "))", r[1], 0, pre];
+        return ["k_ge(" + out + ", " + r[0] + ")", r[1], 0, pre];
     }
     if starts_with(s, i, "==") == 1 {
-        r = lower_sum(s, i + 2, decls);
+        r = lower_shift(s, i + 2, decls);
         pre = merge_pre(pre, r[3]);
         // kval_eq тегово-корректен: i64 / f64 / str / list / mem / tensor.
         return ["kval_i64(kval_eq(" + out + ", " + r[0] + "))", r[1], 0, pre];
     }
     if starts_with(s, i, "!=") == 1 {
-        r = lower_sum(s, i + 2, decls);
+        r = lower_shift(s, i + 2, decls);
         pre = merge_pre(pre, r[3]);
         return ["kval_i64(!kval_eq(" + out + ", " + r[0] + "))", r[1], 0, pre];
     }
     if s[i] == "<" {
-        r = lower_sum(s, i + 1, decls);
+        r = lower_shift(s, i + 1, decls);
         pre = merge_pre(pre, r[3]);
-        if kind == 3 { return ["kval_i64(kval_as_f64(" + out + ") < kval_as_f64(" + r[0] + "))", r[1], 0, pre]; }
-        if r[2] == 3 { return ["kval_i64(kval_as_f64(" + out + ") < kval_as_f64(" + r[0] + "))", r[1], 0, pre]; }
-        return ["kval_i64(kval_as_i64(" + out + ") < kval_as_i64(" + r[0] + "))", r[1], 0, pre];
+        return ["k_lt(" + out + ", " + r[0] + ")", r[1], 0, pre];
     }
     if s[i] == ">" {
-        r = lower_sum(s, i + 1, decls);
+        r = lower_shift(s, i + 1, decls);
         pre = merge_pre(pre, r[3]);
-        if kind == 3 { return ["kval_i64(kval_as_f64(" + out + ") > kval_as_f64(" + r[0] + "))", r[1], 0, pre]; }
-        if r[2] == 3 { return ["kval_i64(kval_as_f64(" + out + ") > kval_as_f64(" + r[0] + "))", r[1], 0, pre]; }
-        return ["kval_i64(kval_as_i64(" + out + ") > kval_as_i64(" + r[0] + "))", r[1], 0, pre];
+        return ["k_gt(" + out + ", " + r[0] + ")", r[1], 0, pre];
     }
     return [out, i, kind, pre];
 }
 
 fn lower_and(s: str, i: i64, decls: list) -> list {
-    let r = lower_rel(s, i, decls);
+    let r = lower_bitor(s, i, decls);
     let out: str = r[0]; i = r[1]; let kind: i64 = r[2]; let pre: str = r[3];
     while true {
         i = skip(s, i); if i >= len(s) { break; }
         if starts_with(s, i, "&&") == 1 {
-            r = lower_rel(s, i + 2, decls);
+            r = lower_bitor(s, i + 2, decls);
             pre = merge_pre(pre, r[3]);
             out = "kval_i64(kval_as_i64(" + out + ") && kval_as_i64(" + r[0] + "))";
             i = r[1];
@@ -1271,12 +1457,15 @@ fn lower_stmt(s: str, i: i64, ind: i64, decls: list, is_main: i64) -> list {
             }
         }
         let id = parse_ident(s, i);
-        i = skip_type_annot(s, id[1]);
+        let tkd = parse_type_kind(s, id[1]);
+        i = tkd[1];
         i = skip(s, i);
         assert(s[i] == "="); i = i + 1;
         let r = lower_cmp(s, i, decls);
         i = r[1]; i = skip(s, i); if i < len(s) { if s[i] == ";" { i = i + 1; } }
-        decls = ensure_decl(decls, id[0], r[2]);
+        let dk: i64 = r[2];
+        if tkd[0] > 0 { dk = tkd[0]; }
+        decls = ensure_decl(decls, id[0], dk);
         let stmt: str = pad + id[0] + " = " + r[0] + ";\n";
         if len(r[3]) > 0 {
             stmt = pad + "{\n" + r[3] + pad + "  " + id[0] + " = " + r[0] + ";\n" + pad + "}\n";
@@ -1585,8 +1774,7 @@ fn resolve_imports(path: str, depth: i64) -> str {
         acc = acc + resolve_imports(dep_path, depth + 1);
         acc = acc + "\n";
     }
-    let rest: str = "";
-    while i < len(src) { rest = rest + src[i]; i = i + 1; }
+    let rest: str = slice(src, i, len(src));
     return acc + rest;
 }
 
@@ -1798,9 +1986,7 @@ fn lower_program(src: str) -> str {
             assert(src[i] == "{");
             let start: i64 = i;
             i = match_brace(src, i);
-            let body: str = "";
-            let bi: i64 = start;
-            while bi < i { body = body + src[bi]; bi = bi + 1; }
+            let body: str = slice(src, start, i);
             let hname: str = "on_" + itoa(on_serial);
             on_serial = on_serial + 1;
             events = push(events, [ev, hname, len(params)]);
@@ -1838,9 +2024,7 @@ fn lower_program(src: str) -> str {
         assert(src[i] == "{");
         let start: i64 = i;
         i = match_brace(src, i);
-        let body: str = "";
-        let bi: i64 = start;
-        while bi < i { body = body + src[bi]; bi = bi + 1; }
+        let body: str = slice(src, start, i);
         fnames = push(fnames, id[0]);
         fparams = push(fparams, params);
         fbodies = push(fbodies, body);
@@ -1904,7 +2088,8 @@ fn lower_program(src: str) -> str {
         }
         if fkinds[fi] == 2 {
             let body = lower_fn_body(fbodies[fi], fparams[fi], stypes, 1);
-            out = out + "int main(void) {\n";
+            out = out + "int main(int argc, char **argv) {\n";
+            out = out + "  g_kargc = argc; g_kargv = argv;\n";
             let ei: i64 = 0;
             while ei < len(events) {
                 out = out + "  ke_listen(\"" + c_escape(events[ei][0]) + "\", " + events[ei][1] + ", " + itoa(events[ei][2]) + ");\n";
@@ -1949,7 +2134,7 @@ fn main() -> i64 {
     let em_not = lower_cmp("!0", 0, []);
     assert(em_not[0] == "kval_i64(!kval_as_i64(kval_i64(0LL)))");
     let em_typeof = lower_cmp("typeof(1)", 0, []);
-    assert(em_typeof[0] == "kval_str(\"i64\")");
+    assert(em_typeof[0] == "kval_str(k_typeof(kval_i64(1LL)))");
     let em_tostr = lower_cmp("to_str(42)", 0, []);
     assert(em_tostr[0] == "kval_str(k_val_to_str(kval_i64(42LL)))");
     let em_tostr_idx = lower_cmp("to_str(xs[0])", 0, []);

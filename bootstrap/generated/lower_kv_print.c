@@ -62,7 +62,8 @@ static int64_t k_now_ms(void) {
 }
 
 
-int main(void) {
+int main(int argc, char **argv) {
+  g_kargc = argc; g_kargv = argv;
   kenga_print_val(kval_str("x")); fflush(stdout);
   (void)(k_sleep_ms(kval_as_i64(kval_i64(0LL))));
   kenga_println_val(kval_str("y"));

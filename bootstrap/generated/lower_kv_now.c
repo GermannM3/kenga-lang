@@ -62,14 +62,15 @@ static int64_t k_now_ms(void) {
 }
 
 
-int main(void) {
+int main(int argc, char **argv) {
+  g_kargc = argc; g_kargv = argv;
   KVal t = kval_i64(0);
   KVal t2 = kval_i64(0);
   t = kval_i64(k_now_ms());
   (void)(k_sleep_ms(kval_as_i64(kval_i64(0LL))));
   t2 = kval_i64(k_now_ms());
-  k_assert(kval_as_i64(kval_i64(kval_as_i64(t) >= kval_as_i64(kval_i64(0LL)))));
-  k_assert(kval_as_i64(kval_i64(kval_as_i64(t2) >= kval_as_i64(t))));
+  k_assert(kval_as_i64(k_ge(t, kval_i64(0LL))));
+  k_assert(kval_as_i64(k_ge(t2, t)));
   kenga_println_val(kval_str("now kv ok"));
   return (int)kval_as_i64(kval_i64(0LL));
   return 0;

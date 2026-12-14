@@ -62,7 +62,8 @@ static int64_t k_now_ms(void) {
 }
 
 
-int main(void) {
+int main(int argc, char **argv) {
+  g_kargc = argc; g_kargv = argv;
   KVal xs = kval_i64(0);
   KVal __kenga_destr = kval_i64(0);
   KVal a = kval_i64(0);
@@ -83,7 +84,7 @@ int main(void) {
   a = kval_index(__kenga_destr, 0);
   b = kval_index(__kenga_destr, 1);
   c = kval_index(__kenga_destr, 2);
-  kenga_println_val(kval_i64(kval_as_i64(kval_i64(kval_as_i64(a) + kval_as_i64(b))) + kval_as_i64(c)));
+  kenga_println_val(k_add(k_add(a, b), c));
   {
   int64_t _lk89 = klist_new();
   klist_push_val(_lk89, kval_i64(4LL));
@@ -92,7 +93,7 @@ int main(void) {
   }
   p = kval_index(__kenga_destr, 0);
   q = kval_index(__kenga_destr, 1);
-  kenga_println_val(kval_i64(kval_as_i64(p) + kval_as_i64(q)));
+  kenga_println_val(k_add(p, q));
   kenga_println_val((kval_as_i64(kval_i64(1LL)) ? kval_i64(7LL) : kval_i64(9LL)));
   kenga_println_val((kval_as_i64(kval_i64(0LL)) ? kval_i64(7LL) : kval_i64(9LL)));
   name = kval_str("beta");

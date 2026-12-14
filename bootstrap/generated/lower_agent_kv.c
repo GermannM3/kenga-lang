@@ -67,23 +67,24 @@ static void on_2(KVal x);
 
 static void on_0(KVal x) {
   kenga_println_val(x);
-  if (kval_as_i64(kval_i64(kval_as_i64(x) < kval_as_i64(kval_i64(3LL))))) {
-    (void)(kval_i64(ke_emit(kval_as_str(kval_str("think")), kval_i64(kval_as_i64(x) + kval_as_i64(kval_i64(1LL))))));
+  if (kval_as_i64(k_lt(x, kval_i64(3LL)))) {
+    (void)(kval_i64(ke_emit(kval_as_str(kval_str("think")), k_add(x, kval_i64(1LL)))));
   }
 }
 
 static void on_1(KVal x) {
-  (void)(kval_i64(ke_emit(kval_as_str(kval_str("act")), kval_i64(kval_as_i64(x) * kval_as_i64(kval_i64(2LL))))));
+  (void)(kval_i64(ke_emit(kval_as_str(kval_str("act")), k_mul(x, kval_i64(2LL)))));
 }
 
 static void on_2(KVal x) {
   kenga_println_val(x);
-  if (kval_as_i64(kval_i64(kval_as_i64(x) < kval_as_i64(kval_i64(8LL))))) {
+  if (kval_as_i64(k_lt(x, kval_i64(8LL)))) {
     (void)(kval_i64(ke_emit(kval_as_str(kval_str("sense")), x)));
   }
 }
 
-int main(void) {
+int main(int argc, char **argv) {
+  g_kargc = argc; g_kargv = argv;
   ke_listen("sense", on_0, 1);
   ke_listen("think", on_1, 1);
   ke_listen("act", on_2, 1);

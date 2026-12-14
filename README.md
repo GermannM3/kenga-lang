@@ -85,7 +85,8 @@ Native exe из своего файла (нужен gcc или cl):
 scripts\bc-run.cmd examples\hello.kenga
 ```
 
-Пересобрать хост: `bootstrap\build.cmd`. Свои программы компилировать в нативный C/exe: `kenga emit-c` / `kenga build` (см. ниже). Chicken-egg из `kenga_lite.kenga` работает: `bootstrap\rebuild-from-kenga.cmd` (emit-c --kv → C → exe, без Rust).
+Пересобрать хост: `bootstrap\build.cmd`. Свои программы компилировать в нативный C/exe: `kenga emit-c` / `kenga build` (см. ниже). Chicken-egg работает для обоих компиляторов:
+`bootstrap\rebuild-from-kenga.cmd` (lite) и `bootstrap\rebuild-more.cmd` (полный `more.kenga` → C99 → exe, проходит весь self-test `kenga-more ok`).
 
 CLI `kenga` из [Releases](https://github.com/GermannM3/kenga-lang/releases) — self-host сборка из C99-хоста (`bootstrap/kenga_lite.c`), без Rust. В архиве также `kenga-lite`. Rust-реализация — в ветке `rust-legacy`.
 

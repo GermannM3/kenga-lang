@@ -129,8 +129,8 @@ static KVal fn_train_pass(KVal mind) {
   s1 = fn_scene(kval_i64(1LL));
   s2 = fn_scene(kval_i64(2LL));
   loss = kval_f64(0.0);
-  loss = kval_f64(kval_as_f64(loss) + kval_as_f64(fn_train_pair(mind, s0, s1)));
-  loss = kval_f64(kval_as_f64(loss) + kval_as_f64(fn_train_pair(mind, s1, s2)));
+  loss = k_add(loss, fn_train_pair(mind, s0, s1));
+  loss = k_add(loss, fn_train_pair(mind, s1, s2));
   {
   int64_t _lk199 = klist_new();
   klist_push_val(_lk199, kval_index(s0, kval_as_i64(kval_i64(0LL))));
@@ -157,7 +157,7 @@ static KVal fn_train_pass(KVal mind) {
   klist_push_val(_lk274, kval_f64(0.94));
     s1b = kval_list(_lk274);
   }
-  loss = kval_f64(kval_as_f64(loss) + kval_as_f64(fn_train_pair(mind, s0b, s1b)));
+  loss = k_add(loss, fn_train_pair(mind, s0b, s1b));
   {
   int64_t _lk395 = klist_new();
   klist_push_val(_lk395, kval_index(s1, kval_as_i64(kval_i64(0LL))));
@@ -184,12 +184,13 @@ static KVal fn_train_pass(KVal mind) {
   klist_push_val(_lk470, kval_f64(0.91));
     s2b = kval_list(_lk470);
   }
-  loss = kval_f64(kval_as_f64(loss) + kval_as_f64(fn_train_pair(mind, s1c, s2b)));
+  loss = k_add(loss, fn_train_pair(mind, s1c, s2b));
   return kval_f64(kval_as_f64(loss) / kval_as_f64(kval_f64(4.0)));
   return kval_i64(0);
 }
 
-int main(void) {
+int main(int argc, char **argv) {
+  g_kargc = argc; g_kargv = argv;
   KVal mind = kval_i64(0);
   KVal loss0 = kval_i64(0);
   KVal e = kval_i64(0);
@@ -209,18 +210,18 @@ int main(void) {
   KVal pred_loaded = kval_i64(0);
   kenga_println_val(kval_str("=== living multimodal full (PPM+WAV -> Prophet) ==="));
   mind = k_memory_config(kval_as_f64(kval_f64(0.12)), kval_as_i64(kval_i64(64LL)), kval_as_i64(kval_i64(32LL)));
-  loss0 = kval_f64(kval_as_f64(fn_train_pass(mind)) + kval_as_f64(kval_f64(0.0)));
+  loss0 = k_add(fn_train_pass(mind), kval_f64(0.0));
   kenga_println_val(kval_str("epoch0 loss"));
   kenga_println_val(loss0);
   e = kval_i64(1LL);
   loss = loss0;
-  while (kval_as_i64(kval_i64(kval_as_i64(e) < kval_as_i64(kval_i64(24LL))))) {
-    loss = kval_f64(kval_as_f64(fn_train_pass(mind)) + kval_as_f64(kval_f64(0.0)));
-    e = kval_i64(kval_as_i64(e) + kval_as_i64(kval_i64(1LL)));
+  while (kval_as_i64(k_lt(e, kval_i64(24LL)))) {
+    loss = k_add(fn_train_pass(mind), kval_f64(0.0));
+    e = k_add(e, kval_i64(1LL));
   }
   kenga_println_val(kval_str("epoch23 loss"));
   kenga_println_val(loss);
-  k_assert(kval_as_i64(kval_i64(kval_as_f64(loss) < kval_as_f64(loss0))));
+  k_assert(kval_as_i64(k_lt(loss, loss0)));
   s0 = fn_scene(kval_i64(0LL));
   s1 = fn_scene(kval_i64(1LL));
   pred = k_predict(mind, s0);
@@ -228,7 +229,7 @@ int main(void) {
   err = k_surprise(pred, s1);
   kenga_println_val(kval_str("predict s0->s1 rmse"));
   kenga_println_val(err);
-  k_assert(kval_as_i64(kval_i64(kval_as_f64(err) < kval_as_f64(kval_f64(0.55)))));
+  k_assert(kval_as_i64(k_lt(err, kval_f64(0.55))));
   kenga_println_val(kval_str("unroll 3 from scene0"));
   traj = k_unroll(mind, s0, kval_i64(3LL));
   k_assert(kval_as_i64(kval_i64(kval_eq(kval_i64(kval_len(traj)), kval_i64(3LL)))));
@@ -241,7 +242,7 @@ int main(void) {
   kenga_println_val(kval_str("live surprise on odd frame"));
   kenga_println_val(odd_s);
   stored = kval_i64(0LL);
-  if (kval_as_i64(kval_i64(kval_as_f64(odd_s) > kval_as_f64(kval_f64(0.12))))) {
+  if (kval_as_i64(k_gt(odd_s, kval_f64(0.12)))) {
     if (kval_as_i64(kval_i64(kval_eq(k_remember(mind, odd, odd_s), kval_i64(1LL))))) {
       stored = kval_i64(1LL);
       kenga_println_val(kval_str("stored odd episode"));
@@ -251,7 +252,7 @@ int main(void) {
   folded = k_consolidate(mind);
   kenga_println_val(kval_str("sleep folded"));
   kenga_println_val(folded);
-  k_assert(kval_as_i64(kval_i64(kval_as_i64(folded) > kval_as_i64(kval_i64(0LL)))));
+  k_assert(kval_as_i64(k_gt(folded, kval_i64(0LL))));
   kenga_println_val(k_mem_stats(mind));
   pred_saved = k_predict(mind, s0);
   k_assert(kval_as_i64(kval_i64(kval_eq(k_save_mind(mind, kval_str("kv_living_full.km")), kval_i64(1LL)))));

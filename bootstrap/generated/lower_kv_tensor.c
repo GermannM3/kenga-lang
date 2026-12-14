@@ -62,7 +62,8 @@ static int64_t k_now_ms(void) {
 }
 
 
-int main(void) {
+int main(int argc, char **argv) {
+  g_kargc = argc; g_kargv = argv;
   KVal a = kval_i64(0);
   KVal b = kval_i64(0);
   KVal c = kval_i64(0);

@@ -42,6 +42,16 @@ bootstrap\rebuild-from-kenga.cmd
 Цепочка: `kenga_lite.kenga` → `kenga emit-c --kv` → C99 → `kenga-lite-gen.exe` → `kenga-lite ok`.
 Скрипт `bootstrap/rebuild-from-kenga.sh` — то же для Unix.
 
+Полный self-host компилятор (`kenga/compiler/more.kenga`, с тензорами/autograd/памятью/событиями) тоже собирается без Rust:
+
+```bat
+bootstrap\rebuild-more.cmd
+```
+
+Цепочка: `more.kenga` → `kenga emit-c --kv` → C99 (471 КБ) → `kenga-more-gen.exe` → весь
+внутренний self-test (`kenga-more ok`); сгенерированный бинарь умеет запускать пользовательские
+файлы: `bootstrap\bin\kenga-more-gen.exe examples\hello.kenga`. Скрипт `bootstrap/rebuild-more.sh` — Unix.
+
 ## Лестница на чистой Kenga (хост C99, без Rust)
 
 | Step | File | What |

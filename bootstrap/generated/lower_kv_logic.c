@@ -64,15 +64,16 @@ static int64_t k_now_ms(void) {
 static KVal fn_in_range(KVal n, KVal lo, KVal hi);
 
 static KVal fn_in_range(KVal n, KVal lo, KVal hi) {
-  return kval_i64(kval_as_i64(kval_i64(kval_as_i64(n) >= kval_as_i64(lo))) && kval_as_i64(kval_i64(kval_as_i64(n) <= kval_as_i64(hi))));
+  return kval_i64(kval_as_i64(k_ge(n, lo)) && kval_as_i64(k_le(n, hi)));
   return kval_i64(0);
 }
 
-int main(void) {
+int main(int argc, char **argv) {
+  g_kargc = argc; g_kargv = argv;
   KVal x = kval_i64(0);
   x = kval_i64(1LL);
   k_assert(kval_as_i64(kval_i64(kval_eq(x, kval_i64(1LL)))));
-  k_assert(kval_as_i64(kval_i64(kval_eq(kval_i64(kval_as_i64(kval_i64(1LL)) + kval_as_i64(kval_i64(2LL))), kval_i64(3LL)))));
+  k_assert(kval_as_i64(kval_i64(kval_eq(k_add(kval_i64(1LL), kval_i64(2LL)), kval_i64(3LL)))));
   k_assert(kval_as_i64(kval_i64(kval_eq(kval_i64(kval_as_i64(kval_i64(10LL)) % kval_as_i64(kval_i64(3LL))), kval_i64(1LL)))));
   k_assert(kval_as_i64(kval_i64(kval_as_i64(kval_i64(1LL)) && kval_as_i64(kval_i64(1LL)))));
   k_assert(kval_as_i64(kval_i64(!kval_as_i64((kval_i64(kval_as_i64(kval_i64(1LL)) && kval_as_i64(kval_i64(0LL))))))));
@@ -81,7 +82,7 @@ int main(void) {
   k_assert(kval_as_i64(kval_i64(!kval_as_i64((kval_i64(kval_eq(kval_i64(1LL), kval_i64(2LL))))))));
   k_assert(kval_as_i64(fn_in_range(kval_i64(3LL), kval_i64(1LL), kval_i64(5LL))));
   k_assert(kval_as_i64(kval_i64(!kval_as_i64(fn_in_range(kval_i64(9LL), kval_i64(1LL), kval_i64(5LL))))));
-  if (kval_as_i64(kval_i64(kval_as_i64(kval_i64(kval_as_i64(kval_i64(1LL)) < kval_as_i64(kval_i64(2LL)))) && kval_as_i64(kval_i64(kval_as_i64(kval_i64(3LL)) > kval_as_i64(kval_i64(0LL))))))) {
+  if (kval_as_i64(kval_i64(kval_as_i64(k_lt(kval_i64(1LL), kval_i64(2LL))) && kval_as_i64(k_gt(kval_i64(3LL), kval_i64(0LL)))))) {
     kenga_println_val(kval_str("lower kv logic ok"));
   } else {
     k_assert(kval_as_i64(kval_i64(0LL)));

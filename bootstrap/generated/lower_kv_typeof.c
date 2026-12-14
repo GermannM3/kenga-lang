@@ -62,9 +62,10 @@ static int64_t k_now_ms(void) {
 }
 
 
-int main(void) {
-  k_assert(kval_as_i64(kval_i64(kval_eq(kval_str("i64"), kval_str("i64")))));
-  k_assert(kval_as_i64(kval_i64(kval_eq(kval_str("str"), kval_str("str")))));
+int main(int argc, char **argv) {
+  g_kargc = argc; g_kargv = argv;
+  k_assert(kval_as_i64(kval_i64(kval_eq(kval_str(k_typeof(kval_i64(1LL))), kval_str("i64")))));
+  k_assert(kval_as_i64(kval_i64(kval_eq(kval_str(k_typeof(kval_str("a"))), kval_str("str")))));
   k_assert(kval_as_i64(kval_i64(kval_eq(kval_str(kstr_concat(kval_as_str(kval_str("n=")), kval_as_str(kval_str(k_val_to_str(kval_i64(42LL)))))), kval_str("n=42")))));
   kenga_println_val(kval_str("lower kv typeof ok"));
   return (int)kval_as_i64(kval_i64(0LL));

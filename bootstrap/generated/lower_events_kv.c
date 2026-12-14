@@ -72,7 +72,8 @@ static void on_1(KVal x) {
   kenga_println_val(x);
 }
 
-int main(void) {
+int main(int argc, char **argv) {
+  g_kargc = argc; g_kargv = argv;
   ke_listen("ping", on_0, 1);
   ke_listen("pong", on_1, 1);
   (void)(kval_i64(ke_emit(kval_as_str(kval_str("ping")), kval_i64(7LL))));

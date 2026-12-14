@@ -62,7 +62,8 @@ static int64_t k_now_ms(void) {
 }
 
 
-int main(void) {
+int main(int argc, char **argv) {
+  g_kargc = argc; g_kargv = argv;
   KVal w = kval_i64(0);
   KVal x = kval_i64(0);
   KVal y = kval_i64(0);
@@ -103,7 +104,7 @@ int main(void) {
     y = k_t_from(kval_list(_lk112), kval_list(_lk120));
   }
   step = kval_i64(0LL);
-  while (kval_as_i64(kval_i64(kval_as_i64(step) < kval_as_i64(kval_i64(20LL))))) {
+  while (kval_as_i64(k_lt(step, kval_i64(20LL)))) {
     (void)(k_ag_clear());
     wid = k_ag_param(w);
     logits = k_ag_matmul(wid, k_ag_const(x));
@@ -111,10 +112,10 @@ int main(void) {
     loss = k_ag_neg(k_ag_sum(k_ag_mul(k_ag_const(y), k_ag_log(probs))));
     (void)(k_ag_backward(loss));
     w = k_ag_step(wid, kval_f64(0.5));
-    step = kval_i64(kval_as_i64(step) + kval_as_i64(kval_i64(1LL)));
+    step = k_add(step, kval_i64(1LL));
   }
   p = k_t_softmax(k_t_matmul(w, x));
-  k_assert(kval_as_i64(kval_i64(kval_as_i64(kval_i64(k_round(kval_as_f64(kval_f64(kval_as_f64(k_t_get(p, kval_i64(1LL))) * kval_as_f64(kval_f64(100.0))))))) > kval_as_i64(kval_i64(k_round(kval_as_f64(kval_f64(kval_as_f64(k_t_get(p, kval_i64(0LL))) * kval_as_f64(kval_f64(100.0))))))))));
+  k_assert(kval_as_i64(k_gt(kval_i64(k_round(kval_as_f64(kval_f64(kval_as_f64(k_t_get(p, kval_i64(1LL))) * kval_as_f64(kval_f64(100.0)))))), kval_i64(k_round(kval_as_f64(kval_f64(kval_as_f64(k_t_get(p, kval_i64(0LL))) * kval_as_f64(kval_f64(100.0)))))))));
   k_assert(kval_as_i64(kval_i64(kval_eq(k_save_tensor_v(w, kval_str("kv_ce_w.kt")), kval_i64(1LL)))));
   w2 = k_load_tensor_v(kval_str("kv_ce_w.kt"));
   k_assert(kval_as_i64(kval_i64(kval_eq(kval_i64(k_round(kval_as_f64(kval_f64(kval_as_f64(k_t_get(w2, kval_i64(0LL))) * kval_as_f64(kval_f64(10.0)))))), kval_i64(k_round(kval_as_f64(kval_f64(kval_as_f64(k_t_get(w, kval_i64(0LL))) * kval_as_f64(kval_f64(10.0))))))))));
