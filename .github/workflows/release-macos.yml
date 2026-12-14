@@ -16,6 +16,10 @@ on:
         description: "Release tag to attach macOS assets to (e.g. v3.15.0)"
         required: true
         default: ""
+      runner:
+        description: "macOS runner label (default macos-13 Intel; cross-compiles arm64+x86_64)"
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -23,7 +27,7 @@ permissions:
 jobs:
   macos:
     name: build kenga-macos
-    runs-on: macos-latest
+    runs-on: ${{ inputs.runner || 'macos-13' }}
     timeout-minutes: 360
     steps:
       - uses: actions/checkout@v4
@@ -37,7 +41,7 @@ jobs:
             cc -arch $arch -O2 -std=c99 bootstrap/kenga_lite.c -lm -o bootstrap/bin/kenga-lite-$arch
             test -f bootstrap/bin/kenga-lite-$arch
           done
-          ./bootstrap/bin/kenga-lite-arm64 > /dev/null
+          ./bootstrap/bin/kenga-lite-$(uname -m) > /dev/null   # selftest gate (host arch)
 
       - name: Pack (macOS)
         run: |
