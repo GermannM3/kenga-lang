@@ -118,7 +118,9 @@ let (a, b) = pair();          // деструктуризация: a = xs[0], b 
 Нейросети целиком на Kenga: `stdlib/nn.kenga` — мини-фреймворк (`nn_init` / `nn_train_step`
 / `nn_predict` / `nn_act` / `nn_sse`) поверх tape autograd; веса — обычные тензоры с
 `save_tensor` / `load_tensor`. Пример `examples/ml/nn_mlp.kenga`: MLP 2→3→1 учится
-до нулевой ошибки и сохраняет веса без внешних библиотек.
+до нулевой ошибки и сохраняет веса без внешних библиотек. Есть и слои:
+`nn_conv1d` / `nn_pool1d` / `nn_tanh` / `nn_rnn_step` / `nn_predict_batch`
+(пример `examples/ml/nn_layers.kenga`, одинаковый вывод на lite и more).
 
 `slice` на строке — memcpy в C (lite / `bc_src_c`), не конкатенация по буквам.
 Тест: `examples/selfhost/str_lab.kenga`.

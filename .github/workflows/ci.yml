@@ -5,6 +5,7 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  workflow_dispatch:
 
 env:
   CARGO_TERM_COLOR: always
@@ -110,4 +111,5 @@ jobs:
           ./bootstrap/bin/kenga-lite run examples/ml/qdot_perf_gate.kenga
           ./bootstrap/bin/kenga-lite run examples/ml/qdot_batch_bench.kenga
           ./bootstrap/bin/kenga-lite run examples/ml/nn_mlp.kenga
+          ./bootstrap/bin/kenga-lite run examples/ml/nn_layers.kenga
           ./bootstrap/bin/kenga-lite chat minds/agent.km --script examples/ml/chat_script_lite.txt

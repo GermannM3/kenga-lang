@@ -70,6 +70,83 @@ fn nn_train_step(weights: list, x, y, lr: f64) -> list {
     return out;
 }
 
+// 1D-свёртка: x [n,1], kernel [k,1], bias [1,1] -> [n-k+1,1]
+fn nn_conv1d(x, w, b, stride: i64) {
+    let sx = t_shape(x);
+    let sw = t_shape(w);
+    let n: i64 = sx[0];
+    let k: i64 = sw[0];
+    let outn: i64 = (n - k) / stride + 1;
+    assert(outn > 0);
+    let data: list = [];
+    let i: i64 = 0;
+    while i < outn {
+        let acc: f64 = t_get(b, 0);
+        let j: i64 = 0;
+        while j < k {
+            acc = acc + t_get(x, i * stride + j) * t_get(w, j);
+            j = j + 1;
+        }
+        data = push(data, acc);
+        i = i + 1;
+    }
+    return t_from([outn, 1], data);
+}
+
+// max-pooling по 1D: окно k, шаг stride
+fn nn_pool1d(x, k: i64, stride: i64) {
+    let sh = t_shape(x);
+    let n: i64 = sh[0];
+    let outn: i64 = (n - k) / stride + 1;
+    assert(outn > 0);
+    let data: list = [];
+    let i: i64 = 0;
+    while i < outn {
+        let best: f64 = t_get(x, i * stride);
+        let j: i64 = 1;
+        while j < k {
+            let v = t_get(x, i * stride + j);
+            if v > best { best = v; }
+            j = j + 1;
+        }
+        data = push(data, best);
+        i = i + 1;
+    }
+    return t_from([outn, 1], data);
+}
+
+// tanh как (e^{2z}-1)/(e^{2z}+1) через тензорные t_scale/t_exp
+fn nn_tanh(t) {
+    let e = t_exp(t_scale(t, 2.0));
+    let sh = t_shape(t);
+    let n: i64 = sh[0] * sh[1];
+    let data: list = [];
+    let i: i64 = 0;
+    while i < n {
+        let v = t_get(e, i);
+        data = push(data, (v - 1.0) / (v + 1.0));
+        i = i + 1;
+    }
+    return t_from(sh, data);
+}
+
+// ячейка RNN: h' = tanh(Wx*x + Wh*h + b)
+fn nn_rnn_step(wx, wh, b, h, x) {
+    let z = t_add(t_add(t_matmul(wx, x), t_matmul(wh, h)), b);
+    return nn_tanh(z);
+}
+
+// пакетный инференс: список входов -> список предсказаний
+fn nn_predict_batch(weights: list, xs: list) -> list {
+    let out: list = [];
+    let i: i64 = 0;
+    while i < len(xs) {
+        out = push(out, nn_predict(weights, xs[i]));
+        i = i + 1;
+    }
+    return out;
+}
+
 // Сумма квадратичной ошибки — удобная метрика для логов.
 fn nn_sse(pred, y) -> f64 {
     let d = t_sub(pred, y);

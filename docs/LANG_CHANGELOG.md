@@ -18,6 +18,7 @@
 | сайт: таблица паритета 5 движков | GitHub Pages | `docs/index.html` |
 | `stdlib/nn.kenga` — MLP на чистом Kenga | все диалекты | `nn_mlp.kenga` |
 | user-site хаб экосистемы | GitHub Pages | `germannm3.github.io` |
+| conv1d / pool / RNN-cell / batch в `stdlib/nn` | все диалекты | `nn_layers.kenga` |
 | `match` в `lower_kv` | `lower_kv` | self-check эмиттера |
 | релиз **3.14**, сайт, индекс примеров | `docs/` | — |
 | site на GitHub Pages | `docs/index.html`, `.github/workflows/pages.yml` | — |
