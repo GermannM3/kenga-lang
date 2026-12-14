@@ -34,7 +34,7 @@ fn main() -> i64 {
 }
 ```
 
-Справочник: [docs/LANGUAGE.md](docs/LANGUAGE.md) · спека: [docs/SPEC.md](docs/SPEC.md) · self-host: [docs/SELFHOST.md](docs/SELFHOST.md). Подсветка `.kenga` — [Marketplace](https://marketplace.visualstudio.com/items?itemName=Kenga-ai.kenga) (3.13.0). Unix: [docs/UNIX.md](docs/UNIX.md). Сайт языка: [germannm3.github.io/kenga-lang](https://germannm3.github.io/kenga-lang/) (`docs/index.html`, Pages через `.github/workflows/pages.yml`).
+Справочник: [docs/LANGUAGE.md](docs/LANGUAGE.md) · спека: [docs/SPEC.md](docs/SPEC.md) · self-host: [docs/SELFHOST.md](docs/SELFHOST.md). Подсветка `.kenga` — [Marketplace](https://marketplace.visualstudio.com/items?itemName=Kenga-ai.kenga) (3.13.0). Unix: [docs/UNIX.md](docs/UNIX.md). Сайт языка: [germannm3.github.io/kenga-lang](https://germannm3.github.io/kenga-lang/) (`docs/index.html`, Pages через `.github/workflows/pages.yml`). Хаб экосистемы: [germannm3.github.io](https://germannm3.github.io/).
 
 GitHub Linguist ещё не знает `.kenga` (порог: тысячи публичных файлов у разных авторов). TextMate-грамматика уже отдельно: [kenga-grammar](https://github.com/GermannM3/kenga-grammar). Черновик PR: `editors/linguist/`. Полоска «Kenga» на github.com появится после их релиза, не после нашего пуша.
 
