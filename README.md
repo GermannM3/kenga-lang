@@ -87,7 +87,7 @@ scripts\bc-run.cmd examples\hello.kenga
 
 Пересобрать lite из `.kenga`: `bootstrap\rebuild-from-kenga.cmd`.
 
-Полный CLI `kenga.exe` из [Releases](https://github.com/GermannM3/kenga-lang/releases) — только GPU/legacy `src/`. Друзьям он не нужен.
+CLI `kenga` из [Releases](https://github.com/GermannM3/kenga-lang/releases) — self-host сборка из C99-хоста (`bootstrap/kenga_lite.c`), без Rust. В архиве также `kenga-lite`. Legacy `src/` остаётся только в истории.
 
 ```
 kenga-lite run <file.kenga>

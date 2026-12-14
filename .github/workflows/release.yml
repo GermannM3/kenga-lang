@@ -10,66 +10,63 @@ permissions:
 
 jobs:
   build:
-    name: build ${{ matrix.target }}
+    name: build ${{ matrix.artifact }}
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
         include:
           - os: ubuntu-latest
-            target: x86_64-unknown-linux-gnu
             artifact: kenga-linux-x86_64
+            cflags: ""
           - os: windows-latest
-            target: x86_64-pc-windows-msvc
             artifact: kenga-windows-x86_64
-            ext: .exe
+            cflags: ""
           - os: macos-latest
-            target: aarch64-apple-darwin
             artifact: kenga-macos-arm64
+            cflags: ""
           - os: macos-latest
-            target: x86_64-apple-darwin
             artifact: kenga-macos-x86_64
+            cflags: "-arch x86_64"
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install Rust
-        uses: dtolnay/rust-toolchain@stable
-        with:
-          targets: ${{ matrix.target }}
+      # Self-host: один C99-хост на все ОС. Rust в дистрибутиве не участвует.
+      - name: Build self-host lite (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          cmd /c "bootstrap\build.cmd"
+          if ($LASTEXITCODE -ne 0) { throw "bootstrap\build.cmd failed" }
+          if (-not (Test-Path "bootstrap\bin\kenga-lite.exe")) { throw "kenga-lite.exe missing" }
 
-      - name: Cache cargo
-        uses: Swatinem/rust-cache@v2
-
-      - name: Build release
-        run: cargo build --release --locked --target ${{ matrix.target }}
+      - name: Build self-host lite (Unix)
+        if: runner.os != 'Windows'
+        run: |
+          mkdir -p bootstrap/bin
+          cc ${{ matrix.cflags }} -O2 -std=c99 bootstrap/kenga_lite.c -lm -o bootstrap/bin/kenga-lite
+          test -f bootstrap/bin/kenga-lite || { echo "kenga-lite missing" >&2; exit 1; }
+          ./bootstrap/bin/kenga-lite > /dev/null   # selftest gate
 
       - name: Pack (Windows)
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force dist | Out-Null
-          Copy-Item "target/${{ matrix.target }}/release/kenga.exe" "dist/${{ matrix.artifact }}.exe"
-          cmd /c "bootstrap\build.cmd"
-          if ($LASTEXITCODE -ne 0) { throw "bootstrap\build.cmd failed" }
-          if (-not (Test-Path "bootstrap\bin\kenga-lite.exe")) { throw "kenga-lite.exe missing" }
+          Copy-Item "bootstrap\bin\kenga-lite.exe" "dist\kenga.exe"
           Copy-Item "bootstrap\bin\kenga-lite.exe" "dist\kenga-lite.exe"
-          Compress-Archive -Path "dist/${{ matrix.artifact }}.exe","dist\kenga-lite.exe" -DestinationPath "dist/${{ matrix.artifact }}.zip" -Force
+          Copy-Item "bootstrap\bin\kenga-lite.exe" "dist\${{ matrix.artifact }}.exe"
+          Compress-Archive -Path "dist\kenga.exe","dist\kenga-lite.exe","dist\${{ matrix.artifact }}.exe" -DestinationPath "dist\${{ matrix.artifact }}.zip" -Force
 
       - name: Pack (Unix)
         if: runner.os != 'Windows'
         run: |
           mkdir -p dist
-          cp "target/${{ matrix.target }}/release/kenga" "dist/${{ matrix.artifact }}"
-          chmod +x "dist/${{ matrix.artifact }}"
-          mkdir -p bootstrap/bin
-          cc -O2 -std=c99 bootstrap/kenga_lite.c -lm -o bootstrap/bin/kenga-lite
-          if [ ! -f bootstrap/bin/kenga-lite ]; then
-            echo "kenga-lite missing" >&2
-            exit 1
-          fi
+          cp bootstrap/bin/kenga-lite dist/kenga
           cp bootstrap/bin/kenga-lite dist/kenga-lite
-          chmod +x dist/kenga-lite
-          cd dist && tar -czf "${{ matrix.artifact }}.tar.gz" "${{ matrix.artifact }}" kenga-lite
+          cp bootstrap/bin/kenga-lite "dist/${{ matrix.artifact }}"
+          chmod +x dist/*
+          cd dist && tar -czf "${{ matrix.artifact }}.tar.gz" kenga kenga-lite "${{ matrix.artifact }}"
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
