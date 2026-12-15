@@ -9,6 +9,7 @@
 | [`examples/bitops.kenga`](../examples/bitops.kenga) | bitops.kenga — smoke for & \| ^ ~ << >> (opcodes 1–109 parity). | 54 |
 | [`examples/control_elif.kenga`](../examples/control_elif.kenga) | else if + assert (full VM) | 25 |
 | [`examples/deep_train.kenga`](../examples/deep_train.kenga) | Более жёсткая тренировка world-model + проверка accuracy, save mind. | 63 |
+| [`examples/dict_kit.kenga`](../examples/dict_kit.kenga) | Портативный словарь stdlib/dict.kenga: set/get/has/del/keys/values/merge. | 53 |
 | [`examples/exercises/e01_sum.kenga`](../examples/exercises/e01_sum.kenga) | e01 sum | 10 |
 | [`examples/hello.kenga`](../examples/hello.kenga) | hello | 7 |
 | [`examples/living.kenga`](../examples/living.kenga) | living | 18 |
@@ -53,6 +54,7 @@
 | [`examples/ml/mlp_autograd.kenga`](../examples/ml/mlp_autograd.kenga) | Tape MLP: y = relu(W @ x + b), train W and b | 37 |
 | [`examples/ml/mlp_tensor.kenga`](../examples/ml/mlp_tensor.kenga) | Tiny linear model on tensor ops (no Prophet) — roadmap "model on tensors" | 25 |
 | [`examples/ml/mm_bench.kenga`](../examples/ml/mm_bench.kenga) | микро-бенчмарк: накладные расходы t_get в цикле | 20 |
+| [`examples/ml/nn_dataset.kenga`](../examples/ml/nn_dataset.kenga) | Нейросеть на датасете из файла: CSV (x0,x1,y) -> split -> parse_f64 -> MLP -> accuracy. | 82 |
 | [`examples/ml/nn_layers.kenga`](../examples/ml/nn_layers.kenga) | Слои нейросети на чистом Kenga: conv1d -> maxpool -> RNN cell -> batch. | 34 |
 | [`examples/ml/nn_mlp.kenga`](../examples/ml/nn_mlp.kenga) | Нейросеть целиком на Kenga: MLP 2->3->1, онлайн-обучение и сохранение весов. | 43 |
 | [`examples/ml/nn_xor.kenga`](../examples/ml/nn_xor.kenga) | Нелинейная задача XOR: MLP 2->4->1 на tape autograd учится только благодаря ReLU. | 37 |

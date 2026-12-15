@@ -18,6 +18,8 @@
 | `lower_kv`: унарные `~ - !` применяются после постфиксной индексации (`~stack[spi]`) | `lower_kv` |
 | stdlib: `upper/ends_with/contains/repeat/replace/pad_*`, `parse_f64`, `sqrt_f/floor_i/ceil_i/gcd/sign`, `sort_asc/reverse/join/unique/range/has_value/min_of` | `stdlib/{str,math,list}.kenga`, `examples/stdlib_kit.kenga` |
 | `lower_kv`: `index_of/starts_with/split` builtins; `kenga build` выбирает KV и для файлов с `import` | `rt_kval`, `lower_kv`, `rt_cli` |
+| `stdlib/dict.kenga` — портативный словарь (set/get/has/del/keys/merge) | все диалекты | `dict_kit.kenga` |
+| `examples/ml/nn_dataset.kenga` — CSV → `parse_f64` → MLP → accuracy 24/25 | more-VM и native | `nn_dataset.kenga` |
 | lower_c / lower_kv: escape-последовательности `\n` `\t` `\r` в строках | раньше `"\t"` превращался в `"t"` |
 | `lower_kv`: `to_str` диспетчеризуется по KVal-тегу в рантайме | f64 в интерполяции больше не обрезается (`0.5` вместо `0`) |
 | `kenga emit-c`/`build`: авто-выбор lower_c / lower_kv по builtins, `--kv` | `nn_mlp.kenga`, `sugar.kenga` собираются и работают |

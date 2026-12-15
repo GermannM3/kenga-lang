@@ -1,0 +1,82 @@
+// Нейросеть на датасете из файла: CSV (x0,x1,y) -> split -> parse_f64 -> MLP -> accuracy.
+// Класс y = 1, если x0 + x1 > 1.0. Запуск: bootstrap\bin\kenga-lite.exe run examples\ml\nn_dataset.kenga
+
+import "../../stdlib/nn.kenga";
+import "../../stdlib/str.kenga";
+
+fn make_dataset(path: str) -> i64 {
+    let text: str = "";
+    let n: i64 = 0;
+    let i: i64 = 0;
+    while i < 25 {
+        let x0: f64 = (i % 5) * 0.5;
+        let x1: f64 = (i / 5) * 0.25;
+        let y: i64 = 0;
+        if x0 + x1 > 1.0 { y = 1; }
+        text = text + to_str(x0) + "," + to_str(x1) + "," + to_str(y) + "\n";
+        n = n + 1;
+        i = i + 1;
+    }
+    write_file(path, text);
+    return n;
+}
+
+// Загрузка CSV: возвращает [xs, ys], где xs — список пар [x0, x1], ys — метки f64.
+fn load_dataset(path: str) -> list {
+    let text: str = read_file(path);
+    let lines = split(text, "\n");
+    let xs: list = [];
+    let ys: list = [];
+    let i: i64 = 0;
+    while i < len(lines) {
+        let line: str = trim(lines[i]);
+        if len(line) > 0 {
+            let parts = split(line, ",");
+            let x0: f64 = parse_f64(parts[0]);
+            let x1: f64 = parse_f64(parts[1]);
+            let y: f64 = parse_f64(parts[2]);
+            xs = push(xs, [x0, x1]);
+            ys = push(ys, [y]);
+        }
+        i = i + 1;
+    }
+    return [xs, ys];
+}
+
+fn main() -> i64 {
+    let path: str = "minds/_nn_dataset.csv";
+    let n = make_dataset(path);
+    let data = load_dataset(path);
+    let xs: list = data[0];
+    let ys: list = data[1];
+    assert(len(xs) == n);
+
+    let weights = [nn_init(2, 4, 3, 0.5), nn_init(4, 1, 11, 0.0)];
+    let epoch: i64 = 0;
+    while epoch < 300 {
+        let i: i64 = 0;
+        while i < len(xs) {
+            let x = t_from([2, 1], xs[i]);
+            let y = t_from([1, 1], ys[i]);
+            weights = nn_train_step(weights, x, y, 0.05);
+            i = i + 1;
+        }
+        epoch = epoch + 1;
+    }
+
+    let ok: i64 = 0;
+    let i: i64 = 0;
+    while i < len(xs) {
+        let p = nn_predict(weights, t_from([2, 1], xs[i]));
+        let v = t_get(p, 0);
+        let pred: i64 = 0;
+        if v > 0.5 { pred = 1; }
+        let want: i64 = round(ys[i][0]);
+        if pred == want { ok = ok + 1; }
+        i = i + 1;
+    }
+    println("dataset rows=${len(xs)} accuracy=${ok}/${len(xs)}");
+    assert(ok >= len(xs) - 1);
+    println("nn dataset ok");
+    return 0;
+}

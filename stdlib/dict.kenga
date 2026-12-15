@@ -1,0 +1,104 @@
+//! Портативный словарь: список пар [ключ, значение].
+//! Работает на всех движках (lite C-хост, more-VM, bc, lower_*).
+//! Ключи сравниваются через == (строки/i64), значения — любые.
+
+fn dict_new() -> list {
+    return [];
+}
+
+fn dict_set(d: list, k, v) -> list {
+    let out: list = [];
+    let i: i64 = 0;
+    let found: i64 = 0;
+    while i < len(d) {
+        let row = d[i];
+        if row[0] == k {
+            out = push(out, [k, v]);
+            found = 1;
+        } else {
+            out = push(out, row);
+        }
+        i = i + 1;
+    }
+    if found == 0 { out = push(out, [k, v]); }
+    return out;
+}
+
+fn dict_get(d: list, k) {
+    let i: i64 = 0;
+    while i < len(d) {
+        let row = d[i];
+        if row[0] == k { return row[1]; }
+        i = i + 1;
+    }
+    return "";
+}
+
+fn dict_get_or(d: list, k, dflt) {
+    let i: i64 = 0;
+    while i < len(d) {
+        let row = d[i];
+        if row[0] == k { return row[1]; }
+        i = i + 1;
+    }
+    return dflt;
+}
+
+fn dict_has(d: list, k) -> i64 {
+    let i: i64 = 0;
+    while i < len(d) {
+        let row = d[i];
+        if row[0] == k { return 1; }
+        i = i + 1;
+    }
+    return 0;
+}
+
+fn dict_del(d: list, k) -> list {
+    let out: list = [];
+    let i: i64 = 0;
+    while i < len(d) {
+        let row = d[i];
+        if row[0] != k { out = push(out, row); }
+        i = i + 1;
+    }
+    return out;
+}
+
+fn dict_keys(d: list) -> list {
+    let out: list = [];
+    let i: i64 = 0;
+    while i < len(d) {
+        let row = d[i];
+        out = push(out, row[0]);
+        i = i + 1;
+    }
+    return out;
+}
+
+fn dict_values(d: list) -> list {
+    let out: list = [];
+    let i: i64 = 0;
+    while i < len(d) {
+        let row = d[i];
+        out = push(out, row[1]);
+        i = i + 1;
+    }
+    return out;
+}
+
+fn dict_len(d: list) -> i64 {
+    return len(d);
+}
+
+// Слияние: ключи из b перекрывают ключи из a.
+fn dict_merge(a: list, b: list) -> list {
+    let out: list = a;
+    let i: i64 = 0;
+    while i < len(b) {
+        let row = b[i];
+        out = dict_set(out, row[0], row[1]);
+        i = i + 1;
+    }
+    return out;
+}

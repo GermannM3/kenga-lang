@@ -77,4 +77,6 @@ jobs:
           ./bootstrap/bin/kenga-lite run examples/ml/nn_layers.kenga
           ./bootstrap/bin/kenga-lite run examples/ml/nn_xor.kenga
           ./bootstrap/bin/kenga-lite run examples/stdlib_kit.kenga
+          ./bootstrap/bin/kenga-lite run examples/dict_kit.kenga
+          ./bootstrap/bin/kenga-lite run examples/ml/nn_dataset.kenga
           ./bootstrap/bin/kenga-lite chat minds/agent.km --script examples/ml/chat_script_lite.txt

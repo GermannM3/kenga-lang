@@ -1,0 +1,53 @@
+// Портативный словарь stdlib/dict.kenga: set/get/has/del/keys/values/merge.
+// Запуск: bootstrap\bin\kenga-lite.exe run examples\dict_kit.kenga
+
+import "../stdlib/dict.kenga";
+
+fn main() -> i64 {
+    let d = dict_new();
+    d = dict_set(d, "name", "kenga");
+    d = dict_set(d, "ver", 315);
+    assert(dict_get(d, "name") == "kenga");
+    assert(dict_get(d, "ver") == 315);
+    assert(dict_has(d, "ver") == 1);
+    assert(dict_has(d, "nope") == 0);
+    assert(dict_len(d) == 2);
+
+    // обновление существующего ключа не добавляет дубликат
+    d = dict_set(d, "ver", 316);
+    assert(dict_len(d) == 2);
+    assert(dict_get(d, "ver") == 316);
+
+    let ks = dict_keys(d);
+    assert(len(ks) == 2);
+    assert(ks[0] == "name");
+    let vs = dict_values(d);
+    assert(len(vs) == 2);
+
+    // значение по умолчанию
+    assert(dict_get_or(d, "zz", "dflt") == "dflt");
+    assert(dict_get_or(d, "name", "dflt") == "kenga");
+
+    // удаление
+    d = dict_del(d, "ver");
+    assert(dict_has(d, "ver") == 0);
+    assert(dict_len(d) == 1);
+    d = dict_del(d, "absent");
+    assert(dict_len(d) == 1);
+
+    // слияние: ключи b перекрывают a
+    let b = dict_set(dict_new(), "name", "Kenga");
+    let c = dict_set(dict_new(), "x", 1);
+    let m = dict_merge(dict_merge(d, b), c);
+    assert(dict_get(m, "name") == "Kenga");
+    assert(dict_get(m, "x") == 1);
+    assert(dict_len(m) == 2);
+
+    // i64-ключи тоже работают
+    let byid = dict_new();
+    byid = dict_set(byid, 7, "seven");
+    assert(dict_get(byid, 7) == "seven");
+
+    println("dict kit ok");
+    return 0;
+}
