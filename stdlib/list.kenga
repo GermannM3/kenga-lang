@@ -25,3 +25,95 @@ fn max_of(xs: list) -> i64 {
     }
     return m;
 }
+
+fn min_of(xs: list) -> i64 {
+    let m: i64 = xs[0];
+    for v in xs {
+        if v < m {
+            m = v;
+        }
+    }
+    return m;
+}
+
+fn reverse(xs: list) -> list {
+    let out: list = [];
+    let i: i64 = len(xs) - 1;
+    while i >= 0 {
+        out = push(out, xs[i]);
+        i = i - 1;
+    }
+    return out;
+}
+
+fn has_value(xs: list, v) -> i64 {
+    let i: i64 = 0;
+    while i < len(xs) {
+        if xs[i] == v { return 1; }
+        i = i + 1;
+    }
+    return 0;
+}
+
+fn index_of_val(xs: list, v) -> i64 {
+    let i: i64 = 0;
+    while i < len(xs) {
+        if xs[i] == v { return i; }
+        i = i + 1;
+    }
+    return 0 - 1;
+}
+
+fn range(n: i64) -> list {
+    let out: list = [];
+    let i: i64 = 0;
+    while i < n {
+        out = push(out, i);
+        i = i + 1;
+    }
+    return out;
+}
+
+fn sort_asc(xs: list) -> list {
+    let out: list = [];
+    let i: i64 = 0;
+    while i < len(xs) {
+        let v = xs[i];
+        out = push(out, v);
+        let j: i64 = len(out) - 1;
+        while j > 0 {
+            if out[j - 1] > v {
+                out[j] = out[j - 1];
+                out[j - 1] = v;
+                j = j - 1;
+            } else {
+                break;
+            }
+        }
+        i = i + 1;
+    }
+    return out;
+}
+
+fn unique(xs: list) -> list {
+    let out: list = [];
+    let i: i64 = 0;
+    while i < len(xs) {
+        if has_value(out, xs[i]) == 0 {
+            out = push(out, xs[i]);
+        }
+        i = i + 1;
+    }
+    return out;
+}
+
+fn join(xs: list, sep: str) -> str {
+    let out: str = "";
+    let i: i64 = 0;
+    while i < len(xs) {
+        if i > 0 { out = out + sep; }
+        out = out + to_str(xs[i]);
+        i = i + 1;
+    }
+    return out;
+}

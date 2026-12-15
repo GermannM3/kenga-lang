@@ -16,6 +16,8 @@
 | lower-бэкенды: `slice()` вместо посимвольной сборки (25 КБ: 294 с → 1 с) | `lower_c`, `lower_kv` |
 | `lower_kv`: битовые `& \| ^ ~ << >>`, builtins argc/arg/file_exists/read_line/getenv/read_bytes/slice/after_ms/flush_due/timer_n/json_*/url_encode/html_text, динамические `+ - * / < > <= >=` и `typeof` по KVal-тегу | `rt_kval`, `lower_kv` |
 | `lower_kv`: унарные `~ - !` применяются после постфиксной индексации (`~stack[spi]`) | `lower_kv` |
+| stdlib: `upper/ends_with/contains/repeat/replace/pad_*`, `parse_f64`, `sqrt_f/floor_i/ceil_i/gcd/sign`, `sort_asc/reverse/join/unique/range/has_value/min_of` | `stdlib/{str,math,list}.kenga`, `examples/stdlib_kit.kenga` |
+| `lower_kv`: `index_of/starts_with/split` builtins; `kenga build` выбирает KV и для файлов с `import` | `rt_kval`, `lower_kv`, `rt_cli` |
 | lower_c / lower_kv: escape-последовательности `\n` `\t` `\r` в строках | раньше `"\t"` превращался в `"t"` |
 | `lower_kv`: `to_str` диспетчеризуется по KVal-тегу в рантайме | f64 в интерполяции больше не обрезается (`0.5` вместо `0`) |
 | `kenga emit-c`/`build`: авто-выбор lower_c / lower_kv по builtins, `--kv` | `nn_mlp.kenga`, `sugar.kenga` собираются и работают |

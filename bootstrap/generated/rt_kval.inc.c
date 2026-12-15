@@ -243,6 +243,44 @@ static const char *k_str_slice(const char *s, int64_t a, int64_t b) {
   o[b - a] = 0;
   return o;
 }
+static int64_t k_index_of(const char *hay, const char *needle) {
+  size_t nh, nn, i;
+  if (!hay) hay = "";
+  if (!needle) needle = "";
+  nh = strlen(hay); nn = strlen(needle);
+  if (nn == 0) return 0;
+  if (nn > nh) return -1;
+  for (i = 0; i + nn <= nh; i++) if (memcmp(hay + i, needle, nn) == 0) return (int64_t)i;
+  return -1;
+}
+static int64_t k_starts_with(const char *s, const char *p) {
+  size_t n, m;
+  if (!s) s = "";
+  if (!p) p = "";
+  n = strlen(s); m = strlen(p);
+  if (m > n) return 0;
+  return memcmp(s, p, m) == 0 ? 1 : 0;
+}
+static KVal k_split(const char *s, const char *sep) {
+  int64_t out = klist_new();
+  size_t n, m, i, start;
+  if (!s) s = "";
+  if (!sep) sep = "";
+  n = strlen(s); m = strlen(sep);
+  if (m == 0) {
+    for (i = 0; i < n; i++) { char *c = (char *)malloc(2); if (!c) k_die("oom"); c[0] = s[i]; c[1] = 0; klist_push_val(out, kval_str(c)); }
+    return kval_list(out);
+  }
+  start = 0; i = 0;
+  while (i + m <= n) {
+    if (memcmp(s + i, sep, m) == 0) {
+      klist_push_val(out, kval_str(k_str_slice(s, (int64_t)start, (int64_t)i)));
+      i += m; start = i;
+    } else i++;
+  }
+  klist_push_val(out, kval_str(k_str_slice(s, (int64_t)start, (int64_t)n)));
+  return kval_list(out);
+}
 static KVal k_slice(KVal v, int64_t a, int64_t b) {
   if (v.tag == KV_STR) return kval_str(k_str_slice(v.u.s, a, b));
   if (v.tag == KV_LIST) {

@@ -178,6 +178,7 @@
 | [`examples/selfhost/z_alive.kenga`](../examples/selfhost/z_alive.kenga) | Z identity on CPU: alive = weights file exists; verified = .passport.json sidecar. | 12 |
 | [`examples/showcase.kenga`](../examples/showcase.kenga) | Kenga language showcase | 49 |
 | [`examples/stdlib_demo.kenga`](../examples/stdlib_demo.kenga) | stdlib demo | 18 |
+| [`examples/stdlib_kit.kenga`](../examples/stdlib_kit.kenga) | Набор stdlib-функций: строки, математика, списки. Проверяет себя assert'ами. | 59 |
 | [`examples/telegram_bot.kenga`](../examples/telegram_bot.kenga) | Telegram bot in Kenga. File memory + Prophet (16-d). | 928 |
 | [`examples/tour/01_hello.kenga`](../examples/tour/01_hello.kenga) | Урок 1 — Hello, Kenga! | 16 |
 | [`examples/tour/02_vars.kenga`](../examples/tour/02_vars.kenga) | Урок 2 — переменные и арифметика. | 23 |

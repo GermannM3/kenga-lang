@@ -622,6 +622,44 @@ fn lower_factor(s: str, i: i64, decls: list) -> list {
                 pre = merge_pre(pre, a3[3]);
                 return ["k_slice(" + a1[0] + ", kval_as_i64(" + a2[0] + "), kval_as_i64(" + a3[0] + "))", j, 0, pre];
             }
+            // Двух-аргументные строковые builtins: перехватываем только если вызов
+            // ровно из двух аргументов; иначе это пользовательская fn (напр. starts_with(s,i,w)).
+            if id[0] == "index_of" {
+                let a1 = lower_cmp(s, j, decls);
+                let j1 = skip(s, a1[1]);
+                if j1 < len(s) { if s[j1] == "," {
+                    let a2 = lower_cmp(s, j1 + 1, decls);
+                    let j2 = skip(s, a2[1]);
+                    if j2 < len(s) { if s[j2] == ")" {
+                        let pre: str = merge_pre(a1[3], a2[3]);
+                        return ["kval_i64(k_index_of(kval_as_str(" + a1[0] + "), kval_as_str(" + a2[0] + ")))", j2 + 1, 0, pre];
+                    } }
+                } }
+            }
+            if id[0] == "starts_with" {
+                let a1 = lower_cmp(s, j, decls);
+                let j1 = skip(s, a1[1]);
+                if j1 < len(s) { if s[j1] == "," {
+                    let a2 = lower_cmp(s, j1 + 1, decls);
+                    let j2 = skip(s, a2[1]);
+                    if j2 < len(s) { if s[j2] == ")" {
+                        let pre: str = merge_pre(a1[3], a2[3]);
+                        return ["kval_i64(k_starts_with(kval_as_str(" + a1[0] + "), kval_as_str(" + a2[0] + ")))", j2 + 1, 0, pre];
+                    } }
+                } }
+            }
+            if id[0] == "split" {
+                let a1 = lower_cmp(s, j, decls);
+                let j1 = skip(s, a1[1]);
+                if j1 < len(s) { if s[j1] == "," {
+                    let a2 = lower_cmp(s, j1 + 1, decls);
+                    let j2 = skip(s, a2[1]);
+                    if j2 < len(s) { if s[j2] == ")" {
+                        let pre: str = merge_pre(a1[3], a2[3]);
+                        return ["k_split(kval_as_str(" + a1[0] + "), kval_as_str(" + a2[0] + "))", j2 + 1, 1, pre];
+                    } }
+                } }
+            }
             if id[0] == "after_ms" {
                 let a1 = lower_cmp(s, j, decls);
                 j = skip(s, a1[1]); assert(s[j] == ","); j = j + 1;

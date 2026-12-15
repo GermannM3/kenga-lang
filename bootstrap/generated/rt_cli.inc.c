@@ -15,7 +15,7 @@ static void cli_usage(void) {
   printf("  kenga version              print version\n");
 }
 static int src_wants_kv(const char *src) {
-  static const char *marks = " t_from( tensor( t_matmul( t_get( t_add( t_sub( t_mul( t_scale( t_sum( t_exp( t_log( t_shape( t_fill( t_dot( t_mean( t_softmax( t_mse( t_reshape( t_transpose( t_set( t_linear_grad( t_patch_mean( ag_ memory( memory_config( learn( predict( unroll( foresee remember recall( consolidate( mem_stats( save_mind( load_mind( save_tensor( load_tensor( load_ppm( load_wav( append_file( read_file( write_file( file_exists( getenv( map_new( map_get( map_set( map_has( json_set( json_get( split( slice( index_of( starts_with( qdot_i8( qdot_batch( http_request( url_encode( html_text( ";
+  static const char *marks = " t_from( tensor( t_matmul( t_get( t_add( t_sub( t_mul( t_scale( t_sum( t_exp( t_log( t_shape( t_fill( t_dot( t_mean( t_softmax( t_mse( t_reshape( t_transpose( t_set( t_linear_grad( t_patch_mean( ag_ memory( memory_config( learn( predict( unroll( foresee remember recall( consolidate( mem_stats( save_mind( load_mind( save_tensor( load_tensor( load_ppm( load_wav( append_file( read_file( write_file( file_exists( getenv( map_new( map_get( map_set( map_has( json_set( json_get( split( slice( index_of( starts_with( qdot_i8( qdot_batch( http_request( url_encode( html_text( import ";
   char buf[1024];
   char *p;
   if (strlen(marks) >= sizeof buf) return 0;

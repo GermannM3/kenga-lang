@@ -1,0 +1,59 @@
+// Набор stdlib-функций: строки, математика, списки. Проверяет себя assert'ами.
+// Запуск: bootstrap\bin\kenga-lite.exe run examples\stdlib_kit.kenga
+
+import "../stdlib/str.kenga";
+import "../stdlib/math.kenga";
+import "../stdlib/list.kenga";
+
+fn main() -> i64 {
+    // --- строки ---
+    assert(upper("kenga") == "KENGA");
+    assert(ends_with("hello.kenga", ".kenga") == 1);
+    assert(ends_with("hello", "lo") == 1);
+    assert(ends_with("hi", "hello") == 0);
+    assert(contains("kenga lang", "lang") == 1);
+    assert(contains("kenga", "zzz") == 0);
+    assert(repeat("ab", 3) == "ababab");
+    assert(replace("a-b-c", "-", "+") == "a+b+c");
+    assert(pad_left("7", 3, "0") == "007");
+    assert(pad_right("ab", 4, ".") == "ab..");
+    assert(parse_i64("-42") == 0 - 42);
+    let pf = parse_f64("3.5");
+    assert(pf > 3.4 && pf < 3.6);
+    assert(trim("  x \t") == "x");
+    assert(lower("KENGA") == "kenga");
+
+    // --- математика ---
+    assert(abs(-7) == 7);
+    assert(sign(-9) == 0 - 1);
+    assert(is_even(10) == 1);
+    assert(is_even(7) == 0);
+    assert(floor_i(2.7) == 2);
+    assert(ceil_i(2.1) == 3);
+    assert(floor_i(0.0 - 2.3) == 0 - 3);
+    assert(ceil_i(0.0 - 2.3) == 0 - 2);
+    let s = sqrt_f(9.0);
+    assert(s > 2.99 && s < 3.01);
+    assert(gcd(12, 18) == 6);
+    assert(pow_i(2, 10) == 1024);
+    assert(clamp(15, 0, 10) == 10);
+
+    // --- списки ---
+    let xs = [3, 1, 2];
+    assert(sum(xs) == 6);
+    assert(product(xs) == 6);
+    assert(min_of(xs) == 1);
+    assert(max_of(xs) == 3);
+    assert(join(sort_asc(xs), ",") == "1,2,3");
+    assert(join(reverse(xs), "-") == "2-1-3");
+    assert(has_value(xs, 2) == 1);
+    assert(has_value(xs, 9) == 0);
+    assert(index_of_val(xs, 2) == 2);
+    assert(index_of_val(xs, 9) == 0 - 1);
+    assert(join(unique([1, 2, 1, 3, 2]), "") == "123");
+    assert(len(range(5)) == 5);
+    assert(join(range(3), "+") == "0+1+2");
+
+    println("stdlib kit ok");
+    return 0;
+}

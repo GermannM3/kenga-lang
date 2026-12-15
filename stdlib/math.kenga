@@ -34,3 +34,53 @@ fn pow_i(base: i64, exp: i64) -> i64 {
     }
     return r;
 }
+
+fn abs_f(x: f64) -> f64 {
+    if x < 0.0 { return 0.0 - x; }
+    return x;
+}
+
+fn sign(n: i64) -> i64 {
+    if n > 0 { return 1; }
+    if n < 0 { return 0 - 1; }
+    return 0;
+}
+
+fn is_even(n: i64) -> i64 {
+    if n % 2 == 0 { return 1; }
+    return 0;
+}
+
+fn floor_i(x: f64) -> i64 {
+    let t: i64 = round(x);
+    if t > x { return t - 1; }
+    return t;
+}
+
+fn ceil_i(x: f64) -> i64 {
+    let t: i64 = round(x);
+    if t < x { return t + 1; }
+    return t;
+}
+
+fn sqrt_f(x: f64) -> f64 {
+    if x <= 0.0 { return 0.0; }
+    let g: f64 = x;
+    let i: i64 = 0;
+    while i < 40 {
+        g = 0.5 * (g + x / g);
+        i = i + 1;
+    }
+    return g;
+}
+
+fn gcd(a: i64, b: i64) -> i64 {
+    let x: i64 = abs(a);
+    let y: i64 = abs(b);
+    while y != 0 {
+        let t: i64 = x % y;
+        x = y;
+        y = t;
+    }
+    return x;
+}

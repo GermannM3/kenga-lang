@@ -106,6 +106,21 @@ let (a, b) = pair();          // деструктуризация: a = xs[0], b 
 
 Тест: `examples/selfhost/sugar.kenga` (lite C-хост и полный VM дают одинаковый вывод).
 
+## stdlib (Kenga-модули, работают на всех движках)
+
+| Модуль | Что внутри |
+|---|---|
+| `stdlib/str.kenga` | `parse_i64`, `parse_f64`, `trim`, `lower`, `upper`, `ends_with`, `contains`, `repeat`, `replace`, `pad_left`, `pad_right`, `clip`, `split_lines`, `has_word`, `load_text`, `append_line` |
+| `stdlib/math.kenga` | `abs`, `abs_f`, `min`, `max`, `clamp`, `sign`, `is_even`, `floor_i`, `ceil_i`, `sqrt_f`, `pow_i`, `gcd` |
+| `stdlib/list.kenga` | `sum`, `product`, `min_of`, `max_of`, `reverse`, `has_value`, `index_of_val`, `range`, `sort_asc`, `unique`, `join` |
+| `stdlib/quant.kenga` | int8: `pick_scale`, `quantize`, `dequantize`, `qdot`, `qdot_i8`, `qdot_batch`, `argmax`, `topk` |
+| `stdlib/nn.kenga` | MLP: `nn_init`, `nn_train_step`, `nn_predict`, `nn_act`, `nn_sse`, `nn_conv1d`, `nn_pool1d`, `nn_tanh`, `nn_rnn_step`, `nn_predict_batch` |
+| `stdlib/mind.kenga` | пророческая память (см. `examples/selfhost/str_stdlib.kenga`) |
+| `stdlib/ppm_out.kenga` | запись PPM-картинок |
+
+Импорт: `import "../stdlib/str.kenga";` (путь относительно файла; импорт flatten'ится).
+Самопроверка: `examples/stdlib_kit.kenga` (assert'ы на все функции; работает на more-VM и в нативном `kenga build`).
+
 Лёгкий инференс: `stdlib/quant.kenga` — int8-квантизация списков в чистом Kenga
 (`pick_scale` / `quantize` / `dequantize` / `qdot` / `qdot_scaled` / `argmax` / `topk`),
 работает на всех диалектах без новых опкодов: 1 байт на вес вместо 8. Нативный
