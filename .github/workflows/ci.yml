@@ -43,7 +43,7 @@ jobs:
           test "$out" = "kenga-lite ok"
           echo "$out"
 
-      - name: Self-host proof (more.kenga fixpoint: gen1 -> gen2, byte-identical C)
+      - name: "Self-host proof (more.kenga fixpoint: gen1 -> gen2, byte-identical C)"
         run: bash scripts/selfhost-proof.sh
 
       - name: build auto backend (lower_c / lower_kv)
