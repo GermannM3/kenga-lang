@@ -12,6 +12,7 @@
 | [`examples/dict_kit.kenga`](../examples/dict_kit.kenga) | Портативный словарь stdlib/dict.kenga: set/get/has/del/keys/values/merge. | 53 |
 | [`examples/exercises/e01_sum.kenga`](../examples/exercises/e01_sum.kenga) | e01 sum | 10 |
 | [`examples/hello.kenga`](../examples/hello.kenga) | hello | 7 |
+| [`examples/kenga_demo.kenga`](../examples/kenga_demo.kenga) | Kenga demo: one self-contained file, zero imports, zero dependencies. | 261 |
 | [`examples/living.kenga`](../examples/living.kenga) | living | 18 |
 | [`examples/ml/_birth_probe.kenga`](../examples/ml/_birth_probe.kenga) |  birth probe | 8 |
 | [`examples/ml/_mid_dbg.kenga`](../examples/ml/_mid_dbg.kenga) | Mid-Prophet M1: cluster Kenga programs by hash-of-letters-frequency. | 172 |

@@ -40,12 +40,13 @@ int main(int argc, char **argv) {
     char *src;
     int64_t r;
     int ai = 2;
+    int lite = 0;
     const char *file;
     const char *more;
-    if (strcmp(argv[2], "--lite") == 0 && argc >= 4) ai = 3;
+    if (strcmp(argv[2], "--lite") == 0 && argc >= 4) { lite = 1; ai = 3; }
     if (ai >= argc) { cli_usage(); return 2; }
     file = argv[ai];
-    if (!is_host_kenga(file) && (more = find_more_path()) != NULL) {
+    if (!lite && !is_host_kenga(file) && (more = find_more_path()) != NULL) {
       static char *abuf[64];
       int n = 0;
       int i;

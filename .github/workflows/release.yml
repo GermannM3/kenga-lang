@@ -50,7 +50,8 @@ jobs:
           Copy-Item "bootstrap\bin\kenga-lite.exe" "dist\kenga.exe"
           Copy-Item "bootstrap\bin\kenga-lite.exe" "dist\kenga-lite.exe"
           Copy-Item "bootstrap\bin\kenga-lite.exe" "dist\${{ matrix.artifact }}.exe"
-          Compress-Archive -Path "dist\kenga.exe","dist\kenga-lite.exe","dist\${{ matrix.artifact }}.exe" -DestinationPath "dist\${{ matrix.artifact }}.zip" -Force
+          Copy-Item "examples\kenga_demo.kenga" "dist\kenga_demo.kenga"
+          Compress-Archive -Path "dist\kenga.exe","dist\kenga-lite.exe","dist\${{ matrix.artifact }}.exe","dist\kenga_demo.kenga" -DestinationPath "dist\${{ matrix.artifact }}.zip" -Force
 
       - name: Pack (Linux)
         if: runner.os == 'Linux'
@@ -59,8 +60,9 @@ jobs:
           cp bootstrap/bin/kenga-lite dist/kenga
           cp bootstrap/bin/kenga-lite dist/kenga-lite
           cp bootstrap/bin/kenga-lite "dist/${{ matrix.artifact }}"
+          cp examples/kenga_demo.kenga dist/kenga_demo.kenga
           chmod +x dist/*
-          cd dist && tar -czf "${{ matrix.artifact }}.tar.gz" kenga kenga-lite "${{ matrix.artifact }}"
+          cd dist && tar -czf "${{ matrix.artifact }}.tar.gz" kenga kenga-lite "${{ matrix.artifact }}" kenga_demo.kenga
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
@@ -82,6 +84,9 @@ jobs:
         with:
           path: release-assets
           merge-multiple: true
+
+      - name: Add standalone demo asset
+        run: cp examples/kenga_demo.kenga release-assets/kenga_demo.kenga
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2

@@ -1,0 +1,261 @@
+// Kenga demo: one self-contained file, zero imports, zero dependencies.
+// Trains a 4 -> 10 -> 3 MLP from scratch on embedded Fisher Iris (150 rows),
+// then quantizes the weights to int8 and repeats inference with qdot_i8.
+// Run from a release binary (no repository clone needed):
+//   kenga run kenga_demo.kenga
+// Embedded data: Fisher Iris (UCI / public domain).
+
+fn fabs(x: f64) -> f64 {
+    if x < 0.0 { return -x; }
+    return x;
+}
+
+fn act(x: f64) -> f64 {
+    // softsign: smooth, bounded, no exp() needed
+    return x / (1.0 + fabs(x));
+}
+
+fn dact(x: f64) -> f64 {
+    let d: f64 = 1.0 + fabs(x);
+    return 1.0 / (d * d);
+}
+
+fn accuracy(w1: list, b1: list, w2: list, b2: list, hid: i64, data: list, labels: list) -> i64 {
+    let ok: i64 = 0;
+    let i: i64 = 0;
+    while i < 150 {
+        let b: i64 = i * 4;
+        let x0: f64 = (data[b] - 5.5) / 3.0;
+        let x1: f64 = (data[b + 1] - 3.0) / 2.0;
+        let x2: f64 = (data[b + 2] - 3.5) / 3.5;
+        let x3: f64 = (data[b + 3] - 1.2) / 1.3;
+        let best: i64 = 0;
+        let bestv: f64 = -1000000.0;
+        let k: i64 = 0;
+        while k < 3 {
+            let o: f64 = b2[k];
+            let h: i64 = 0;
+            while h < hid {
+                let z: f64 = w1[h * 4] * x0 + w1[h * 4 + 1] * x1 + w1[h * 4 + 2] * x2 + w1[h * 4 + 3] * x3 + b1[h];
+                o = o + w2[k * hid + h] * act(z);
+                h = h + 1;
+            }
+            if o > bestv { bestv = o; best = k; }
+            k = k + 1;
+        }
+        if best == labels[i] { ok = ok + 1; }
+        i = i + 1;
+    }
+    return ok;
+}
+
+fn main() -> i64 {
+    let data: list = [
+        5.1, 3.5, 1.4, 0.2, 4.9, 3.0, 1.4, 0.2, 4.7, 3.2, 1.3, 0.2, 4.6, 3.1, 1.5, 0.2, 5.0, 3.6, 1.4, 0.2,
+        5.4, 3.9, 1.7, 0.4, 4.6, 3.4, 1.4, 0.3, 5.0, 3.4, 1.5, 0.2, 4.4, 2.9, 1.4, 0.2, 4.9, 3.1, 1.5, 0.1,
+        5.4, 3.7, 1.5, 0.2, 4.8, 3.4, 1.6, 0.2, 4.8, 3.0, 1.4, 0.1, 4.3, 3.0, 1.1, 0.1, 5.8, 4.0, 1.2, 0.2,
+        5.7, 4.4, 1.5, 0.4, 5.4, 3.9, 1.3, 0.4, 5.1, 3.5, 1.4, 0.3, 5.7, 3.8, 1.7, 0.3, 5.1, 3.8, 1.5, 0.3,
+        5.4, 3.4, 1.7, 0.2, 5.1, 3.7, 1.5, 0.4, 4.6, 3.6, 1.0, 0.2, 5.1, 3.3, 1.7, 0.5, 4.8, 3.4, 1.9, 0.2,
+        5.0, 3.0, 1.6, 0.2, 5.0, 3.4, 1.6, 0.4, 5.2, 3.5, 1.5, 0.2, 5.2, 3.4, 1.4, 0.2, 4.7, 3.2, 1.6, 0.2,
+        4.8, 3.1, 1.6, 0.2, 5.4, 3.4, 1.5, 0.4, 5.2, 4.1, 1.5, 0.1, 5.5, 4.2, 1.4, 0.2, 4.9, 3.1, 1.5, 0.2,
+        5.0, 3.2, 1.2, 0.2, 5.5, 3.5, 1.3, 0.2, 4.9, 3.6, 1.4, 0.1, 4.4, 3.0, 1.3, 0.2, 5.1, 3.4, 1.5, 0.2,
+        5.0, 3.5, 1.3, 0.3, 4.5, 2.3, 1.3, 0.3, 4.4, 3.2, 1.3, 0.2, 5.0, 3.5, 1.6, 0.6, 5.1, 3.8, 1.9, 0.4,
+        4.8, 3.0, 1.4, 0.3, 5.1, 3.8, 1.6, 0.2, 4.6, 3.2, 1.4, 0.2, 5.3, 3.7, 1.5, 0.2, 5.0, 3.3, 1.4, 0.2,
+        7.0, 3.2, 4.7, 1.4, 6.4, 3.2, 4.5, 1.5, 6.9, 3.1, 4.9, 1.5, 5.5, 2.3, 4.0, 1.3, 6.5, 2.8, 4.6, 1.5,
+        5.7, 2.8, 4.5, 1.3, 6.3, 3.3, 4.7, 1.6, 4.9, 2.4, 3.3, 1.0, 6.6, 2.9, 4.6, 1.3, 5.2, 2.7, 3.9, 1.4,
+        5.0, 2.0, 3.5, 1.0, 5.9, 3.0, 4.2, 1.5, 6.0, 2.2, 4.0, 1.0, 6.1, 2.9, 4.7, 1.4, 5.6, 2.9, 3.6, 1.3,
+        6.7, 3.1, 4.4, 1.4, 5.6, 3.0, 4.5, 1.5, 5.8, 2.7, 4.1, 1.0, 6.2, 2.2, 4.5, 1.5, 5.6, 2.5, 3.9, 1.1,
+        5.9, 3.2, 4.8, 1.8, 6.1, 2.8, 4.0, 1.3, 6.3, 2.5, 4.9, 1.5, 6.1, 2.8, 4.7, 1.2, 6.4, 2.9, 4.3, 1.3,
+        6.6, 3.0, 4.4, 1.4, 6.8, 2.8, 4.8, 1.4, 6.7, 3.0, 5.0, 1.7, 6.0, 2.9, 4.5, 1.5, 5.7, 2.6, 3.5, 1.0,
+        5.5, 2.4, 3.8, 1.1, 5.5, 2.4, 3.7, 1.0, 5.8, 2.7, 3.9, 1.2, 6.0, 2.7, 5.1, 1.6, 5.4, 3.0, 4.5, 1.5,
+        6.0, 3.4, 4.5, 1.6, 6.7, 3.1, 4.7, 1.5, 6.3, 2.3, 4.4, 1.3, 5.6, 3.0, 4.1, 1.3, 5.5, 2.5, 4.0, 1.3,
+        5.5, 2.6, 4.4, 1.2, 6.1, 3.0, 4.6, 1.4, 5.8, 2.6, 4.0, 1.2, 5.0, 2.3, 3.3, 1.0, 5.6, 2.7, 4.2, 1.3,
+        5.7, 3.0, 4.2, 1.2, 5.7, 2.9, 4.2, 1.3, 6.2, 2.9, 4.3, 1.3, 5.1, 2.5, 3.0, 1.1, 5.7, 2.8, 4.1, 1.3,
+        6.3, 3.3, 6.0, 2.5, 5.8, 2.7, 5.1, 1.9, 7.1, 3.0, 5.9, 2.1, 6.3, 2.9, 5.6, 1.8, 6.5, 3.0, 5.8, 2.2,
+        7.6, 3.0, 6.6, 2.1, 4.9, 2.5, 4.5, 1.7, 7.3, 2.9, 6.3, 1.8, 6.7, 2.5, 5.8, 1.8, 7.2, 3.6, 6.1, 2.5,
+        6.5, 3.2, 5.1, 2.0, 6.4, 2.7, 5.3, 1.9, 6.8, 3.0, 5.5, 2.1, 5.7, 2.5, 5.0, 2.0, 5.8, 2.8, 5.1, 2.4,
+        6.4, 3.2, 5.3, 2.3, 6.5, 3.0, 5.5, 1.8, 7.7, 3.8, 6.7, 2.2, 7.7, 2.6, 6.9, 2.3, 6.0, 2.2, 5.0, 1.5,
+        6.9, 3.2, 5.7, 2.3, 5.6, 2.8, 4.9, 2.0, 7.7, 2.8, 6.7, 2.0, 6.3, 2.7, 4.9, 1.8, 6.7, 3.3, 5.7, 2.1,
+        7.2, 3.2, 6.0, 1.8, 6.2, 2.8, 4.8, 1.8, 6.1, 3.0, 4.9, 1.8, 6.4, 2.8, 5.6, 2.1, 7.2, 3.0, 5.8, 1.6,
+        7.4, 2.8, 6.1, 1.9, 7.9, 3.8, 6.4, 2.0, 6.4, 2.8, 5.6, 2.2, 6.3, 2.8, 5.1, 1.5, 6.1, 2.6, 5.6, 1.4,
+        7.7, 3.0, 6.1, 2.3, 6.3, 3.4, 5.6, 2.4, 6.4, 3.1, 5.5, 1.8, 6.0, 3.0, 4.8, 1.8, 6.9, 3.1, 5.4, 2.1,
+        6.7, 3.1, 5.6, 2.4, 6.9, 3.1, 5.1, 2.3, 5.8, 2.7, 5.1, 1.9, 6.8, 3.2, 5.9, 2.3, 6.7, 3.3, 5.7, 2.5,
+        6.7, 3.0, 5.2, 2.3, 6.3, 2.5, 5.0, 1.9, 6.5, 3.0, 5.2, 2.0, 6.2, 3.4, 5.4, 2.3, 5.9, 3.0, 5.1, 1.8
+    ];
+    let labels: list = [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2];
+    let n: i64 = 150;
+    let hid: i64 = 10;
+    let seed: i64 = 17;
+
+    let w1: list = [];
+    let i: i64 = 0;
+    while i < hid * 4 {
+        seed = (seed * 37 + 11) % 101;
+        w1 = push(w1, (seed - 50) * 0.004);
+        i = i + 1;
+    }
+    let b1: list = [];
+    i = 0;
+    while i < hid { b1 = push(b1, 0.0); i = i + 1; }
+    let w2: list = [];
+    i = 0;
+    while i < 3 * hid {
+        seed = (seed * 37 + 11) % 101;
+        w2 = push(w2, (seed - 50) * 0.004);
+        i = i + 1;
+    }
+    let b2: list = [0.0, 0.0, 0.0];
+    let hval: list = [];
+    let zval: list = [];
+    let oval: list = [];
+    i = 0;
+    while i < hid { hval = push(hval, 0.0); zval = push(zval, 0.0); i = i + 1; }
+    oval = [0.0, 0.0, 0.0];
+    // deterministic order for online SGD
+    let order: list = [];
+    i = 0;
+    while i < n { order = push(order, i); i = i + 1; }
+    let sh: i64 = 7;
+    i = n - 1;
+    while i > 0 {
+        sh = (sh * 53 + 29) % 1009;
+        let j: i64 = sh % (i + 1);
+        let t: i64 = order[i];
+        order[i] = order[j];
+        order[j] = t;
+        i = i - 1;
+    }
+
+    let lr: f64 = 0.035;
+    let epoch: i64 = 0;
+    while epoch < 180 {
+        let ii: i64 = 0;
+        while ii < n {
+            let idx: i64 = order[ii];
+            let b: i64 = idx * 4;
+            let x0: f64 = (data[b] - 5.5) / 3.0;
+            let x1: f64 = (data[b + 1] - 3.0) / 2.0;
+            let x2: f64 = (data[b + 2] - 3.5) / 3.5;
+            let x3: f64 = (data[b + 3] - 1.2) / 1.3;
+            let h: i64 = 0;
+            while h < hid {
+                let z: f64 = w1[h * 4] * x0 + w1[h * 4 + 1] * x1 + w1[h * 4 + 2] * x2 + w1[h * 4 + 3] * x3 + b1[h];
+                zval[h] = z;
+                hval[h] = act(z);
+                h = h + 1;
+            }
+            let want: i64 = labels[idx];
+            let k: i64 = 0;
+            while k < 3 {
+                let o: f64 = b2[k];
+                h = 0;
+                while h < hid { o = o + w2[k * hid + h] * hval[h]; h = h + 1; }
+                oval[k] = o;
+                k = k + 1;
+            }
+            // output layer gradient (MSE + linear output)
+            k = 0;
+            while k < 3 {
+                let tgt: f64 = 0.0;
+                if k == want { tgt = 1.0; }
+                let err: f64 = oval[k] - tgt;
+                b2[k] = b2[k] - lr * err;
+                h = 0;
+                while h < hid {
+                    let hh: f64 = hval[h];
+                    w2[k * hid + h] = w2[k * hid + h] - lr * err * hh;
+                    h = h + 1;
+                }
+                k = k + 1;
+            }
+            // hidden layer gradient
+            h = 0;
+            while h < hid {
+                let g: f64 = 0.0;
+                k = 0;
+                while k < 3 {
+                    let tgt2: f64 = 0.0;
+                    if k == want { tgt2 = 1.0; }
+                    // w2 was just updated above; recompute error with old? use current weights as approximation
+                    let e2: f64 = oval[k] - tgt2;
+                    g = g + e2 * w2[k * hid + h];
+                    k = k + 1;
+                }
+                let d: f64 = dact(zval[h]);
+                b1[h] = b1[h] - lr * g * d;
+                w1[h * 4] = w1[h * 4] - lr * g * d * x0;
+                w1[h * 4 + 1] = w1[h * 4 + 1] - lr * g * d * x1;
+                w1[h * 4 + 2] = w1[h * 4 + 2] - lr * g * d * x2;
+                w1[h * 4 + 3] = w1[h * 4 + 3] - lr * g * d * x3;
+                h = h + 1;
+            }
+            ii = ii + 1;
+        }
+        epoch = epoch + 1;
+        if epoch == 1 || epoch == 60 || epoch == 120 || epoch == 180 {
+            println("epoch " + to_str(epoch) + ": accuracy " + to_str(accuracy(w1, b1, w2, b2, hid, data, labels)) + "/150");
+        }
+    }
+    let ok: i64 = accuracy(w1, b1, w2, b2, hid, data, labels);
+    println("f64 MLP accuracy: " + to_str(ok) + "/150");
+
+    // ---- int8 quantization + qdot_i8 inference ----
+    let m1: f64 = 0.0001;
+    i = 0;
+    while i < len(w1) { if fabs(w1[i]) > m1 { m1 = fabs(w1[i]); } i = i + 1; }
+    let m2: f64 = 0.0001;
+    i = 0;
+    while i < len(w2) { if fabs(w2[i]) > m2 { m2 = fabs(w2[i]); } i = i + 1; }
+    let s1: f64 = m1 / 127.0;
+    let s2: f64 = m2 / 127.0;
+    let qw1: list = [];
+    i = 0;
+    while i < len(w1) { qw1 = push(qw1, round(w1[i] / s1)); i = i + 1; }
+    let qw2: list = [];
+    i = 0;
+    while i < len(w2) { qw2 = push(qw2, round(w2[i] / s2)); i = i + 1; }
+    let xs: f64 = 60.0;
+    let hs: f64 = 120.0;
+    let qx: list = [0, 0, 0, 0];
+    let qh: list = [];
+    i = 0;
+    while i < hid { qh = push(qh, 0); i = i + 1; }
+    let qrow1: list = [];
+    i = 0;
+    while i < 4 { qrow1 = push(qrow1, 0); i = i + 1; }
+    let qrow2: list = [];
+    i = 0;
+    while i < hid { qrow2 = push(qrow2, 0); i = i + 1; }
+    let qok: i64 = 0;
+    i = 0;
+    while i < n {
+        let b: i64 = i * 4;
+        qx[0] = round(((data[b] - 5.5) / 3.0) * xs);
+        qx[1] = round(((data[b + 1] - 3.0) / 2.0) * xs);
+        qx[2] = round(((data[b + 2] - 3.5) / 3.5) * xs);
+        qx[3] = round(((data[b + 3] - 1.2) / 1.3) * xs);
+        let h: i64 = 0;
+        while h < hid {
+            let j: i64 = 0;
+            while j < 4 { qrow1[j] = qw1[h * 4 + j]; j = j + 1; }
+            let z: f64 = qdot_i8(qx, qrow1) * s1 / xs + b1[h];
+            qh[h] = round(act(z) * hs);
+            h = h + 1;
+        }
+        let best: i64 = 0;
+        let bestv: f64 = -1000000.0;
+        let k: i64 = 0;
+        while k < 3 {
+            let j: i64 = 0;
+            while j < hid { qrow2[j] = qw2[k * hid + j]; j = j + 1; }
+            let o: f64 = qdot_i8(qh, qrow2) * s2 / hs + b2[k];
+            if o > bestv { bestv = o; best = k; }
+            k = k + 1;
+        }
+        if best == labels[i] { qok = qok + 1; }
+        i = i + 1;
+    }
+    println("int8 qdot_i8 accuracy: " + to_str(qok) + "/150");
+    println("kenga demo ok: one binary, one file, no imports");
+    return 0;
+}

@@ -34,6 +34,28 @@ fn main() -> i64 {
 }
 ```
 
+## 60 секунд: killer demo без клона репозитория
+
+Один release-бинарь + один файл `kenga_demo.kenga` (скачивается ассетом из Release). Внутри — MLP 4→10→3 на встроенном Iris (150 строк), обучение с нуля и int8-инференс через `qdot_i8`, без импортов и stdlib. ~1 секунда.
+
+```bash
+curl -LO https://github.com/GermannM3/kenga-lang/releases/latest/download/kenga-linux-x86_64.tar.gz
+tar xzf kenga-linux-x86_64.tar.gz
+curl -LO https://github.com/GermannM3/kenga-lang/releases/latest/download/kenga_demo.kenga
+./kenga run kenga_demo.kenga
+```
+
+Windows (PowerShell):
+
+```powershell
+Invoke-WebRequest https://github.com/GermannM3/kenga-lang/releases/latest/download/kenga-windows-x86_64.zip -OutFile kenga.zip
+Expand-Archive kenga.zip -DestinationPath .
+Invoke-WebRequest https://github.com/GermannM3/kenga-lang/releases/latest/download/kenga_demo.kenga -OutFile kenga_demo.kenga
+.\kenga.exe run kenga_demo.kenga
+```
+
+Ожидаемый хвост: `f64 MLP accuracy: 147/150`, `int8 qdot_i8 accuracy: 147/150`, `kenga demo ok: one binary, one file, no imports`. macOS: `kenga-macos-arm64.tar.gz` / `kenga-macos-x86_64.tar.gz`. Из клона репозитория: `kenga-lite run --lite examples\kenga_demo.kenga` (~1 с; без `--lite` в корне репо demo пойдёт через more-VM и будет медленнее). CI проверяет этот сценарий, копируя бинарь и demo в пустой каталог.
+
 Справочник: [docs/LANGUAGE.md](docs/LANGUAGE.md) · спека: [docs/SPEC.md](docs/SPEC.md) · self-host: [docs/SELFHOST.md](docs/SELFHOST.md). Подсветка `.kenga` — [Marketplace](https://marketplace.visualstudio.com/items?itemName=Kenga-ai.kenga) (3.13.0). Unix: [docs/UNIX.md](docs/UNIX.md). Сайт языка: [germannm3.github.io/kenga-lang](https://germannm3.github.io/kenga-lang/) (`docs/index.html`, Pages через `.github/workflows/pages.yml`). Хаб экосистемы: [germannm3.github.io](https://germannm3.github.io/).
 
 GitHub Linguist ещё не знает `.kenga` (порог: тысячи публичных файлов у разных авторов). TextMate-грамматика уже отдельно: [kenga-grammar](https://github.com/GermannM3/kenga-grammar). Черновик PR: `editors/linguist/`. Полоска «Kenga» на github.com появится после их релиза, не после нашего пуша.

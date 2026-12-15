@@ -48,12 +48,13 @@ fn main() -> i64 {
     s = s + "    char *src;\n";
     s = s + "    int64_t r;\n";
     s = s + "    int ai = 2;\n";
+    s = s + "    int lite = 0;\n";
     s = s + "    const char *file;\n";
     s = s + "    const char *more;\n";
-    s = s + "    if (strcmp(argv[2], \"--lite\") == 0 && argc >= 4) ai = 3;\n";
+    s = s + "    if (strcmp(argv[2], \"--lite\") == 0 && argc >= 4) { lite = 1; ai = 3; }\n";
     s = s + "    if (ai >= argc) { cli_usage(); return 2; }\n";
     s = s + "    file = argv[ai];\n";
-    s = s + "    if (!is_host_kenga(file) && (more = find_more_path()) != NULL) {\n";
+    s = s + "    if (!lite && !is_host_kenga(file) && (more = find_more_path()) != NULL) {\n";
     s = s + "      static char *abuf[64];\n";
     s = s + "      int n = 0;\n";
     s = s + "      int i;\n";

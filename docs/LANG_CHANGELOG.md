@@ -25,6 +25,9 @@
 | `kenga emit-c`/`build`: авто-выбор lower_c / lower_kv по builtins, `--kv` | `nn_mlp.kenga`, `sugar.kenga` собираются и работают |
 | `scripts/unix-smoke.sh` без cargo | собирает `kenga-lite` из C99-хоста |
 | docs/scripts без `cargo install` | README, BOOTSTRAP, UNIX, LEARN, SPEC, INDEPENDENCE, ROADMAP, SHARE |
+| **self-host fixpoint**: `gen0` C99-хост → `gen1` → сам компилирует `more.kenga` → `gen2`; `gen0.c == gen2.c` побайтово; оба self-test + hello | `scripts/selfhost-proof.sh/.cmd`, CI step |
+| квадратичная память self-host исправлена: `more.kenga` 20 ГБ → 78 МБ, 75 с → 23 с | `resolve_imports` через `slice`, быстрый `collapse_dollars`, балансный `join_parts`, линейные `k_slice_str`/`k_slice_list`, interning строк в `rt_kval` |
+| **killer demo** без клона репо: один release-бинарь + `kenga_demo.kenga`; MLP 4→10→3 на встроенном Iris, 147/150 f64 и 147/150 int8 `qdot_i8`, ~1 с | `examples/kenga_demo.kenga`, CI step, ассет Release |
 
 ## 3.14 (2026-12-14)
 

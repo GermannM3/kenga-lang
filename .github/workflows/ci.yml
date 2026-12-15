@@ -80,3 +80,16 @@ jobs:
           ./bootstrap/bin/kenga-lite run examples/dict_kit.kenga
           ./bootstrap/bin/kenga-lite run examples/ml/nn_dataset.kenga
           ./bootstrap/bin/kenga-lite chat minds/agent.km --script examples/ml/chat_script_lite.txt
+
+      - name: "Killer demo (release binary, empty dir, no repo files)"
+        run: |
+          set -euo pipefail
+          tmp="$(mktemp -d)"
+          cp bootstrap/bin/kenga-lite "$tmp/kenga"
+          cp examples/kenga_demo.kenga "$tmp/kenga_demo.kenga"
+          out="$(cd "$tmp" && ./kenga run kenga_demo.kenga)"
+          echo "$out" | tail -3
+          echo "$out" | grep -q "f64 MLP accuracy: 147/150"
+          echo "$out" | grep -q "int8 qdot_i8 accuracy: 147/150"
+          echo "$out" | grep -q "kenga demo ok"
+          ./bootstrap/bin/kenga-lite run --lite examples/kenga_demo.kenga | tail -1
