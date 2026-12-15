@@ -85,7 +85,7 @@ int main(int argc, char **argv) {
   k_assert(kval_as_i64(kval_i64(kval_eq(kval_i64(kval_len(s)), kval_i64(4LL)))));
   k_assert(kval_as_i64(kval_i64(kval_eq(kval_i64(k_ord(kval_as_str(kval_index(s, kval_as_i64(kval_i64(0LL)))))), kval_i64(97LL)))));
   k_assert(kval_as_i64(kval_i64(kval_eq(fn_is_digit(kval_index(s, kval_as_i64(kval_i64(2LL)))), kval_i64(1LL)))));
-  t = kval_str(kstr_concat(kval_as_str(kval_str("x")), kval_as_str(kval_str("y"))));
+  t = kval_str_take((char *)kstr_concat(kval_as_str(kval_str("x")), kval_as_str(kval_str("y"))));
   k_assert(kval_as_i64(kval_i64(kval_eq(t, kval_str("xy")))));
   {
   int64_t _lk179 = klist_new();

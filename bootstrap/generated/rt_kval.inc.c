@@ -20,7 +20,55 @@ static KListObj *g_lists = NULL; static size_t g_lists_len = 0; static size_t g_
 static void k_die(const char *msg) { fprintf(stderr, "kenga: %s\n", msg); exit(1); }
 static KVal kval_i64(int64_t x) { KVal v; v.tag = KV_I64; v.u.i = x; return v; }
 static KVal kval_f64(double x) { KVal v; v.tag = KV_F64; v.u.f = x; return v; }
-static KVal kval_str(const char *s) { KVal v; v.tag = KV_STR; v.u.s = s ? s : ""; return v; }
+static char **g_sitab = NULL; static size_t g_sitab_cap = 0, g_sitab_len = 0;
+static uint64_t k_shash(const char *s) {
+  uint64_t h = 1469598103934665603ULL;
+  while (*s) { h ^= (unsigned char)*s++; h *= 1099511628211ULL; }
+  return h;
+}
+static void k_sintern_grow(void) {
+  size_t ncap = g_sitab_cap ? g_sitab_cap * 2 : 1024, i;
+  char **nt = (char **)calloc(ncap, sizeof(char *));
+  if (!nt) k_die("oom");
+  for (i = 0; i < g_sitab_cap; i++) {
+    if (g_sitab[i]) {
+      size_t j = (size_t)(k_shash(g_sitab[i]) & (ncap - 1));
+      while (nt[j]) j = (j + 1) & (ncap - 1);
+      nt[j] = g_sitab[i];
+    }
+  }
+  free(g_sitab); g_sitab = nt; g_sitab_cap = ncap;
+}
+static const char *k_sintern(const char *s) {
+  size_t n, j;
+  uint64_t h;
+  if (!s) s = "";
+  if (g_sitab_cap == 0) k_sintern_grow();
+  if ((g_sitab_len + 1) * 10 > g_sitab_cap * 7) k_sintern_grow();
+  h = k_shash(s); n = strlen(s) + 1; j = (size_t)(h & (g_sitab_cap - 1));
+  while (g_sitab[j]) {
+    if (strcmp(g_sitab[j], s) == 0) return g_sitab[j];
+    j = (j + 1) & (g_sitab_cap - 1);
+  }
+  g_sitab[j] = (char *)malloc(n); if (!g_sitab[j]) k_die("oom");
+  memcpy(g_sitab[j], s, n); g_sitab_len++;
+  return g_sitab[j];
+}
+static const char *k_sintern_take(char *s) {
+  size_t j; uint64_t h;
+  if (!s) return k_sintern("");
+  if (g_sitab_cap == 0) k_sintern_grow();
+  if ((g_sitab_len + 1) * 10 > g_sitab_cap * 7) k_sintern_grow();
+  h = k_shash(s); j = (size_t)(h & (g_sitab_cap - 1));
+  while (g_sitab[j]) {
+    if (strcmp(g_sitab[j], s) == 0) { const char *r = g_sitab[j]; free(s); return r; }
+    j = (j + 1) & (g_sitab_cap - 1);
+  }
+  g_sitab[j] = s; g_sitab_len++;
+  return s;
+}
+static KVal kval_str(const char *s) { KVal v; v.tag = KV_STR; v.u.s = k_sintern(s); return v; }
+static KVal kval_str_take(char *s) { KVal v; v.tag = KV_STR; v.u.s = k_sintern_take(s); return v; }
 static KVal kval_list(int64_t id) { KVal v; v.tag = KV_LIST; v.u.list_id = id; return v; }
 static KVal kval_mem(int64_t id) { KVal v; v.tag = KV_MEM; v.u.i = id; return v; }
 static KVal kval_tensor(int64_t id) { KVal v; v.tag = KV_TENSOR; v.u.i = id; return v; }
@@ -74,7 +122,7 @@ static const char *kstr_concat(const char *a, const char *b) {
   memcpy(o, a, na); memcpy(o + na, b, nb); o[na + nb] = 0; return o;
 }
 static KVal k_add(KVal a, KVal b) {
-  if (a.tag == KV_STR && b.tag == KV_STR) return kval_str(kstr_concat(a.u.s, b.u.s));
+  if (a.tag == KV_STR && b.tag == KV_STR) return kval_str_take((char *)kstr_concat(a.u.s, b.u.s));
   if (a.tag == KV_F64 || b.tag == KV_F64) return kval_f64(kval_as_f64(a) + kval_as_f64(b));
   return kval_i64(kval_as_i64(a) + kval_as_i64(b));
 }
@@ -110,7 +158,7 @@ static KVal k_ge(KVal a, KVal b) { return kval_i64(k_cmp(a, b) >= 0 ? 1 : 0); }
 static KVal kstr_index_val(const char *s, int64_t i) {
   if (!s) k_die("str null"); size_t n = strlen(s);
   if (i < 0 || (size_t)i >= n) k_die("str oob");
-  char *o = (char *)malloc(2); if (!o) k_die("oom"); o[0] = s[i]; o[1] = 0; return kval_str(o);
+  char *o = (char *)malloc(2); if (!o) k_die("oom"); o[0] = s[i]; o[1] = 0; return kval_str_take(o);
 }
 static KVal kval_index(KVal v, int64_t i) {
   if (v.tag == KV_LIST) return klist_get_val(v.u.list_id, i);
@@ -159,7 +207,7 @@ static const char *k_read_file(const char *path) {
   if (fseek(f, 0, SEEK_SET) != 0) k_die("seek");
   char *buf = (char *)malloc((size_t)n + 1); if (!buf) k_die("oom");
   if (n && fread(buf, 1, (size_t)n, f) != (size_t)n) k_die("fread");
-  buf[n] = 0; fclose(f); return buf;
+  buf[n] = 0; fclose(f); return (const char *)k_sintern_take(buf);
 }
 static int64_t k_write_file(const char *path, const char *data) {
   FILE *f = fopen(path, "wb"); if (!f) return 0;
@@ -241,7 +289,7 @@ static const char *k_str_slice(const char *s, int64_t a, int64_t b) {
   if (!o) k_die("oom");
   memcpy(o, s + a, (size_t)(b - a));
   o[b - a] = 0;
-  return o;
+  return (const char *)k_sintern_take(o);
 }
 static int64_t k_index_of(const char *hay, const char *needle) {
   size_t nh, nn, i;
@@ -268,7 +316,7 @@ static KVal k_split(const char *s, const char *sep) {
   if (!sep) sep = "";
   n = strlen(s); m = strlen(sep);
   if (m == 0) {
-    for (i = 0; i < n; i++) { char *c = (char *)malloc(2); if (!c) k_die("oom"); c[0] = s[i]; c[1] = 0; klist_push_val(out, kval_str(c)); }
+    for (i = 0; i < n; i++) { char *c = (char *)malloc(2); if (!c) k_die("oom"); c[0] = s[i]; c[1] = 0; klist_push_val(out, kval_str_take(c)); }
     return kval_list(out);
   }
   start = 0; i = 0;
@@ -329,7 +377,7 @@ static const char *k_json_escape(const char *s) {
     else *p++ = c;
   }
   *p = 0;
-  return o;
+  return (const char *)k_sintern_take(o);
 }
 static const char *k_url_encode(const char *s) {
   size_t i, n = 0; char *o; char *p;
@@ -346,7 +394,7 @@ static const char *k_url_encode(const char *s) {
     else { sprintf(p, "%%%02X", c); p += 3; }
   }
   *p = 0;
-  return o;
+  return (const char *)k_sintern_take(o);
 }
 static const char *k_html_text(const char *s) {
   size_t i; char *o; char *p; int in_tag = 0;
@@ -367,9 +415,9 @@ static const char *k_html_text(const char *s) {
     *p++ = c;
   }
   *p = 0;
-  return o;
+  return (const char *)k_sintern_take(o);
 }
-static char *k_strdup(const char *s) { size_t n = strlen(s) + 1; char *d = (char *)malloc(n); if (!d) k_die("oom"); memcpy(d, s, n); return d; }
+static char *k_strdup(const char *s) { return (char *)k_sintern(s); }
 static const char *k_jws(const char *p) {
   while (*p == ' ' || *p == '\t' || *p == '\n' || *p == '\r') p++;
   return p;
@@ -523,7 +571,7 @@ static char *k_json_get(const char *doc, const char *path) {
   p = k_jws(p);
   if (*p == '"') {
     const char *ke = k_jstr_end(p) - 1;
-    return k_junesc(p + 1, ke);
+    return (char *)k_sintern_take(k_junesc(p + 1, ke));
   }
   {
     const char *e = k_jval_end(p);
@@ -532,7 +580,7 @@ static char *k_json_get(const char *doc, const char *path) {
     if (!o) k_die("oom");
     memcpy(o, p, n);
     o[n] = 0;
-    return o;
+    return (char *)k_sintern_take(o);
   }
 }
 

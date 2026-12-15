@@ -137,7 +137,7 @@ static KVal fn_parse_ident(KVal s, KVal i) {
         break;
       }
     }
-    name = kval_str(kstr_concat(kval_as_str(name), kval_as_str(ch)));
+    name = kval_str_take((char *)kstr_concat(kval_as_str(name), kval_as_str(ch)));
     i = k_add(i, kval_i64(1LL));
   }
 {

@@ -188,7 +188,7 @@ static KVal fn_parse_ident(KVal s, KVal i) {
         break;
       }
     }
-    name = kval_str(kstr_concat(kval_as_str(name), kval_as_str(ch)));
+    name = kval_str_take((char *)kstr_concat(kval_as_str(name), kval_as_str(ch)));
     i = k_add(i, kval_i64(1LL));
   }
 {
@@ -214,7 +214,7 @@ static KVal fn_parse_string(KVal s, KVal i) {
       return kval_list(_lk123);
 }
     }
-    out = kval_str(kstr_concat(kval_as_str(out), kval_as_str(kval_index(s, kval_as_i64(i)))));
+    out = kval_str_take((char *)kstr_concat(kval_as_str(out), kval_as_str(kval_index(s, kval_as_i64(i)))));
     i = k_add(i, kval_i64(1LL));
   }
   k_assert(kval_as_i64(kval_i64(kval_eq(kval_i64(0LL), kval_i64(1LL)))));

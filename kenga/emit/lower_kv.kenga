@@ -1220,7 +1220,7 @@ fn lower_sum(s: str, i: i64, decls: list) -> list {
             // kind 5 = динамический KVal (k_add решает по тегу: str+str / f64 / i64)
             if kind == 2 {
                 if r[2] == 2 {
-                    out = "kval_str(kstr_concat(kval_as_str(" + out + "), kval_as_str(" + r[0] + ")))";
+                    out = "kval_str_take((char *)kstr_concat(kval_as_str(" + out + "), kval_as_str(" + r[0] + ")))";
                     kind = 2;
                 } else {
                     out = "k_add(" + out + ", " + r[0] + ")";
@@ -1442,18 +1442,32 @@ fn wrap_if_pre(pre: str, inner: str) -> str {
     return "{\n" + pre + inner + "}\n";
 }
 
+fn join_parts(parts: list) -> str {
+    let n: i64 = len(parts);
+    if n == 0 { return ""; }
+    if n == 1 { return parts[0]; }
+    if n == 2 { return parts[0] + parts[1]; }
+    let mid: i64 = n / 2;
+    let left: list = [];
+    let i: i64 = 0;
+    while i < mid { left = push(left, parts[i]); i = i + 1; }
+    let right: list = [];
+    while i < n { right = push(right, parts[i]); i = i + 1; }
+    return join_parts(left) + join_parts(right);
+}
+
 fn lower_block(s: str, i: i64, ind: i64, decls: list, is_main: i64) -> list {
     i = skip(s, i); assert(s[i] == "{"); i = i + 1;
-    let out: str = "";
+    let parts: list = [];
     while true {
         i = skip(s, i);
         if i >= len(s) { break; }
         if s[i] == "}" { break; }
         let st = lower_stmt(s, i, ind, decls, is_main);
-        out = out + st[0]; i = st[1]; decls = st[2];
+        parts = push(parts, st[0]); i = st[1]; decls = st[2];
     }
     assert(s[i] == "}");
-    return [out, i + 1, decls];
+    return [join_parts(parts), i + 1, decls];
 }
 
 fn lower_stmt(s: str, i: i64, ind: i64, decls: list, is_main: i64) -> list {
@@ -1819,17 +1833,31 @@ fn resolve_imports(path: str, depth: i64) -> str {
 fn collapse_dollars(t: str) -> str {
     let m: i64 = len(t);
     let a: i64 = 0;
-    let o: str = "";
-    while a < m {
+    let has: i64 = 0;
+    while a + 1 < m {
         if t[a] == "$" {
-            if a + 1 < m {
-                if t[a + 1] == "$" { o = o + "$"; a = a + 2; continue; }
-            }
+            if t[a + 1] == "$" { has = 1; break; }
         }
-        o = o + t[a];
         a = a + 1;
     }
-    return o;
+    if has == 0 { return t; }
+    let parts: list = [];
+    let last: i64 = 0;
+    a = 0;
+    while a + 1 < m {
+        if t[a] == "$" {
+            if t[a + 1] == "$" {
+                if a > last { parts = push(parts, slice(t, last, a)); }
+                parts = push(parts, "$");
+                a = a + 2;
+                last = a;
+                continue;
+            }
+        }
+        a = a + 1;
+    }
+    if last < m { parts = push(parts, slice(t, last, m)); }
+    return join_parts(parts);
 }
 
 // "a${x}b" becomes ("a" + to_str(x) + "b"); a doubled dollar collapses to one.
@@ -1960,10 +1988,7 @@ fn desugar_interp(src: str) -> str {
         i = i + 1;
     }
     if last < n { parts = push(parts, slice(src, last, n)); }
-    let out: str = "";
-    let k: i64 = 0;
-    while k < len(parts) { out = out + parts[k]; k = k + 1; }
-    return out;
+    return join_parts(parts);
 }
 
 fn lower_program(src: str) -> str {
@@ -2073,71 +2098,71 @@ fn lower_program(src: str) -> str {
         }
     }
 
-    let out: str = runtime_c();
+    let out: list = [runtime_c()];
     let fi: i64 = 0;
     while fi < len(fnames) {
         if fkinds[fi] == 0 {
-            out = out + "static KVal fn_" + fnames[fi] + "(";
+            let sig: str = "static KVal fn_" + fnames[fi] + "(";
             let pj: i64 = 0;
             while pj < len(fparams[fi]) {
-                if pj > 0 { out = out + ", "; }
-                out = out + "KVal " + fparams[fi][pj][0];
+                if pj > 0 { sig = sig + ", "; }
+                sig = sig + "KVal " + fparams[fi][pj][0];
                 pj = pj + 1;
             }
-            out = out + ");\n";
+            out = push(out, sig + ");\n");
         }
         if fkinds[fi] == 1 {
-            out = out + "static void " + fnames[fi] + "(";
+            let sig: str = "static void " + fnames[fi] + "(";
             if len(fparams[fi]) == 1 {
-                out = out + "KVal " + fparams[fi][0][0];
+                sig = sig + "KVal " + fparams[fi][0][0];
             } else {
-                out = out + "KVal __unused";
+                sig = sig + "KVal __unused";
             }
-            out = out + ");\n";
+            out = push(out, sig + ");\n");
         }
         fi = fi + 1;
     }
-    out = out + "\n";
+    out = push(out, "\n");
 
     fi = 0;
     while fi < len(fnames) {
         if fkinds[fi] == 1 {
-            out = out + "static void " + fnames[fi] + "(";
+            let sig: str = "static void " + fnames[fi] + "(";
             if len(fparams[fi]) == 1 {
-                out = out + "KVal " + fparams[fi][0][0];
+                sig = sig + "KVal " + fparams[fi][0][0];
             } else {
-                out = out + "KVal __unused";
+                sig = sig + "KVal __unused";
             }
-            out = out + ") {\n";
+            sig = sig + ") {\n";
             let body = lower_fn_body(fbodies[fi], fparams[fi], stypes, 0);
-            out = out + body[0] + "}\n\n";
+            out = push(out, sig + body[0] + "}\n\n");
         }
         if fkinds[fi] == 0 {
-            out = out + "static KVal fn_" + fnames[fi] + "(";
+            let sig: str = "static KVal fn_" + fnames[fi] + "(";
             let pj: i64 = 0;
             while pj < len(fparams[fi]) {
-                if pj > 0 { out = out + ", "; }
-                out = out + "KVal " + fparams[fi][pj][0];
+                if pj > 0 { sig = sig + ", "; }
+                sig = sig + "KVal " + fparams[fi][pj][0];
                 pj = pj + 1;
             }
-            out = out + ") {\n";
+            sig = sig + ") {\n";
             let body = lower_fn_body(fbodies[fi], fparams[fi], stypes, 0);
-            out = out + body[0] + "  return kval_i64(0);\n}\n\n";
+            out = push(out, sig + body[0] + "  return kval_i64(0);\n}\n\n");
         }
         if fkinds[fi] == 2 {
             let body = lower_fn_body(fbodies[fi], fparams[fi], stypes, 1);
-            out = out + "int main(int argc, char **argv) {\n";
-            out = out + "  g_kargc = argc; g_kargv = argv;\n";
+            let sig: str = "int main(int argc, char **argv) {\n";
+            sig = sig + "  g_kargc = argc; g_kargv = argv;\n";
             let ei: i64 = 0;
             while ei < len(events) {
-                out = out + "  ke_listen(\"" + c_escape(events[ei][0]) + "\", " + events[ei][1] + ", " + itoa(events[ei][2]) + ");\n";
+                sig = sig + "  ke_listen(\"" + c_escape(events[ei][0]) + "\", " + events[ei][1] + ", " + itoa(events[ei][2]) + ");\n";
                 ei = ei + 1;
             }
-            out = out + body[0] + "  return 0;\n}\n\n";
+            out = push(out, sig + body[0] + "  return 0;\n}\n\n");
         }
         fi = fi + 1;
     }
-    return out;
+    return join_parts(out);
 }
 
 fn main() -> i64 {
