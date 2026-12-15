@@ -448,6 +448,31 @@ static int64_t vm_exec(Program *prog) {
       vala_push(&stack, V_i64(sum));
       continue;
     }
+    case OP_QDOT_I8_PACKED: {
+      Value vb, va;
+      ValA *A, *B;
+      size_t k, lim;
+      int64_t sum = 0; int j;
+      if (stack.len < 2) die("stack underflow qdot_i8_packed");
+      vb = stack.data[--stack.len];
+      va = stack.data[--stack.len];
+      if (va.tag != TAG_LIST || vb.tag != TAG_LIST) die("qdot_i8_packed expects lists");
+      if (va.payload < 0 || (size_t)va.payload >= lists.len ||
+          vb.payload < 0 || (size_t)vb.payload >= lists.len) die("qdot_i8_packed: bad list");
+      A = &lists.data[va.payload];
+      B = &lists.data[vb.payload];
+      lim = A->len < B->len ? A->len : B->len;
+      for (k = 0; k < lim; k++) {
+        uint64_t wa = (uint64_t)A->data[k].payload, wb = (uint64_t)B->data[k].payload;
+        for (j = 0; j < 7; j++) {
+          int64_t x = (int64_t)((wa >> (8 * j)) & 0xFFu), y = (int64_t)((wb >> (8 * j)) & 0xFFu);
+          if (x >= 128) x -= 256; if (y >= 128) y -= 256;
+          sum += x * y;
+        }
+      }
+      vala_push(&stack, V_i64(sum));
+      continue;
+    }
     case OP_EMIT: {
       Value vv, ve;
       const char *ev;

@@ -142,3 +142,46 @@ fn topk(xs: list, k: i64) -> list {
 // память: int8 — 1 байт на вес, f64 — 8 байт
 fn bytes_i8(n: i64) -> i64 { return n; }
 fn bytes_f64(n: i64) -> i64 { return n * 8; }
+
+// Packed int8 storage: 7 signed bytes per i64 word; one Kenga list element = 16 bytes KVal.
+// Compared to unpacked 1 weight per KVal element this is 7x fewer list elements (~7x weight RAM).
+fn pack_i8(xs: list) -> list {
+    let out: list = [];
+    let n: i64 = len(xs);
+    let i: i64 = 0;
+    while i < n {
+        let w: i64 = 0;
+        let k: i64 = 0;
+        while k < 7 {
+            if i + k < n {
+                let v: i64 = xs[i + k];
+                if v > 127 { v = 127; }
+                if v < -128 { v = -128; }
+                let b: i64 = v & 255;
+                w = w | (b << (k * 8));
+            }
+            k = k + 1;
+        }
+        out = push(out, w);
+        i = i + 7;
+    }
+    return out;
+}
+
+// qdot on packed words (7 int8 per i64), implemented in C runtime kernel.
+fn qdot_packed(a: list, b: list) -> i64 {
+    return qdot_i8_packed(a, b);
+}
+
+fn qdot_batch_packed(rows: list, w: list) -> list {
+    let out: list = [];
+    let i: i64 = 0;
+    while i < len(rows) {
+        out = push(out, qdot_i8_packed(rows[i], w));
+        i = i + 1;
+    }
+    return out;
+}
+
+fn packed_words(n: i64) -> i64 { return (n + 6) / 7; }
+fn packed_bytes_est(n: i64) -> i64 { return packed_words(n) * 16; }

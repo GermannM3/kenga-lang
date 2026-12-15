@@ -1,0 +1,214 @@
+// Benchmark: Iris MLP 4->10->3, online SGD 180 epochs, softsign, embedded-free CSV.
+// Self-contained lite dialect (no imports); reads examples/ml/assets/iris.csv.
+// Run host:  bootstrap\bin\kenga-lite.exe run --lite examples\ml\bench_iris.kenga
+// Native:    bootstrap\bin\kenga-lite.exe build examples\ml\bench_iris.kenga -o bench_iris && bench_iris
+// Prints one machine line: iris rows=150 acc=147/150
+
+fn parse_f64(s: str) -> f64 {
+    let i: i64 = 0;
+    let sign: f64 = 1.0;
+    if len(s) > 0 && s[0] == "-" { sign = 0.0 - 1.0; i = 1; }
+    let v: f64 = 0.0;
+    while i < len(s) {
+        let d: i64 = ord(s[i]) - 48;
+        if d < 0 || d > 9 { break; }
+        v = v * 10.0 + d;
+        i = i + 1;
+    }
+    if i < len(s) && s[i] == "." {
+        i = i + 1;
+        let place: f64 = 0.1;
+        while i < len(s) {
+            let d: i64 = ord(s[i]) - 48;
+            if d < 0 || d > 9 { break; }
+            v = v + d * place;
+            place = place * 0.1;
+            i = i + 1;
+        }
+    }
+    return v * sign;
+}
+
+fn fabs(x: f64) -> f64 {
+    if x < 0.0 { return -x; }
+    return x;
+}
+
+fn act(x: f64) -> f64 {
+    return x / (1.0 + fabs(x));
+}
+
+fn dact(x: f64) -> f64 {
+    let d: f64 = 1.0 + fabs(x);
+    return 1.0 / (d * d);
+}
+
+fn load_iris(path: str) -> list {
+    let text: str = read_file(path);
+    let lines = split(text, "\n");
+    let data: list = [];
+    let labels: list = [];
+    let i: i64 = 1;
+    while i < len(lines) {
+        let line: str = lines[i];
+        if len(line) > 5 {
+            let b: str = line;
+            if b[len(b) - 1] == "\r" { b = slice(b, 0, len(b) - 1); }
+            let p = split(b, ",");
+            if len(p) >= 4 {
+                data = push(data, parse_f64(p[0]));
+                data = push(data, parse_f64(p[1]));
+                data = push(data, parse_f64(p[2]));
+                data = push(data, parse_f64(p[3]));
+                labels = push(labels, len(labels) / 50);
+            }
+        }
+        i = i + 1;
+    }
+    return [data, labels];
+}
+
+fn accuracy(w1: list, b1: list, w2: list, b2: list, hid: i64, data: list, labels: list) -> i64 {
+    let ok: i64 = 0;
+    let i: i64 = 0;
+    while i < len(labels) {
+        let b: i64 = i * 4;
+        let x0: f64 = (data[b] - 5.5) / 3.0;
+        let x1: f64 = (data[b + 1] - 3.0) / 2.0;
+        let x2: f64 = (data[b + 2] - 3.5) / 3.5;
+        let x3: f64 = (data[b + 3] - 1.2) / 1.3;
+        let best: i64 = 0;
+        let bestv: f64 = -1000000.0;
+        let k: i64 = 0;
+        while k < 3 {
+            let o: f64 = b2[k];
+            let h: i64 = 0;
+            while h < hid {
+                let z: f64 = w1[h * 4] * x0 + w1[h * 4 + 1] * x1 + w1[h * 4 + 2] * x2 + w1[h * 4 + 3] * x3 + b1[h];
+                o = o + w2[k * hid + h] * act(z);
+                h = h + 1;
+            }
+            if o > bestv { bestv = o; best = k; }
+            k = k + 1;
+        }
+        if best == labels[i] { ok = ok + 1; }
+        i = i + 1;
+    }
+    return ok;
+}
+
+fn main() -> i64 {
+    let loaded = load_iris("examples/ml/assets/iris.csv");
+    let data: list = loaded[0];
+    let labels: list = loaded[1];
+    let n: i64 = len(labels);
+    let hid: i64 = 10;
+    let seed: i64 = 17;
+
+    let w1: list = [];
+    let i: i64 = 0;
+    while i < hid * 4 {
+        seed = (seed * 37 + 11) % 101;
+        w1 = push(w1, (seed - 50) * 0.004);
+        i = i + 1;
+    }
+    let b1: list = [];
+    i = 0;
+    while i < hid { b1 = push(b1, 0.0); i = i + 1; }
+    let w2: list = [];
+    i = 0;
+    while i < 3 * hid {
+        seed = (seed * 37 + 11) % 101;
+        w2 = push(w2, (seed - 50) * 0.004);
+        i = i + 1;
+    }
+    let b2: list = [0.0, 0.0, 0.0];
+    let hval: list = [];
+    let zval: list = [];
+    let oval: list = [];
+    i = 0;
+    while i < hid { hval = push(hval, 0.0); zval = push(zval, 0.0); i = i + 1; }
+    oval = [0.0, 0.0, 0.0];
+
+    let order: list = [];
+    i = 0;
+    while i < n { order = push(order, i); i = i + 1; }
+    let sh: i64 = 7;
+    i = n - 1;
+    while i > 0 {
+        sh = (sh * 53 + 29) % 1009;
+        let j: i64 = sh % (i + 1);
+        let t: i64 = order[i];
+        order[i] = order[j];
+        order[j] = t;
+        i = i - 1;
+    }
+
+    let lr: f64 = 0.035;
+    let epoch: i64 = 0;
+    while epoch < 180 {
+        let ii: i64 = 0;
+        while ii < n {
+            let idx: i64 = order[ii];
+            let b: i64 = idx * 4;
+            let x0: f64 = (data[b] - 5.5) / 3.0;
+            let x1: f64 = (data[b + 1] - 3.0) / 2.0;
+            let x2: f64 = (data[b + 2] - 3.5) / 3.5;
+            let x3: f64 = (data[b + 3] - 1.2) / 1.3;
+            let h: i64 = 0;
+            while h < hid {
+                let z: f64 = w1[h * 4] * x0 + w1[h * 4 + 1] * x1 + w1[h * 4 + 2] * x2 + w1[h * 4 + 3] * x3 + b1[h];
+                zval[h] = z;
+                hval[h] = act(z);
+                h = h + 1;
+            }
+            let want: i64 = labels[idx];
+            let k: i64 = 0;
+            while k < 3 {
+                let o: f64 = b2[k];
+                h = 0;
+                while h < hid { o = o + w2[k * hid + h] * hval[h]; h = h + 1; }
+                oval[k] = o;
+                k = k + 1;
+            }
+            k = 0;
+            while k < 3 {
+                let tgt: f64 = 0.0;
+                if k == want { tgt = 1.0; }
+                let err: f64 = oval[k] - tgt;
+                b2[k] = b2[k] - lr * err;
+                h = 0;
+                while h < hid {
+                    let hh: f64 = hval[h];
+                    w2[k * hid + h] = w2[k * hid + h] - lr * err * hh;
+                    h = h + 1;
+                }
+                k = k + 1;
+            }
+            h = 0;
+            while h < hid {
+                let g: f64 = 0.0;
+                k = 0;
+                while k < 3 {
+                    let tgt2: f64 = 0.0;
+                    if k == want { tgt2 = 1.0; }
+                    let e2: f64 = oval[k] - tgt2;
+                    g = g + e2 * w2[k * hid + h];
+                    k = k + 1;
+                }
+                let d: f64 = dact(zval[h]);
+                b1[h] = b1[h] - lr * g * d;
+                w1[h * 4] = w1[h * 4] - lr * g * d * x0;
+                w1[h * 4 + 1] = w1[h * 4 + 1] - lr * g * d * x1;
+                w1[h * 4 + 2] = w1[h * 4 + 2] - lr * g * d * x2;
+                w1[h * 4 + 3] = w1[h * 4 + 3] - lr * g * d * x3;
+                h = h + 1;
+            }
+            ii = ii + 1;
+        }
+        epoch = epoch + 1;
+    }
+    let ok: i64 = accuracy(w1, b1, w2, b2, hid, data, labels);
+    println("iris rows=" + to_str(n) + " acc=" + to_str(ok) + "/" + to_str(n));
+    return 0;
+}

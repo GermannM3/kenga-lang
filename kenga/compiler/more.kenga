@@ -163,6 +163,7 @@ fn OP_MAP_SET() -> i64 { return 132; }
 fn OP_JSON_SET() -> i64 { return 133; }
 fn OP_APPEND_FILE() -> i64 { return 134; }
 fn OP_QDOT_I8() -> i64 { return 135; }
+fn OP_QDOT_I8_PACKED() -> i64 { return 136; }
 
 fn k_clamp3(n: i64, start: i64, end: i64) -> list {
     if start < 0 { start = 0; }
@@ -528,7 +529,7 @@ fn vm_run(code: list, binds: list, start_ip: i64, init_slots: list, evq: list) -
     let oSplit: i64 = 128;  let oMapNew: i64 = 129;   let oMapGet: i64 = 130;
     let oMapHas: i64 = 131; let oMapSet: i64 = 132;   let oJsonSet: i64 = 133;
     let oAppendFile: i64 = 134;
-    let oQDotI8: i64 = 135;
+    let oQDotI8: i64 = 135; let oQDotI8Packed: i64 = 136;
     let stack: list = [];
     let spi: i64 = 0;
     let prei: i64 = 0;
@@ -1253,6 +1254,11 @@ fn vm_run(code: list, binds: list, start_ip: i64, init_slots: list, evq: list) -
                 spi = spi - 1; let pp = stack[spi];
                 stack[spi] = qdot_i8(pp, pc); spi = spi + 1;
             }
+            else if op == oQDotI8Packed {
+                spi = spi - 1; let pc = stack[spi];
+                spi = spi - 1; let pp = stack[spi];
+                stack[spi] = qdot_i8_packed(pp, pc); spi = spi + 1;
+            }
         }
     }
     if spi == 0 { return [0, evq]; }
@@ -1642,14 +1648,18 @@ fn emit_factor(s: str, i: i64, code: list, vnames: list, fnames: list, faddrs: l
                                                         code = push(code, OP_PENDING());
                                                         i = j;
                                                     } else {
-                                                    if id[0] == "qdot_i8" {
+                                                    if id[0] == "qdot_i8" || id[0] == "qdot_i8_packed" {
                                                         let qr = emit_cmp(s, j, code, vnames, fnames, faddrs, fargc, stypes, patches);
                                                         code = qr[0]; j = qr[1]; vnames = qr[2]; patches = qr[3];
                                                         j = skip(s, j); assert(s[j] == ","); j = j + 1;
                                                         qr = emit_cmp(s, j, code, vnames, fnames, faddrs, fargc, stypes, patches);
                                                         code = qr[0]; j = qr[1]; vnames = qr[2]; patches = qr[3];
                                                         j = skip(s, j); assert(s[j] == ")"); j = j + 1;
-                                                        code = push(code, OP_QDOT_I8());
+                                                        if id[0] == "qdot_i8" {
+                                                            code = push(code, OP_QDOT_I8());
+                                                        } else {
+                                                            code = push(code, OP_QDOT_I8_PACKED());
+                                                        }
                                                         i = j;
                                                     } else {
                                                     if id[0] == "write_file" {
@@ -3279,6 +3289,7 @@ fn main() -> i64 {
     assert(run_lite("fn main() { 1 ? 2 : 3 }") == 2);
     assert(run_lite("fn main() { 0 ? 2 : 3 }") == 3);
     assert(run_lite("fn main() { let a = [3,4]; let b = [5,6]; qdot_i8(a,b) }") == 39);
+    assert(run_lite("fn main() { qdot_i8_packed([197121], [394500]) }") == 32);
     assert(run_file("examples/ml/nn_mlp.kenga") == 0);
     assert(run_file("examples/ml/nn_layers.kenga") == 0);
     assert(run_file("examples/ml/nn_xor.kenga") == 0);

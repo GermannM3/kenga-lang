@@ -1,0 +1,17 @@
+// Memory benchmark baseline: 1.4M int8 values stored as plain Kenga list (1 weight per KVal).
+// Run: bootstrap\bin\kenga-lite.exe run --lite examples\ml\bench_i8mem_unpacked.kenga
+// Native: bootstrap\bin\kenga-lite.exe build --kv examples\ml\bench_i8mem_unpacked.kenga -o bench_i8mem_unpacked
+fn main() -> i64 {
+    let n: i64 = 1400000;
+    let xs: list = [];
+    let i: i64 = 0;
+    let sum: i64 = 0;
+    while i < n {
+        let v: i64 = ((i * 17 + 3) % 255) - 127;
+        xs = push(xs, v);
+        if i % 1000 == 0 { sum = sum + v; }
+        i = i + 1;
+    }
+    println("i8mem mode=unpacked items=" + to_str(len(xs)) + " list_bytes=" + to_str(len(xs) * 16) + " sum=" + to_str(sum));
+    return 0;
+}

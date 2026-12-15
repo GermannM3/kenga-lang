@@ -1,0 +1,37 @@
+// Benchmark: packed int8 qdot batch (7 bytes per i64 word), same 64 x 2048 x 2000.
+// Run: bootstrap\bin\kenga-lite.exe run --lite examples\ml\bench_qdot_packed.kenga
+// Native: bootstrap\bin\kenga-lite.exe build --kv examples\ml\bench_qdot_packed.kenga -o bench_qdot_packed
+import "../../stdlib/quant.kenga";
+
+fn main() -> i64 {
+    let dim: i64 = 2048;
+    let rowsn: i64 = 64;
+    let reps: i64 = 2000;
+    let w: list = [];
+    let i: i64 = 0;
+    while i < dim {
+        w = push(w, (i % 251) - 125);
+        i = i + 1;
+    }
+    let row: list = [];
+    let j: i64 = 0;
+    while j < dim {
+        row = push(row, ((j * 7) % 251) - 125);
+        j = j + 1;
+    }
+    let wp = pack_i8(w);
+    let rowp = pack_i8(row);
+    let rows: list = [];
+    let r: i64 = 0;
+    while r < rowsn { rows = push(rows, rowp); r = r + 1; }
+    let acc: i64 = 0;
+    let it: i64 = 0;
+    while it < reps {
+        let scores = qdot_batch_packed(rows, wp);
+        let k: i64 = 0;
+        while k < len(scores) { acc = acc + scores[k]; k = k + 1; }
+        it = it + 1;
+    }
+    println("qdot_packed rows=" + to_str(rowsn) + " dim=" + to_str(dim) + " reps=" + to_str(reps) + " checksum=" + to_str(acc));
+    return 0;
+}

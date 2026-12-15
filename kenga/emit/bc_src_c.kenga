@@ -119,6 +119,7 @@ fn OP_STARTS_WITH() -> i64 { return 127; }
 fn OP_SPLIT() -> i64 { return 128; }
 fn OP_APPEND_FILE() -> i64 { return 129; }
 fn OP_QDOT_I8() -> i64 { return 130; }
+fn OP_QDOT_I8_PACKED() -> i64 { return 131; }
 fn dirname_of(path: str) -> str {
     let i: i64 = len(path) - 1;
     while i >= 0 {
@@ -759,6 +760,19 @@ fn emit_factor(s: str, i: i64, code: list, vnames: list, fnames: list, faddrs: l
                                 assert(s[j] == ")");
                                 j = j + 1;
                                 code = push(code, OP_QDOT_I8());
+                                i = j;
+                            } if id[0] == "qdot_i8_packed" {
+                                let ar = emit_cmp(s, j, code, vnames, fnames, faddrs, fargc, strbox);
+                                code = ar[0]; j = ar[1]; vnames = ar[2];
+                                j = skip(s, j);
+                                assert(s[j] == ",");
+                                j = j + 1;
+                                ar = emit_cmp(s, j, code, vnames, fnames, faddrs, fargc, strbox);
+                                code = ar[0]; j = ar[1]; vnames = ar[2];
+                                j = skip(s, j);
+                                assert(s[j] == ")");
+                                j = j + 1;
+                                code = push(code, OP_QDOT_I8_PACKED());
                                 i = j;
                             } if id[0] == "push" {
                                 let ar = emit_cmp(s, j, code, vnames, fnames, faddrs, fargc, strbox);
@@ -2467,7 +2481,7 @@ fn write_runtime() -> str {
     s = s + "#include <sys/types.h>\n";
     s = s + "#include <sys/wait.h>\n";
     s = s + "#endif\n\n";
-    s = s + "enum { OP_MOD = 38, OP_AND = 39, OP_OR = 40, OP_NOT = 41, OP_TYPEOF = 42, OP_TO_STR = 43, OP_PRINT = 44, OP_SLEEP_MS = 45, OP_NOW_MS = 46, OP_T_FROM = 47, OP_T_GET = 48, OP_T_MATMUL = 49, OP_T_SHAPE = 50, OP_TENSOR = 51, OP_T_FILL = 52, OP_MEM_CONFIG = 53, OP_LEARN = 54, OP_PREDICT = 55, OP_AG_CLEAR = 56, OP_AG_PARAM = 57, OP_AG_CONST = 58, OP_AG_MATMUL = 59, OP_AG_MSE = 60, OP_AG_BACKWARD = 61, OP_AG_STEP = 62, OP_REMEMBER = 63, OP_UNROLL = 64, OP_SAVE_MIND = 65, OP_LOAD_MIND = 66, OP_REMEMBER_NEXT = 67, OP_SURPRISE = 68, OP_CONSOLIDATE = 69, OP_MEM_STATS = 70, OP_FORESEE = 71, OP_AG_ADD = 72, OP_AG_SUB = 73, OP_AG_MUL = 74, OP_AG_SCALE = 75, OP_AG_RELU = 76, OP_AG_NEG = 77, OP_AG_TRANSPOSE = 78, OP_AG_RESHAPE = 79, OP_AG_EXP = 80, OP_AG_LOG = 81, OP_AG_SOFTMAX = 82, OP_AG_SUM = 83, OP_AG_VALUE = 84, OP_AG_GRAD = 85, OP_FORESEE_N = 86, OP_T_SET = 87, OP_T_ADD = 88, OP_T_SUB = 89, OP_T_MUL = 90, OP_T_SCALE = 91, OP_T_TRANSPOSE = 92, OP_T_SOFTMAX = 93, OP_SAVE_TENSOR = 94, OP_LOAD_TENSOR = 95, OP_ARGC = 106, OP_ARG = 107, OP_FILE_EXISTS = 108, OP_READ_LINE = 109, OP_BAND = 110, OP_BOR = 111, OP_BXOR = 112, OP_BNOT = 113, OP_SHL = 114, OP_SHR = 115, OP_GETENV = 116, OP_HTTP_REQUEST = 117, OP_JSON_GET = 118, OP_JSON_ESCAPE = 119, OP_URL_ENCODE = 123, OP_HTML_TEXT = 124, OP_SLICE = 125, OP_INDEX_OF = 126, OP_STARTS_WITH = 127, OP_SPLIT = 128, OP_APPEND_FILE = 129, OP_QDOT_I8 = 130 };\n";
+    s = s + "enum { OP_MOD = 38, OP_AND = 39, OP_OR = 40, OP_NOT = 41, OP_TYPEOF = 42, OP_TO_STR = 43, OP_PRINT = 44, OP_SLEEP_MS = 45, OP_NOW_MS = 46, OP_T_FROM = 47, OP_T_GET = 48, OP_T_MATMUL = 49, OP_T_SHAPE = 50, OP_TENSOR = 51, OP_T_FILL = 52, OP_MEM_CONFIG = 53, OP_LEARN = 54, OP_PREDICT = 55, OP_AG_CLEAR = 56, OP_AG_PARAM = 57, OP_AG_CONST = 58, OP_AG_MATMUL = 59, OP_AG_MSE = 60, OP_AG_BACKWARD = 61, OP_AG_STEP = 62, OP_REMEMBER = 63, OP_UNROLL = 64, OP_SAVE_MIND = 65, OP_LOAD_MIND = 66, OP_REMEMBER_NEXT = 67, OP_SURPRISE = 68, OP_CONSOLIDATE = 69, OP_MEM_STATS = 70, OP_FORESEE = 71, OP_AG_ADD = 72, OP_AG_SUB = 73, OP_AG_MUL = 74, OP_AG_SCALE = 75, OP_AG_RELU = 76, OP_AG_NEG = 77, OP_AG_TRANSPOSE = 78, OP_AG_RESHAPE = 79, OP_AG_EXP = 80, OP_AG_LOG = 81, OP_AG_SOFTMAX = 82, OP_AG_SUM = 83, OP_AG_VALUE = 84, OP_AG_GRAD = 85, OP_FORESEE_N = 86, OP_T_SET = 87, OP_T_ADD = 88, OP_T_SUB = 89, OP_T_MUL = 90, OP_T_SCALE = 91, OP_T_TRANSPOSE = 92, OP_T_SOFTMAX = 93, OP_SAVE_TENSOR = 94, OP_LOAD_TENSOR = 95, OP_ARGC = 106, OP_ARG = 107, OP_FILE_EXISTS = 108, OP_READ_LINE = 109, OP_BAND = 110, OP_BOR = 111, OP_BXOR = 112, OP_BNOT = 113, OP_SHL = 114, OP_SHR = 115, OP_GETENV = 116, OP_HTTP_REQUEST = 117, OP_JSON_GET = 118, OP_JSON_ESCAPE = 119, OP_URL_ENCODE = 123, OP_HTML_TEXT = 124, OP_SLICE = 125, OP_INDEX_OF = 126, OP_STARTS_WITH = 127, OP_SPLIT = 128, OP_APPEND_FILE = 129, OP_QDOT_I8 = 130, OP_QDOT_I8_PACKED = 131 };\n";
     s = s + "static int g_kargc = 0;\nstatic char **g_kargv = NULL;\n";
     s = s + "static void die(const char *m) { fprintf(stderr, \"kenga: %s\\n\", m); exit(1); }\n";
     s = s + "static void *xrealloc(void *p, size_t n) {\n";
@@ -3181,6 +3195,24 @@ typedef double KREAL;
     s = s + "      for (k = 0; k < lim; k++) sum += as_i(gL[h1].d[k]) * as_i(gL[h2].d[k]);\n";
     s = s + "      stack[sp++] = Vi(sum);\n";
     s = s + "    }\n";
+    s = s + "    else if (op == OP_QDOT_I8_PACKED) {\n";
+    s = s + "      V b = stack[--sp];\n";
+    s = s + "      V a = stack[--sp];\n";
+    s = s + "      int64_t h1, h2, k, lim, sum = 0; int j;\n";
+    s = s + "      if (a.tag != 2 || b.tag != 2) { fprintf(stderr, \"qdot_i8_packed: lists expected\\n\"); exit(1); }\n";
+    s = s + "      h1 = a.i; h2 = b.i;\n";
+    s = s + "      if (h1 < 0 || h1 >= gLn || h2 < 0 || h2 >= gLn) { fprintf(stderr, \"qdot_i8_packed: bad list\\n\"); exit(1); }\n";
+    s = s + "      lim = gL[h1].n < gL[h2].n ? gL[h1].n : gL[h2].n;\n";
+    s = s + "      for (k = 0; k < lim; k++) {\n";
+    s = s + "        uint64_t wa = (uint64_t)as_i(gL[h1].d[k]), wb = (uint64_t)as_i(gL[h2].d[k]);\n";
+    s = s + "        for (j = 0; j < 7; j++) {\n";
+    s = s + "          int64_t x = (int64_t)((wa >> (8 * j)) & 0xFFu), y = (int64_t)((wb >> (8 * j)) & 0xFFu);\n";
+    s = s + "          if (x >= 128) x -= 256; if (y >= 128) y -= 256;\n";
+    s = s + "          sum += x * y;\n";
+    s = s + "        }\n";
+    s = s + "      }\n";
+    s = s + "      stack[sp++] = Vi(sum);\n";
+    s = s + "    }\n";
     s = s + "    else if (op == OP_PENDING) { stack[sp++] = Vi((int64_t)(ev_tail - ev_head)); }\n";
     s = s + "    else if (op == OP_PUMP) {\n";
     s = s + "      pump_left = as_i(stack[--sp]);\n";
@@ -3764,6 +3796,9 @@ fn main() -> i64 {
     assert(write_file("bootstrap/generated/bc_from_step.c", write_c_driver(rstep[0], rstep[1], rstep[2], rstep[3])) == true);
     assert(code_has_seq(rstep[0], [OP_GE()]) == 1);
     assert(code_has_seq(rstep[0], [OP_GT()]) == 1);
+
+    let rqp = compile_src("fn main() -> i64 { return qdot_i8_packed([1], [2]); }\n");
+    assert(code_has_seq(rqp[0], [OP_QDOT_I8_PACKED()]) == 1);
 
     let rsc = compile_src("fn main() -> i64 { let x: i64 = 0 && 1; let y: i64 = 1 || 0; return 0; }\n");
     assert(code_has_seq(rsc[0], [OP_CONST(), 0, OP_JMPF()]) == 1);

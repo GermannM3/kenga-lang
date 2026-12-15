@@ -115,6 +115,13 @@ if (kval_eq(__m171, kval_str("beta"))) {
   klist_push_val(_lk265, kval_i64(40LL));
   kenga_println_val(k_qdot_i8(kval_list(_lk251), kval_list(_lk265)));
 }
+{
+  int64_t _lk308 = klist_new();
+  klist_push_val(_lk308, kval_i64(197121LL));
+  int64_t _lk318 = klist_new();
+  klist_push_val(_lk318, kval_i64(394500LL));
+  kenga_println_val(k_qdot_i8_packed(kval_list(_lk308), kval_list(_lk318)));
+}
   return (int)kval_as_i64(kval_i64(0LL));
   return 0;
 }

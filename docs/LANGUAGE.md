@@ -114,7 +114,7 @@ let (a, b) = pair();          // деструктуризация: a = xs[0], b 
 | `stdlib/math.kenga` | `abs`, `abs_f`, `min`, `max`, `clamp`, `sign`, `is_even`, `floor_i`, `ceil_i`, `sqrt_f`, `pow_i`, `gcd` |
 | `stdlib/list.kenga` | `sum`, `product`, `min_of`, `max_of`, `reverse`, `has_value`, `index_of_val`, `range`, `sort_asc`, `unique`, `join` |
 | `stdlib/dict.kenga` | портативный словарь `[k, v]`: `dict_new/set/get/get_or/has/del/keys/values/len/merge` |
-| `stdlib/quant.kenga` | int8: `pick_scale`, `quantize`, `dequantize`, `qdot`, `qdot_i8`, `qdot_batch`, `argmax`, `topk` |
+| `stdlib/quant.kenga` | int8: `pick_scale`, `quantize`, `dequantize`, `qdot`, `qdot_i8`, `qdot_batch`, `pack_i8`, `qdot_packed`, `qdot_batch_packed`, `qdot_i8_packed`, `argmax`, `topk` |
 | `stdlib/nn.kenga` | MLP: `nn_init`, `nn_train_step`, `nn_predict`, `nn_act`, `nn_sse`, `nn_conv1d`, `nn_pool1d`, `nn_tanh`, `nn_rnn_step`, `nn_predict_batch` |
 | `stdlib/mind.kenga` | пророческая память (см. `examples/selfhost/str_stdlib.kenga`) |
 | `stdlib/ppm_out.kenga` | запись PPM-картинок |
@@ -124,12 +124,17 @@ let (a, b) = pair();          // деструктуризация: a = xs[0], b 
 
 Лёгкий инференс: `stdlib/quant.kenga` — int8-квантизация списков в чистом Kenga
 (`pick_scale` / `quantize` / `dequantize` / `qdot` / `qdot_scaled` / `argmax` / `topk`),
-работает на всех диалектах без новых опкодов: 1 байт на вес вместо 8. Нативный
-быстрый путь `qdot_i8(a, b)` (lite C-хост, more-VM, bc → native, lower_c, lower_kv)
-считает скалярное произведение в SIMD-дружелюбном C-цикле (`restrict` + vectorize hints):
-`qdot_fast()` / `qdot_scaled_fast()`; для больших N — `qdot_batch(rows, w)`.
-Пример с онлайн-обучением и концепт-дрейфом: `examples/ml/quant_living.kenga`
-(память 24→3 байта, native-dot 0 мс), пакетный замер: `examples/ml/qdot_batch_bench.kenga`.
+работает на всех диалектах без новых опкодов: 1 байт на вес в квантованном формате
+вместо 8 (f64). В Kenga-списке элемент — 16-байтовый KVal, поэтому для реальной
+экономии RAM есть `pack_i8(xs)` (7 знаковых int8 в один i64-word, ~7× меньше
+элементов списка) и `qdot_packed(a, b)` / `qdot_batch_packed(rows, w)` /
+`qdot_i8_packed` (во всех живых диалектах). Замеры памяти и скорости: `docs/BENCH.md`.
+Нативный быстрый путь `qdot_i8(a, b)` (lite C-хост, more-VM, bc → native, lower_c,
+lower_kv) считает скалярное произведение в SIMD-дружелюбном C-цикле (`restrict` +
+vectorize hints): `qdot_fast()` / `qdot_scaled_fast()`; для больших N —
+`qdot_batch(rows, w)`. Пример с онлайн-обучением и концепт-дрейфом:
+`examples/ml/quant_living.kenga` (память 24→3 байта, native-dot 0 мс), упаковка:
+`examples/ml/quant_packed.kenga`, пакетный замер: `examples/ml/qdot_batch_bench.kenga`.
 
 Нейросети целиком на Kenga: `stdlib/nn.kenga` — мини-фреймворк (`nn_init` / `nn_train_step`
 / `nn_predict` / `nn_act` / `nn_sse`) поверх tape autograd; веса — обычные тензоры с
@@ -138,6 +143,9 @@ let (a, b) = pair();          // деструктуризация: a = xs[0], b 
 `nn_conv1d` / `nn_pool1d` / `nn_tanh` / `nn_rnn_step` / `nn_predict_batch`
 (пример `examples/ml/nn_layers.kenga`, одинаковый вывод на lite и more).
 `examples/ml/nn_xor.kenga` — нелинейная XOR через MLP 2→4→1: 4/4 после обучения.
+Живой рост и дрейф: `examples/ml/living_grow.kenga` — сеть стартует с 1 скрытого
+нейрона, на плато растёт до 2, решает XOR, после инверсии меток (drift) замороженная
+сеть даёт 0/4, а онлайн-дообучение возвращает 4/4 за 99 эпох без перезапуска.
 
 `slice` на строке — memcpy в C (lite / `bc_src_c`), не конкатенация по буквам.
 Тест: `examples/selfhost/str_lab.kenga`.

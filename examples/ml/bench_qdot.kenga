@@ -1,0 +1,49 @@
+// Benchmark: qdot_i8 batch - 64 rows x 2048 dims x 200 reps, exact int8 arithmetic.
+// Self-contained lite dialect (no imports).
+// Run host:  bootstrap\bin\kenga-lite.exe run --lite examples\ml\bench_qdot.kenga
+// Native:    bootstrap\bin\kenga-lite.exe build examples\ml\bench_qdot.kenga -o bench_qdot && bench_qdot
+// Prints one machine line: qdot rows=64 dim=2048 reps=200 checksum=22570880000
+
+fn qdot_batch(rows: list, w: list) -> list {
+    let out: list = [];
+    let i: i64 = 0;
+    while i < len(rows) {
+        out = push(out, qdot_i8(rows[i], w));
+        i = i + 1;
+    }
+    return out;
+}
+
+fn main() -> i64 {
+    let dim: i64 = 2048;
+    let rowsn: i64 = 64;
+    let reps: i64 = 2000;
+    let w: list = [];
+    let i: i64 = 0;
+    while i < dim {
+        w = push(w, (i % 251) - 125);
+        i = i + 1;
+    }
+    let row: list = [];
+    let j: i64 = 0;
+    while j < dim {
+        row = push(row, ((j * 7) % 251) - 125);
+        j = j + 1;
+    }
+    let rows: list = [];
+    let r: i64 = 0;
+    while r < rowsn {
+        rows = push(rows, row);
+        r = r + 1;
+    }
+    let acc: i64 = 0;
+    let it: i64 = 0;
+    while it < reps {
+        let scores = qdot_batch(rows, w);
+        let k: i64 = 0;
+        while k < len(scores) { acc = acc + scores[k]; k = k + 1; }
+        it = it + 1;
+    }
+    println("qdot rows=" + to_str(rowsn) + " dim=" + to_str(dim) + " reps=" + to_str(reps) + " checksum=" + to_str(acc));
+    return 0;
+}

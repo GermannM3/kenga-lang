@@ -484,6 +484,14 @@ fn lower_factor(s: str, i: i64, decls: list) -> list {
                 let pre: str = merge_pre(ar[3], av[3]);
                 return ["k_qdot_i8(" + ar[0] + ", " + av[0] + ")", j, 0, pre];
             }
+            if id[0] == "qdot_i8_packed" {
+                let ar = lower_cmp(s, j, decls);
+                j = skip(s, ar[1]); assert(s[j] == ","); j = j + 1;
+                let av = lower_cmp(s, j, decls);
+                j = skip(s, av[1]); assert(s[j] == ")"); j = j + 1;
+                let pre: str = merge_pre(ar[3], av[3]);
+                return ["k_qdot_i8_packed(" + ar[0] + ", " + av[0] + ")", j, 0, pre];
+            }
             if id[0] == "read_file" {
                 let ar = lower_cmp(s, j, decls);
                 j = skip(s, ar[1]); assert(s[j] == ")"); j = j + 1;
@@ -2254,6 +2262,7 @@ fn main() -> i64 {
         + "let name = \"beta\"; match name { \"beta\" => { println(8); }\n"
         + " _ => { println(9); } }\n"
         + "println(qdot_i8([1, 2, 3, 4], [10, 20, 30, 40]));\n"
+        + "println(qdot_i8_packed([197121], [394500]));\n"
         + "return 0; }";
     assert(write_file("bootstrap/generated/lower_kv_feat.c", lower_program(feat)) == true);
 

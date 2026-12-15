@@ -259,6 +259,21 @@ static KVal k_qdot_i8(KVal a, KVal b) {
   for (i = 0; (size_t)i < n; i++) sum += kval_as_i64(A->data[i]) * kval_as_i64(B->data[i]);
   return kval_i64(sum);
 }
+static KVal k_qdot_i8_packed(KVal a, KVal b) {
+  int64_t ia = kval_as_list(a), ib = kval_as_list(b);
+  KListObj *A = klist_obj(ia), *B = klist_obj(ib);
+  size_t n = A->len < B->len ? A->len : B->len, i;
+  int64_t sum = 0; int k;
+  for (i = 0; i < n; i++) {
+    uint64_t wa = (uint64_t)kval_as_i64(A->data[i]), wb = (uint64_t)kval_as_i64(B->data[i]);
+    for (k = 0; k < 7; k++) {
+      int64_t x = (int64_t)((wa >> (8 * k)) & 0xFFu), y = (int64_t)((wb >> (8 * k)) & 0xFFu);
+      if (x >= 128) x -= 256; if (y >= 128) y -= 256;
+      sum += x * y;
+    }
+  }
+  return kval_i64(sum);
+}
 static int g_kargc = 0;
 static char **g_kargv = NULL;
 static int64_t k_argc(void) { return (int64_t)g_kargc; }

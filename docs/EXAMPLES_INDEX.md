@@ -17,6 +17,11 @@
 | [`examples/ml/_birth_probe.kenga`](../examples/ml/_birth_probe.kenga) |  birth probe | 8 |
 | [`examples/ml/_mid_dbg.kenga`](../examples/ml/_mid_dbg.kenga) | Mid-Prophet M1: cluster Kenga programs by hash-of-letters-frequency. | 172 |
 | [`examples/ml/autograd_tape.kenga`](../examples/ml/autograd_tape.kenga) | Tape autograd: learn W for y ≈ W @ x via ag_* API | 33 |
+| [`examples/ml/bench_i8mem_packed.kenga`](../examples/ml/bench_i8mem_packed.kenga) | Memory benchmark packed: same 1.4M values packed 7 signed bytes per i64 KVal word | 25 |
+| [`examples/ml/bench_i8mem_unpacked.kenga`](../examples/ml/bench_i8mem_unpacked.kenga) | Memory benchmark baseline: 1.4M int8 values stored as plain Kenga list (1 weight per KVal). | 17 |
+| [`examples/ml/bench_iris.kenga`](../examples/ml/bench_iris.kenga) | Benchmark: Iris MLP 4->10->3, online SGD 180 epochs, softsign, embedded-free CSV. | 214 |
+| [`examples/ml/bench_qdot.kenga`](../examples/ml/bench_qdot.kenga) | Benchmark: qdot_i8 batch - 64 rows x 2048 dims x 200 reps, exact int8 arithmetic. | 49 |
+| [`examples/ml/bench_qdot_packed.kenga`](../examples/ml/bench_qdot_packed.kenga) | Benchmark: packed int8 qdot batch (7 bytes per i64 word), same 64 x 2048 x 2000. | 37 |
 | [`examples/ml/draw_dot.kenga`](../examples/ml/draw_dot.kenga) | Tiny image generator in Kenga: write a 2x2 PPM, then see it back. | 16 |
 | [`examples/ml/encoder_grad.kenga`](../examples/ml/encoder_grad.kenga) | Patch encoder + explicit grad (autograd slice) | 20 |
 | [`examples/ml/fusion.kenga`](../examples/ml/fusion.kenga) | Fusion: image embedding + audio stats + text-ish vector → score | 17 |
@@ -47,6 +52,7 @@
 | [`examples/ml/kenga_seed_sub.kenga`](../examples/ml/kenga_seed_sub.kenga) | pico seed sub: 10 - 3 = 7 | 9 |
 | [`examples/ml/kenga_seed_sum.kenga`](../examples/ml/kenga_seed_sum.kenga) | pico seed sumto: sumto(10) = 55 | 24 |
 | [`examples/ml/kenga_trigram.kenga`](../examples/ml/kenga_trigram.kenga) | Char trigram on our .kenga. Sparse counts (no V^3 table). | 171 |
+| [`examples/ml/living_grow.kenga`](../examples/ml/living_grow.kenga) | Living/self-growing demo: starts with 1 hidden neuron, grows on demand to solve XOR, | 135 |
 | [`examples/ml/living_multimodal.kenga`](../examples/ml/living_multimodal.kenga) | Living multimodal: PPM + WAV → obs → Prophet learn/surprise/sleep → minds/multi.km | 106 |
 | [`examples/ml/living_prophet.kenga`](../examples/ml/living_prophet.kenga) | Living Prophet � written in Kenga, grows on verified experience. | 153 |
 | [`examples/ml/matmul_cl.kenga`](../examples/ml/matmul_cl.kenga) | GEMM large enough for the OpenCL path (32+). CPU fallback if no GPU. | 15 |
@@ -65,6 +71,7 @@
 | [`examples/ml/qdot_lower_smoke.kenga`](../examples/ml/qdot_lower_smoke.kenga) | Smoke: qdot_i8 на всех диалектах, включая lower_c / lower_kv. | 8 |
 | [`examples/ml/qdot_perf_gate.kenga`](../examples/ml/qdot_perf_gate.kenga) | Невязкий gate: qdot_i8 совпадает с qdot на фиксированных данных; | 47 |
 | [`examples/ml/quant_living.kenga`](../examples/ml/quant_living.kenga) | Живая и лёгкая модель: онлайн-обучение перцептрона + int8-инференс. | 129 |
+| [`examples/ml/quant_packed.kenga`](../examples/ml/quant_packed.kenga) | Packed int8 storage + qdot_i8_packed: 7 signed bytes per i64 word (~7x fewer list items). | 27 |
 | [`examples/ml/softmax_tape.kenga`](../examples/ml/softmax_tape.kenga) | Softmax + exp on tape: classify [logit0, logit1] → [0, 1] | 31 |
 | [`examples/ml/surprise_gate.kenga`](../examples/ml/surprise_gate.kenga) | Surprise-gated memory: store only what the world-model didn't expect. | 36 |
 | [`examples/ml/tensor_core.kenga`](../examples/ml/tensor_core.kenga) | Tensor core demo: fill / get / add / matmul | 20 |

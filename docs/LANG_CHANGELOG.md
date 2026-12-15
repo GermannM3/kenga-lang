@@ -28,6 +28,9 @@
 | **self-host fixpoint**: `gen0` C99-хост → `gen1` → сам компилирует `more.kenga` → `gen2`; `gen0.c == gen2.c` побайтово; оба self-test + hello | `scripts/selfhost-proof.sh/.cmd`, CI step |
 | квадратичная память self-host исправлена: `more.kenga` 20 ГБ → 78 МБ, 75 с → 23 с | `resolve_imports` через `slice`, быстрый `collapse_dollars`, балансный `join_parts`, линейные `k_slice_str`/`k_slice_list`, interning строк в `rt_kval` |
 | **killer demo** без клона репо: один release-бинарь + `kenga_demo.kenga`; MLP 4→10→3 на встроенном Iris, 147/150 f64 и 147/150 int8 `qdot_i8`, ~1 с | `examples/kenga_demo.kenga`, CI step, ассет Release |
+| **живые сети**: рост 1→2 нейрона на плато, XOR 4/4, drift 0/4→4/4 онлайн; 9.6 мс native vs 35.6 мс pure Python | `examples/ml/living_grow.kenga` |
+| **packed int8**: 7 int8 в i64-word, `pack_i8`/`qdot_packed`/`qdot_i8_packed` во всех живых диалектах; вес-список 1.4M значений 22.4 МБ→3.2 МБ (7×), RSS 33.3→6.4 MiB | `stdlib/quant.kenga`, `examples/ml/quant_packed.kenga`, `bench_i8mem_*` |
+| **воспроизводимый бенч** vs Python/NumPy/PyTorch/C: Iris, qdot, packed-память, living, cold start; честные победы/поражения | `scripts/bench_nn.py`, `scripts/bench_ref.py`, `scripts/bench_qdot_ref.c`, `docs/BENCH.md`, CI bench smoke |
 
 ## 3.14 (2026-12-14)
 

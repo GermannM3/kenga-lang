@@ -1,0 +1,25 @@
+// Memory benchmark packed: same 1.4M values packed 7 signed bytes per i64 KVal word
+// (same layout as stdlib/quant.kenga pack_i8; no full unpacked list is ever allocated).
+// Run: bootstrap\bin\kenga-lite.exe run --lite examples\ml\bench_i8mem_packed.kenga
+// Native: bootstrap\bin\kenga-lite.exe build --kv examples\ml\bench_i8mem_packed.kenga -o bench_i8mem_packed
+fn main() -> i64 {
+    let n: i64 = 1400000;
+    let words: list = [];
+    let i: i64 = 0;
+    let sum: i64 = 0;
+    while i < n {
+        let w: i64 = 0;
+        let k: i64 = 0;
+        while k < 7 {
+            let v: i64 = ((i * 17 + 3) % 255) - 127;
+            let b: i64 = v & 255;
+            w = w | (b << (k * 8));
+            if i % 1000 == 0 { sum = sum + v; }
+            i = i + 1;
+            k = k + 1;
+        }
+        words = push(words, w);
+    }
+    println("i8mem mode=packed items=" + to_str(n) + " words=" + to_str(len(words)) + " list_bytes=" + to_str(len(words) * 16) + " sum=" + to_str(sum));
+    return 0;
+}

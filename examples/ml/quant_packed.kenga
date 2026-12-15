@@ -1,0 +1,27 @@
+// Packed int8 storage + qdot_i8_packed: 7 signed bytes per i64 word (~7x fewer list items).
+// Run: bootstrap\bin\kenga-lite.exe run --lite examples\ml\quant_packed.kenga
+// Native: bootstrap\bin\kenga-lite.exe build --kv examples\ml\quant_packed.kenga -o quant_packed
+
+import "../../stdlib/quant.kenga";
+
+fn main() -> i64 {
+    let n: i64 = 100;
+    let a: list = [];
+    let b: list = [];
+    let i: i64 = 0;
+    while i < n {
+        a = push(a, ((i * 17 + 3) % 255) - 127);
+        b = push(b, ((i * 29 + 5) % 255) - 127);
+        i = i + 1;
+    }
+    let expected = qdot_i8(a, b);
+    let pa = pack_i8(a);
+    let pb = pack_i8(b);
+    let got = qdot_packed(pa, pb);
+    assert(got == expected);
+    assert(len(pa) == packed_words(n));
+    println("packed words=" + to_str(len(pa)) + " unpacked_items=" + to_str(n) + " qdot=" + to_str(got));
+    println("est_list_bytes unpacked=" + to_str(n * 16) + " packed=" + to_str(packed_bytes_est(n)));
+    println("quant packed ok");
+    return 0;
+}

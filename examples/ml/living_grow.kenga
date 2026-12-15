@@ -1,0 +1,135 @@
+// Living/self-growing demo: starts with 1 hidden neuron, grows on demand to solve XOR,
+// then adapts online after concept drift (labels flip) without rebuilding the pipeline.
+// Self-contained lite dialect, deterministic, ~milliseconds.
+// Run: bootstrap\bin\kenga-lite.exe run --lite examples\ml\living_grow.kenga
+// Prints: grow ..., XOR solved ..., frozen_baseline_after_drift=..., after_drift=...
+
+fn fabs(x: f64) -> f64 {
+    if x < 0.0 { return -x; }
+    return x;
+}
+
+fn act(x: f64) -> f64 {
+    return x / (1.0 + fabs(x));
+}
+
+fn dact(x: f64) -> f64 {
+    let d: f64 = 1.0 + fabs(x);
+    return 1.0 / (d * d);
+}
+
+fn forward_out(w1: list, b1: list, w2: list, b2: list, hid: i64, x0: f64, x1: f64) -> f64 {
+    let o: f64 = b2[0];
+    let h: i64 = 0;
+    while h < hid {
+        let z: f64 = w1[h * 2] * x0 + w1[h * 2 + 1] * x1 + b1[h];
+        o = o + w2[h] * act(z);
+        h = h + 1;
+    }
+    return o;
+}
+
+fn accuracy(w1: list, b1: list, w2: list, b2: list, hid: i64, flip: i64) -> i64 {
+    let xs: list = [0.0, 0.0, 0.0, 1.0, 1.0, 0.0, 1.0, 1.0];
+    let ys: list = [0, 1, 1, 0];
+    let ok: i64 = 0;
+    let i: i64 = 0;
+    while i < 4 {
+        let y: i64 = ys[i];
+        if flip == 1 { y = 1 - y; }
+        let o: f64 = forward_out(w1, b1, w2, b2, hid, xs[i * 2], xs[i * 2 + 1]);
+        let p: i64 = 0;
+        if o > 0.5 { p = 1; }
+        if p == y { ok = ok + 1; }
+        i = i + 1;
+    }
+    return ok;
+}
+
+fn train_epoch(w1: list, b1: list, w2: list, b2: list, hid: i64, flip: i64, lr: f64) -> f64 {
+    let xs: list = [0.0, 0.0, 0.0, 1.0, 1.0, 0.0, 1.0, 1.0];
+    let ys: list = [0, 1, 1, 0];
+    let loss: f64 = 0.0;
+    let i: i64 = 0;
+    while i < 4 {
+        let x0: f64 = xs[i * 2];
+        let x1: f64 = xs[i * 2 + 1];
+        let y: i64 = ys[i];
+        if flip == 1 { y = 1 - y; }
+        let zval: list = [];
+        let hval: list = [];
+        let h: i64 = 0;
+        while h < hid {
+            let z: f64 = w1[h * 2] * x0 + w1[h * 2 + 1] * x1 + b1[h];
+            zval = push(zval, z);
+            hval = push(hval, act(z));
+            h = h + 1;
+        }
+        let o: f64 = b2[0];
+        h = 0;
+        while h < hid { o = o + w2[h] * hval[h]; h = h + 1; }
+        let tgt: f64 = y + 0.0;
+        let err: f64 = o - tgt;
+        loss = loss + err * err;
+        b2[0] = b2[0] - lr * err;
+        h = 0;
+        while h < hid {
+            let g: f64 = err * w2[h];
+            w2[h] = w2[h] - lr * err * hval[h];
+            let d: f64 = dact(zval[h]);
+            b1[h] = b1[h] - lr * g * d;
+            w1[h * 2] = w1[h * 2] - lr * g * d * x0;
+            w1[h * 2 + 1] = w1[h * 2 + 1] - lr * g * d * x1;
+            h = h + 1;
+        }
+        i = i + 1;
+    }
+    return loss;
+}
+
+fn main() -> i64 {
+    let hid: i64 = 1;
+    let w1: list = [0.35, -0.25];
+    let b1: list = [0.10];
+    let w2: list = [0.40];
+    let b2: list = [0.0];
+    let lr: f64 = 0.25;
+    let epochs: i64 = 0;
+    let next_grow: i64 = 10;
+    println("birth: hidden=" + to_str(hid));
+    while epochs < 300 {
+        let loss = train_epoch(w1, b1, w2, b2, hid, 0, lr);
+        epochs = epochs + 1;
+        let ok: i64 = accuracy(w1, b1, w2, b2, hid, 0);
+        if ok == 4 { break; }
+        if epochs >= next_grow && hid < 6 {
+            println("plateau: hidden=" + to_str(hid) + " epoch=" + to_str(epochs) + " acc=" + to_str(ok) + "/4 loss=" + to_str(loss));
+            // grow a neuron on plateau: keep old weights, add one deterministic unit
+            w1 = push(w1, -1.0);
+            w1 = push(w1, -1.0);
+            b1 = push(b1, 1.5);
+            w2 = push(w2, 0.8);
+            hid = hid + 1;
+            next_grow = epochs + 80;
+            println("grow: hidden=" + to_str(hid) + " epoch=" + to_str(epochs));
+        }
+    }
+    let solved: i64 = accuracy(w1, b1, w2, b2, hid, 0);
+    println("XOR solved: " + to_str(solved) + "/4 hidden=" + to_str(hid) + " epochs=" + to_str(epochs));
+
+    // Concept drift: labels flip. Frozen weights are the old XOR solution.
+    let frozen: i64 = accuracy(w1, b1, w2, b2, hid, 1);
+    println("frozen_baseline_after_drift=" + to_str(frozen) + "/4");
+    let recovered: i64 = 0;
+    let d_epoch: i64 = 0;
+    while d_epoch < 120 {
+        let loss2 = train_epoch(w1, b1, w2, b2, hid, 1, lr);
+        d_epoch = d_epoch + 1;
+        let ok2: i64 = accuracy(w1, b1, w2, b2, hid, 1);
+        if ok2 == 4 { recovered = d_epoch; break; }
+    }
+    let final_ok: i64 = accuracy(w1, b1, w2, b2, hid, 1);
+    println("after_drift=" + to_str(final_ok) + "/4 recovered_epoch=" + to_str(recovered) + " hidden=" + to_str(hid));
+    println("living grow ok");
+    return 0;
+}
