@@ -86,7 +86,7 @@ scripts\bc-run.cmd examples\hello.kenga
 ```
 
 Пересобрать хост: `bootstrap\build.cmd`. Свои программы компилировать в нативный C/exe: `kenga emit-c` / `kenga build` (см. ниже). Chicken-egg работает для обоих компиляторов:
-`bootstrap\rebuild-from-kenga.cmd` (lite) и `bootstrap\rebuild-more.cmd` (полный `more.kenga` → C99 → exe, проходит весь self-test `kenga-more ok`).
+`bootstrap\rebuild-from-kenga.cmd` (lite) и `bootstrap\rebuild-more.cmd` (полный `more.kenga` → C99 → exe, проходит весь self-test `kenga-more ok`). Доказательство фикс-пойнта одной командой: `bash scripts/selfhost-proof.sh` (или `scripts\selfhost-proof.cmd`) — gen1, собранный из Kenga, компилирует `more.kenga` в побайтово тот же C (gen0.c == gen2.c).
 
 CLI `kenga` из [Releases](https://github.com/GermannM3/kenga-lang/releases) — self-host сборка из C99-хоста (`bootstrap/kenga_lite.c`), без Rust. В архиве также `kenga-lite`. Rust-реализация — в ветке `rust-legacy`.
 

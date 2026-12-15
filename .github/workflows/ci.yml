@@ -34,17 +34,17 @@ jobs:
           cc -O2 -std=c99 /tmp/crlf.c -lm -o /tmp/crlf_out
           /tmp/crlf_out
 
-      - name: Chicken-egg (Kenga -> C -> native, no Rust)
+      - name: Chicken-egg lite (kenga_lite.kenga -> C -> native)
         run: |
+          set -euo pipefail
           ./bootstrap/bin/kenga-lite emit-c --kv examples/selfhost/kenga_lite.kenga -o /tmp/kenga_lite.gen.c
           cc -O2 -std=c99 -Ibootstrap/generated /tmp/kenga_lite.gen.c -lm -o /tmp/kenga-lite-gen
-          /tmp/kenga-lite-gen | tail -1
+          out="$(/tmp/kenga-lite-gen | tail -1)"
+          test "$out" = "kenga-lite ok"
+          echo "$out"
 
-      - name: Chicken-egg full (more.kenga -> C -> native)
-        run: |
-          ./bootstrap/bin/kenga-lite emit-c --kv kenga/compiler/more.kenga -o /tmp/more.gen.c
-          cc -O2 -std=c99 -Ibootstrap/generated /tmp/more.gen.c -lm -o /tmp/kenga-more-gen
-          /tmp/kenga-more-gen | tail -1
+      - name: Self-host proof (more.kenga fixpoint: gen1 -> gen2, byte-identical C)
+        run: bash scripts/selfhost-proof.sh
 
       - name: build auto backend (lower_c / lower_kv)
         run: |

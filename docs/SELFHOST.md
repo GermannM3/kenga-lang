@@ -52,6 +52,23 @@ bootstrap\rebuild-more.cmd
 внутренний self-test (`kenga-more ok`); сгенерированный бинарь умеет запускать пользовательские
 файлы: `bootstrap\bin\kenga-more-gen.exe examples\hello.kenga`. Скрипт `bootstrap/rebuild-more.sh` — Unix.
 
+### Доказательство фикс-пойнта одной командой
+
+```bash
+bash scripts/selfhost-proof.sh          # Linux / macOS / Git Bash
+scripts\selfhost-proof.cmd              # Windows (gcc)
+```
+
+Что делает (то же самое гоняется в CI):
+1. `gen0`: C99-хост `kenga-lite` → `emit-c --kv kenga/compiler/more.kenga` → `more.gen0.c` → gcc → `kenga-more-gen1`;
+2. `gen1` прогоняет весь self-test (`kenga-more ok`);
+3. `gen1` сам исполняет `kenga/emit/lower_kv.kenga` на `more.kenga` → `more.gen2.c`;
+4. **`gen0.c == gen2.c` побайтово** (фикс-пойнт: компилятор, собранный из Kenga, выдаёт ровно тот же C);
+5. `gen2` тоже проходит self-test и исполняет `examples/hello.kenga`.
+
+Это и есть воспроизводимость без Rust: цепочка `C99-хост → more.kenga → native → more.kenga → native`
+замыкается, а CI-шаг `Self-host proof` падает, если фикс-пойнт или любой self-test сломан.
+
 ## Лестница на чистой Kenga (хост C99, без Rust)
 
 | Step | File | What |
