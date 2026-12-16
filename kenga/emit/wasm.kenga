@@ -658,16 +658,24 @@ fn parse_eq(st: list) -> i64 {
             let rk: i64 = parse_rel(st);
             let rc: str = tmp[0];
             st[5] = oldb;
-            let kk: i64 = emit_numeric_rhs(st, k, rk, rc);
             let b: list = st[5];
-            if kk == 1 {
-                if op == "==" { emit_op(b, 0x61); } else { emit_op(b, 0x62); }
-            } else {
-                emit_op(b, 0x51);
+            if k == 2 && rk == 2 {
+                box_add(b, rc);
+                emit_call_box(b, 6); // str_eq (i32)
                 if op == "!=" { emit_op(b, 0x45); }
+                k = 0;
+            } else {
+                if k == 2 || rk == 2 { fail(st, "str compare expects str"); }
+                let kk: i64 = emit_numeric_rhs(st, k, rk, rc);
+                if kk == 1 {
+                    if op == "==" { emit_op(b, 0x61); } else { emit_op(b, 0x62); }
+                } else {
+                    emit_op(b, 0x51);
+                    if op == "!=" { emit_op(b, 0x45); }
+                }
+                k = 0;
             }
             emit_op(b, 0xAD);
-            k = 0;
         } else { break; }
     }
     return k;
@@ -686,6 +694,7 @@ fn parse_rel(st: list) -> i64 {
             let rk: i64 = parse_shift(st);
             let rc: str = tmp[0];
             st[5] = oldb;
+            if k == 2 || rk == 2 { fail(st, "str ordering comparison unsupported in wasm MVP"); }
             let kk: i64 = emit_numeric_rhs(st, k, rk, rc);
             let b: list = st[5];
             if kk == 1 {
@@ -735,14 +744,21 @@ fn parse_add(st: list) -> i64 {
             let rk: i64 = parse_mul(st);
             let rc: str = tmp[0];
             st[5] = oldb;
-            let kk: i64 = emit_numeric_rhs(st, k, rk, rc);
             let b: list = st[5];
-            if kk == 1 {
-                if op == "+" { emit_op(b, 0xA0); } else { emit_op(b, 0xA1); }
+            if op == "+" && k == 2 && rk == 2 {
+                box_add(b, rc);
+                emit_call_box(b, 5); // str_concat
+                k = 2;
             } else {
-                if op == "+" { emit_op(b, 0x7C); } else { emit_op(b, 0x7D); }
+                if k == 2 || rk == 2 { fail(st, "str arithmetic expects str + str"); }
+                let kk: i64 = emit_numeric_rhs(st, k, rk, rc);
+                if kk == 1 {
+                    if op == "+" { emit_op(b, 0xA0); } else { emit_op(b, 0xA1); }
+                } else {
+                    if op == "+" { emit_op(b, 0x7C); } else { emit_op(b, 0x7D); }
+                }
+                k = kk;
             }
-            k = kk;
         } else { break; }
     }
     return k;
@@ -994,6 +1010,75 @@ fn parse_primary(st: list) -> i64 {
                 emit_call_box(b, 4); // list_push
                 return res;
             }
+            if name == "slice" {
+                let k1: i64 = parse_expr(st);
+                expect_punct(st, ",");
+                let k2: i64 = parse_expr(st);
+                expect_punct(st, ",");
+                let k3: i64 = parse_expr(st);
+                expect_punct(st, ")");
+                if k2 != 0 || k3 != 0 { fail(st, "slice bounds must be i64"); }
+                if k1 == 2 {
+                    emit_call_box(st[5], 8); // str_slice
+                    return 2;
+                }
+                if kind_is_list(k1) == 1 && k1 != 19 {
+                    emit_call_box(st[5], 9); // list_slice
+                    return k1;
+                }
+                fail(st, "slice expects str or typed list");
+                return 0;
+            }
+            if name == "index_of" {
+                let k1: i64 = parse_expr(st);
+                expect_punct(st, ",");
+                let k2: i64 = parse_expr(st);
+                expect_punct(st, ")");
+                if k1 != 2 || k2 != 2 { fail(st, "index_of expects str, str"); }
+                emit_i32_const_box(st[5], 0);
+                emit_call_box(st[5], 7); // str_find
+                emit_op(st[5], 0xAC); // i64.extend_i32_s
+                return 0;
+            }
+            if name == "starts_with" {
+                let k1: i64 = parse_expr(st);
+                expect_punct(st, ",");
+                let k2: i64 = parse_expr(st);
+                expect_punct(st, ")");
+                if k1 != 2 || k2 != 2 { fail(st, "starts_with expects str, str"); }
+                emit_i32_const_box(st[5], 0);
+                emit_call_box(st[5], 7);
+                emit_op(st[5], 0x45); // e qz: index==0
+                emit_op(st[5], 0xAD);
+                return 0;
+            }
+            if name == "split" {
+                let k1: i64 = parse_expr(st);
+                expect_punct(st, ",");
+                let k2: i64 = parse_expr(st);
+                expect_punct(st, ")");
+                if k1 != 2 || k2 != 2 { fail(st, "split expects str, str"); }
+                emit_call_box(st[5], 10); // split
+                return 12; // list of str
+            }
+            if name == "to_str" {
+                let k: i64 = parse_expr(st);
+                expect_punct(st, ")");
+                if k == 0 {
+                    emit_call_box(st[5], 11); // i64_to_str(i64) -> i32 ptr
+                    return 2;
+                }
+                if k == 2 { return 2; }
+                fail(st, "to_str supports i64/str in wasm MVP (f64 not yet)");
+                return 0;
+            }
+            if name == "ord" {
+                let k: i64 = parse_expr(st);
+                expect_punct(st, ")");
+                if k != 2 { fail(st, "ord expects str"); }
+                emit_call_box(st[5], 12); // str_ord(str) -> i64
+                return 0;
+            }
             let rec: list = find_func(st, name);
             let pkinds: list = rec[2];
             let nparams: i64 = len(pkinds);
@@ -1115,11 +1200,83 @@ fn parse_while(st: list) -> list {
     return st;
 }
 
+fn parse_for_list(st: list, var: str, lk: i64) -> list {
+    // list expression already emitted into st[5]; save it
+    let expr_code: str = st[5][0];
+    st[5] = [""];
+    let b: list = st[5];
+    let ek: i64 = elem_kind(lk);
+    let vi: i64 = find_local(st, var);
+    if vi < 0 {
+        vi = add_local(st, var, ek);
+    } else {
+        if local_kind(st, var) != ek { fail(st, "for list variable type mismatch"); }
+    }
+    let tag: str = to_str(st[1]);
+    let pidx: i64 = add_local(st, "__lp_" + tag, 2); // i32 list ptr
+    let lidx: i64 = add_local(st, "__ln_" + tag, 0); // i64 length
+    let iidx: i64 = add_local(st, "__li_" + tag, 0); // i64 index
+    box_add(b, expr_code);
+    emit_local_set_box(b, pidx);
+    // len = i64.extend_i32_u(i32.load(ptr))
+    emit_local_get_box(b, pidx);
+    hb(b, 0x28); hb(b, 0x02); hb(b, 0x00);
+    emit_op(b, 0xAD);
+    emit_local_set_box(b, lidx);
+    // index = 0
+    emit_i64_const_box(b, 0);
+    emit_local_set_box(b, iidx);
+    let d0: i64 = st[7];
+    hb(b, 0x02); hb(b, 0x40); // block break
+    st[7] = d0 + 1;
+    let brk: i64 = d0 + 1;
+    hb(b, 0x03); hb(b, 0x40); // loop
+    st[7] = d0 + 2;
+    // if index >= len: break
+    emit_local_get_box(b, iidx);
+    emit_local_get_box(b, lidx);
+    emit_op(b, 0x59); // i64.ge_s
+    hb(b, 0x0D); emit_u32_box(b, 1); // br_if break
+    // load element ptr + 8 + index*8 into loop var
+    emit_local_get_box(b, pidx);
+    emit_i32_const_box(b, 8);
+    emit_op(b, 0x6A);
+    emit_local_get_box(b, iidx);
+    emit_op(b, 0xA7); // wrap i64 -> i32
+    emit_i32_const_box(b, 3);
+    emit_op(b, 0x74); // shl 3
+    emit_op(b, 0x6A);
+    load_op(b, ek);
+    emit_local_set_box(b, vi);
+    hb(b, 0x02); hb(b, 0x40); // inner block for continue target
+    st[7] = d0 + 3;
+    let cont_lvl: i64 = d0 + 3;
+    st[6] = push(st[6], [brk, cont_lvl]);
+    expect_lbrace(st);
+    parse_stmts(st);
+    let loops: list = st[6];
+    st[6] = slice(loops, 0, len(loops) - 1);
+    hb(b, 0x0B); // end inner continue block
+    st[7] = d0 + 2;
+    // index += 1
+    emit_local_get_box(b, iidx);
+    emit_i64_const_box(b, 1);
+    emit_op(b, 0x7C);
+    emit_local_set_box(b, iidx);
+    hb(b, 0x0C); emit_u32_box(b, 0); // br loop
+    hb(b, 0x0B); // end loop
+    hb(b, 0x0B); // end break block
+    st[7] = d0;
+    return st;
+}
+
 fn parse_for(st: list) -> list {
     expect_kw(st, "for");
     let var: str = expect_ident(st);
     expect_kw(st, "in");
     let lk: i64 = parse_expr(st);
+    if kind_is_list(lk) == 1 && lk != 19 { return parse_for_list(st, var, lk); }
+    if lk == 19 { fail(st, "for x in xs requires a typed list (empty []/list params unsupported in wasm MVP)"); }
     if lk != 0 { fail(st, "for range expects i64 start"); }
     expect_punct(st, "..");
     let hk: i64 = parse_expr(st);
@@ -1371,7 +1528,7 @@ fn parse_functions(st: list) -> list {
         if depth != 0 { fail(st, "unbalanced braces in function " + name); }
         let body_end: i64 = j;
         st[1] = j + 1;
-        let fidx: i64 = 5 + len(st[2]);
+        let fidx: i64 = 13 + len(st[2]);
         st[2] = push(st[2], [name, pnames, pkinds, ret, body_start, body_end, fidx]);
     }
     return st;
@@ -1463,14 +1620,22 @@ fn compile_source(src: str) -> str {
     let mod: list = [""];
     box_add(mod, "0061736d01000000");
 
-    // types
+    // types: imports 0..2, helpers 3..12, user 13+
     let tb: list = [""];
-    emit_u32_box(tb, 5 + nfuncs);
+    emit_u32_box(tb, 13 + nfuncs);
     let t0: list = [0, 2]; emit_user_type_box(tb, t0, -1); // print_i64(i64,i32)
     let t1: list = [1, 2]; emit_user_type_box(tb, t1, -1); // print_f64(f64,i32)
     let t2: list = [2, 2]; emit_user_type_box(tb, t2, -1); // print_str(ptr,nl)
     let t3: list = [2]; emit_user_type_box(tb, t3, 2); // alloc(i32)->i32
     let t4: list = [2, 0]; emit_user_type_box(tb, t4, 2); // list_push(i32,i64)->i32
+    let t5: list = [2, 2]; emit_user_type_box(tb, t5, 2); // str_concat
+    let t6: list = [2, 2]; emit_user_type_box(tb, t6, 2); // str_eq
+    let t7: list = [2, 2, 2]; emit_user_type_box(tb, t7, 2); // str_find(hay,needle,start)->i32
+    let t8: list = [2, 0, 0]; emit_user_type_box(tb, t8, 2); // str_slice(ptr,start,end)->ptr
+    let t9: list = [2, 0, 0]; emit_user_type_box(tb, t9, 2); // list_slice(ptr,start,end)->ptr
+    let t10: list = [2, 2]; emit_user_type_box(tb, t10, 2); // split(str,sep)->list ptr
+    let t11: list = [0]; emit_user_type_box(tb, t11, 2); // i64_to_str(i64)->ptr
+    let t12: list = [2]; emit_user_type_box(tb, t12, 0); // ord(str)->i64
     let ti: i64 = 0;
     while ti < nfuncs {
         emit_user_type_box(tb, fs[ti][2], fs[ti][3]);
@@ -1486,14 +1651,17 @@ fn compile_source(src: str) -> str {
     emit_len_str_box(ib, "env"); emit_len_str_box(ib, "print_str"); hb(ib, 0x00); emit_u32_box(ib, 2);
     append_section(mod, 2, ib[0]);
 
-    // function section: alloc, list_push, then user functions
+    // function section: 10 runtime helpers, then user functions
     let fb: list = [""];
-    emit_u32_box(fb, 2 + nfuncs);
-    emit_u32_box(fb, 3); // alloc type
-    emit_u32_box(fb, 4); // list_push type
+    emit_u32_box(fb, 10 + nfuncs);
+    let hfi: i64 = 3;
+    while hfi <= 12 {
+        emit_u32_box(fb, hfi);
+        hfi = hfi + 1;
+    }
     let fj: i64 = 0;
     while fj < nfuncs {
-        emit_u32_box(fb, 5 + fj);
+        emit_u32_box(fb, 13 + fj);
         fj = fj + 1;
     }
     append_section(mod, 3, fb[0]);
@@ -1522,14 +1690,12 @@ fn compile_source(src: str) -> str {
     emit_len_str_box(eb, "main"); hb(eb, 0x00); emit_u32_box(eb, main_idx);
     append_section(mod, 7, eb[0]);
 
-    // code: alloc, list_push, user bodies
+    // code: 10 runtime helpers, then user bodies
     let cb: list = [""];
-    emit_u32_box(cb, 2 + nfuncs);
-    // alloc(size i32) -> ptr i32; local1 old
+    emit_u32_box(cb, 10 + nfuncs);
     let alloc_body: str = "01017f23002101230020006a240020010b";
     emit_u32_box(cb, len(alloc_body) / 2);
     box_add(cb, alloc_body);
-    // list_push(list i32, val i64) -> newptr i32; locals 2=len,3=new,4=i
     let push_body: str = "01037f" +
         "20002802002102" +
         "4108200241016a4103746a10032103" +
@@ -1545,6 +1711,23 @@ fn compile_source(src: str) -> str {
         "20030b";
     emit_u32_box(cb, len(push_body) / 2);
     box_add(cb, push_body);
+    let h_hex: list = [
+        "01047f200041046b2802002102200141046b2802002103410420026a20036a100321042004200220036a3602004100210502400340200520024e0d01200441046a20056a200020056a2d00003a0000200541016a21050c000b0b4100210502400340200520034e0d01200441046a20026a20056a200120056a2d00003a0000200541016a21050c000b0b200441046a0b",
+        "01037f200041046b2802002102200141046b28020021032002200347044041000f0b4100210402400340200420024e0d01200020046a2d0000200120046a2d000047044041000f0b200441016a21040c000b0b41010b",
+        "01047f200041046b2802002103200141046b2802002104200445044020020f0b20024100480440410021020b200420034a0440417f0f0b2002210502400340200520046a20034a0d014100210602400340200620044e0d01200020056a20066a2d0000200120066a2d0000470d01200641016a21060c000b0b2006200446044020050f0b200541016a21050c000b0b417f0b",
+        "02037e037f200041046b280200ad21032001210420044200530440420021040b20042003550440200321040b2002210520052003550440200321050b20052004530440200421050b200520047da72107410420076a10032106200620073602004100210802400340200820074e0d01200641046a20086a20002004a76a20086a2d00003a0000200841016a21080c000b0b200641046a0b",
+        "02037e057f2000280200ad21032001210420044200530440420021040b20042003550440200321040b2002210520052003550440200321050b20052004530440200421050b200520047da72109410820094103746a1003210620062009360200200041086a2004a74103746a2107200641086a21084100210a02400340200a20094e0d012008200a4103746a2007200a4103746a290300370300200a41016a210a0c000b0b20060b",
+        "01077f200041046b2802002103200141046b28020021044108100321022002410036020020044504404100210802400340200820034e0d0120002008ad200841016aad1008210720022007ad10042102200841016a21080c000b0b20020f0b41002105024003402000200120051007210620064100480d0120002005ad2006ad1008210720022007ad10042102200620046a21050c000b0b20002005ad2003ad1008210720022007ad1004210220020b",
+        "02037e057f20002101420021022000420053044042012102420020007d21010b412410032104200441246a21052001500440200541016b2105200541303a000005024003402001420a8221032001420a802101200541016b210520052003a741306a3a0000200150450d000c010b0b0b200250450440200541016b21052005412d3a00000b200441246a20056b21062004200636020020052107200441046a2108024003402007200441246a4e0d01200820072d00003a0000200741016a2107200841016a21080c000b0b200441046a0b",
+        "00200041046b28020045044042000f0b20002d0000ad0b"
+    ];
+    let hj: i64 = 0;
+    while hj < len(h_hex) {
+        let hx: str = h_hex[hj];
+        emit_u32_box(cb, len(hx) / 2);
+        box_add(cb, hx);
+        hj = hj + 1;
+    }
     let ci: i64 = 0;
     while ci < nfuncs {
         let bh: str = bodies[ci];

@@ -11,7 +11,7 @@ Kenga должна **жить на себе**. C и Rust — подмости.
 | Компилятор на Kenga | ✅ **`more.kenga`**: `kenga-lite run file` → more VM; сьют без аргументов | ❌ CRT |
 | Emit на Kenga | ✅ **`lower_c`** + **`lower_kv`/`rt_kval`** + **`bc_src_c`** + **`wasm.kenga`** (WebAssembly) | ❌ gcc/cl для C-emit; ✅ **WASM-цель без C-компилятора и C-рантайма** |
 | Native из `.kenga` | ✅ agent / net / **birth** (`bc_from_birth.c` → пишет `kenga_born.kenga`) / **`argc_more`** (`bc_from_argc.c` через `g_kargc`/`g_kargv`) | ❌ |
-| WASM из `.kenga` | ✅ **`kenga/emit/wasm.kenga`** — эмиттер на Kenga, без C-кодогенерации | ✅ **нет C-компилятора/C-рантайма**; JS-host ~50 строк (`scripts/wasm-run.mjs`) |
+| WASM из `.kenga` | ✅ **`kenga/emit/wasm.kenga`** — эмиттер на Kenga, без C-кодогенерации; i64/f64/str (concat/eq/slice/index_of/starts_with/split/ord/to_str), однородные списки и `for x in xs`, MLP XOR и текстовый отчёт | ✅ **нет C-компилятора/C-рантайма**; JS-host ~50 строк (`scripts/wasm-run.mjs`) |
 | Каталог замены Rust | ✅ **`kenga/`** + `docs/REPLACE_RUST.md` + `bootstrap/generated/_bc_path.txt` (host → guest) | — |
 | Полный CLI | ✅ self-host `kenga` (C99-хост), без Rust | ❌ |
 

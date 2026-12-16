@@ -1,0 +1,57 @@
+// Agent-style text report compiled to WebAssembly by the pure-Kenga emitter:
+// splits records/lines, parses decimal fields with ord(), accumulates stats,
+// formats dynamic strings with to_str(), no C compiler or C runtime involved.
+// Host:  bootstrap\bin\kenga-lite.exe run --lite examples\selfhost\wasm_report.kenga
+// WASM:  bootstrap\bin\kenga-lite.exe emit-wasm examples\selfhost\wasm_report.kenga -o wasm_report.hex
+//        node scripts\wasm-run.mjs wasm_report.hex
+
+fn parse_u64(s: str) -> i64 {
+    let v: i64 = 0;
+    for ch in split(s, "") {
+        v = v * 10 + (ord(ch) - 48);
+    }
+    return v;
+}
+
+fn main() -> i64 {
+    let data: str = "alpha,12;beta,7;gamma,25;alpha,8;delta,3;gamma,4";
+    let records: list = split(data, ";");
+    let total: i64 = 0;
+    let alpha_n: i64 = 0;
+    let alpha_sum: i64 = 0;
+    let best_name: str = "";
+    let best_val: i64 = -1;
+    let report: str = "";
+
+    for rec in records {
+        let parts: list = split(rec, ",");
+        let name: str = parts[0];
+        let val: i64 = parse_u64(parts[1]);
+        total = total + val;
+        if name == "alpha" {
+            alpha_n = alpha_n + 1;
+            alpha_sum = alpha_sum + val;
+        }
+        if val > best_val {
+            best_val = val;
+            best_name = name;
+        }
+        report = report + name + "=" + to_str(val) + "\n";
+    }
+
+    let summary: str = "records=" + to_str(len(records)) + " total=" + to_str(total) +
+        " alpha=" + to_str(alpha_sum) + " best=" + best_name + ":" + to_str(best_val);
+    print(report);
+    println(summary);
+    println("prefix_ok=" + to_str(starts_with(data, "alpha,")));
+    println("gamma_at=" + to_str(index_of(data, "gamma")));
+
+    assert(len(records) == 6);
+    assert(total == 59);
+    assert(alpha_n == 2);
+    assert(alpha_sum == 20);
+    assert(best_name == "gamma");
+    assert(best_val == 25);
+    assert(summary == "records=6 total=59 alpha=20 best=gamma:25");
+    return 0;
+}

@@ -1,0 +1,69 @@
+// Text + dynamic formatting scenario for the pure-Kenga WASM emitter.
+// Host:  bootstrap\bin\kenga-lite.exe run --lite examples\selfhost\wasm_text.kenga
+// WASM:  bootstrap\bin\kenga-lite.exe emit-wasm examples\selfhost\wasm_text.kenga -o wasm_text.hex
+//        node scripts\wasm-run.mjs wasm_text.hex
+
+fn main() -> i64 {
+    // strings: concat, eq, slice, index_of, starts_with, split, ord
+    let line: str = "alpha beta gamma";
+    let a: str = "al" + "pha";
+    println(a == slice(line, 0, 5));
+    println(index_of(line, "beta"));
+    println(starts_with(line, "alpha"));
+    println(ord("A"));
+    println(ord(""));
+    let words: list = split("x1,y2,,z3", ",");
+    println(len(words));
+
+    // for x in list (i64)
+    let nums: list = [3, 4, 5, 10];
+    let total: i64 = 0;
+    for n in nums {
+        if n == 10 { continue; }
+        total = total + n;
+    }
+    println(total);
+
+    // for x in list (str) + break + dynamic text
+    let out: str = "";
+    let idx: i64 = 0;
+    for w in split("red green blue", " ") {
+        if idx >= 2 { break; }
+        if idx > 0 { out = out + ":"; }
+        out = out + w;
+        idx = idx + 1;
+    }
+    println(out);
+    println(len(out));
+
+    // for x in list (f64)
+    let fs: list = [1.5, 2.25, 3.0];
+    let fsum: f64 = 0.0;
+    for f in fs {
+        fsum = fsum + f;
+    }
+    println(fsum);
+
+    // to_str: i64 -> str, negatives, zero, big, concat, len
+    println(to_str(0));
+    println(to_str(-7));
+    println(to_str(1234567890123));
+    println("n=" + to_str(total) + " len=" + to_str(len(line)));
+    println(len(to_str(-98765)));
+
+    // split("") per-char iteration (string list elements)
+    let chars: list = split("abc", "");
+    for ch in chars {
+        print(ch);
+        print("-");
+    }
+    println("");
+
+    assert(a == "alpha");
+    assert(total == 12);
+    assert(out == "red:green");
+    assert(fsum == 6.75);
+    assert(to_str(42) == "42");
+    assert(len(to_str(-1000000)) == 8);
+    return 0;
+}

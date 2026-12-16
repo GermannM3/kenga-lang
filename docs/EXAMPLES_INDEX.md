@@ -189,6 +189,9 @@
 | [`examples/selfhost/wasm_kit.kenga`](../examples/selfhost/wasm_kit.kenga) | Wasm backend + lite dialect feature kit: functions, recursion, while, for/step, | 72 |
 | [`examples/selfhost/wasm_list.kenga`](../examples/selfhost/wasm_list.kenga) | wasm list | 29 |
 | [`examples/selfhost/wasm_nn.kenga`](../examples/selfhost/wasm_nn.kenga) | Tiny live XOR MLP (2 -> 4 -> 1, softsign, online SGD) compiled to WebAssembly | 108 |
+| [`examples/selfhost/wasm_report.kenga`](../examples/selfhost/wasm_report.kenga) | Agent-style text report compiled to WebAssembly by the pure-Kenga emitter: | 57 |
+| [`examples/selfhost/wasm_str.kenga`](../examples/selfhost/wasm_str.kenga) | wasm str | 45 |
+| [`examples/selfhost/wasm_text.kenga`](../examples/selfhost/wasm_text.kenga) | Text + dynamic formatting scenario for the pure-Kenga WASM emitter. | 69 |
 | [`examples/selfhost/z_alive.kenga`](../examples/selfhost/z_alive.kenga) | Z identity on CPU: alive = weights file exists; verified = .passport.json sidecar. | 12 |
 | [`examples/showcase.kenga`](../examples/showcase.kenga) | Kenga language showcase | 49 |
 | [`examples/stdlib_demo.kenga`](../examples/stdlib_demo.kenga) | stdlib demo | 18 |

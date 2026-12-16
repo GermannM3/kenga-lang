@@ -283,14 +283,16 @@ node scripts/wasm-run.mjs hello.hex
 ```
 
 Поддержано: `i64`, `f64` (арифметика/сравнения/`round`/печать, смешанные i64/f64),
-`str` (статические строки/переменные/параметры), однородные списки `list`
-(литералы, `len`, `xs[i]`, `xs[i]=v`, `push`), `fn`/рекурсия,
+`str` (литералы/переменные/параметры, `+`, `==`/`!=`, `len`, `slice`, `index_of`,
+`starts_with`, `split`, `ord`, `to_str(i64/str)`), однородные списки `list`
+(литералы, `len`, `xs[i]`, `xs[i]=v`, `push`, `slice`, `for x in xs`), `fn`/рекурсия,
 `let`/присваивание/`+=`, `if`/`else if`/`else`, `while`, `for i in a..b [step k]`,
 `break`/`continue`, `return`, `println`/`print`, `assert`, bitwise/сравнения/логика,
-`0x`/`0b`. Есть MLP XOR-демо `examples/selfhost/wasm_nn.kenga` (2→4→1, softsign,
-online SGD, 4/4) в WASM. Пока нет: вложенные списки/`for x in xs`/индексация
-list-параметров, `struct`/`enum`/`match`, события, `import`, GC; неподдерживаемое
-даёт `wasm emit error: ...`. Подробности и JS ABI: `docs/WASM.md`.
+`0x`/`0b`. Демо в WASM: `examples/selfhost/wasm_nn.kenga` (MLP 2→4→1 XOR 4/4) и
+`examples/selfhost/wasm_report.kenga` (разбор текста через `split`/`ord`/`to_str`).
+Пока нет: вложенные списки, `list`-параметры, `xs[i] += v`, `to_str(f64)`,
+интерполяция `${...}`, `struct`/`enum`/`match`, события, `import`, GC;
+неподдерживаемое даёт `wasm emit error: ...`. Подробности и JS ABI: `docs/WASM.md`.
 Smoke: `bash scripts/wasm-smoke.sh` / `scripts\wasm-smoke.cmd`.
 
 ## Примеры по темам
