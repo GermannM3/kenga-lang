@@ -23,6 +23,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import hashlib
 from pathlib import Path
 
 try:
@@ -144,8 +145,8 @@ def summary_from_report(report):
     return out
 
 
-def full_cmd(runtime, hex_path):
-    src = str(ROOT / "examples" / "living_agent.kenga")
+def full_cmd(example, runtime, hex_path):
+    src = str(ROOT / example)
     if runtime == "wasm":
         return [NODE, str(ROOT / "scripts" / "wasm-run.mjs"), str(hex_path)]
     if runtime == "lite":
@@ -187,6 +188,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--wasm-hex", default=None, help="reuse an already emitted full WASM hex (skip ~90s emit)")
     ap.add_argument("--json-out", default=None)
+    ap.add_argument("--example", default="examples/living_agent.kenga")
+    ap.add_argument("--benchmark-name", default="living_agent_host_v1")
     args = ap.parse_args()
     if not EXE.exists():
         print("build kenga-lite first: bootstrap/build.*", file=sys.stderr)
@@ -197,7 +200,8 @@ def main():
 
     result = {
         "schema_version": 1,
-        "benchmark": "living_agent_host_v1",
+        "benchmark": args.benchmark_name,
+        "example": args.example,
         "machine": {
             "platform": platform.platform(),
             "system": platform.system(),
@@ -219,13 +223,15 @@ def main():
         # Full experiment
         full_runtimes = {}
         normalized = {}
+        canonical = {}
+        raw_sizes = {}
         if args.wasm_hex:
             hex_path = Path(args.wasm_hex)
             emit_info = {"reused": str(hex_path), "emit_ms": None}
         else:
             hex_path = Path(td) / "living_full.hex"
             t0 = time.perf_counter()
-            er = subprocess.run([str(EXE), "emit-wasm", str(ROOT / "examples" / "living_agent.kenga"), "-o", str(hex_path)],
+            er = subprocess.run([str(EXE), "emit-wasm", str(ROOT / args.example), "-o", str(hex_path)],
                                 cwd=str(ROOT), capture_output=True)
             emit_ms = round((time.perf_counter() - t0) * 1000.0, 1)
             if er.returncode != 0:
@@ -234,7 +240,7 @@ def main():
             emit_info = {"reused": None, "emit_ms": emit_ms}
         result["full_experiment"] = {"wasm_emit": emit_info, "runtimes": {}}
         for rt in ["wasm", "lite", "more"]:
-            r = run_measured(full_cmd(rt, hex_path))
+            r = run_measured(full_cmd(args.example, rt, hex_path))
             if r["exit"] != 0:
                 print(rt + " full run failed: " + r["stderr"].decode(errors="replace")[:300], file=sys.stderr)
                 return 1
@@ -243,18 +249,35 @@ def main():
             if rep is None:
                 print(rt + " report_json missing", file=sys.stderr)
                 return 1
-            normalized[rt] = r["stdout"].replace(b"\r\n", b"\n")
+            norm = r["stdout"].replace(b"\r\n", b"\n")
+            normalized[rt] = norm
+            raw_sizes[rt] = len(r["stdout"])
+            canon = json.dumps(rep, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+            canonical[rt] = canon
             full_runtimes[rt] = {
                 "wall_ms": r["wall_ms"],
                 "peak_rss_mib": r["peak_rss_mib"],
                 "rss_method": r["rss_method"],
+                "raw_output_bytes": len(r["stdout"]),
+                "normalized_output_bytes": len(norm),
+                "canonical_json_bytes": len(canon),
+                "canonical_json_sha256": hashlib.sha256(canon).hexdigest(),
                 "report_bytes": len(txt),
                 "summary": summary_from_report(rep),
             }
         result["full_experiment"]["runtimes"] = full_runtimes
         result["full_experiment"]["triple_parity"] = {
-            "wasm_equals_lite": normalized["wasm"] == normalized["lite"],
-            "lite_equals_more": normalized["lite"] == normalized["more"],
+            "normalization": "CRLF->LF only; canonical JSON = sorted keys, compact separators, UTF-8",
+            "raw_output_bytes": raw_sizes,
+            "normalized_output_bytes": {k: len(v) for k, v in normalized.items()},
+            "canonical_json_bytes": {k: len(v) for k, v in canonical.items()},
+            "all_raw_bytes_equal": len(set(raw_sizes.values())) == 1,
+            "all_normalized_bytes_equal": len({len(v) for v in normalized.values()}) == 1,
+            "wasm_equals_lite_normalized": normalized["wasm"] == normalized["lite"],
+            "lite_equals_more_normalized": normalized["lite"] == normalized["more"],
+            "wasm_equals_lite_raw": raw_sizes["wasm"] == raw_sizes["lite"],
+            "lite_equals_more_raw": raw_sizes["lite"] == raw_sizes["more"],
+            "canonical_json_equal": canonical["wasm"] == canonical["lite"] == canonical["more"],
         }
 
         # Probes

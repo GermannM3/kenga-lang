@@ -31,9 +31,11 @@ bootstrap/bin/kenga-lite run --lite kenga/emit/wasm.kenga examples/hello.kenga h
 bash scripts/wasm-smoke.sh
 scripts\wasm-smoke.cmd
 
-# Stage 4: быстрый smoke Living Intelligence + Prophet-мост (lite/more)
+# Stage 4 / 4.1: быстрый smoke Living Intelligence + Prophet-мост (lite/more)
 bash scripts/living-smoke.sh
 scripts\living-smoke.cmd
+bash scripts/living-v2-smoke.sh
+scripts\living-v2-smoke.cmd
 ```
 
 В release-архивах (начиная со следующей сборки; для v3.15.0 ассеты `wasm.kenga` и
@@ -104,7 +106,7 @@ node wasm-run.mjs hello.hex
 | `struct`: объявление, литералы, поля, присваивание полям, параметры/возврат функций | ✅ поля `i64/f64/str/dyn/map` | ✅ только `i64`-поля | ✅ динамические поля |
 | struct ↔ JSON в общем исходнике (`point_from_json`/`point_to_json` из `json_tree.kenga`) | ✅ | ✅ | ✅ |
 | прямой `json_encode(struct)` | ⚠️ объект `{...}` | ❌ ошибка | ⚠️ массив `[...]` (struct = список) — не портативно |
-| `agent_json.kenga`, `json_tree.kenga`, `agent_runtime.kenga`, `living_agent.kenga`, `living_agent_smoke.kenga` (один исходник без изменений, побайтово одинаковый вывод) | ✅ | ✅ | ✅ |
+| `agent_json.kenga`, `json_tree.kenga`, `agent_runtime.kenga`, `living_agent.kenga`, `living_agent_smoke.kenga`, `living_agent_v2.kenga`, `living_agent_v2_smoke.kenga` (один исходник без изменений, одинаковый canonical JSON-вывод; raw может отличаться только CRLF/LF) | ✅ | ✅ | ✅ |
 | `living_prophet_bridge.kenga` (Prophet `Memory` builtins) | ❌ нет builtins | ✅ | ✅ |
 | `to_str(f64)`/JSON-float | ✅ упрощённый `%g` (6 знач. цифр, обычный диапазон) | ✅ C `%g` | ✅ свои 6 знаков после запятой (обычные значения совпадают; edge-формат отличается) |
 | полный UTF-8 в `\uXXXX`, `\b`, `\f` в JSON | ✅ | ✅ | ⚠️ `\uXXXX` — printable ASCII + `\n`/`\r`/`\t`; `\b`/`\f`/не-ASCII → `?` |
@@ -124,7 +126,10 @@ Interface `host_invoke`, лимиты шагов/инструментов/пам
 Living Intelligence: 5 seed × 4 контроля, i64 Q1024 MLP, replay, plateau/рост с
 откатом, версионированный JSON-снимок и checksum; расширенный прогон —
 `scripts/living-research.sh/.cmd`) вместе с компактным `living_agent_smoke.kenga`
-(быстрый CI smoke — `scripts/living-smoke.sh/.cmd`, < 5 c на среду). Файловый
+(быстрый CI smoke — `scripts/living-smoke.sh/.cmd`, < 5 c на среду) и отдельным
+Stage 4.1: `living_agent_v2.kenga` (A_guard acceptance vs закрытый A_test, seeds
+201–205, явный отчёт raw/normalized/canonical bytes; `scripts/living-v2-research.sh/.cmd`)
+с компактным `living_agent_v2_smoke.kenga` (`scripts/living-v2-smoke.sh/.cmd`). Файловый
 I/O в WASM отсутствует, поэтому «сохранение состояния» — переносимый
 JSON-снимок (`saved` / `restored`), а не запись на диск. Prophet-мост
 `living_prophet_bridge.kenga` нативно исполняется в lite/more (в WASM нет
@@ -220,7 +225,10 @@ Runtime: версионированная память, State Engine, Tool Runti
 Core, Host Capability Interface, лимиты и перезапуск по JSON-снимку;
 `living_agent.kenga` — Stage 4 Living Intelligence (5 seeds × 4 controls,
 fixed-point i64 MLP, replay, adaptive growth/rollback, versioned snapshot);
-`living_agent_smoke.kenga` — быстрый CI smoke того же аппарата;
+`living_agent_v2.kenga` — Stage 4.1 (A_guard/закрытый A_test, seeds 201–205,
+raw/normalized/canonical bytes; Stage 4 артефакты не изменены);
+`living_agent_v2_smoke.kenga` — быстрый CI smoke Stage 4.1;
+`living_agent_smoke.kenga` — быстрый CI smoke Stage 4;
 `wasm_nn.kenga` — MLP 2→4→1 (softsign,
 online SGD) учится XOR 4/4. Все примеры целиком исполняются в WebAssembly без
 C-компилятора и C-рантайма; малые примеры — 2–11 КБ wasm, Node ~0.06 с; полный

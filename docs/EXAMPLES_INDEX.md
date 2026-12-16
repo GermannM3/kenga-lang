@@ -19,6 +19,8 @@
 | [`examples/living.kenga`](../examples/living.kenga) | living | 18 |
 | [`examples/living_agent.kenga`](../examples/living_agent.kenga) | living_agent.kenga — Stage 4 Kenga Living Intelligence (control experiment) | 1555 |
 | [`examples/living_agent_smoke.kenga`](../examples/living_agent_smoke.kenga) | living_agent_smoke.kenga — fast CI apparatus smoke for Stage 4 Living Intelligence. | 562 |
+| [`examples/living_agent_v2.kenga`](../examples/living_agent_v2.kenga) | living_agent_v2.kenga — Stage 4.1 Methodology Correction (control experiment) | 1587 |
+| [`examples/living_agent_v2_smoke.kenga`](../examples/living_agent_v2_smoke.kenga) | living_agent_v2_smoke.kenga — fast CI apparatus smoke for Stage 4.1 Living Intelligence. | 573 |
 | [`examples/living_prophet_bridge.kenga`](../examples/living_prophet_bridge.kenga) | living_prophet_bridge.kenga — native lite/more bridge between Stage 4 living memory | 64 |
 | [`examples/ml/_birth_probe.kenga`](../examples/ml/_birth_probe.kenga) |  birth probe | 8 |
 | [`examples/ml/_mid_dbg.kenga`](../examples/ml/_mid_dbg.kenga) | Mid-Prophet M1: cluster Kenga programs by hash-of-letters-frequency. | 172 |

@@ -319,11 +319,12 @@ json_set_at(rows, 0, 9);                            // изменить элем
 - **Где работает:** WASM (`emit-wasm`), нативный lite-хост (`kenga-lite run --lite`,
   standalone-бинарь без `more.kenga` — и default `run`) и more-VM (default `run`
   в клоне). `examples/agent_json.kenga`, `examples/json_tree.kenga`,
-  `examples/agent_runtime.kenga`, `examples/living_agent.kenga` и компактный
-  `examples/living_agent_smoke.kenga` исполняются во всех трёх с побайтово
-  одинаковым выводом (CRLF нормализуется); проверяется `scripts/wasm-smoke.sh`,
-  `scripts/living-smoke.sh` (быстрый CI smoke < 5 c/среда) и
-  `scripts/living-research.sh` (полный 5 seeds × 4 контроля).
+  `examples/agent_runtime.kenga`, `examples/living_agent.kenga`, `examples/living_agent_smoke.kenga`,
+  `examples/living_agent_v2.kenga` и `examples/living_agent_v2_smoke.kenga` исполняются
+  во всех трёх с одинаковым canonical JSON-выводом (raw-байты могут отличаться только
+  CRLF/LF); проверяется `scripts/wasm-smoke.sh`, `scripts/living-smoke.sh` и
+  `scripts/living-v2-smoke.sh` (быстрый CI smoke < 5 c/среда), а также
+  `scripts/living-research.sh` / `scripts/living-v2-research.sh` (полные 5 seeds × 4 контроля).
 - **Различия сред (честно):** полного паритета нет. WASM не умеет файлы/сеть/
   `enum`/`match`/события/`import`, legacy `json_get`/`json_set`/`json_escape`,
   `list`-параметры; more-VM: `\uXXXX` — printable ASCII + `\n`/`\r`/`\t`,
@@ -365,10 +366,12 @@ Interface, лимиты, перезапуск по JSON-снимку; см. `doc
 исходник для WASM, lite и more-VM с побайтово одинаковым выводом; Stage 4 —
 `examples/living_agent.kenga` (локальный fixed-point i64 Q1024 MLP, replay,
 адаптация с откатом, версионированный JSON-снимок; см.
-`docs/LIVING_AGENT.md`) и `examples/living_agent_smoke.kenga` (быстрый CI
-smoke). Smoke: 16 примеров WASM↔lite + тройной паритет
+`docs/LIVING_AGENT.md`), `examples/living_agent_smoke.kenga` (быстрый CI smoke),
+а также Stage 4.1 `examples/living_agent_v2.kenga` / `examples/living_agent_v2_smoke.kenga`
+(A_guard acceptance vs закрытый A_test, seeds 201–205, raw/normalized/canonical bytes;
+см. `docs/LIVING_AGENT_V2.md`). Smoke: 16 примеров WASM↔lite + тройной паритет
 `agent_json`/`json_tree`/`agent_runtime`; Stage 4 smoke —
-`scripts/living-smoke.sh/.cmd`; Prophet-мост `examples/living_prophet_bridge.kenga`
+`scripts/living-smoke.sh/.cmd`, Stage 4.1 — `scripts/living-v2-smoke.sh/.cmd`; Prophet-мост `examples/living_prophet_bridge.kenga`
 — lite/more (в WASM нет `Memory`/Prophet builtins). Пока нет в WASM: `list`-параметры, `xs[i] += v`,
 прямая вложенная индексация `xs[i][j]` для dyn-списков, `dyn`-арифметика без
 скалярного операнда, legacy `json_get/json_set/json_escape`, интерполяция

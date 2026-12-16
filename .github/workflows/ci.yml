@@ -100,6 +100,9 @@ jobs:
       - name: "Living Intelligence smoke (Stage 4 quick, WASM/lite/more, <5s/env)"
         run: bash scripts/living-smoke.sh
 
+      - name: "Living Intelligence smoke (Stage 4.1 v2, A_guard/A_test, WASM/lite/more, <5s/env)"
+        run: bash scripts/living-v2-smoke.sh
+
       - name: "Killer demo (release binary, empty dir, no repo files)"
         run: |
           set -euo pipefail
@@ -127,3 +130,18 @@ jobs:
 
       - name: "Living Intelligence extended research (5 seeds x 4 groups, WASM/lite/more)"
         run: bash scripts/living-research.sh
+
+  living-v2-research:
+    name: living-v2-research
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: "Build kenga-lite"
+        run: |
+          mkdir -p bootstrap/bin
+          cc -O2 -std=c99 bootstrap/kenga_lite.c -lm -o bootstrap/bin/kenga-lite
+
+      - name: "Living Intelligence Stage 4.1 extended research (seeds 201-205 x 4 groups, WASM/lite/more, raw/normalized/canonical bytes)"
+        run: bash scripts/living-v2-research.sh
