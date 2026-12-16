@@ -1,0 +1,28 @@
+fn main() -> i64 {
+    let m = map_new();
+    m = map_set(m, "a", 7);
+    m = map_set(m, "b", "hi");
+    m = map_set(m, 3, 2.5);
+    println(len(m));
+    println(map_has(m, "a"));
+    println(map_get(m, "a"));
+    println(map_get(m, "b"));
+    println(map_get(m, 3));
+    println(map_get(m, "zz"));
+    let n: i64 = map_get(m, "a");
+    println(n + 1);
+    println(map_get(m, "a") + 1);
+    if map_get(m, "a") == 7 { println("eq7"); }
+    println(to_str(map_get(m, "a")));
+    println(to_str(2.5));
+    println(to_str(-0.125));
+    println(to_str(123456.0));
+    println(to_str(0.00125));
+    assert(map_get(m, "b") == "hi");
+    assert(map_has(m, 3) == 1);
+    assert(map_has(m, "zz") == 0);
+    m = map_set(m, "a", 99);
+    assert(map_get(m, "a") == 99);
+    assert(len(m) == 3);
+    return 0;
+}

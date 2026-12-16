@@ -508,6 +508,70 @@ static size_t emit_factor(const char *s, size_t i, size_t n, I64A *code, StrA *v
         j++;
         i64a_push(code, opx);
         i = j;
+      } else if (strcmp(id.name, "map_new") == 0) {
+        free(id.name);
+        j++;
+        j = skip(s, j, n);
+        if (j >= n || s[j] != ')') die("expected ) in map_new");
+        j++;
+        i64a_push(code, OP_MAP_NEW);
+        i = j;
+      } else if (strcmp(id.name, "map_set") == 0) {
+        int kk;
+        free(id.name);
+        j++;
+        for (kk = 0; kk < 3; kk++) {
+          j = emit_cmp(s, j, n, code, vnames, fnames, faddrs, fargc);
+          j = skip(s, j, n);
+          if (kk < 2) {
+            if (j >= n || s[j] != ',') die("expected , in map_set");
+            j++;
+          }
+        }
+        if (j >= n || s[j] != ')') die("expected ) in map_set");
+        j++;
+        i64a_push(code, OP_MAP_SET);
+        i = j;
+      } else if (strcmp(id.name, "map_get") == 0 || strcmp(id.name, "map_has") == 0 ||
+                 strcmp(id.name, "json_field") == 0 || strcmp(id.name, "json_at") == 0 ||
+                 strcmp(id.name, "json_has") == 0 || strcmp(id.name, "dyn_field") == 0 ||
+                 strcmp(id.name, "dyn_at") == 0 || strcmp(id.name, "dyn_has") == 0) {
+        int opm = OP_MAP_GET;
+        if (strcmp(id.name, "map_has") == 0) opm = OP_MAP_HAS;
+        if (strcmp(id.name, "json_field") == 0 || strcmp(id.name, "dyn_field") == 0) opm = OP_JSON_FIELD;
+        if (strcmp(id.name, "json_at") == 0 || strcmp(id.name, "dyn_at") == 0) opm = OP_JSON_AT;
+        if (strcmp(id.name, "json_has") == 0 || strcmp(id.name, "dyn_has") == 0) opm = OP_JSON_HAS;
+        free(id.name);
+        j++;
+        j = emit_cmp(s, j, n, code, vnames, fnames, faddrs, fargc);
+        j = skip(s, j, n);
+        if (j >= n || s[j] != ',') die("expected , in 2-arg builtin");
+        j++;
+        j = emit_cmp(s, j, n, code, vnames, fnames, faddrs, fargc);
+        j = skip(s, j, n);
+        if (j >= n || s[j] != ')') die("expected ) in 2-arg builtin");
+        j++;
+        i64a_push(code, opm);
+        i = j;
+      } else if (strcmp(id.name, "json_parse") == 0 || strcmp(id.name, "json_encode") == 0 ||
+                 strcmp(id.name, "json_len") == 0 || strcmp(id.name, "json_i64") == 0 ||
+                 strcmp(id.name, "json_f64") == 0 || strcmp(id.name, "json_str") == 0 ||
+                 strcmp(id.name, "dyn_len") == 0 || strcmp(id.name, "dyn_i64") == 0 ||
+                 strcmp(id.name, "dyn_f64") == 0 || strcmp(id.name, "dyn_str") == 0) {
+        int opj = OP_JSON_PARSE;
+        if (strcmp(id.name, "json_encode") == 0) opj = OP_JSON_ENCODE;
+        if (strcmp(id.name, "json_len") == 0 || strcmp(id.name, "dyn_len") == 0) opj = OP_JSON_LEN;
+        if (strcmp(id.name, "json_i64") == 0 || strcmp(id.name, "dyn_i64") == 0) opj = OP_JSON_I64;
+        if (strcmp(id.name, "json_f64") == 0 || strcmp(id.name, "dyn_f64") == 0) opj = OP_JSON_F64;
+        if (strcmp(id.name, "json_str") == 0 || strcmp(id.name, "dyn_str") == 0) opj = OP_JSON_STR;
+        free(id.name);
+        j++;
+        j = emit_cmp(s, j, n, code, vnames, fnames, faddrs, fargc);
+        j = skip(s, j, n);
+        if (j >= n || s[j] != ')') die("expected ) in json builtin");
+        j++;
+        i64a_push(code, opj);
+        i = j;
       } else if (strcmp(id.name, "json_get") == 0 || strcmp(id.name, "index_of") == 0 ||
                  strcmp(id.name, "split") == 0 ||
                  (strcmp(id.name, "starts_with") == 0 && !lite_fn_defined(fnames, id.name))) {

@@ -35,6 +35,12 @@ static void print_val_raw(Value v, StrA *strs, ListHeap *lists, StructHeap *stru
       print_val_raw(L->data[i], strs, lists, structs, stypes, nstypes);
     }
     putchar(']');
+  } else if (v.tag == TAG_MAP) {
+    { char *js = k_json_encode_c(v, strs, lists); printf("%s", js); free(js); }
+  } else if (v.tag == TAG_BOOL) {
+    printf("%s", v.payload ? "true" : "false");
+  } else if (v.tag == TAG_NULL) {
+    printf("null");
   } else if (v.tag == TAG_STRUCT) {
     if (v.payload < 0 || (size_t)v.payload >= structs->len) die("bad struct handle");
     StructObj *o = &structs->data[v.payload];
@@ -61,5 +67,8 @@ static int values_eq(Value a, Value b, StrA *strs) {
     return strcmp(strs->data[a.payload], strs->data[b.payload]) == 0;
   }
   if (a.tag == TAG_LIST) return a.payload == b.payload; /* same handle */
+  if (a.tag == TAG_BOOL) return (a.payload != 0) == (b.payload != 0);
+  if (a.tag == TAG_NULL) return 1;
+  if (a.tag == TAG_MAP) return a.payload == b.payload; /* same handle */
   return 0;
 }

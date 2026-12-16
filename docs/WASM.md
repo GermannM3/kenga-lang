@@ -25,7 +25,7 @@ bootstrap/bin/kenga-lite run --lite kenga/emit/wasm.kenga examples/hello.kenga h
 
 Проверка набора примеров (`hello`, `fact_lite`, `bitops`, `float_lite`,
 `wasm_f64`, `wasm_kit`, `wasm_list`, `wasm_nn`, `wasm_str`, `wasm_text`,
-`wasm_report`):
+`wasm_report`, `wasm_map`, `wasm_data`):
 
 ```bash
 bash scripts/wasm-smoke.sh
@@ -63,9 +63,21 @@ node wasm-run.mjs hello.hex
 - строки: конкатенация `a + b`, равенство/неравенство `==`/`!=`, `len(s)`,
   `slice(s, a, b)` (границы зажимаются в `[0, len]`), `index_of(s, sub)` (-1 если нет),
   `starts_with(s, prefix)`, `split(s, sep)` (sep `""` — по символам), `ord(s)`
-  (код первого байта, `0` для пустой строки), `to_str(i64)` и `to_str(str)`;
+  (код первого байта, `0` для пустой строки), `to_str(i64)`/`to_str(f64)`/`to_str(str)`;
 - `for x in xs` по однородному списку (литерал, локальная переменная, `split(...)`,
   `slice(...)`), с `break`/`continue`; `for i in a..b [step k]` (положительный шаг);
+- **Map runtime**: `map_new()`, `map_set(m, k, v)`, `map_get(m, k)`, `map_has(m, k)`,
+  `len(m)`; ключи и значения — `i64`/`f64`/`str` (и динамические значения из JSON);
+  map хранит вставки в порядке добавления, `map_set` возвращает тот же handle;
+- **JSON runtime**: `json_parse(text)` → динамическое значение (`dyn`), `json_encode(v)`
+  → JSON-текст, `json_field(v, key)`, `json_at(v, i)`, `json_has(v, key)`,
+  `json_len(v)`, `json_i64(v)`, `json_f64(v)`, `json_str(v)`; алиасы `dyn_*`.
+  JSON-объекты — map, массивы — dyn-список, строки/числа/`true`/`false`/`null`
+  сохраняют тип; `json_encode` экранирует строки и контрольные символы, `\uXXXX`
+  (включая суррогатные пары) декодируется в UTF-8;
+- динамические значения (`dyn`): `println`/`to_str`/сравнение `== !=`/арифметика
+  со скалярным операндом разворачивают `dyn`; `let x: i64 = json_i64(...)` и
+  аннотации типов работают, `for i in 0..json_len(xs)` + `json_at(xs, i)` — обход массивов;
 - `let` с выводом типа/аннотацией, присваивание, `+= -= *= /=`;
 - `if` / `else if` / `else`, `while`, `break`, `continue`, `return`, `assert`,
   `true`/`false`;
@@ -73,22 +85,28 @@ node wasm-run.mjs hello.hex
 
 ## Чего пока нет (честно)
 
-- вложенные списки; передача `list` в функции (параметры `list` без типа элемента
-  нельзя индексировать/итерировать); `xs[i] += v`; разнородные списки;
-- `to_str(f64)` (пока только `i64`/`str`), строковые `< > <= >=` (в lite-хосте их тоже
-  нет), интерполяция `${...}` (эмиттер видит её как обычный текст), `parse_i64`/`trim`/
-  `replace` и прочий stdlib без явной реализации;
+- вложенные списки и `list`-параметры; `xs[i] += v`; разнородные однородные списки;
+  `json_encode` принимает скаляры/`dyn`/map/`dyn`-список, но не типизированный
+  homogeneous-список (`[1,2]`, `["a"]`) — для JSON-массивов используйте `json_parse`;
+- `dyn`-арифметика требует скалярного второго операнда или явного
+  `json_i64`/`json_f64`/`json_str`; `dyn`/`dyn` arithmetic и `< > <= >=` для `dyn`
+  не поддержаны; `for x in json_array` нельзя (используйте `json_len`/`json_at`);
+- строковые `< > <= >=` (в lite-хосте их тоже нет), интерполяция `${...}` (эмиттер
+  видит её как обычный текст), `parse_i64`/`trim`/`replace` и прочий stdlib без
+  явной реализации;
 - `struct`/`enum`/`match`, события, `import`, сеть/файлы;
 - GC/free: bump-аллокатор (heap со смещения 65536, memory 16 pages = 1 MiB) не
-  освобождает память; `push` копирует список; конкатенация/slice/split/to_str
-  выделяют новые строки/списки; локальные имена должны быть уникальны в функции
-  (без shadowing);
+  освобождает память; `push` копирует список; строки/JSON/map-записи выделяются в
+  heap и не освобождаются; локальные имена должны быть уникальны в функции;
 - f64 `%`, subnormal-литералы и literals >18 значащих цифр;
-- (точность f64 литералов: decimal парсится host-f64 с одним делением на 10^k;
-  для обычных чисел совпадает с IEEE double, `0.1+0.2 != 0.3`; очень длинные
-  литералы — ограничение, см. выше);
+- f64-форматирование в `to_str(f64)`/`json_encode` — упрощённый `%g`-подобный
+  алгоритм (6 значащих цифр, обычный диапазон; `inf`/`nan` и очень большие
+  экспоненты не форматируются как C `%g`); JSON-числа с плавающей точкой парсятся
+  как `mantissa * 10^k` (простые значения совпадают с host, точность последнего
+  бита для длинных мантисс не гарантируется); целые больше `i64` не поддержаны;
 - статическая область строк ограничена 64 KiB (offset 1024, перед байтами u32 LE
-  длина); динамический heap — от 65536 до 1 MiB;
+  длина) + фиксированная data-преамбула runtime-литералов с offset 128;
+  динамический heap — от 65536 до 1 MiB;
 - значения `&&`/`||` вычисляются eagerly (без short-circuit);
 - `step` в `for` только положительный.
 
@@ -105,14 +123,27 @@ node wasm-run.mjs hello.hex
    WebAssembly в hex-буфер. Типы отслеживаются для `i64`/`str`; для правил
    приоритетов — отдельные функции на уровень.
 4. Структура модуля: Type, Import, Function, Memory (16 pages), Global (heap
-   pointer), Export (`memory`, `main`), Code, Data. Импорты JS-host:
+   pointer), Export (`memory`, `main`), Code, Data. Импорты JS-host (без новых
+   импортов — только три print-функции):
    `env.print_i64(i64,i32)`, `env.print_f64(f64,i32)`, `env.print_str(i32,i32)`.
-   Внутренние WASM-функции (10 runtime-хелперов, hex-тела встроены в эмиттер):
-   `alloc(i32)->i32` (bump allocator от 65536), `list_push(i32,i64)->i32`,
-   `str_concat`, `str_eq`, `str_find`, `str_slice`, `list_slice`, `split`,
-   `i64_to_str`, `str_ord`. Строки: `ptr` указывает на байты, `len` — u32 LE в
-   `ptr-4`; списки: `ptr` → `[len i32][reserved i32][8-байтовые слоты]`.
-   Статические строки — в data-секции с offset 1024 (до 64 KiB).
+   Внутренние WASM-функции (45 runtime-хелперов, hex-тела встроены в эмиттер):
+   `alloc` (bump allocator от 65536), `list_push`, строковые хелперы
+   (`str_concat`/`str_eq`/`str_find`/`str_slice`/`list_slice`/`split`/`str_ord`),
+   `i64_to_str`, `f64_to_str`, `dyn_to_str`, `print_dyn`,
+   `box_i64`/`box_f64`/`box_str`/`box_list`/`box_map`/`box_null`/`box_bool`,
+   map (`map_new`/`map_set`/`map_get`/`map_has`/`map_find`), dyn-хелперы
+   (`dyn_eq`, `dyn_i64`/`dyn_f64`/`dyn_str`/`dyn_map`, `dyn_list_push`,
+   `dyn_len`, `dyn_at`, `dyn_field`, `dyn_has`), JSON-хелперы
+   (`json_quote`, `json_encode`, `jp_ws`, `jp_hex4`, `jp_string`, `jp_number`,
+   `jp_value`, `jp_array`, `jp_object`, `json_parse`).
+   Форматы памяти: строка `ptr` → байты, `len` u32 LE в `ptr-4`; список `ptr` →
+   `[len i32][reserved i32][8-байтовые слоты]`; `dyn` — бокс 16 байт
+   `[tag i32][pad][payload i64 @+8]` (теги: 0=i64, 1=f64, 2=str, 3=dyn-list,
+   4=map, 5=null, 6=bool); map — `[count i32][head i32]`, запись 16 байт
+   `[next i32][keybox i32][valbox i32][pad]` (вставки в порядке добавления).
+   Статические строки — в data-секции с offset 1024 (до 64 KiB); фиксированные
+   runtime-литералы (`null`, `true`, `false`, скобки, кавычки, `-`, `0`, `""`) —
+   в data-преамбуле с offset 128.
 5. `scripts/wasm-run.mjs` — нет C: Node `WebAssembly.instantiate`, три print-функции,
    чтение UTF-8 строк из linear memory по `ptr` (длина — u32 LE в `ptr-4`).
 
@@ -124,9 +155,28 @@ node wasm-run.mjs hello.hex
 `wasm_text.kenga` — `for x in xs`, `split`, `ord`, `to_str`, вложенные циклы;
 `wasm_report.kenga` — агентский текстовый отчёт: разбор записей через `split`,
 ручной `parse_u64` через `ord`, статистика и сборка строки через `to_str` + `+`;
-`wasm_nn.kenga` — MLP 2→4→1 (softsign, online SGD) учится XOR 4/4. Все примеры
-целиком исполняются в WebAssembly без C-компилятора и C-рантайма (~2–2.5 КБ wasm,
-Node ~0.06 с), вывод побайтово совпадает с `--lite` хостом.
+`wasm_map.kenga` — Map + dyn-значения + `to_str(f64)`/`to_str(dyn)`;
+`wasm_data.kenga` — мини «Kenga Data Engine»: `json_parse`, обход массива
+`json_at`/`json_len`, фильтрация/агрегация, сборка отчёта и `json_encode`
+объекта/документа; `wasm_nn.kenga` — MLP 2→4→1 (softsign, online SGD) учится
+XOR 4/4. Все примеры целиком исполняются в WebAssembly без C-компилятора и
+C-рантайма (2–9 КБ wasm, Node ~0.06 с), вывод побайтово совпадает с нативным
+lite-хостом (`--lite`) после нормализации переводов строк.
+
+### Нативная пара (lite-хост) и честная граница с more-VM
+
+Тот же Map + JSON runtime добавлен в C-хост `bootstrap/kenga_lite.c`
+(`TAG_MAP`/`TAG_BOOL`/`TAG_NULL`, map-heap, рекурсивный JSON-парсер/энкодер,
+опкоды `OP_MAP_*`/`OP_JSON_*` в `rt_types`/`rt_factor`/`rt_vm`; генераторы
+`rt_*.kenga` обновлены и `.inc.c` перегенерированы). Поэтому `kenga-lite
+run --lite file.kenga` и WASM дают одинаковый вывод для `wasm_map.kenga` и
+`wasm_data.kenga`; именно это проверяет `scripts/wasm-smoke.sh`.
+
+Граница: в репозитории `kenga-lite run file.kenga` **без** `--lite` по-прежнему
+уходит в `more.kenga` (more-VM), где исторически есть `map_*`/`json_set`/
+`json_get`/`json_escape` на списках, но ещё нет новых `json_parse`/`json_encode`/
+`dyn`-аксессоров. В standalone-бинаре без `kenga/compiler/more.kenga` работает
+lite-хост, поэтому новые builtins доступны и без `--lite`.
 
 ## Почему это важно для независимости от C
 

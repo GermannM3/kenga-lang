@@ -346,6 +346,8 @@ fn parse_type_tok(st: list) -> i64 {
     if t == "f64" { return 1; }
     if t == "str" { return 2; }
     if t == "list" { return 19; }
+    if t == "dyn" { return 13; }
+    if t == "map" { return 20; }
     fail(st, "unsupported type '" + t + "'");
     return 0;
 }
@@ -659,23 +661,45 @@ fn parse_eq(st: list) -> i64 {
             let rc: str = tmp[0];
             st[5] = oldb;
             let b: list = st[5];
-            if k == 2 && rk == 2 {
+            if k == 13 && rk == 13 {
                 box_add(b, rc);
-                emit_call_box(b, 6); // str_eq (i32)
+                emit_call_box(b, 24); // dyn_eq -> i32
                 if op == "!=" { emit_op(b, 0x45); }
+                emit_op(b, 0xAD);
                 k = 0;
             } else {
-                if k == 2 || rk == 2 { fail(st, "str compare expects str"); }
-                let kk: i64 = emit_numeric_rhs(st, k, rk, rc);
-                if kk == 1 {
-                    if op == "==" { emit_op(b, 0x61); } else { emit_op(b, 0x62); }
-                } else {
-                    emit_op(b, 0x51);
-                    if op == "!=" { emit_op(b, 0x45); }
+                if k == 13 {
+                    if rk == 0 { emit_call_box(b, 25); k = 0; }
+                    else if rk == 1 { emit_call_box(b, 26); k = 1; }
+                    else if rk == 2 { emit_call_box(b, 27); k = 2; }
+                    else if rk == 20 { emit_call_box(b, 28); k = 28; }
+                    else { fail(st, "dyn compare needs scalar/map other side"); }
                 }
-                k = 0;
+                if rk == 13 {
+                    if k == 0 { rc = rc + "1019"; rk = 0; }
+                    else if k == 1 { rc = rc + "101a"; rk = 1; }
+                    else if k == 2 { rc = rc + "101b"; rk = 2; }
+                    else { fail(st, "dyn compare needs scalar other side"); }
+                }
+                if k == 2 && rk == 2 {
+                    box_add(b, rc);
+                    emit_call_box(b, 6); // str_eq (i32)
+                    if op == "!=" { emit_op(b, 0x45); }
+                    k = 0;
+                } else {
+                    if k == 2 || rk == 2 { fail(st, "str compare expects str"); }
+                    if k == 28 && rk == 20 { k = 20; }
+                    let kk: i64 = emit_numeric_rhs(st, k, rk, rc);
+                    if kk == 1 {
+                        if op == "==" { emit_op(b, 0x61); } else { emit_op(b, 0x62); }
+                    } else {
+                        emit_op(b, 0x51);
+                        if op == "!=" { emit_op(b, 0x45); }
+                    }
+                    k = 0;
+                }
+                emit_op(b, 0xAD);
             }
-            emit_op(b, 0xAD);
         } else { break; }
     }
     return k;
@@ -694,9 +718,20 @@ fn parse_rel(st: list) -> i64 {
             let rk: i64 = parse_shift(st);
             let rc: str = tmp[0];
             st[5] = oldb;
+            let b: list = st[5];
+            if k == 13 && rk == 13 { fail(st, "dyn relational compare needs typed accessor"); }
+            if k == 13 {
+                if rk == 0 { emit_call_box(b, 25); k = 0; }
+                else if rk == 1 { emit_call_box(b, 26); k = 1; }
+                else { fail(st, "dyn relational compare needs numeric scalar"); }
+            }
+            if rk == 13 {
+                if k == 0 { rc = rc + "1019"; rk = 0; }
+                else if k == 1 { rc = rc + "101a"; rk = 1; }
+                else { fail(st, "dyn relational compare needs numeric scalar"); }
+            }
             if k == 2 || rk == 2 { fail(st, "str ordering comparison unsupported in wasm MVP"); }
             let kk: i64 = emit_numeric_rhs(st, k, rk, rc);
-            let b: list = st[5];
             if kk == 1 {
                 if op == "<" { emit_op(b, 0x63); }
                 else if op == ">" { emit_op(b, 0x64); }
@@ -745,6 +780,19 @@ fn parse_add(st: list) -> i64 {
             let rc: str = tmp[0];
             st[5] = oldb;
             let b: list = st[5];
+            if k == 13 && rk == 13 { fail(st, "dyn arithmetic needs typed accessor (json_i64/json_f64/json_str)"); }
+            if k == 13 {
+                if rk == 0 { emit_call_box(b, 25); k = 0; }
+                else if rk == 1 { emit_call_box(b, 26); k = 1; }
+                else if rk == 2 { emit_call_box(b, 27); k = 2; }
+                else { fail(st, "dyn arithmetic needs scalar other side"); }
+            }
+            if rk == 13 {
+                if k == 0 { rc = rc + "1019"; rk = 0; }
+                else if k == 1 { rc = rc + "101a"; rk = 1; }
+                else if k == 2 { rc = rc + "101b"; rk = 2; }
+                else { fail(st, "dyn arithmetic needs scalar other side"); }
+            }
             if op == "+" && k == 2 && rk == 2 {
                 box_add(b, rc);
                 emit_call_box(b, 5); // str_concat
@@ -777,9 +825,20 @@ fn parse_mul(st: list) -> i64 {
             let rk: i64 = parse_unary(st);
             let rc: str = tmp[0];
             st[5] = oldb;
+            let b: list = st[5];
+            if k == 13 && rk == 13 { fail(st, "dyn arithmetic needs typed accessor (json_i64/json_f64)"); }
+            if k == 13 {
+                if rk == 0 { emit_call_box(b, 25); k = 0; }
+                else if rk == 1 { emit_call_box(b, 26); k = 1; }
+                else { fail(st, "dyn arithmetic needs numeric other side"); }
+            }
+            if rk == 13 {
+                if k == 0 { rc = rc + "1019"; rk = 0; }
+                else if k == 1 { rc = rc + "101a"; rk = 1; }
+                else { fail(st, "dyn arithmetic needs numeric other side"); }
+            }
             let kk: i64 = emit_numeric_rhs(st, k, rk, rc);
             if kk == 1 && op == "%" { fail(st, "f64 % unsupported in wasm MVP"); }
-            let b: list = st[5];
             if kk == 1 {
                 if op == "*" { emit_op(b, 0xA2); } else { emit_op(b, 0xA3); }
             } else {
@@ -840,6 +899,30 @@ fn parse_unary(st: list) -> i64 {
     return parse_primary(st);
 }
 
+fn emit_coerce_box(st: list, from: i64, to: i64) -> i64 {
+    if from == to { return to; }
+    let b: list = st[5];
+    if from == 13 {
+        if to == 0 { emit_call_box(b, 25); return 0; }
+        if to == 1 { emit_call_box(b, 26); return 1; }
+        if to == 2 { emit_call_box(b, 27); return 2; }
+        if to == 20 { emit_call_box(b, 28); return 20; }
+        fail(st, "cannot unbox dyn to kind " + to_str(to));
+        return 0;
+    }
+    if to == 13 {
+        if from == 0 { emit_call_box(b, 13); return 13; }
+        if from == 1 { emit_call_box(b, 14); return 13; }
+        if from == 2 { emit_call_box(b, 15); return 13; }
+        if from == 20 { emit_call_box(b, 17); return 13; }
+        if from == 23 { emit_call_box(b, 16); return 13; }
+        fail(st, "cannot box kind " + to_str(from) + " to dyn");
+        return 0;
+    }
+    fail(st, "cannot coerce kind " + to_str(from) + " to " + to_str(to));
+    return 0;
+}
+
 fn parse_primary(st: list) -> i64 {
     let t: list = tk(st);
     if t[0] == 3 && t[1] == "[" {
@@ -850,7 +933,7 @@ fn parse_primary(st: list) -> i64 {
             while 1 {
                 let ce: list = capture_expr(st);
                 let ck: i64 = ce[0];
-                if ck != 0 && ck != 1 && ck != 2 { fail(st, "wasm lists support only i64/f64/str elements"); }
+                if ck != 0 && ck != 1 && ck != 2 && ck != 13 { fail(st, "wasm lists support i64/f64/str/dyn elements"); }
                 if ek < 0 { ek = ck; }
                 else if ek != ck { fail(st, "wasm list literal must be homogeneous"); }
                 parts = push(parts, ce);
@@ -944,6 +1027,12 @@ fn parse_primary(st: list) -> i64 {
                 } else if k == 1 {
                     emit_i32_const_box(st[5], nl);
                     emit_call_box(st[5], 1);
+                } else if k == 13 || k == 20 || k == 23 {
+                    if k == 20 { emit_call_box(st[5], 17); }
+                    else if k == 23 { emit_call_box(st[5], 16); }
+                    emit_i32_const_box(st[5], nl);
+                    emit_call_box(st[5], 37); // print_dyn(v, nl) -> i32
+                    emit_op(st[5], 0x1A); // drop dummy result
                 } else {
                     fail(st, "println/print unsupported kind");
                 }
@@ -952,7 +1041,8 @@ fn parse_primary(st: list) -> i64 {
             if name == "assert" {
                 let k: i64 = parse_expr(st);
                 expect_punct(st, ")");
-                if k != 0 { fail(st, "assert expects i64"); }
+                if k == 13 { emit_call_box(st[5], 25); k = 0; }
+                if k != 0 { fail(st, "assert expects i64/dyn"); }
                 emit_op(st[5], 0x50); // i64.eqz -> i32 (1 if false)
                 let b: list = st[5];
                 hb(b, 0x04); // if
@@ -988,7 +1078,16 @@ fn parse_primary(st: list) -> i64 {
                     emit_op(st[5], 0xAD);
                     return 0;
                 }
-                fail(st, "len expects list/str");
+                if k == 20 {
+                    emit_op(st[5], 0x28); hb(st[5], 0x02); hb(st[5], 0x00);
+                    emit_op(st[5], 0xAD);
+                    return 0;
+                }
+                if k == 13 {
+                    emit_call_box(st[5], 30);
+                    return 0;
+                }
+                fail(st, "len expects list/str/map/dyn");
                 return 0;
             }
             if name == "push" {
@@ -999,13 +1098,13 @@ fn parse_primary(st: list) -> i64 {
                 if kind_is_list(lk) == 0 { fail(st, "push expects list as first argument"); }
                 let res: i64 = lk;
                 if lk == 19 {
-                    if vk != 0 && vk != 1 && vk != 2 { fail(st, "push unsupported value kind"); }
+                    if vk != 0 && vk != 1 && vk != 2 && vk != 13 { fail(st, "push unsupported value kind"); }
                     res = 10 + vk;
                 } else {
                     if elem_kind(lk) != vk { fail(st, "push element type mismatch"); }
                 }
                 let b: list = st[5];
-                if vk == 2 { emit_op(b, 0xAD); } // i32 -> i64
+                if vk == 2 || vk == 13 { emit_op(b, 0xAD); } // i32 -> i64 (zero-extend ptr)
                 else if vk == 1 { emit_op(b, 0xBD); } // f64 -> i64 bits
                 emit_call_box(b, 4); // list_push
                 return res;
@@ -1068,8 +1167,15 @@ fn parse_primary(st: list) -> i64 {
                     emit_call_box(st[5], 11); // i64_to_str(i64) -> i32 ptr
                     return 2;
                 }
+                if k == 1 {
+                    emit_call_box(st[5], 35); // f64_to_str
+                    return 2;
+                }
                 if k == 2 { return 2; }
-                fail(st, "to_str supports i64/str in wasm MVP (f64 not yet)");
+                if k == 13 { emit_call_box(st[5], 36); return 2; }
+                if k == 20 { emit_call_box(st[5], 17); emit_call_box(st[5], 36); return 2; }
+                if k == 23 { emit_call_box(st[5], 16); emit_call_box(st[5], 36); return 2; }
+                fail(st, "to_str unsupported kind");
                 return 0;
             }
             if name == "ord" {
@@ -1079,6 +1185,118 @@ fn parse_primary(st: list) -> i64 {
                 emit_call_box(st[5], 12); // str_ord(str) -> i64
                 return 0;
             }
+            if name == "map_new" {
+                expect_punct(st, ")");
+                emit_call_box(st[5], 20); // map_new() -> map
+                return 20;
+            }
+            if name == "map_set" {
+                let k1: i64 = parse_expr(st);
+                k1 = emit_coerce_box(st, k1, 20);
+                expect_punct(st, ",");
+                let k2: i64 = parse_expr(st);
+                k2 = emit_coerce_box(st, k2, 13);
+                expect_punct(st, ",");
+                let k3: i64 = parse_expr(st);
+                k3 = emit_coerce_box(st, k3, 13);
+                expect_punct(st, ")");
+                emit_call_box(st[5], 21); // map_set(map, keybox, valbox) -> map
+                return 20;
+            }
+            if name == "map_get" {
+                let k1: i64 = parse_expr(st);
+                k1 = emit_coerce_box(st, k1, 20);
+                expect_punct(st, ",");
+                let k2: i64 = parse_expr(st);
+                k2 = emit_coerce_box(st, k2, 13);
+                expect_punct(st, ")");
+                emit_call_box(st[5], 22); // map_get -> dyn
+                return 13;
+            }
+            if name == "map_has" {
+                let k1: i64 = parse_expr(st);
+                k1 = emit_coerce_box(st, k1, 20);
+                expect_punct(st, ",");
+                let k2: i64 = parse_expr(st);
+                k2 = emit_coerce_box(st, k2, 13);
+                expect_punct(st, ")");
+                emit_call_box(st[5], 23);
+                emit_op(st[5], 0xAD); // i32 -> i64
+                return 0;
+            }
+            if name == "dyn_i64" || name == "json_i64" {
+                let k: i64 = parse_expr(st);
+                expect_punct(st, ")");
+                k = emit_coerce_box(st, k, 13);
+                emit_call_box(st[5], 25);
+                return 0;
+            }
+            if name == "dyn_f64" || name == "json_f64" {
+                let k: i64 = parse_expr(st);
+                expect_punct(st, ")");
+                k = emit_coerce_box(st, k, 13);
+                emit_call_box(st[5], 26);
+                return 1;
+            }
+            if name == "dyn_str" || name == "json_str" {
+                let k: i64 = parse_expr(st);
+                expect_punct(st, ")");
+                k = emit_coerce_box(st, k, 13);
+                emit_call_box(st[5], 27);
+                return 2;
+            }
+            if name == "dyn_len" || name == "json_len" {
+                let k: i64 = parse_expr(st);
+                expect_punct(st, ")");
+                k = emit_coerce_box(st, k, 13);
+                emit_call_box(st[5], 30);
+                return 0;
+            }
+            if name == "dyn_at" || name == "json_at" {
+                let k1: i64 = parse_expr(st);
+                k1 = emit_coerce_box(st, k1, 13);
+                expect_punct(st, ",");
+                let k2: i64 = parse_expr(st);
+                if k2 != 0 { fail(st, "json_at index expects i64"); }
+                expect_punct(st, ")");
+                emit_call_box(st[5], 31);
+                return 13;
+            }
+            if name == "dyn_field" || name == "json_field" {
+                let k1: i64 = parse_expr(st);
+                k1 = emit_coerce_box(st, k1, 13);
+                expect_punct(st, ",");
+                let k2: i64 = parse_expr(st);
+                k2 = emit_coerce_box(st, k2, 13);
+                expect_punct(st, ")");
+                emit_call_box(st[5], 32);
+                return 13;
+            }
+            if name == "dyn_has" || name == "json_has" {
+                let k1: i64 = parse_expr(st);
+                k1 = emit_coerce_box(st, k1, 13);
+                expect_punct(st, ",");
+                let k2: i64 = parse_expr(st);
+                k2 = emit_coerce_box(st, k2, 13);
+                expect_punct(st, ")");
+                emit_call_box(st[5], 33);
+                emit_op(st[5], 0xAD);
+                return 0;
+            }
+            if name == "json_parse" {
+                let k: i64 = parse_expr(st);
+                expect_punct(st, ")");
+                if k != 2 { fail(st, "json_parse expects str"); }
+                emit_call_box(st[5], 47); // json_parse(text) -> dyn
+                return 13;
+            }
+            if name == "json_encode" {
+                let k: i64 = parse_expr(st);
+                expect_punct(st, ")");
+                k = emit_coerce_box(st, k, 13);
+                emit_call_box(st[5], 39); // json_encode(dyn) -> str
+                return 2;
+            }
             let rec: list = find_func(st, name);
             let pkinds: list = rec[2];
             let nparams: i64 = len(pkinds);
@@ -1086,7 +1304,10 @@ fn parse_primary(st: list) -> i64 {
             while ai < nparams {
                 if ai > 0 { expect_punct(st, ","); }
                 let ak: i64 = parse_expr(st);
-                if ak != pkinds[ai] { fail(st, "argument type mismatch in call to " + name); }
+                if ak != pkinds[ai] {
+                    ak = emit_coerce_box(st, ak, pkinds[ai]);
+                    if ak != pkinds[ai] { fail(st, "argument type mismatch in call to " + name); }
+                }
                 ai = ai + 1;
             }
             expect_punct(st, ")");
@@ -1143,7 +1364,8 @@ fn expect_lbrace(st: list) -> list {
 
 fn parse_if_after_if(st: list) -> list {
     let ck: i64 = parse_expr(st);
-    if ck != 0 { fail(st, "if condition expects i64"); }
+    if ck == 13 { emit_call_box(st[5], 25); ck = 0; }
+    if ck != 0 { fail(st, "if condition expects i64/dyn"); }
     let b: list = st[5];
     emit_i64_const_box(b, 0);
     emit_op(b, 0x52); // i64.ne -> i32
@@ -1355,7 +1577,11 @@ fn parse_stmt(st: list) -> list {
             if ann >= 0 {
                 if ann == 19 && kind_is_list(k) == 1 { usek = k; }
                 else if ann == k { usek = k; }
-                else { fail(st, "let type mismatch for " + name); }
+                else {
+                    let ck: i64 = emit_coerce_box(st, k, ann);
+                    if ck != ann { fail(st, "let type mismatch for " + name); }
+                    usek = ann;
+                }
             }
             let idx: i64 = add_local(st, name, usek);
             emit_local_set_box(st[5], idx);
@@ -1374,6 +1600,9 @@ fn parse_stmt(st: list) -> list {
                 return st;
             }
             let k: i64 = parse_expr(st);
+            if k != retk {
+                k = emit_coerce_box(st, k, retk);
+            }
             if k != retk { fail(st, "return type mismatch"); }
             hb(st[5], 0x0F); // return
             accept_punct(st, ";");
@@ -1465,7 +1694,10 @@ fn parse_stmt(st: list) -> list {
                 let rk: i64 = parse_expr(st);
                 if lk == 19 && kind_is_list(rk) == 1 {
                     set_local_kind(st, name, rk);
-                } else if lk != rk { fail(st, "assignment type mismatch for " + name); }
+                } else if lk != rk {
+                    let ck: i64 = emit_coerce_box(st, rk, lk);
+                    if ck != lk { fail(st, "assignment type mismatch for " + name); }
+                }
                 emit_local_set_box(b, idx);
             } else {
                 if lk != 0 { fail(st, "compound assignment expects i64 local"); }
@@ -1528,7 +1760,7 @@ fn parse_functions(st: list) -> list {
         if depth != 0 { fail(st, "unbalanced braces in function " + name); }
         let body_end: i64 = j;
         st[1] = j + 1;
-        let fidx: i64 = 13 + len(st[2]);
+        let fidx: i64 = 3 + len(rt_type_list()) + len(st[2]);
         st[2] = push(st[2], [name, pnames, pkinds, ret, body_start, body_end, fidx]);
     }
     return st;
@@ -1556,6 +1788,110 @@ fn append_section(mod: list, id: i64, content: str) -> list {
     emit_u32_box(mod, len(content) / 2);
     box_add(mod, content);
     return mod;
+}
+
+fn rt_type_list() -> list {
+    let xs: list = [];
+    xs = push(xs, "60017f017f");
+    xs = push(xs, "60027f7e017f");
+    xs = push(xs, "60027f7f017f");
+    xs = push(xs, "60027f7f017f");
+    xs = push(xs, "60037f7f7f017f");
+    xs = push(xs, "60037f7e7e017f");
+    xs = push(xs, "60037f7e7e017f");
+    xs = push(xs, "60027f7f017f");
+    xs = push(xs, "60017e017f");
+    xs = push(xs, "60017f017e");
+    xs = push(xs, "60017e017f");
+    xs = push(xs, "60017c017f");
+    xs = push(xs, "60017f017f");
+    xs = push(xs, "60017f017f");
+    xs = push(xs, "60017f017f");
+    xs = push(xs, "6000017f");
+    xs = push(xs, "60017e017f");
+    xs = push(xs, "6000017f");
+    xs = push(xs, "60037f7f7f017f");
+    xs = push(xs, "60027f7f017f");
+    xs = push(xs, "60027f7f017f");
+    xs = push(xs, "60027f7f017f");
+    xs = push(xs, "60017f017e");
+    xs = push(xs, "60017f017c");
+    xs = push(xs, "60017f017f");
+    xs = push(xs, "60017f017f");
+    xs = push(xs, "60027f7f017f");
+    xs = push(xs, "60017f017e");
+    xs = push(xs, "60027f7e017f");
+    xs = push(xs, "60027f7f017f");
+    xs = push(xs, "60027f7f017f");
+    xs = push(xs, "60027f7f017f");
+    xs = push(xs, "60017c017f");
+    xs = push(xs, "60017f017f");
+    xs = push(xs, "60027f7f017f");
+    xs = push(xs, "60017f017f");
+    xs = push(xs, "60017f017f");
+    xs = push(xs, "60017f017f");
+    xs = push(xs, "60017f017f");
+    xs = push(xs, "60017f017f");
+    xs = push(xs, "60017f017f");
+    xs = push(xs, "60017f017f");
+    xs = push(xs, "60017f017f");
+    xs = push(xs, "60017f017f");
+    xs = push(xs, "60017f017f");
+    return xs;
+}
+
+fn rt_body_list() -> list {
+    let xs: list = [];
+    xs = push(xs, "01017f23002101230020006a240020010b");
+    xs = push(xs, "01037f200028020021024108200241016a4103746a100321032003200241016a3602004100210402400340200420024f0d012003410820044103746a6a2000410820044103746a6a290300370300200441016a21040c000b0b2003410820024103746a6a200137030020030b");
+    xs = push(xs, "01047f200041046b2802002102200141046b2802002103410420026a20036a100321042004200220036a3602004100210502400340200520024e0d01200441046a20056a200020056a2d00003a0000200541016a21050c000b0b4100210502400340200520034e0d01200441046a20026a20056a200120056a2d00003a0000200541016a21050c000b0b200441046a0b");
+    xs = push(xs, "01037f200041046b2802002102200141046b28020021032002200347044041000f0b4100210402400340200420024e0d01200020046a2d0000200120046a2d000047044041000f0b200441016a21040c000b0b41010b");
+    xs = push(xs, "01047f200041046b2802002103200141046b2802002104200445044020020f0b20024100480440410021020b200420034a0440417f0f0b2002210502400340200520046a20034a0d014100210602400340200620044e0d01200020056a20066a2d0000200120066a2d0000470d01200641016a21060c000b0b2006200446044020050f0b200541016a21050c000b0b417f0b");
+    xs = push(xs, "02037e037f200041046b280200ad21032001210420044200530440420021040b20042003550440200321040b2002210520052003550440200321050b20052004530440200421050b200520047da72107410420076a10032106200620073602004100210802400340200820074e0d01200641046a20086a20002004a76a20086a2d00003a0000200841016a21080c000b0b200641046a0b");
+    xs = push(xs, "02037e057f2000280200ad21032001210420044200530440420021040b20042003550440200321040b2002210520052003550440200321050b20052004530440200421050b200520047da72109410820094103746a1003210620062009360200200041086a2004a74103746a2107200641086a21084100210a02400340200a20094e0d012008200a4103746a2007200a4103746a290300370300200a41016a210a0c000b0b20060b");
+    xs = push(xs, "01077f200041046b2802002103200141046b28020021044108100321022002410036020020044504404100210802400340200820034e0d0120002008ad200841016aad1008210720022007ad10042102200841016a21080c000b0b20020f0b41002105024003402000200120051007210620064100480d0120002005ad2006ad1008210720022007ad10042102200620046a21050c000b0b20002005ad2003ad1008210720022007ad1004210220020b");
+    xs = push(xs, "02037e057f20002101420021022000420053044042012102420020007d21010b412410032104200441246a21052001500440200541016b2105200541303a000005024003402001420a8221032001420a802101200541016b210520052003a741306a3a0000200150450d000c010b0b0b200250450440200541016b21052005412d3a00000b200441246a20056b21062004200636020020052107200441046a2108024003402007200441246a4e0d01200820072d00003a0000200741016a2107200841016a21080c000b0b200441046a0b");
+    xs = push(xs, "00200041046b28020045044042000f0b20002d0000ad0b");
+    xs = push(xs, "01017f41101003210120014100360200200141086a200037030020010b");
+    xs = push(xs, "01017f41101003210120014101360200200141086a200039030020010b");
+    xs = push(xs, "01017f41101003210120014102360200200141086a2000ad37030020010b");
+    xs = push(xs, "01017f41101003210120014103360200200141086a2000ad37030020010b");
+    xs = push(xs, "01017f41101003210120014104360200200141086a2000ad37030020010b");
+    xs = push(xs, "01017f41101003210020004105360200200041086a420037030020000b");
+    xs = push(xs, "01017f41101003210120014106360200200141086a200037030020010b");
+    xs = push(xs, "01017f41081003210020004100360200200041046a410036020020000b");
+    xs = push(xs, "01027f200020011022220345044041101003210320034100360200200341046a2001360200200341086a20023602002000280204450440200041046a20033602000520002802042104024003402004280200450d01200428020021040c000b0b200420033602000b2000200028020041016a36020005200320023602080b20000b");
+    xs = push(xs, "01017f200020011022220245044041a402100f0f0b20022802080b");
+    xs = push(xs, "002000200110224100470b");
+    xs = push(xs, "02027f027c200028020021022001280200210320022003470440200241014c200341014c7104402002410146044020002b03082104052000290308b921040b2003410146044020012b03082105052001290308b921050b20042005610f0b41000f0b200245044020002903082001290308510f0b2002410146044020002b030820012b0308610f0b200241024604402000280208200128020810060f0b2002410546044041010f0b2002410646044020002903082001290308510f0b20002802082001280208460b");
+    xs = push(xs, "01017f20002802002101200145044020002903080f0b2001410646044020002903080f0b000b");
+    xs = push(xs, "01017f200028020021012001410146044020002b03080f0b20014504402000290308b90f0b000b");
+    xs = push(xs, "002000280200410246044020002802080f0b000b");
+    xs = push(xs, "002000280200410446044020002802080f0b000b");
+    xs = push(xs, "0020002001ad10040b");
+    xs = push(xs, "01017f2000280200210120014102460440200028020841046b280200ad0f0b200141034604402000280208280200ad0f0b200141044604402000280208280200ad0f0b42000b");
+    xs = push(xs, "01027f2000280200410346044020002802082102200241086a2001a74103746a210320032802000f0b2000280200410246044020002802082001200142017c1008100f0f0b000b");
+    xs = push(xs, "01017f20002802004104460440200028020820011022220245044010120f0b20022802080f0b10120b");
+    xs = push(xs, "00200028020041044604402000280208200110224100470f0b41000b");
+    xs = push(xs, "01017f20002802042102024003402002450d01200228020420011018044020020f0b200228020021020c000b0b41000b");
+    xs = push(xs, "03057e017c057f4200210120002106200044000000000000000063044042012101200044000000000000f0bfa221060b200644000000000000000061044041b4020f0b42002102024003402006440000000000002440630d012006440000000000002440a32106200242017c21020c000b0b02400340200644000000000000f03f63450d012006440000000000002440a22106200242017d21020c000b0b20064400000000006af840a244000000000000e03fa0b02103200342c0843d59044042a08d062103200242017c21020b4120100321074106210902400340200941014c0d012003420a8250450d012003420a802103200941016b21090c000b0b420121044101210a02400340200a20094e0d012004420a7e2104200a41016a210a0c000b0b4100210a02400340200a20094e0d0120032004802105200320048221032004420a802104200741186a200a6a2005a741306a3a0000200a41016a210a0c000b0b200741046a21082001504504402008412d3a0000200841016a21080b2002427c532002420659720440200820072d00183a0000200841016a2108200941014a04402008412e3a0000200841016a21084101210a02400340200a20094e0d012008200741186a200a6a2d00003a0000200841016a2108200a41016a210a0c000b0b0b200841e5003a0000200841016a2108200242005304402008412d3a0000200841016a2108420020027d2104052008412b3a0000200841016a2108200221040b200442e4005904402008200442e40080a741306a3a0000200841016a2108200442e4008221040b20082004420a80a741306a3a0000200841016a210820082004420a82a741306a3a0000200841016a210805200242005904402002a7210b4100210a02400340200a20094e0d012008200741186a200a6a2d00003a0000200841016a2108200a200b46200a200941016b477104402008412e3a0000200841016a21080b200a41016a210a0c000b0b02400340200a200b4a0d01200841303a0000200841016a2108200a41016a210a0c000b0b05200841303a0000200841016a21082008412e3a0000200841016a2108427f20027da7210b4100210a02400340200a200b4e0d01200841303a0000200841016a2108200a41016a210a0c000b0b4100210a02400340200a20094e0d012008200741186a200a6a2d00003a0000200841016a2108200a41016a210a0c000b0b0b0b2008200741046a6b210a2007200a360200200741046a0b");
+    xs = push(xs, "01017f2000280200210120014504402000290308100b0f0b2001410146044020002b030810230f0b2001410246044020002802080f0b200141054604404184010f0b20014106460440200029030850044041a4010f0b4194010f0b200010270b");
+    xs = push(xs, "01017f20002802002102200245044020002903082001100041000f0b2002410146044020002b03082001100141000f0b2002410246044020002802082001100241000f0b200241054604404184012001100241000f0b20024106460440200029030850044041a4012001100241000f0b4194012001100241000f0b200010242001100241000b");
+    xs = push(xs, "01067f200041046b2802002101200141066c41086a1003210341002104200341046a20046a41223a0000200441016a21044100210202400340200220014e0d01200020026a2d000021052005412246200541dc0046720440200341046a20046a41dc003a0000200441016a2104200341046a20046a20053a0000200441016a21040520054108460440200341046a20046a41dc003a0000200441016a2104200341046a20046a41e2003a0000200441016a2104052005410c460440200341046a20046a41dc003a0000200441016a2104200341046a20046a41e6003a0000200441016a2104052005410a460440200341046a20046a41dc003a0000200441016a2104200341046a20046a41ee003a0000200441016a2104052005410d460440200341046a20046a41dc003a0000200441016a2104200341046a20046a41f2003a0000200441016a21040520054109460440200341046a20046a41dc003a0000200441016a2104200341046a20046a41f4003a0000200441016a21040520054120480440200341046a20046a41dc003a0000200441016a2104200341046a20046a41f5003a0000200441016a2104200341046a20046a41303a0000200441016a2104200341046a20046a41303a0000200441016a2104200541047621062006410a480440200641306a210605200641d7006a21060b200341046a20046a20063a0000200441016a21042005410f7121062006410a480440200641306a210605200641d7006a21060b200341046a20046a20063a0000200441016a210405200341046a20046a20053a0000200441016a21040b0b0b0b0b0b0b200241016a21020c000b0b200341046a20046a41223a0000200441016a210420032004360200200341046a0b");
+    xs = push(xs, "010b7f2000280200210120014504402000290308100b0f0b2001410146044020002b030810230f0b20014102460440200028020810260f0b200141054604404184010f0b20014106460440200029030850044041a4010f054194010f0b0b20014103460440200028020821042004280200210341b40121074100210202400340200220034e0d01200241004a0440200741f401100521070b200441086a20024103746a28020021082008102721092007200910052107200241016a21020c000b0b200741c40110050f0b200141044604402000280208210641d40121072006280204210541002102024003402005450d01200241004a0440200741f401100521070b200528020421082005280208210920081027210a20091027210b2007200a100521072007418402100521072007200b1005210720052802002105200241016a21020c000b0b200741e40110050f0b4184010b");
+    xs = push(xs, "01047f20002802002101200028020421022000280208210302400340200220034e0d01200120026a2d0000210420044120462004410946722004410a46722004410d4672450d01200241016a21020c000b0b2000200236020441000b");
+    xs = push(xs, "01077f200028020021012000280204210220002802082103410021044100210502400340200541044e0d01200220034e0440000b200120026a2d00002106200241016a2102200641304e200641394c710440200641306b210705200641e1004e200641e6004c710440200641d7006b210705200641c1004e200641c6004c710440200641376b210705000b0b0b200441106c20076a2104200541016a21050c000b0b2000200236020420040b");
+    xs = push(xs, "010a7f200028020021012000280204210220002802082103200220034e0440000b200120026a2d00004122470440000b200241016a2102200320026b41086a100321044100210502400340200220034e0440000b200120026a2d00002106200241016a2102200641224604400c0205200641dc00460440200220034e0440000b200120026a2d00002107200241016a21022007412246200741dc00462007412f4672720440200441046a20056a20073a0000200541016a210505200741f500460440200020023602042000102921082000280204210220084180b0034e200841ffb7034c710440200241016a20034e200120026a2d000041dc0047720440000b200120026a2d000141f500470440000b200241026a2102200020023602042000102921092000280204210220094180b8034e200941ffbf034c7104404180800420084180b0036b410a746a20094180b8036b6a210805000b0b20084180b8034e200841ffbf034c710440000b2008418080044e0440200441046a20056a41f0012008411276723a0000200541016a2105200441046a20056a4180012008410c76413f71723a0000200541016a2105200441046a20056a4180012008410676413f71723a0000200541016a2105200441046a20056a4180012008413f71723a0000200541016a21050520084180104e0440200441046a20056a41e0012008410c76723a0000200541016a2105200441046a20056a4180012008410676413f71723a0000200541016a2105200441046a20056a4180012008413f71723a0000200541016a21050520084180014e0440200441046a20056a41c0012008410676723a0000200541016a2105200441046a20056a4180012008413f71723a0000200541016a210505200441046a20056a20083a0000200541016a21050b0b0b05200741e200460440200441046a20056a41083a0000200541016a210505200741e600460440200441046a20056a410c3a0000200541016a210505200741ee00460440200441046a20056a410a3a0000200541016a210505200741f200460440200441046a20056a410d3a0000200541016a210505200741f400460440200441046a20056a41093a0000200541016a210505000b0b0b0b0b0b0b05200441046a20056a20063a0000200541016a21050b0b0c000b0b2000200236020420042005360200200441046a0b");
+    xs = push(xs, "03057e057f017c20002802002106200028020421072000280208210842002101420021024200210342002104420021054100210a2007200848200620076a2d0000412d4671044042012101200741016a21070b02400340200720084e04400c020b200620076a2d00002109200941304e200941394c7104402002420a7e200941306bad7c2102200741016a21070c01050c020b0b0b2007200848200620076a2d0000412e467104404101210a200741016a210702400340200720084e04400c020b200620076a2d00002109200941304e200941394c7104402002420a7e200941306bad7c2102200342017c2103200741016a21070c01050c020b0b0b0b2007200848200620076a2d000041e50046200620076a2d000041c50046727104404101210a200741016a21072007200848200620076a2d0000412d4671044042012105200741016a2107052007200848200620076a2d0000412b46710440200741016a21070b0b4200210402400340200720084e04400c020b200620076a2d00002109200941304e200941394c7104402004420a7e200941306bad7c2104200741016a21070c01050c020b0b0b20054200520440420020047d21040b0b20002007360204200a45044020014200520440420020027d21020b2002100d0f0b200420037d21042002b9210b02400340200442005904400c020b200b440000000000002440a3210b200442017c21040c000b0b02400340200442005704400c020b200b440000000000002440a2210b200442017d21040c000b0b200142005204404200b9200ba1210b0b200b100e0b");
+    xs = push(xs, "01047f200010281a200028020021012000280204210220002802082103200220034e0440000b200120026a2d00002104200441224604402000102a100f0f0b200441fb004604402000102e0f0b200441db004604402000102d0f0b200441f4004604402000200241046a360204420110130f0b200441e6004604402000200241056a360204420010130f0b200441ee004604402000200241046a36020410120f0b2000102b0b");
+    xs = push(xs, "01067f200010281a200028020021012000280204210220002802082103200220034e200120026a2d000041db0047720440000b2000200241016a36020441081003210520054100360200200541046a4100360200200010281a20002802042102200120026a2d000041dd004604402000200241016a360204200510100f0b024003402000102c210620052006101d2105200010281a20002802042102200220034e200120026a2d0000412c46200120026a2d000041dd00467245720440000b200120026a2d0000412c4604402000200241016a3602040c01052000200241016a3602040c020b0b0b200510100b");
+    xs = push(xs, "01087f200010281a200028020021012000280204210220002802082103200220034e200120026a2d000041fb0047720440000b2000200241016a36020410142105200010281a20002802042102200120026a2d000041fd004604402000200241016a360204200510110f0b02400340200010281a20002802042102200120026a2d00004122470440000b2000102a21082008100f2106200010281a20002802042102200120026a2d0000413a470440000b2000200241016a3602042000102c210720052006200710152105200010281a20002802042102200220034e200120026a2d0000412c46200120026a2d000041fd00467245720440000b200120026a2d0000412c4604402000200241016a3602040c01052000200241016a3602040c020b0b0b200510110b");
+    xs = push(xs, "01047f41101003210120002103200041046b280200210420012003360200200141046a4100360200200141086a20043602002001102c2102200110281a20012802042004470440000b20020b");
+    return xs;
+}
+
+fn rt_preamble_hex() -> str {
+    return "040000006e756c6c0000000000000000040000007472756500000000000000000500000066616c736500000000000000010000005b0000000000000000000000010000005d0000000000000000000000010000007b0000000000000000000000010000007d0000000000000000000000010000002c0000000000000000000000010000003a0000000000000000000000010000002200000000000000000000000000000000000000000000000000000001000000300000000000000000000000010000002d0000000000000000000000";
 }
 
 fn compile_source(src: str) -> str {
@@ -1620,22 +1956,20 @@ fn compile_source(src: str) -> str {
     let mod: list = [""];
     box_add(mod, "0061736d01000000");
 
-    // types: imports 0..2, helpers 3..12, user 13+
+    // types: imports 0..2, runtime helpers 3.., user after
+    let rt_types: list = rt_type_list();
+    let rt_bodies: list = rt_body_list();
+    let nrt: i64 = len(rt_types);
     let tb: list = [""];
-    emit_u32_box(tb, 13 + nfuncs);
+    emit_u32_box(tb, 3 + nrt + nfuncs);
     let t0: list = [0, 2]; emit_user_type_box(tb, t0, -1); // print_i64(i64,i32)
     let t1: list = [1, 2]; emit_user_type_box(tb, t1, -1); // print_f64(f64,i32)
     let t2: list = [2, 2]; emit_user_type_box(tb, t2, -1); // print_str(ptr,nl)
-    let t3: list = [2]; emit_user_type_box(tb, t3, 2); // alloc(i32)->i32
-    let t4: list = [2, 0]; emit_user_type_box(tb, t4, 2); // list_push(i32,i64)->i32
-    let t5: list = [2, 2]; emit_user_type_box(tb, t5, 2); // str_concat
-    let t6: list = [2, 2]; emit_user_type_box(tb, t6, 2); // str_eq
-    let t7: list = [2, 2, 2]; emit_user_type_box(tb, t7, 2); // str_find(hay,needle,start)->i32
-    let t8: list = [2, 0, 0]; emit_user_type_box(tb, t8, 2); // str_slice(ptr,start,end)->ptr
-    let t9: list = [2, 0, 0]; emit_user_type_box(tb, t9, 2); // list_slice(ptr,start,end)->ptr
-    let t10: list = [2, 2]; emit_user_type_box(tb, t10, 2); // split(str,sep)->list ptr
-    let t11: list = [0]; emit_user_type_box(tb, t11, 2); // i64_to_str(i64)->ptr
-    let t12: list = [2]; emit_user_type_box(tb, t12, 0); // ord(str)->i64
+    let rti: i64 = 0;
+    while rti < nrt {
+        box_add(tb, rt_types[rti]);
+        rti = rti + 1;
+    }
     let ti: i64 = 0;
     while ti < nfuncs {
         emit_user_type_box(tb, fs[ti][2], fs[ti][3]);
@@ -1651,17 +1985,17 @@ fn compile_source(src: str) -> str {
     emit_len_str_box(ib, "env"); emit_len_str_box(ib, "print_str"); hb(ib, 0x00); emit_u32_box(ib, 2);
     append_section(mod, 2, ib[0]);
 
-    // function section: 10 runtime helpers, then user functions
+    // function section: runtime helpers, then user functions
     let fb: list = [""];
-    emit_u32_box(fb, 10 + nfuncs);
-    let hfi: i64 = 3;
-    while hfi <= 12 {
-        emit_u32_box(fb, hfi);
+    emit_u32_box(fb, nrt + nfuncs);
+    let hfi: i64 = 0;
+    while hfi < nrt {
+        emit_u32_box(fb, 3 + hfi);
         hfi = hfi + 1;
     }
     let fj: i64 = 0;
     while fj < nfuncs {
-        emit_u32_box(fb, 13 + fj);
+        emit_u32_box(fb, 3 + nrt + fj);
         fj = fj + 1;
     }
     append_section(mod, 3, fb[0]);
@@ -1690,40 +2024,12 @@ fn compile_source(src: str) -> str {
     emit_len_str_box(eb, "main"); hb(eb, 0x00); emit_u32_box(eb, main_idx);
     append_section(mod, 7, eb[0]);
 
-    // code: 10 runtime helpers, then user bodies
+    // code: runtime helpers, then user bodies
     let cb: list = [""];
-    emit_u32_box(cb, 10 + nfuncs);
-    let alloc_body: str = "01017f23002101230020006a240020010b";
-    emit_u32_box(cb, len(alloc_body) / 2);
-    box_add(cb, alloc_body);
-    let push_body: str = "01037f" +
-        "20002802002102" +
-        "4108200241016a4103746a10032103" +
-        "2003200241016a360200" +
-        "41002104" +
-        "02400340" +
-        "200420024f0d01" +
-        "2003410820044103746a6a" +
-        "2000410820044103746a6a290300370300" +
-        "200441016a21040c00" +
-        "0b0b" +
-        "2003410820024103746a6a2001370300" +
-        "20030b";
-    emit_u32_box(cb, len(push_body) / 2);
-    box_add(cb, push_body);
-    let h_hex: list = [
-        "01047f200041046b2802002102200141046b2802002103410420026a20036a100321042004200220036a3602004100210502400340200520024e0d01200441046a20056a200020056a2d00003a0000200541016a21050c000b0b4100210502400340200520034e0d01200441046a20026a20056a200120056a2d00003a0000200541016a21050c000b0b200441046a0b",
-        "01037f200041046b2802002102200141046b28020021032002200347044041000f0b4100210402400340200420024e0d01200020046a2d0000200120046a2d000047044041000f0b200441016a21040c000b0b41010b",
-        "01047f200041046b2802002103200141046b2802002104200445044020020f0b20024100480440410021020b200420034a0440417f0f0b2002210502400340200520046a20034a0d014100210602400340200620044e0d01200020056a20066a2d0000200120066a2d0000470d01200641016a21060c000b0b2006200446044020050f0b200541016a21050c000b0b417f0b",
-        "02037e037f200041046b280200ad21032001210420044200530440420021040b20042003550440200321040b2002210520052003550440200321050b20052004530440200421050b200520047da72107410420076a10032106200620073602004100210802400340200820074e0d01200641046a20086a20002004a76a20086a2d00003a0000200841016a21080c000b0b200641046a0b",
-        "02037e057f2000280200ad21032001210420044200530440420021040b20042003550440200321040b2002210520052003550440200321050b20052004530440200421050b200520047da72109410820094103746a1003210620062009360200200041086a2004a74103746a2107200641086a21084100210a02400340200a20094e0d012008200a4103746a2007200a4103746a290300370300200a41016a210a0c000b0b20060b",
-        "01077f200041046b2802002103200141046b28020021044108100321022002410036020020044504404100210802400340200820034e0d0120002008ad200841016aad1008210720022007ad10042102200841016a21080c000b0b20020f0b41002105024003402000200120051007210620064100480d0120002005ad2006ad1008210720022007ad10042102200620046a21050c000b0b20002005ad2003ad1008210720022007ad1004210220020b",
-        "02037e057f20002101420021022000420053044042012102420020007d21010b412410032104200441246a21052001500440200541016b2105200541303a000005024003402001420a8221032001420a802101200541016b210520052003a741306a3a0000200150450d000c010b0b0b200250450440200541016b21052005412d3a00000b200441246a20056b21062004200636020020052107200441046a2108024003402007200441246a4e0d01200820072d00003a0000200741016a2107200841016a21080c000b0b200441046a0b",
-        "00200041046b28020045044042000f0b20002d0000ad0b"
-    ];
+    emit_u32_box(cb, nrt + nfuncs);
     let hj: i64 = 0;
-    while hj < len(h_hex) {
-        let hx: str = h_hex[hj];
+    while hj < nrt {
+        let hx: str = rt_bodies[hj];
         emit_u32_box(cb, len(hx) / 2);
         box_add(cb, hx);
         hj = hj + 1;
@@ -1737,20 +2043,27 @@ fn compile_source(src: str) -> str {
     }
     append_section(mod, 10, cb[0]);
 
-    // data
+    // data: fixed runtime literal preamble at 128, user strings at 1024
     let db: list = st[11];
-    if len(db[0]) > 0 {
-        let ds: list = [""];
-        emit_u32_box(ds, 1); // one segment
-        hb(ds, 0x00); // active, memory 0
-        hb(ds, 0x41); // i32.const 1024
+    let has_user: i64 = 0;
+    if len(db[0]) > 0 { has_user = 1; }
+    let ds: list = [""];
+    emit_u32_box(ds, 1 + has_user);
+    hb(ds, 0x00); hb(ds, 0x41); // active segment, i32.const 128
+    emit_sleb_box(ds, 128);
+    hb(ds, 0x0B);
+    let prehex: str = rt_preamble_hex();
+    emit_u32_box(ds, len(prehex) / 2);
+    box_add(ds, prehex);
+    if has_user == 1 {
+        hb(ds, 0x00); hb(ds, 0x41); // i32.const 1024
         emit_sleb_box(ds, 1024);
-        hb(ds, 0x0B); // end offset expr
+        hb(ds, 0x0B);
         let datahex: str = db[0];
         emit_u32_box(ds, len(datahex) / 2);
         box_add(ds, datahex);
-        append_section(mod, 11, ds[0]);
     }
+    append_section(mod, 11, ds[0]);
     return mod[0];
 }
 

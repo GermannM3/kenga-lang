@@ -75,12 +75,25 @@ enum {
   OP_SPLIT,
   OP_APPEND_FILE,
   OP_QDOT_I8,
-  OP_QDOT_I8_PACKED
+  OP_QDOT_I8_PACKED,
+  OP_MAP_NEW,
+  OP_MAP_SET,
+  OP_MAP_GET,
+  OP_MAP_HAS,
+  OP_JSON_PARSE,
+  OP_JSON_ENCODE,
+  OP_JSON_FIELD,
+  OP_JSON_AT,
+  OP_JSON_HAS,
+  OP_JSON_LEN,
+  OP_JSON_I64,
+  OP_JSON_F64,
+  OP_JSON_STR
 };
 static int g_kargc = 0;
 static char **g_kargv = NULL;
 
-enum { TAG_I64 = 0, TAG_STR = 1, TAG_LIST = 2, TAG_STRUCT = 3, TAG_F64 = 4 };
+enum { TAG_I64 = 0, TAG_STR = 1, TAG_LIST = 2, TAG_STRUCT = 3, TAG_F64 = 4, TAG_MAP = 5, TAG_BOOL = 6, TAG_NULL = 7 };
 
 typedef struct {
   int tag;

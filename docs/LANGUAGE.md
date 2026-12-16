@@ -271,6 +271,38 @@ HTTP/JSON) — берётся `lower_kv`; иначе `lower_c`. Явно: `--kv`
 `to_str` в `lower_kv` диспетчеризуется по KVal-тегу в рантайме (i64/f64/str/…):
 `"x=${xs[0]}"` с f64-значением печатает `0.5`, а не `0`.
 
+## Map + JSON runtime (native `--lite` + WASM)
+
+```kenga
+let m = map_new();
+m = map_set(m, "team", "core");
+m = map_set(m, "total", 44);
+println(map_get(m, "team"));       // core (missing key -> "")
+println(map_has(m, "total"));      // 1
+println(len(m));                    // 2
+
+let doc = json_parse("{\"name\":\"ann\",\"pts\":[1,2]}");
+let name: str = json_str(json_field(doc, "name")); // ann
+let pts = json_field(doc, "pts");
+println(json_i64(json_at(pts, 1)));                 // 2
+println(json_encode(doc));                          // {"name":"ann","pts":[1,2]}
+```
+
+- Map: `map_new` `map_set` `map_get` `map_has` + `len`; ключи/значения — скаляры,
+  строки, вложенные map/dyn; порядок вставок сохраняется.
+- JSON: `json_parse` → динамическое значение (объект = map, массив = dyn-список,
+  строки/числа/`true`/`false`/`null` сохраняют тип); `json_encode` — обратно в текст;
+  доступ: `json_field` `json_has` `json_at` `json_len` `json_i64` `json_f64`
+  `json_str` (алиасы `dyn_*`).
+- Где работает: WASM-цель (`emit-wasm`) и нативный lite-хост (`kenga-lite run --lite`,
+  а также standalone release без `more.kenga`). В more-VM (default `run` в клоне)
+  исторически есть `map_*`/`json_set`/`json_get`/`json_escape`, но новых
+  `json_parse`/`json_encode`/`dyn_*` пока нет — это честная граница, см. `docs/WASM.md`.
+- Ограничения: `dyn`-арифметика/сравнения требуют скалярного операнда или явного
+  `json_i64`/`json_f64`/`json_str`; `json_encode` не принимает типизированные
+  homogeneous-списки (`[1,2]`), только dyn-списки из `json_parse`; f64-формат —
+  упрощённый `%g` (6 значащих цифр); целые > i64 не поддержаны; нет GC.
+
 ## emit-wasm (WebAssembly без C)
 
 `kenga/emit/wasm.kenga` — эмиттер WebAssembly (MVP) на самом Kenga: **без C-компилятора,
@@ -282,17 +314,22 @@ kenga emit-wasm examples/hello.kenga -o hello.hex
 node scripts/wasm-run.mjs hello.hex
 ```
 
-Поддержано: `i64`, `f64` (арифметика/сравнения/`round`/печать, смешанные i64/f64),
-`str` (литералы/переменные/параметры, `+`, `==`/`!=`, `len`, `slice`, `index_of`,
-`starts_with`, `split`, `ord`, `to_str(i64/str)`), однородные списки `list`
-(литералы, `len`, `xs[i]`, `xs[i]=v`, `push`, `slice`, `for x in xs`), `fn`/рекурсия,
-`let`/присваивание/`+=`, `if`/`else if`/`else`, `while`, `for i in a..b [step k]`,
-`break`/`continue`, `return`, `println`/`print`, `assert`, bitwise/сравнения/логика,
-`0x`/`0b`. Демо в WASM: `examples/selfhost/wasm_nn.kenga` (MLP 2→4→1 XOR 4/4) и
-`examples/selfhost/wasm_report.kenga` (разбор текста через `split`/`ord`/`to_str`).
-Пока нет: вложенные списки, `list`-параметры, `xs[i] += v`, `to_str(f64)`,
-интерполяция `${...}`, `struct`/`enum`/`match`, события, `import`, GC;
-неподдерживаемое даёт `wasm emit error: ...`. Подробности и JS ABI: `docs/WASM.md`.
+Поддержано: `i64`, `f64` (арифметика/сравнения/`round`/печать/`to_str`, смешанные
+i64/f64), `str` (литералы/переменные/параметры, `+`, `==`/`!=`, `len`, `slice`,
+`index_of`, `starts_with`, `split`, `ord`, `to_str`), однородные списки `list`
+(литералы, `len`, `xs[i]`, `xs[i]=v`, `push`, `slice`, `for x in xs`), Map runtime
+(`map_new`/`map_set`/`map_get`/`map_has`, `len`), JSON runtime (`json_parse`/
+`json_encode`/`json_field`/`json_at`/`json_has`/`json_len`/`json_i64`/`json_f64`/
+`json_str`, алиасы `dyn_*`), `fn`/рекурсия, `let`/присваивание/`+=`,
+`if`/`else if`/`else`, `while`, `for i in a..b [step k]`, `break`/`continue`,
+`return`, `println`/`print`, `assert`, bitwise/сравнения/логика, `0x`/`0b`.
+Демо в WASM: `wasm_nn.kenga` (MLP 2→4→1 XOR 4/4), `wasm_report.kenga` (текстовый
+отчёт), `wasm_map.kenga` (Map + dyn + `to_str(f64)`), `wasm_data.kenga` (JSON
+Data Engine: парсинг/обход/агрегация/encode). `--lite` хост даёт тот же вывод
+побайтово (13 примеров в smoke). Пока нет: вложенные списки, `list`-параметры,
+`xs[i] += v`, `dyn`-арифметика без скалярного операнда, типизированные списки в
+`json_encode`, интерполяция `${...}`, `struct`/`enum`/`match`, события, `import`,
+GC; неподдерживаемое даёт `wasm emit error: ...`. Подробности и JS ABI: `docs/WASM.md`.
 Smoke: `bash scripts/wasm-smoke.sh` / `scripts\wasm-smoke.cmd`.
 
 ## Примеры по темам

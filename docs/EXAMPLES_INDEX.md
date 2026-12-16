@@ -185,9 +185,11 @@
 | [`examples/selfhost/typeof_lite.kenga`](../examples/selfhost/typeof_lite.kenga) | typeof / to_str on more.kenga (lite already has typeof) | 10 |
 | [`examples/selfhost/unroll_more.kenga`](../examples/selfhost/unroll_more.kenga) | unroll more | 10 |
 | [`examples/selfhost/vision_more.kenga`](../examples/selfhost/vision_more.kenga) | Vision/audio host builtins on more.kenga VM. | 24 |
+| [`examples/selfhost/wasm_data.kenga`](../examples/selfhost/wasm_data.kenga) | Minimal "Kenga Data Engine" scenario: parse JSON, walk arrays/objects, | 62 |
 | [`examples/selfhost/wasm_f64.kenga`](../examples/selfhost/wasm_f64.kenga) | Wasm f64 smoke: f64 literals/arithmetic/comparison/print/round + mixed i64/f64. | 37 |
 | [`examples/selfhost/wasm_kit.kenga`](../examples/selfhost/wasm_kit.kenga) | Wasm backend + lite dialect feature kit: functions, recursion, while, for/step, | 72 |
 | [`examples/selfhost/wasm_list.kenga`](../examples/selfhost/wasm_list.kenga) | wasm list | 29 |
+| [`examples/selfhost/wasm_map.kenga`](../examples/selfhost/wasm_map.kenga) | wasm map | 28 |
 | [`examples/selfhost/wasm_nn.kenga`](../examples/selfhost/wasm_nn.kenga) | Tiny live XOR MLP (2 -> 4 -> 1, softsign, online SGD) compiled to WebAssembly | 108 |
 | [`examples/selfhost/wasm_report.kenga`](../examples/selfhost/wasm_report.kenga) | Agent-style text report compiled to WebAssembly by the pure-Kenga emitter: | 57 |
 | [`examples/selfhost/wasm_str.kenga`](../examples/selfhost/wasm_str.kenga) | wasm str | 45 |

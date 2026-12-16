@@ -1,0 +1,62 @@
+// Minimal "Kenga Data Engine" scenario: parse JSON, walk arrays/objects,
+// filter/aggregate, and emit dynamic report text — entirely in Kenga.
+// Native:  bootstrap\bin\kenga-lite.exe run --lite examples\selfhost\wasm_data.kenga
+// WASM:    bootstrap\bin\kenga-lite.exe emit-wasm examples\selfhost\wasm_data.kenga -o wasm_data.hex
+//          node scripts\wasm-run.mjs wasm_data.hex
+
+fn main() -> i64 {
+    let text: str = "{\"team\":\"core\",\"rate\":1.5,\"note\":\"a\\nb \\\"q\\\" \\u263a\",\"records\":[{\"name\":\"ann\",\"pts\":12,\"ok\":true,\"tags\":[\"ml\",\"lang\"]},{\"name\":\"bob\",\"pts\":7,\"ok\":false,\"tags\":[\"ci\"]},{\"name\":\"cara\",\"pts\":25,\"ok\":true,\"tags\":[\"ml\",\"wasm\"]}]}";
+    let doc = json_parse(text);
+    let records = json_field(doc, "records");
+    let n: i64 = dyn_len(records);
+    let total: i64 = 0;
+    let ok_count: i64 = 0;
+    let ml_count: i64 = 0;
+    let names: str = "";
+    let i: i64 = 0;
+    while i < n {
+        let rec = json_at(records, i);
+        let name: str = json_str(json_field(rec, "name"));
+        let pts: i64 = json_i64(json_field(rec, "pts"));
+        let ok: i64 = json_i64(json_field(rec, "ok"));
+        total = total + pts;
+        if ok == 1 {
+            ok_count = ok_count + 1;
+            if len(names) > 0 { names = names + ","; }
+            names = names + name;
+        }
+        let tags = json_field(rec, "tags");
+        let j: i64 = 0;
+        while j < dyn_len(tags) {
+            if json_str(json_at(tags, j)) == "ml" { ml_count = ml_count + 1; }
+            j = j + 1;
+        }
+        i = i + 1;
+    }
+    let team: str = json_str(json_field(doc, "team"));
+    let rate: f64 = json_f64(json_field(doc, "rate"));
+    let note: str = json_str(json_field(doc, "note"));
+    println("team=" + team + " n=" + to_str(n) + " total=" + to_str(total) +
+            " ok=" + to_str(ok_count) + " ml=" + to_str(ml_count) + " names=" + names);
+    println("rate=" + to_str(rate));
+    println("note_len=" + to_str(len(note)));
+    println("note: " + note);
+    let summary = map_new();
+    summary = map_set(summary, "team", team);
+    summary = map_set(summary, "total", total);
+    summary = map_set(summary, "rate", rate);
+    summary = map_set(summary, "ok", ok_count == n && n > 0);
+    println(json_encode(summary));
+    println(json_encode(doc));
+    assert(n == 3);
+    assert(total == 44);
+    assert(ok_count == 2);
+    assert(ml_count == 2);
+    assert(names == "ann,cara");
+    assert(rate == 1.5);
+    assert(json_has(doc, "note") == 1);
+    assert(json_has(doc, "missing") == 0);
+    assert(json_encode(json_field(doc, "missing")) == "null");
+    assert(len(note) == 11);
+    return 0;
+}

@@ -186,8 +186,10 @@ static int64_t vm_exec(Program *prog) {
       } else if (lv.tag == TAG_STR) {
         if (lv.payload < 0 || (size_t)lv.payload >= strs->len) die("bad str handle");
         vala_push(&stack, V_i64((int64_t)strlen(strs->data[lv.payload])));
+      } else if (lv.tag == TAG_MAP) {
+        vala_push(&stack, V_i64(k_map_len(lv)));
       } else {
-        die("len: not a list/str");
+        die("len: not a list/str/map");
       }
       continue;
     }
@@ -421,6 +423,107 @@ static int64_t vm_exec(Program *prog) {
       vala_push(&stack, V_i64(1));
       continue;
     }
+    case OP_MAP_NEW: {
+      vala_push(&stack, k_map_new());
+      continue;
+    }
+    case OP_MAP_SET: {
+      Value vv, vk, vm;
+      if (stack.len < 3) die("stack underflow map_set");
+      vv = stack.data[--stack.len];
+      vk = stack.data[--stack.len];
+      vm = stack.data[--stack.len];
+      vala_push(&stack, k_map_set(vm, vk, vv, strs));
+      continue;
+    }
+    case OP_MAP_GET: {
+      Value vk, vm;
+      if (stack.len < 2) die("stack underflow map_get");
+      vk = stack.data[--stack.len];
+      vm = stack.data[--stack.len];
+      vala_push(&stack, k_map_get(vm, vk, strs));
+      continue;
+    }
+    case OP_MAP_HAS: {
+      Value vk, vm;
+      if (stack.len < 2) die("stack underflow map_has");
+      vk = stack.data[--stack.len];
+      vm = stack.data[--stack.len];
+      vala_push(&stack, k_map_has(vm, vk, strs));
+      continue;
+    }
+    case OP_JSON_PARSE: {
+      Value vs;
+      if (!stack.len) die("stack underflow json_parse");
+      vs = stack.data[--stack.len];
+      if (vs.tag != TAG_STR) die("json_parse expects str");
+      vala_push(&stack, k_json_parse_c(strs->data[vs.payload], &lists, strs));
+      continue;
+    }
+    case OP_JSON_ENCODE: {
+      Value v;
+      char *js;
+      int h;
+      if (!stack.len) die("stack underflow json_encode");
+      v = stack.data[--stack.len];
+      js = k_json_encode_c(v, strs, &lists);
+      h = intern_str(js);
+      free(js);
+      vala_push(&stack, V_str(h));
+      continue;
+    }
+    case OP_JSON_FIELD: {
+      Value vk, vv;
+      if (stack.len < 2) die("stack underflow json_field");
+      vk = stack.data[--stack.len];
+      vv = stack.data[--stack.len];
+      vala_push(&stack, k_json_field_c(vv, vk, strs));
+      continue;
+    }
+    case OP_JSON_AT: {
+      Value vi, vv;
+      if (stack.len < 2) die("stack underflow json_at");
+      vi = stack.data[--stack.len];
+      vv = stack.data[--stack.len];
+      vala_push(&stack, k_json_at_c(vv, vi, strs, &lists));
+      continue;
+    }
+    case OP_JSON_HAS: {
+      Value vk, vv;
+      if (stack.len < 2) die("stack underflow json_has");
+      vk = stack.data[--stack.len];
+      vv = stack.data[--stack.len];
+      vala_push(&stack, k_json_has_c(vv, vk, strs));
+      continue;
+    }
+    case OP_JSON_LEN: {
+      Value v;
+      if (!stack.len) die("stack underflow json_len");
+      v = stack.data[--stack.len];
+      vala_push(&stack, V_i64(k_json_len_c(v, strs, &lists)));
+      continue;
+    }
+    case OP_JSON_I64: {
+      Value v;
+      if (!stack.len) die("stack underflow json_i64");
+      v = stack.data[--stack.len];
+      vala_push(&stack, k_json_i64_c(v));
+      continue;
+    }
+    case OP_JSON_F64: {
+      Value v;
+      if (!stack.len) die("stack underflow json_f64");
+      v = stack.data[--stack.len];
+      vala_push(&stack, k_json_f64_c(v));
+      continue;
+    }
+    case OP_JSON_STR: {
+      Value v;
+      if (!stack.len) die("stack underflow json_str");
+      v = stack.data[--stack.len];
+      vala_push(&stack, k_json_str_c(v));
+      continue;
+    }
     case OP_QDOT_I8: {
       Value vb, va;
       ValA *A, *B;
@@ -526,6 +629,9 @@ static int64_t vm_exec(Program *prog) {
       else if (v.tag == TAG_STR) tn = "str";
       else if (v.tag == TAG_LIST) tn = "list";
       else if (v.tag == TAG_STRUCT) tn = "struct";
+      else if (v.tag == TAG_MAP) tn = "map";
+      else if (v.tag == TAG_BOOL) tn = "bool";
+      else if (v.tag == TAG_NULL) tn = "null";
       vala_push(&stack, V_str(intern_str(tn)));
       continue;
     }
@@ -535,7 +641,8 @@ static int64_t vm_exec(Program *prog) {
       int h;
       if (!stack.len) die("stack underflow to_str");
       v = stack.data[--stack.len];
-      ts = k_to_str(v, strs, &lists);
+      if (v.tag == TAG_MAP || v.tag == TAG_BOOL || v.tag == TAG_NULL) ts = k_json_encode_c(v, strs, &lists);
+      else ts = k_to_str(v, strs, &lists);
       h = intern_str(ts);
       free(ts);
       vala_push(&stack, V_str(h));
