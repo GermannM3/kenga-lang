@@ -243,6 +243,18 @@ fn tokenize(src: str) -> list {
             if base == 10 && i < n && src[i] == "." && i + 1 < n && is_digit(src[i + 1]) == 1 {
                 i = i + 1;
                 while i < n { if is_digit(src[i]) == 0 { break; } i = i + 1; }
+                if i < n && (src[i] == "e" || src[i] == "E") {
+                    let j: i64 = i + 1;
+                    if j < n {
+                        if src[j] == "+" || src[j] == "-" { j = j + 1; }
+                    }
+                    if j < n {
+                        if is_digit(src[j]) == 1 {
+                            i = j + 1;
+                            while i < n { if is_digit(src[i]) == 0 { break; } i = i + 1; }
+                        }
+                    }
+                }
                 toks = push(toks, [4, slice(src, st0, i)]);
                 continue;
             }
@@ -331,8 +343,8 @@ fn expect_kw(st: list, w: str) -> list {
 fn parse_type_tok(st: list) -> i64 {
     let t: str = expect_ident(st);
     if t == "i64" { return 0; }
+    if t == "f64" { return 1; }
     if t == "str" { return 2; }
-    if t == "f64" { fail(st, "f64 is not supported in wasm MVP"); }
     fail(st, "unsupported type '" + t + "'");
     return 0;
 }
@@ -407,6 +419,109 @@ fn valtype(kind: i64) -> i64 {
     return 0x7F;
 }
 
+fn parse_f64_lit(s: str) -> f64 {
+    let n: i64 = len(s);
+    let i: i64 = 0;
+    let mant: f64 = 0.0;
+    let frac: i64 = 0;
+    let digits: i64 = 0;
+    while i < n {
+        if is_digit(s[i]) == 0 { break; }
+        mant = mant * 10.0 + (ord(s[i]) - 48);
+        digits = digits + 1;
+        i = i + 1;
+    }
+    if i < n && s[i] == "." {
+        i = i + 1;
+        while i < n {
+            if is_digit(s[i]) == 0 { break; }
+            mant = mant * 10.0 + (ord(s[i]) - 48);
+            frac = frac + 1;
+            digits = digits + 1;
+            i = i + 1;
+        }
+    }
+    if digits > 18 { fail([], "f64 literal has too many digits for wasm MVP"); }
+    let scale: f64 = 1.0;
+    let fc: i64 = frac;
+    while fc > 0 { scale = scale * 10.0; fc = fc - 1; }
+    let v: f64 = mant / scale;
+    if i < n && (s[i] == "e" || s[i] == "E") {
+        i = i + 1;
+        let esign: i64 = 1;
+        if i < n {
+            if s[i] == "-" { esign = -1; i = i + 1; }
+            else if s[i] == "+" { i = i + 1; }
+        }
+        let e: i64 = 0;
+        while i < n {
+            if is_digit(s[i]) == 0 { break; }
+            e = e * 10 + (ord(s[i]) - 48);
+            i = i + 1;
+        }
+        while e > 0 {
+            if esign > 0 { v = v * 10.0; } else { v = v / 10.0; }
+            e = e - 1;
+        }
+    }
+    return v;
+}
+
+fn emit_f64_const_box(box: list, x: f64) -> list {
+    let sign: i64 = 0;
+    let v: f64 = x;
+    if v < 0.0 { sign = 1; v = 0.0 - v; }
+    hb(box, 0x44);
+    if v == 0.0 {
+        let z: i64 = 0;
+        while z < 8 { hb(box, 0); z = z + 1; }
+        return box;
+    }
+    let e: i64 = 0;
+    while v >= 2.0 { v = v / 2.0; e = e + 1; }
+    while v < 1.0 { v = v * 2.0; e = e - 1; }
+    let be: i64 = e + 1023;
+    if be < 1 { fail([], "f64 subnormal literal unsupported in wasm MVP"); }
+    if be > 2046 { fail([], "f64 literal overflow"); }
+    let frac: f64 = v - 1.0;
+    let m: i64 = 0;
+    let k: i64 = 0;
+    while k < 52 {
+        frac = frac * 2.0;
+        m = m * 2;
+        if frac >= 1.0 { m = m + 1; frac = frac - 1.0; }
+        k = k + 1;
+    }
+    hb(box, m & 255);
+    hb(box, (m >> 8) & 255);
+    hb(box, (m >> 16) & 255);
+    hb(box, (m >> 24) & 255);
+    hb(box, (m >> 32) & 255);
+    hb(box, (m >> 40) & 255);
+    hb(box, ((m >> 48) & 15) | ((be & 15) << 4));
+    hb(box, ((be >> 4) & 127) | (sign << 7));
+    return box;
+}
+
+// Emit captured RHS and promote i64/f64 pair; returns result kind.
+fn emit_numeric_rhs(st: list, lk: i64, rk: i64, rcode: str) -> i64 {
+    let b: list = st[5];
+    if lk == 0 && rk == 0 { box_add(b, rcode); return 0; }
+    if lk == 1 && rk == 1 { box_add(b, rcode); return 1; }
+    if lk == 0 && rk == 1 {
+        emit_op(b, 0xB9); // f64.convert_i64_s on left
+        box_add(b, rcode);
+        return 1;
+    }
+    if lk == 1 && rk == 0 {
+        box_add(b, rcode);
+        emit_op(b, 0xB9); // f64.convert_i64_s on right
+        return 1;
+    }
+    fail(st, "numeric type mismatch");
+    return 0;
+}
+
 fn emit_truthy(box: list, kind: i64) -> list {
     if kind == 0 {
         emit_i64_const_box(box, 0);
@@ -415,12 +530,6 @@ fn emit_truthy(box: list, kind: i64) -> list {
         fail([], "truthy expects i64");
     }
     return box;
-}
-
-fn promote_pair(box: list, lk: i64, rk: i64) -> i64 {
-    if lk == 1 || rk == 1 { fail([], "f64 is not supported in wasm MVP"); }
-    if lk != rk { fail([], "type mismatch in numeric op"); }
-    return lk;
 }
 
 // capture expression code into temporary box; returns [kind, hex]
@@ -521,12 +630,21 @@ fn parse_eq(st: list) -> i64 {
         if t[0] == 3 && (t[1] == "==" || t[1] == "!=") {
             let op: str = t[1];
             st[1] = st[1] + 1;
+            let oldb: list = st[5];
+            let tmp: list = [""];
+            st[5] = tmp;
             let rk: i64 = parse_rel(st);
-            let kk: i64 = promote_pair(st[5], k, rk);
-            if kk == 1 { fail(st, "f64 comparison unsupported"); }
-            emit_op(st[5], 0x51); // i64.eq
-            if op == "!=" { emit_op(st[5], 0x45); } // i32.eqz
-            emit_op(st[5], 0xAD); // i64.extend_i32_u
+            let rc: str = tmp[0];
+            st[5] = oldb;
+            let kk: i64 = emit_numeric_rhs(st, k, rk, rc);
+            let b: list = st[5];
+            if kk == 1 {
+                if op == "==" { emit_op(b, 0x61); } else { emit_op(b, 0x62); }
+            } else {
+                emit_op(b, 0x51);
+                if op == "!=" { emit_op(b, 0x45); }
+            }
+            emit_op(b, 0xAD);
             k = 0;
         } else { break; }
     }
@@ -540,14 +658,26 @@ fn parse_rel(st: list) -> i64 {
         if t[0] == 3 && (t[1] == "<" || t[1] == ">" || t[1] == "<=" || t[1] == ">=") {
             let op: str = t[1];
             st[1] = st[1] + 1;
+            let oldb: list = st[5];
+            let tmp: list = [""];
+            st[5] = tmp;
             let rk: i64 = parse_shift(st);
-            let kk: i64 = promote_pair(st[5], k, rk);
-            if kk == 1 { fail(st, "f64 comparison unsupported"); }
-            if op == "<" { emit_op(st[5], 0x53); }
-            else if op == ">" { emit_op(st[5], 0x55); }
-            else if op == "<=" { emit_op(st[5], 0x57); }
-            else { emit_op(st[5], 0x59); }
-            emit_op(st[5], 0xAD);
+            let rc: str = tmp[0];
+            st[5] = oldb;
+            let kk: i64 = emit_numeric_rhs(st, k, rk, rc);
+            let b: list = st[5];
+            if kk == 1 {
+                if op == "<" { emit_op(b, 0x63); }
+                else if op == ">" { emit_op(b, 0x64); }
+                else if op == "<=" { emit_op(b, 0x65); }
+                else { emit_op(b, 0x66); }
+            } else {
+                if op == "<" { emit_op(b, 0x53); }
+                else if op == ">" { emit_op(b, 0x55); }
+                else if op == "<=" { emit_op(b, 0x57); }
+                else { emit_op(b, 0x59); }
+            }
+            emit_op(b, 0xAD);
             k = 0;
         } else { break; }
     }
@@ -577,11 +707,20 @@ fn parse_add(st: list) -> i64 {
         if t[0] == 3 && (t[1] == "+" || t[1] == "-") {
             let op: str = t[1];
             st[1] = st[1] + 1;
+            let oldb: list = st[5];
+            let tmp: list = [""];
+            st[5] = tmp;
             let rk: i64 = parse_mul(st);
-            let kk: i64 = promote_pair(st[5], k, rk);
-            if kk == 1 { fail(st, "f64 unsupported"); }
-            if op == "+" { emit_op(st[5], 0x7C); } else { emit_op(st[5], 0x7D); }
-            k = 0;
+            let rc: str = tmp[0];
+            st[5] = oldb;
+            let kk: i64 = emit_numeric_rhs(st, k, rk, rc);
+            let b: list = st[5];
+            if kk == 1 {
+                if op == "+" { emit_op(b, 0xA0); } else { emit_op(b, 0xA1); }
+            } else {
+                if op == "+" { emit_op(b, 0x7C); } else { emit_op(b, 0x7D); }
+            }
+            k = kk;
         } else { break; }
     }
     return k;
@@ -594,13 +733,23 @@ fn parse_mul(st: list) -> i64 {
         if t[0] == 3 && (t[1] == "*" || t[1] == "/" || t[1] == "%") {
             let op: str = t[1];
             st[1] = st[1] + 1;
+            let oldb: list = st[5];
+            let tmp: list = [""];
+            st[5] = tmp;
             let rk: i64 = parse_unary(st);
-            let kk: i64 = promote_pair(st[5], k, rk);
-            if kk == 1 { fail(st, "f64 unsupported"); }
-            if op == "*" { emit_op(st[5], 0x7E); }
-            else if op == "/" { emit_op(st[5], 0x7F); }
-            else { emit_op(st[5], 0x81); }
-            k = 0;
+            let rc: str = tmp[0];
+            st[5] = oldb;
+            let kk: i64 = emit_numeric_rhs(st, k, rk, rc);
+            if kk == 1 && op == "%" { fail(st, "f64 % unsupported in wasm MVP"); }
+            let b: list = st[5];
+            if kk == 1 {
+                if op == "*" { emit_op(b, 0xA2); } else { emit_op(b, 0xA3); }
+            } else {
+                if op == "*" { emit_op(b, 0x7E); }
+                else if op == "/" { emit_op(b, 0x7F); }
+                else { emit_op(b, 0x81); }
+            }
+            k = kk;
         } else { break; }
     }
     return k;
@@ -611,7 +760,11 @@ fn parse_unary(st: list) -> i64 {
     if t[0] == 3 && t[1] == "-" {
         st[1] = st[1] + 1;
         let k: i64 = parse_unary(st);
-        if k != 0 { fail(st, "unary minus expects i64 in wasm MVP"); }
+        if k == 1 {
+            emit_op(st[5], 0x9A); // f64.neg
+            return 1;
+        }
+        if k != 0 { fail(st, "unary minus expects i64/f64"); }
         emit_i64_const_box(st[5], -1);
         emit_op(st[5], 0x7E); // i64.mul
         return 0;
@@ -649,7 +802,10 @@ fn parse_primary(st: list) -> i64 {
         return 2;
     }
     if t[0] == 4 {
-        fail(st, "f64 literal is not supported in wasm MVP");
+        st[1] = st[1] + 1;
+        let x: f64 = parse_f64_lit(t[1]);
+        emit_f64_const_box(st[5], x);
+        return 1;
     }
     if t[0] == 3 && t[1] == "(" {
         st[1] = st[1] + 1;
@@ -685,8 +841,11 @@ fn parse_primary(st: list) -> i64 {
                     // print_str(ptr, nl): JS host reads u32 length at ptr-4
                     emit_i32_const_box(st[5], nl);
                     emit_call_box(st[5], 2);
+                } else if k == 1 {
+                    emit_i32_const_box(st[5], nl);
+                    emit_call_box(st[5], 1);
                 } else {
-                    fail(st, "println/print f64 unsupported in wasm MVP");
+                    fail(st, "println/print unsupported kind");
                 }
                 return -1;
             }
@@ -701,6 +860,18 @@ fn parse_primary(st: list) -> i64 {
                 hb(b, 0x00); // unreachable
                 hb(b, 0x0B); // end
                 return -1;
+            }
+            if name == "round" {
+                let k: i64 = parse_expr(st);
+                expect_punct(st, ")");
+                if k == 1 {
+                    emit_op(st[5], 0x9E); // f64.nearest
+                    emit_op(st[5], 0xB0); // i64.trunc_f64_s
+                    return 0;
+                }
+                if k == 0 { return 0; }
+                fail(st, "round expects f64/i64");
+                return 0;
             }
             let rec: list = find_func(st, name);
             let pkinds: list = rec[2];

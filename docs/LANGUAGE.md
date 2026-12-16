@@ -282,10 +282,11 @@ kenga emit-wasm examples/hello.kenga -o hello.hex
 node scripts/wasm-run.mjs hello.hex
 ```
 
-Поддержано: `i64`, `str` (статические строки/переменные/параметры), `fn`/рекурсия,
+Поддержано: `i64`, `f64` (арифметика/сравнения/`round`/печать, смешанные i64/f64),
+`str` (статические строки/переменные/параметры), `fn`/рекурсия,
 `let`/присваивание/`+=`, `if`/`else if`/`else`, `while`, `for i in a..b [step k]`,
 `break`/`continue`, `return`, `println`/`print`, `assert`, bitwise/сравнения/логика,
-`0x`/`0b`. Пока нет: `f64`, списки, `struct`/`enum`/`match`, события, `import`;
+`0x`/`0b`. Пока нет: списки, `struct`/`enum`/`match`, события, `import`;
 неподдерживаемое даёт `wasm emit error: ...`. Подробности и JS ABI: `docs/WASM.md`.
 Smoke: `bash scripts/wasm-smoke.sh` / `scripts\wasm-smoke.cmd`.
 

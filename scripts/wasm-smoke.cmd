@@ -10,7 +10,7 @@ where node >nul 2>&1 || (
   exit /b 1
 )
 if not exist tb_wasm mkdir tb_wasm
-for %%f in (examples\hello.kenga examples\selfhost\fact_lite.kenga examples\selfhost\bitops.kenga examples\selfhost\wasm_kit.kenga) do (
+for %%f in (examples\hello.kenga examples\selfhost\fact_lite.kenga examples\selfhost\bitops.kenga examples\selfhost\float_lite.kenga examples\selfhost\wasm_f64.kenga examples\selfhost\wasm_kit.kenga) do (
   echo == wasm %%f
   bootstrap\bin\kenga-lite.exe emit-wasm %%f -o tb_wasm\out.hex
   if errorlevel 1 exit /b 1

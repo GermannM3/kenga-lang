@@ -1,0 +1,37 @@
+// Wasm f64 smoke: f64 literals/arithmetic/comparison/print/round + mixed i64/f64.
+// Run host: bootstrap\bin\kenga-lite.exe run --lite examples\selfhost\wasm_f64.kenga
+// Wasm: bootstrap\bin\kenga-lite.exe emit-wasm examples\selfhost\wasm_f64.kenga -o wasm_f64.hex
+//       node scripts\wasm-run.mjs wasm_f64.hex
+
+fn sq(x: f64) -> f64 {
+    return x * x;
+}
+
+fn main() -> i64 {
+    let a: f64 = 1.5;
+    let b: f64 = 2.25;
+    let s: f64 = a + b;
+    println(s);
+    assert(s == 3.75);
+    let r: i64 = round(s * 2.0);
+    println(r);
+    assert(r == 8);
+    println(sq(2.5));
+    assert(sq(2.5) == 6.25);
+    let mix: f64 = 2 * 1.5 + 1;
+    println(mix);
+    assert(mix == 4.0);
+    assert(1.5 < 2.0);
+    assert(2.0 >= 2.0);
+    assert(1.0 != 2.0);
+    let neg: f64 = -b;
+    println(neg);
+    assert(neg == -2.25);
+    assert(neg * -1.0 == b);
+    let half: f64 = 7.5 / 2.0;
+    println(half);
+    assert(half == 3.75);
+    println(100.0);
+    assert(100.0 == 100.0);
+    return 0;
+}
