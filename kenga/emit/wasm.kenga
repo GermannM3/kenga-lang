@@ -345,6 +345,7 @@ fn parse_type_tok(st: list) -> i64 {
     if t == "i64" { return 0; }
     if t == "f64" { return 1; }
     if t == "str" { return 2; }
+    if t == "list" { return 19; }
     fail(st, "unsupported type '" + t + "'");
     return 0;
 }
@@ -398,7 +399,7 @@ fn intern_str(st: list, s: str) -> i64 {
         i = i + 1;
     }
     let base: i64 = st[10];
-    if base + 4 + len(s) >= 260000 { fail(st, "string data exceeds wasm memory"); }
+    if base + 4 + len(s) >= 65000 { fail(st, "string data exceeds 64 KiB wasm static area"); }
     let ptr: i64 = base + 4;
     let data: list = st[11];
     let ln: i64 = len(s);
@@ -417,6 +418,27 @@ fn valtype(kind: i64) -> i64 {
     if kind == 0 { return 0x7E; }
     if kind == 1 { return 0x7C; }
     return 0x7F;
+}
+
+fn kind_is_list(k: i64) -> i64 { if k >= 10 { return 1; } return 0; }
+fn elem_kind(k: i64) -> i64 { return k - 10; }
+fn scratch_local(st: list) -> i64 {
+    let idx: i64 = find_local(st, "__wasm_scratch");
+    if idx >= 0 { return idx; }
+    return add_local(st, "__wasm_scratch", 2);
+}
+fn set_local_kind(st: list, name: str, kind: i64) -> list {
+    let loc: list = st[3];
+    let i: i64 = 0;
+    while i < len(loc) {
+        if loc[i][0] == name {
+            let e: list = loc[i];
+            e[1] = kind;
+            return st;
+        }
+        i = i + 1;
+    }
+    return st;
 }
 
 fn parse_f64_lit(s: str) -> f64 {
@@ -755,6 +777,20 @@ fn parse_mul(st: list) -> i64 {
     return k;
 }
 
+fn store_op(b: list, ek: i64) -> list {
+    if ek == 0 { emit_op(b, 0x37); hb(b, 0x03); hb(b, 0x00); } // i64.store
+    else if ek == 1 { emit_op(b, 0x39); hb(b, 0x03); hb(b, 0x00); } // f64.store
+    else { emit_op(b, 0x36); hb(b, 0x02); hb(b, 0x00); } // i32.store
+    return b;
+}
+
+fn load_op(b: list, ek: i64) -> list {
+    if ek == 0 { emit_op(b, 0x29); hb(b, 0x03); hb(b, 0x00); } // i64.load
+    else if ek == 1 { emit_op(b, 0x2B); hb(b, 0x03); hb(b, 0x00); } // f64.load
+    else { emit_op(b, 0x28); hb(b, 0x02); hb(b, 0x00); } // i32.load
+    return b;
+}
+
 fn parse_unary(st: list) -> i64 {
     let t: list = tk(st);
     if t[0] == 3 && t[1] == "-" {
@@ -790,6 +826,54 @@ fn parse_unary(st: list) -> i64 {
 
 fn parse_primary(st: list) -> i64 {
     let t: list = tk(st);
+    if t[0] == 3 && t[1] == "[" {
+        st[1] = st[1] + 1;
+        let parts: list = [];
+        let ek: i64 = -1;
+        if accept_punct(st, "]") == 0 {
+            while 1 {
+                let ce: list = capture_expr(st);
+                let ck: i64 = ce[0];
+                if ck != 0 && ck != 1 && ck != 2 { fail(st, "wasm lists support only i64/f64/str elements"); }
+                if ek < 0 { ek = ck; }
+                else if ek != ck { fail(st, "wasm list literal must be homogeneous"); }
+                parts = push(parts, ce);
+                if accept_punct(st, ",") == 1 { continue; }
+                expect_punct(st, "]");
+                break;
+            }
+        }
+        let tmp: i64 = scratch_local(st);
+        let b: list = st[5];
+        let n: i64 = len(parts);
+        if n == 0 {
+            emit_i32_const_box(b, 8);
+            emit_call_box(b, 3); // alloc(8)
+            emit_local_set_box(b, tmp);
+            emit_local_get_box(b, tmp);
+            emit_i32_const_box(b, 0);
+            emit_op(b, 0x36); hb(b, 0x02); hb(b, 0x00); // i32.store len
+            emit_local_get_box(b, tmp);
+            return 19;
+        }
+        emit_i32_const_box(b, 8 + n * 8);
+        emit_call_box(b, 3); // alloc
+        emit_local_set_box(b, tmp);
+        emit_local_get_box(b, tmp);
+        emit_i32_const_box(b, n);
+        emit_op(b, 0x36); hb(b, 0x02); hb(b, 0x00); // header len
+        let pi: i64 = 0;
+        while pi < n {
+            emit_local_get_box(b, tmp);
+            emit_i32_const_box(b, 8 + pi * 8);
+            emit_op(b, 0x6A); // i32.add
+            box_add(b, parts[pi][1]);
+            store_op(b, ek);
+            pi = pi + 1;
+        }
+        emit_local_get_box(b, tmp);
+        return 10 + ek;
+    }
     if t[0] == 1 {
         st[1] = st[1] + 1;
         emit_i64_const_box(st[5], t[1]);
@@ -873,6 +957,43 @@ fn parse_primary(st: list) -> i64 {
                 fail(st, "round expects f64/i64");
                 return 0;
             }
+            if name == "len" {
+                let k: i64 = parse_expr(st);
+                expect_punct(st, ")");
+                if k >= 10 {
+                    emit_op(st[5], 0x28); hb(st[5], 0x02); hb(st[5], 0x00); // i32.load len
+                    emit_op(st[5], 0xAD); // i64.extend_i32_u
+                    return 0;
+                }
+                if k == 2 {
+                    emit_i32_const_box(st[5], 4);
+                    emit_op(st[5], 0x6B); // i32.sub
+                    emit_op(st[5], 0x28); hb(st[5], 0x02); hb(st[5], 0x00);
+                    emit_op(st[5], 0xAD);
+                    return 0;
+                }
+                fail(st, "len expects list/str");
+                return 0;
+            }
+            if name == "push" {
+                let lk: i64 = parse_expr(st);
+                expect_punct(st, ",");
+                let vk: i64 = parse_expr(st);
+                expect_punct(st, ")");
+                if kind_is_list(lk) == 0 { fail(st, "push expects list as first argument"); }
+                let res: i64 = lk;
+                if lk == 19 {
+                    if vk != 0 && vk != 1 && vk != 2 { fail(st, "push unsupported value kind"); }
+                    res = 10 + vk;
+                } else {
+                    if elem_kind(lk) != vk { fail(st, "push element type mismatch"); }
+                }
+                let b: list = st[5];
+                if vk == 2 { emit_op(b, 0xAD); } // i32 -> i64
+                else if vk == 1 { emit_op(b, 0xBD); } // f64 -> i64 bits
+                emit_call_box(b, 4); // list_push
+                return res;
+            }
             let rec: list = find_func(st, name);
             let pkinds: list = rec[2];
             let nparams: i64 = len(pkinds);
@@ -893,6 +1014,23 @@ fn parse_primary(st: list) -> i64 {
         let lk: i64 = local_kind(st, name);
         st[1] = st[1] + 1;
         emit_local_get_box(st[5], idx);
+        let nt2: list = tk(st);
+        if nt2[0] == 3 && nt2[1] == "[" {
+            if kind_is_list(lk) == 0 || lk == 19 { fail(st, "index expects a typed list (not empty/unknown list)"); }
+            st[1] = st[1] + 1;
+            let ik: i64 = parse_expr(st);
+            if ik != 0 { fail(st, "list index expects i64"); }
+            expect_punct(st, "]");
+            let b: list = st[5];
+            emit_op(b, 0xA7); // i32.wrap_i64 index
+            emit_i32_const_box(b, 3);
+            emit_op(b, 0x74); // i32.shl
+            emit_op(b, 0x6A); // i32.add ptr + idx*8
+            emit_i32_const_box(b, 8);
+            emit_op(b, 0x6A); // + header
+            load_op(b, elem_kind(lk));
+            return elem_kind(lk);
+        }
         return lk;
     }
     fail(st, "unexpected token in expression");
@@ -1056,10 +1194,13 @@ fn parse_stmt(st: list) -> list {
             }
             expect_punct(st, "=");
             let k: i64 = parse_expr(st);
+            let usek: i64 = k;
             if ann >= 0 {
-                if ann != k { fail(st, "let type mismatch for " + name); }
+                if ann == 19 && kind_is_list(k) == 1 { usek = k; }
+                else if ann == k { usek = k; }
+                else { fail(st, "let type mismatch for " + name); }
             }
-            let idx: i64 = add_local(st, name, k);
+            let idx: i64 = add_local(st, name, usek);
             emit_local_set_box(st[5], idx);
             accept_punct(st, ";");
             return st;
@@ -1110,6 +1251,48 @@ fn parse_stmt(st: list) -> list {
             accept_punct(st, ";");
             return st;
         }
+        // list element assignment: xs[i] = v
+        let ntidx: list = tk2(st);
+        if ntidx[0] == 3 && ntidx[1] == "[" {
+            let lvname: str = w;
+            let lkidx: i64 = find_local(st, lvname);
+            if lkidx >= 0 {
+                let lkk: i64 = local_kind(st, lvname);
+                if kind_is_list(lkk) == 1 && lkk != 19 {
+                    st[1] = st[1] + 1; // ident
+                    st[1] = st[1] + 1; // [
+                    let oldb0: list = st[5];
+                    let tmpidx: list = [""];
+                    st[5] = tmpidx;
+                    let ik: i64 = parse_expr(st);
+                    let idxcode: str = tmpidx[0];
+                    st[5] = oldb0;
+                    if ik != 0 { fail(st, "list index expects i64"); }
+                    expect_punct(st, "]");
+                    expect_punct(st, "=");
+                    let oldb1: list = st[5];
+                    let tmprhs: list = [""];
+                    st[5] = tmprhs;
+                    let rk: i64 = parse_expr(st);
+                    let rhscode: str = tmprhs[0];
+                    st[5] = oldb1;
+                    if rk != elem_kind(lkk) { fail(st, "list element assignment type mismatch"); }
+                    let b: list = st[5];
+                    emit_local_get_box(b, lkidx); // ptr
+                    box_add(b, idxcode);
+                    emit_op(b, 0xA7); // wrap i64 -> i32
+                    emit_i32_const_box(b, 3);
+                    emit_op(b, 0x74); // shl 3
+                    emit_op(b, 0x6A); // ptr + idx*8
+                    emit_i32_const_box(b, 8);
+                    emit_op(b, 0x6A); // + 8 header
+                    box_add(b, rhscode);
+                    store_op(b, elem_kind(lkk));
+                    accept_punct(st, ";");
+                    return st;
+                }
+            }
+        }
         // assignment?
         let nt: list = tk2(st);
         if nt[0] == 3 && (nt[1] == "=" || nt[1] == "+=" || nt[1] == "-=" || nt[1] == "*=" || nt[1] == "/=") {
@@ -1123,7 +1306,9 @@ fn parse_stmt(st: list) -> list {
             let b: list = st[5];
             if op == "=" {
                 let rk: i64 = parse_expr(st);
-                if lk != rk { fail(st, "assignment type mismatch for " + name); }
+                if lk == 19 && kind_is_list(rk) == 1 {
+                    set_local_kind(st, name, rk);
+                } else if lk != rk { fail(st, "assignment type mismatch for " + name); }
                 emit_local_set_box(b, idx);
             } else {
                 if lk != 0 { fail(st, "compound assignment expects i64 local"); }
@@ -1186,7 +1371,7 @@ fn parse_functions(st: list) -> list {
         if depth != 0 { fail(st, "unbalanced braces in function " + name); }
         let body_end: i64 = j;
         st[1] = j + 1;
-        let fidx: i64 = 3 + len(st[2]);
+        let fidx: i64 = 5 + len(st[2]);
         st[2] = push(st[2], [name, pnames, pkinds, ret, body_start, body_end, fidx]);
     }
     return st;
@@ -1280,10 +1465,12 @@ fn compile_source(src: str) -> str {
 
     // types
     let tb: list = [""];
-    emit_u32_box(tb, 3 + nfuncs);
+    emit_u32_box(tb, 5 + nfuncs);
     let t0: list = [0, 2]; emit_user_type_box(tb, t0, -1); // print_i64(i64,i32)
     let t1: list = [1, 2]; emit_user_type_box(tb, t1, -1); // print_f64(f64,i32)
     let t2: list = [2, 2]; emit_user_type_box(tb, t2, -1); // print_str(ptr,nl)
+    let t3: list = [2]; emit_user_type_box(tb, t3, 2); // alloc(i32)->i32
+    let t4: list = [2, 0]; emit_user_type_box(tb, t4, 2); // list_push(i32,i64)->i32
     let ti: i64 = 0;
     while ti < nfuncs {
         emit_user_type_box(tb, fs[ti][2], fs[ti][3]);
@@ -1299,22 +1486,34 @@ fn compile_source(src: str) -> str {
     emit_len_str_box(ib, "env"); emit_len_str_box(ib, "print_str"); hb(ib, 0x00); emit_u32_box(ib, 2);
     append_section(mod, 2, ib[0]);
 
-    // function section
+    // function section: alloc, list_push, then user functions
     let fb: list = [""];
-    emit_u32_box(fb, nfuncs);
+    emit_u32_box(fb, 2 + nfuncs);
+    emit_u32_box(fb, 3); // alloc type
+    emit_u32_box(fb, 4); // list_push type
     let fj: i64 = 0;
     while fj < nfuncs {
-        emit_u32_box(fb, 3 + fj);
+        emit_u32_box(fb, 5 + fj);
         fj = fj + 1;
     }
     append_section(mod, 3, fb[0]);
 
-    // memory: 4 pages
+    // memory: 16 pages (1 MiB); string data < 64 KiB, heap bump from 65536
     let mb: list = [""];
     emit_u32_box(mb, 1);
     hb(mb, 0x00);
-    emit_u32_box(mb, 4);
+    emit_u32_box(mb, 16);
     append_section(mod, 5, mb[0]);
+
+    // global 0: mutable heap pointer = 65536
+    let gb: list = [""];
+    emit_u32_box(gb, 1);
+    hb(gb, 0x7F); // i32
+    hb(gb, 0x01); // mutable
+    hb(gb, 0x41); // i32.const
+    emit_sleb_box(gb, 65536);
+    hb(gb, 0x0B); // end init expr
+    append_section(mod, 6, gb[0]);
 
     // exports: memory + main
     let eb: list = [""];
@@ -1323,9 +1522,29 @@ fn compile_source(src: str) -> str {
     emit_len_str_box(eb, "main"); hb(eb, 0x00); emit_u32_box(eb, main_idx);
     append_section(mod, 7, eb[0]);
 
-    // code
+    // code: alloc, list_push, user bodies
     let cb: list = [""];
-    emit_u32_box(cb, nfuncs);
+    emit_u32_box(cb, 2 + nfuncs);
+    // alloc(size i32) -> ptr i32; local1 old
+    let alloc_body: str = "01017f23002101230020006a240020010b";
+    emit_u32_box(cb, len(alloc_body) / 2);
+    box_add(cb, alloc_body);
+    // list_push(list i32, val i64) -> newptr i32; locals 2=len,3=new,4=i
+    let push_body: str = "01037f" +
+        "20002802002102" +
+        "4108200241016a4103746a10032103" +
+        "2003200241016a360200" +
+        "41002104" +
+        "02400340" +
+        "200420024f0d01" +
+        "2003410820044103746a6a" +
+        "2000410820044103746a6a290300370300" +
+        "200441016a21040c00" +
+        "0b0b" +
+        "2003410820024103746a6a2001370300" +
+        "20030b";
+    emit_u32_box(cb, len(push_body) / 2);
+    box_add(cb, push_body);
     let ci: i64 = 0;
     while ci < nfuncs {
         let bh: str = bodies[ci];

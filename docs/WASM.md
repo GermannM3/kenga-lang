@@ -54,7 +54,10 @@ node wasm-run.mjs hello.hex
   сравнения/равенство, смешанные i64/f64 операции с промоушеном, `-x`,
   `println`/`print` через `env.print_f64`, `round(f64) -> i64`;
 - `str` литералы, локальные переменные/параметры строк (указатель на статическую
-  строку в linear memory); `println`/`print` для `i64` и `str`;
+  строку в linear memory); `println`/`print` для `i64`, `f64`, `str`;
+- однородные списки `list` из `i64`/`f64`/`str`: литералы `[...]`, `len(xs)`, `xs[i]`,
+  `xs[i] = v`, `push(xs, v)` (возвращает новый список — пишите `xs = push(xs, v)`);
+  пустой `[]` получает тип элемента при первом `push`-присваивании;
 - `let` с выводом типа/аннотацией, присваивание, `+= -= *= /=`;
 - `if` / `else if` / `else`, `while`, `for i in a..b [step k]` (положительный шаг),
   `break`, `continue`, `return`, `assert`, `true`/`false`;
@@ -62,8 +65,11 @@ node wasm-run.mjs hello.hex
 
 ## Чего пока нет (честно)
 
-- списки, строковая конкатенация/`slice`/`split`/сравнение строк, `to_str`;
-- `struct`/`enum`/`match`, события, `import`, сеть/файлы, встроенный `len`;
+- вложенные списки, `for x in xs`, индексация `list`-параметров внутри функций,
+  `xs[i] += v`, строковая конкатенация/`slice`/`split`/сравнение строк, `to_str`;
+- `struct`/`enum`/`match`, события, `import`, сеть/файлы;
+- GC/free: bump-аллокатор (heap со смещения 65536, memory 16 pages = 1 MiB), `push`
+  копирует список; локальные имена должны быть уникальны в функции (без shadowing);
 - f64 `%`, subnormal-литералы и literals >18 значащих цифр;
 - (точность f64 литералов: decimal парсится host-f64 с одним делением на 10^k;
   для обычных чисел совпадает с IEEE double, `0.1+0.2 != 0.3`; очень длинные
@@ -85,15 +91,22 @@ node wasm-run.mjs hello.hex
 3. `parse_stmts`/`parse_expr` — рекурсивный спуск, сразу генерирует байты
    WebAssembly в hex-буфер. Типы отслеживаются для `i64`/`str`; для правил
    приоритетов — отдельные функции на уровень.
-4. Структура модуля: Type, Import, Function, Memory (4 pages), Export (`memory`,
-   `main`), Code, Data. Импорты JS-host: `env.print_i64(i64,i32)`,
-   `env.print_f64(f64,i32)`, `env.print_str(i32,i32)`.
+4. Структура модуля: Type, Import, Function, Memory (16 pages), Global (heap
+   pointer), Export (`memory`, `main`), Code, Data. Импорты JS-host:
+   `env.print_i64(i64,i32)`, `env.print_f64(f64,i32)`, `env.print_str(i32,i32)`.
+   Внутренние WASM-функции `alloc(i32)->i32` (bump allocator от 65536) и
+   `list_push(i32,i64)->i32` эмитятся тем же Kenga-эмиттером; строки лежат в
+   статической области с offset 1024 (перед байтами u32 LE длина).
 5. `scripts/wasm-run.mjs` — нет C: Node `WebAssembly.instantiate`, три print-функции,
    чтение UTF-8 строк из linear memory по `ptr` (длина — u32 LE в `ptr-4`).
 
 `examples/selfhost/wasm_kit.kenga` — общий тест-набор: рекурсия (`fib`), `while`,
 `for`/`step`, `break`/`continue`, `if/else`, compound assign, bitwise, строки,
 `assert`; вывод совпадает между lite-VM, more-VM и WebAssembly.
+`examples/selfhost/wasm_f64.kenga` и `float_lite.kenga` — f64; `wasm_list.kenga` —
+списки/`push`/`xs[i]=v`; `wasm_nn.kenga` — MLP 2→4→1 (softsign, online SGD) учится
+XOR 4/4 и целиком исполняется в WebAssembly без C-компилятора и C-рантайма
+(`emit-wasm` ~2 КБ, Node ~0.06 с).
 
 ## Почему это важно для независимости от C
 

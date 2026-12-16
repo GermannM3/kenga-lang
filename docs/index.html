@@ -197,10 +197,15 @@ node wasm-run.mjs hello.hex
 <span class="c"># 42</span>
 
 <span class="c"># новые сборки: kenga emit-wasm examples/hello.kenga -o hello.hex</span>
-<span class="c"># CI проверяет hello, fact_lite, bitops, wasm_kit: bash scripts/wasm-smoke.sh</span></code></pre>
+<span class="c"># MLP XOR 2-&gt;4-&gt;1 (f64 + списки) целиком в WASM, без C:</span>
+kenga emit-wasm examples/selfhost/wasm_nn.kenga -o wasm_nn.hex
+node wasm-run.mjs wasm_nn.hex
+<span class="c"># CI проверяет 8 wasm-примеров: bash scripts/wasm-smoke.sh</span></code></pre>
       <p style="color:var(--dim);font-size:14px;margin-top:10px">
-        Поддержано в WASM MVP: i64/f64/str, функции/рекурсия, if/else, while, for/step, break/continue,
-        bitwise, assert, print/round. Пока нет: списки, struct/enum — честный список в
+        Поддержано в WASM MVP: i64/f64/str, однородные списки (литералы, len, индексы, push),
+        функции/рекурсия, if/else, while, for/step, break/continue, bitwise, assert, print/round.
+        Пример: <code>examples/selfhost/wasm_nn.kenga</code> — MLP 2→4→1 учится XOR 4/4 и
+        целиком исполняется в WebAssembly без C. Пока нет: struct/enum/match/события — честный список в
         <a href="https://github.com/GermannM3/kenga-lang/blob/main/docs/WASM.md">docs/WASM.md</a>.
       </p>
     </div>
@@ -248,7 +253,7 @@ println(<span class="s">"qdot=${qdot(qw, quantize(x, sc))} argmax=${argmax(w)}"<
            <a href="https://github.com/GermannM3/kenga-lang/blob/main/docs/SPEC.md">Спека</a> ·
            <a href="https://github.com/GermannM3/kenga-lang/blob/main/docs/LEARN.md">Учебник</a> ·
            <a href="https://github.com/GermannM3/kenga-lang/blob/main/docs/TOUR.md">Тур</a> ·
-           <a href="https://github.com/GermannM3/kenga-lang/blob/main/docs/EXAMPLES_INDEX.md">197 примеров</a></p></div>
+           <a href="https://github.com/GermannM3/kenga-lang/blob/main/docs/EXAMPLES_INDEX.md">199 примеров</a></p></div>
       <div class="card"><h3>Примеры</h3>
         <p><a href="https://github.com/GermannM3/kenga-lang/tree/main/examples">examples/</a> —
            от <code>hello.kenga</code> до <code>ml/</code> и <code>telegram_bot.kenga</code>.</p></div>

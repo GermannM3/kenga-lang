@@ -283,11 +283,14 @@ node scripts/wasm-run.mjs hello.hex
 ```
 
 Поддержано: `i64`, `f64` (арифметика/сравнения/`round`/печать, смешанные i64/f64),
-`str` (статические строки/переменные/параметры), `fn`/рекурсия,
+`str` (статические строки/переменные/параметры), однородные списки `list`
+(литералы, `len`, `xs[i]`, `xs[i]=v`, `push`), `fn`/рекурсия,
 `let`/присваивание/`+=`, `if`/`else if`/`else`, `while`, `for i in a..b [step k]`,
 `break`/`continue`, `return`, `println`/`print`, `assert`, bitwise/сравнения/логика,
-`0x`/`0b`. Пока нет: списки, `struct`/`enum`/`match`, события, `import`;
-неподдерживаемое даёт `wasm emit error: ...`. Подробности и JS ABI: `docs/WASM.md`.
+`0x`/`0b`. Есть MLP XOR-демо `examples/selfhost/wasm_nn.kenga` (2→4→1, softsign,
+online SGD, 4/4) в WASM. Пока нет: вложенные списки/`for x in xs`/индексация
+list-параметров, `struct`/`enum`/`match`, события, `import`, GC; неподдерживаемое
+даёт `wasm emit error: ...`. Подробности и JS ABI: `docs/WASM.md`.
 Smoke: `bash scripts/wasm-smoke.sh` / `scripts\wasm-smoke.cmd`.
 
 ## Примеры по темам

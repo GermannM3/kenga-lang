@@ -12,7 +12,7 @@ command -v node >/dev/null 2>&1 || { echo "node required for wasm host" >&2; exi
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 
-for f in examples/hello.kenga examples/selfhost/fact_lite.kenga examples/selfhost/bitops.kenga examples/selfhost/float_lite.kenga examples/selfhost/wasm_f64.kenga examples/selfhost/wasm_kit.kenga; do
+for f in examples/hello.kenga examples/selfhost/fact_lite.kenga examples/selfhost/bitops.kenga examples/selfhost/float_lite.kenga examples/selfhost/wasm_f64.kenga examples/selfhost/wasm_kit.kenga examples/selfhost/wasm_list.kenga examples/selfhost/wasm_nn.kenga; do
   name="$(basename "$f" .kenga)"
   "$K" emit-wasm "$f" -o "$TMP/$name.hex" >/dev/null
   node scripts/wasm-run.mjs "$TMP/$name.hex" > "$TMP/$name.wasm.out"

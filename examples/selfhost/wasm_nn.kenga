@@ -1,0 +1,108 @@
+// Tiny live XOR MLP (2 -> 4 -> 1, softsign, online SGD) compiled to WebAssembly
+// by the pure-Kenga emitter, no C compiler/runtime involved.
+// Run host:  bootstrap\bin\kenga-lite.exe run --lite examples\selfhost\wasm_nn.kenga
+// Run wasm:  bootstrap\bin\kenga-lite.exe emit-wasm examples\selfhost\wasm_nn.kenga -o wasm_nn.hex
+//            node scripts\wasm-run.mjs wasm_nn.hex
+
+fn fabs(x: f64) -> f64 {
+    if x < 0.0 { return -x; }
+    return x;
+}
+
+fn act(x: f64) -> f64 {
+    return x / (1.0 + fabs(x));
+}
+
+fn dact(x: f64) -> f64 {
+    let d: f64 = 1.0 + fabs(x);
+    return 1.0 / (d * d);
+}
+
+fn main() -> i64 {
+    let xs: list = [0.0, 0.0, 0.0, 1.0, 1.0, 0.0, 1.0, 1.0];
+    let ys: list = [0.0, 1.0, 1.0, 0.0];
+    let hid: i64 = 4;
+
+    let w1: list = [];
+    let i: i64 = 0;
+    while i < hid * 2 {
+        w1 = push(w1, (((i * 13 + 7) % 101) - 50) * 0.01);
+        i = i + 1;
+    }
+    let b1: list = [];
+    i = 0;
+    while i < hid { b1 = push(b1, 0.0); i = i + 1; }
+    let w2: list = [];
+    i = 0;
+    while i < hid {
+        w2 = push(w2, (((i * 29 + 11) % 101) - 50) * 0.01);
+        i = i + 1;
+    }
+    let b2: f64 = 0.0;
+    let hval: list = [0.0, 0.0, 0.0, 0.0];
+    let zval: list = [0.0, 0.0, 0.0, 0.0];
+
+    let lr: f64 = 0.4;
+    let epoch: i64 = 0;
+    while epoch < 400 {
+        i = 0;
+        while i < 4 {
+            let x0: f64 = xs[i * 2];
+            let x1: f64 = xs[i * 2 + 1];
+            let y: f64 = ys[i];
+            let h: i64 = 0;
+            while h < hid {
+                let z: f64 = w1[h * 2] * x0 + w1[h * 2 + 1] * x1 + b1[h];
+                zval[h] = z;
+                hval[h] = act(z);
+                h = h + 1;
+            }
+            let o: f64 = b2;
+            h = 0;
+            while h < hid {
+                o = o + w2[h] * hval[h];
+                h = h + 1;
+            }
+            let err: f64 = o - y;
+            // hidden gradient first using old w2, then output weights
+            h = 0;
+            while h < hid {
+                let g: f64 = err * w2[h];
+                let d: f64 = dact(zval[h]);
+                b1[h] = b1[h] - lr * g * d;
+                w1[h * 2] = w1[h * 2] - lr * g * d * x0;
+                w1[h * 2 + 1] = w1[h * 2 + 1] - lr * g * d * x1;
+                h = h + 1;
+            }
+            h = 0;
+            while h < hid {
+                w2[h] = w2[h] - lr * err * hval[h];
+                h = h + 1;
+            }
+            b2 = b2 - lr * err;
+            i = i + 1;
+        }
+        epoch = epoch + 1;
+    }
+
+    let ok: i64 = 0;
+    i = 0;
+    while i < 4 {
+        let h2: i64 = 0;
+        let o2: f64 = b2;
+        while h2 < hid {
+            let z2: f64 = w1[h2 * 2] * xs[i * 2] + w1[h2 * 2 + 1] * xs[i * 2 + 1] + b1[h2];
+            o2 = o2 + w2[h2] * act(z2);
+            h2 = h2 + 1;
+        }
+        let pred: i64 = 0;
+        if o2 > 0.5 { pred = 1; }
+        let want: i64 = round(ys[i]);
+        if pred == want { ok = ok + 1; }
+        i = i + 1;
+    }
+    println(ok);
+    println("wasm nn ok: 4/4 xor learned without C compiler");
+    assert(ok == 4);
+    return 0;
+}

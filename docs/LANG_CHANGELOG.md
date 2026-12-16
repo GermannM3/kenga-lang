@@ -33,6 +33,7 @@
 | **воспроизводимый бенч** vs Python/NumPy/PyTorch/C: Iris, qdot, packed-память, living, cold start; честные победы/поражения | `scripts/bench_nn.py`, `scripts/bench_ref.py`, `scripts/bench_qdot_ref.c`, `docs/BENCH.md`, CI bench smoke |
 | **WASM-цель без C**: `kenga/emit/wasm.kenga` (эмиттер на Kenga) → WebAssembly hex → Node/browser host; `kenga emit-wasm`, CI smoke на `hello`/`fact_lite`/`bitops`/`wasm_kit` | `kenga/emit/wasm.kenga`, `examples/selfhost/wasm_kit.kenga`, `scripts/wasm-run.mjs`, `scripts/wasm-smoke.sh/.cmd`, `docs/WASM.md` |
 | **WASM f64**: литералы (`.`, `e/E`), `+ - * /`, сравнения/равенство, смешанные i64/f64, `round`, `println/print`, `env.print_f64`; smoke `float_lite`/`wasm_f64` | `kenga/emit/wasm.kenga`, `examples/selfhost/wasm_f64.kenga`, `docs/WASM.md` |
+| **WASM списки + MLP**: однородные `list` (литералы/`len`/индексы/`xs[i]=v`/`push`), bump-аллокатор и `list_push` в WASM; MLP 2→4→1 учится XOR 4/4 в WebAssembly без C (~2 КБ wasm, 0.06 с Node) | `kenga/emit/wasm.kenga`, `examples/selfhost/wasm_list.kenga`, `examples/selfhost/wasm_nn.kenga`, `docs/WASM.md` |
 | **Packed int8** (`pack_i8`/`qdot_packed`/`qdot_i8_packed`) во всех живых диалектах; реальная упаковка 7 int8/word | `stdlib/quant.kenga`, CI bench smoke |
 
 ## 3.14 (2026-12-14)
