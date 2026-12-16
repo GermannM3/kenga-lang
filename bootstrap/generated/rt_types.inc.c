@@ -88,7 +88,9 @@ enum {
   OP_JSON_LEN,
   OP_JSON_I64,
   OP_JSON_F64,
-  OP_JSON_STR
+  OP_JSON_STR,
+  OP_JSON_EQ,
+  OP_JSON_SET_AT
 };
 static int g_kargc = 0;
 static char **g_kargv = NULL;

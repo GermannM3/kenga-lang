@@ -203,22 +203,29 @@ node wasm-run.mjs wasm_nn.hex
 <span class="c"># Map + JSON (Data Engine): парсинг, обход, агрегация, json_encode — без C:</span>
 kenga emit-wasm examples/selfhost/wasm_data.kenga -o wasm_data.hex
 node wasm-run.mjs wasm_data.hex
-<span class="c"># Один agent_json.kenga без изменений в WASM / lite / more-VM:</span>
+<span class="c"># Два контрольных примера без изменений в WASM / lite / more-VM:</span>
 kenga emit-wasm examples/agent_json.kenga -o agent_json.hex
 node wasm-run.mjs agent_json.hex
 kenga run --lite examples/agent_json.kenga
 kenga run examples/agent_json.kenga
-<span class="c"># CI: 14 wasm-примеров + тройной паритет agent_json (wasm/lite/more): bash scripts/wasm-smoke.sh</span></code></pre>
+kenga emit-wasm examples/json_tree.kenga -o json_tree.hex
+node wasm-run.mjs json_tree.hex
+kenga run --lite examples/json_tree.kenga
+kenga run examples/json_tree.kenga
+<span class="c"># CI: 15 wasm-примеров + тройной паритет agent_json/json_tree: bash scripts/wasm-smoke.sh</span></code></pre>
       <p style="color:var(--dim);font-size:14px;margin-top:10px">
-        Поддержано в WASM MVP: i64/f64/str, строки, однородные списки и for-in, Map runtime
-        (map_new/set/get/has), JSON runtime (json_parse/json_encode/json_field/json_at/json_has/
-        json_len/json_i64/json_f64/json_str), bool/null и truthiness, <code>to_str(f64/dyn)</code>,
-        функции/рекурсия, control flow. Примеры: <code>wasm_nn.kenga</code> — MLP XOR 4/4;
-        <code>wasm_data.kenga</code> — Data Engine; <code>wasm_map.kenga</code> — Map+dyn.
-        Единый <code>agent_json.kenga</code> (вложенный JSON → изменения → JSON-снимок → отчёт)
-        исполняется без изменений в WASM, lite и more-VM с одинаковым выводом.
+        Поддержано в WASM MVP: i64/f64/str, строки, однородные/вложенные/смешанные списки и for-in,
+        <code>struct</code> (объявление, литералы, поля/присваивание, параметры/возврат),
+        Map runtime (map_new/set/get/has), JSON runtime (json_parse/json_encode/json_field/json_at/
+        json_has/json_len/json_i64/json_f64/json_str/json_eq/json_set_at), bool/null и truthiness,
+        <code>to_str(f64/dyn)</code>, функции/рекурсия, control flow. Примеры: <code>wasm_nn.kenga</code>
+        — MLP XOR 4/4; <code>wasm_data.kenga</code> — Data Engine; <code>json_tree.kenga</code> — Stage 2
+        (вложенные списки, struct ↔ JSON через функции конверсии, глубокое сравнение, обход/изменение
+        дерева). Единые <code>agent_json.kenga</code> и <code>json_tree.kenga</code> исполняются без
+        изменений в WASM, lite и more-VM с побайтово одинаковым выводом.
         <b>Полного паритета сред нет</b> — отдельная таблица и ограничения (WASM: без файлов/сети/
-        struct/legacy json_get; more-VM: ограниченные <code>\uXXXX</code> и f64-формат) в
+        enum/match/legacy json_get; lite struct — только i64-поля; more-VM: ограниченные
+        <code>\uXXXX</code> и f64-edge; прямой json_encode(struct) не портативен) в
         <a href="https://github.com/GermannM3/kenga-lang/blob/main/docs/WASM.md">docs/WASM.md</a>.
       </p>
     </div>
@@ -266,7 +273,7 @@ println(<span class="s">"qdot=${qdot(qw, quantize(x, sc))} argmax=${argmax(w)}"<
            <a href="https://github.com/GermannM3/kenga-lang/blob/main/docs/SPEC.md">Спека</a> ·
            <a href="https://github.com/GermannM3/kenga-lang/blob/main/docs/LEARN.md">Учебник</a> ·
            <a href="https://github.com/GermannM3/kenga-lang/blob/main/docs/TOUR.md">Тур</a> ·
-           <a href="https://github.com/GermannM3/kenga-lang/blob/main/docs/EXAMPLES_INDEX.md">205 примеров</a></p></div>
+           <a href="https://github.com/GermannM3/kenga-lang/blob/main/docs/EXAMPLES_INDEX.md">206 примеров</a></p></div>
       <div class="card"><h3>Примеры</h3>
         <p><a href="https://github.com/GermannM3/kenga-lang/tree/main/examples">examples/</a> —
            от <code>hello.kenga</code> до <code>ml/</code> и <code>telegram_bot.kenga</code>.</p></div>

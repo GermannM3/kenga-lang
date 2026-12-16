@@ -13,6 +13,7 @@
 | [`examples/dict_kit.kenga`](../examples/dict_kit.kenga) | Портативный словарь stdlib/dict.kenga: set/get/has/del/keys/values/merge. | 53 |
 | [`examples/exercises/e01_sum.kenga`](../examples/exercises/e01_sum.kenga) | e01 sum | 10 |
 | [`examples/hello.kenga`](../examples/hello.kenga) | hello | 7 |
+| [`examples/json_tree.kenga`](../examples/json_tree.kenga) | json_tree.kenga — Stage 2 control example for three Kenga runtimes: | 119 |
 | [`examples/kenga_demo.kenga`](../examples/kenga_demo.kenga) | Kenga demo: one self-contained file, zero imports, zero dependencies. | 261 |
 | [`examples/living.kenga`](../examples/living.kenga) | living | 18 |
 | [`examples/ml/_birth_probe.kenga`](../examples/ml/_birth_probe.kenga) |  birth probe | 8 |

@@ -521,7 +521,9 @@ fn main() -> i64 {
     s = s + "        j++;\n";
     s = s + "        i64a_push(code, OP_MAP_NEW);\n";
     s = s + "        i = j;\n";
-    s = s + "      } else if (strcmp(id.name, \"map_set\") == 0) {\n";
+    s = s + "      } else if (strcmp(id.name, \"map_set\") == 0 || strcmp(id.name, \"json_set_at\") == 0 || strcmp(id.name, \"dyn_set_at\") == 0) {\n";
+    s = s + "        int mop = OP_MAP_SET;\n";
+    s = s + "        if (strcmp(id.name, \"json_set_at\") == 0 || strcmp(id.name, \"dyn_set_at\") == 0) mop = OP_JSON_SET_AT;\n";
     s = s + "        int kk;\n";
     s = s + "        free(id.name);\n";
     s = s + "        j++;\n";
@@ -535,13 +537,14 @@ fn main() -> i64 {
     s = s + "        }\n";
     s = s + "        if (j >= n || s[j] != ')') die(\"expected ) in map_set\");\n";
     s = s + "        j++;\n";
-    s = s + "        i64a_push(code, OP_MAP_SET);\n";
+    s = s + "        i64a_push(code, mop);\n";
     s = s + "        i = j;\n";
     s = s + "      } else if (strcmp(id.name, \"map_get\") == 0 || strcmp(id.name, \"map_has\") == 0 ||\n";
     s = s + "                 strcmp(id.name, \"json_field\") == 0 || strcmp(id.name, \"json_at\") == 0 ||\n";
     s = s + "                 strcmp(id.name, \"json_has\") == 0 || strcmp(id.name, \"dyn_field\") == 0 ||\n";
-    s = s + "                 strcmp(id.name, \"dyn_at\") == 0 || strcmp(id.name, \"dyn_has\") == 0) {\n";
+    s = s + "                 strcmp(id.name, \"dyn_at\") == 0 || strcmp(id.name, \"dyn_has\") == 0 || strcmp(id.name, \"json_eq\") == 0) {\n";
     s = s + "        int opm = OP_MAP_GET;\n";
+    s = s + "        if (strcmp(id.name, \"json_eq\") == 0) opm = OP_JSON_EQ;\n";
     s = s + "        if (strcmp(id.name, \"map_has\") == 0) opm = OP_MAP_HAS;\n";
     s = s + "        if (strcmp(id.name, \"json_field\") == 0 || strcmp(id.name, \"dyn_field\") == 0) opm = OP_JSON_FIELD;\n";
     s = s + "        if (strcmp(id.name, \"json_at\") == 0 || strcmp(id.name, \"dyn_at\") == 0) opm = OP_JSON_AT;\n";

@@ -348,6 +348,8 @@ fn parse_type_tok(st: list) -> i64 {
     if t == "list" { return 19; }
     if t == "dyn" { return 13; }
     if t == "map" { return 20; }
+    let si: i64 = find_struct_idx(st, t);
+    if si >= 0 { return 40 + si; }
     fail(st, "unsupported type '" + t + "'");
     return 0;
 }
@@ -422,8 +424,37 @@ fn valtype(kind: i64) -> i64 {
     return 0x7F;
 }
 
-fn kind_is_list(k: i64) -> i64 { if k >= 10 { return 1; } return 0; }
+fn kind_is_list(k: i64) -> i64 {
+    if k == 10 || k == 11 || k == 12 || k == 19 || k == 23 { return 1; }
+    return 0;
+}
+fn kind_is_struct(k: i64) -> i64 { if k >= 40 { return 1; } return 0; }
 fn elem_kind(k: i64) -> i64 { return k - 10; }
+fn find_struct_idx(st: list, name: str) -> i64 {
+    let ss: list = st[13];
+    let i: i64 = 0;
+    while i < len(ss) {
+        if ss[i][0] == name { return i; }
+        i = i + 1;
+    }
+    return -1;
+}
+fn find_field_kind(fields: list, name: str) -> i64 {
+    let i: i64 = 0;
+    while i < len(fields) {
+        if fields[i][0] == name { return fields[i][1]; }
+        i = i + 1;
+    }
+    return -1;
+}
+fn find_provided_idx(prov: list, name: str) -> i64 {
+    let i: i64 = 0;
+    while i < len(prov) {
+        if prov[i][0] == name { return i; }
+        i = i + 1;
+    }
+    return -1;
+}
 fn scratch_local(st: list) -> i64 {
     let idx: i64 = find_local(st, "__wasm_scratch");
     if idx >= 0 { return idx; }
@@ -923,26 +954,65 @@ fn emit_coerce_box(st: list, from: i64, to: i64) -> i64 {
     return 0;
 }
 
+fn coerce_code_box(st: list, code: str, from: i64, to: i64) -> list {
+    if from == to { return [from, code]; }
+    let oldb: list = st[5];
+    let tb: list = [code];
+    st[5] = tb;
+    let k: i64 = emit_coerce_box(st, from, to);
+    st[5] = oldb;
+    return [k, tb[0]];
+}
+
+fn box_elem_code(st: list, code: str, pk: i64) -> str {
+    if pk == 13 { return code; }
+    let oldb: list = st[5];
+    let tb: list = [code];
+    st[5] = tb;
+    if pk == 0 { emit_call_box(tb, 13); }
+    else if pk == 1 { emit_call_box(tb, 14); }
+    else if pk == 2 { emit_call_box(tb, 15); }
+    else if pk == 20 || kind_is_struct(pk) == 1 { emit_call_box(tb, 17); }
+    else if pk == 19 || pk == 23 { emit_call_box(tb, 16); }
+    else if pk == 10 || pk == 11 || pk == 12 {
+        emit_i64_const_box(tb, pk - 10);
+        emit_call_box(tb, 48); // list_boxify(ptr, ek)
+        emit_call_box(tb, 16); // box_list
+    } else {
+        st[5] = oldb;
+        fail(st, "unsupported list element kind " + to_str(pk));
+        return "";
+    }
+    let out: str = tb[0];
+    st[5] = oldb;
+    return out;
+}
+
 fn parse_primary(st: list) -> i64 {
     let t: list = tk(st);
     if t[0] == 3 && t[1] == "[" {
         st[1] = st[1] + 1;
         let parts: list = [];
         let ek: i64 = -1;
+        let all_same: i64 = 1;
         if accept_punct(st, "]") == 0 {
             while 1 {
                 let ce: list = capture_expr(st);
                 let ck: i64 = ce[0];
-                if ck != 0 && ck != 1 && ck != 2 && ck != 13 { fail(st, "wasm lists support i64/f64/str/dyn elements"); }
+                if ck != 0 && ck != 1 && ck != 2 && ck != 13 && ck != 20 &&
+                   kind_is_list(ck) == 0 && kind_is_struct(ck) == 0 {
+                    fail(st, "unsupported list element kind " + to_str(ck));
+                }
                 if ek < 0 { ek = ck; }
-                else if ek != ck { fail(st, "wasm list literal must be homogeneous"); }
+                else if ek != ck { all_same = 0; }
                 parts = push(parts, ce);
                 if accept_punct(st, ",") == 1 { continue; }
                 expect_punct(st, "]");
                 break;
             }
         }
-        let tmp: i64 = scratch_local(st);
+        let tag: str = to_str(st[1]);
+        let tmp: i64 = add_local(st, "__lst_" + tag, 2);
         let b: list = st[5];
         let n: i64 = len(parts);
         if n == 0 {
@@ -955,23 +1025,47 @@ fn parse_primary(st: list) -> i64 {
             emit_local_get_box(b, tmp);
             return 19;
         }
+        let typed: i64 = 0;
+        if all_same == 1 && (ek == 0 || ek == 1 || ek == 2) { typed = 1; }
+        if typed == 1 {
+            emit_i32_const_box(b, 8 + n * 8);
+            emit_call_box(b, 3); // alloc
+            emit_local_set_box(b, tmp);
+            emit_local_get_box(b, tmp);
+            emit_i32_const_box(b, n);
+            emit_op(b, 0x36); hb(b, 0x02); hb(b, 0x00); // header len
+            let pi: i64 = 0;
+            while pi < n {
+                emit_local_get_box(b, tmp);
+                emit_i32_const_box(b, 8 + pi * 8);
+                emit_op(b, 0x6A); // i32.add
+                box_add(b, parts[pi][1]);
+                store_op(b, ek);
+                pi = pi + 1;
+            }
+            emit_local_get_box(b, tmp);
+            return 10 + ek;
+        }
+        // dynamic/nested/heterogeneous list: kind 23 = list of dyn box pointers
         emit_i32_const_box(b, 8 + n * 8);
-        emit_call_box(b, 3); // alloc
+        emit_call_box(b, 3);
         emit_local_set_box(b, tmp);
         emit_local_get_box(b, tmp);
         emit_i32_const_box(b, n);
-        emit_op(b, 0x36); hb(b, 0x02); hb(b, 0x00); // header len
-        let pi: i64 = 0;
-        while pi < n {
+        emit_op(b, 0x36); hb(b, 0x02); hb(b, 0x00);
+        let pj: i64 = 0;
+        while pj < n {
+            let pk: i64 = parts[pj][0];
+            let pcode: str = box_elem_code(st, parts[pj][1], pk);
             emit_local_get_box(b, tmp);
-            emit_i32_const_box(b, 8 + pi * 8);
-            emit_op(b, 0x6A); // i32.add
-            box_add(b, parts[pi][1]);
-            store_op(b, ek);
-            pi = pi + 1;
+            emit_i32_const_box(b, 8 + pj * 8);
+            emit_op(b, 0x6A);
+            box_add(b, pcode);
+            emit_op(b, 0x36); hb(b, 0x02); hb(b, 0x00); // i32.store box ptr
+            pj = pj + 1;
         }
         emit_local_get_box(b, tmp);
-        return 10 + ek;
+        return 23;
     }
     if t[0] == 1 {
         st[1] = st[1] + 1;
@@ -1009,6 +1103,56 @@ fn parse_primary(st: list) -> i64 {
             return 0;
         }
         let nt: list = tk2(st);
+        if nt[0] == 3 && nt[1] == "{" {
+            let si: i64 = find_struct_idx(st, name);
+            if si >= 0 && find_local(st, name) < 0 {
+            st[1] = st[1] + 1; // ident
+            expect_punct(st, "{");
+            let provided: list = [];
+            if accept_punct(st, "}") == 0 {
+                while 1 {
+                    let fname: str = expect_ident(st);
+                    expect_punct(st, ":");
+                    let ce: list = capture_expr(st);
+                    provided = push(provided, [fname, ce[0], ce[1]]);
+                    if accept_punct(st, ",") == 1 {
+                        if accept_punct(st, "}") == 1 { break; }
+                        continue;
+                    }
+                    expect_punct(st, "}");
+                    break;
+                }
+            }
+            let tag: str = to_str(st[1]);
+            let tmpm: i64 = add_local(st, "__st_" + tag, 20);
+            let b: list = st[5];
+            emit_call_box(b, 20); // map_new
+            emit_local_set_box(b, tmpm);
+            let flds: list = st[13][si][1];
+            let fi: i64 = 0;
+            while fi < len(flds) {
+                let dname: str = flds[fi][0];
+                let dkind: i64 = flds[fi][1];
+                let pidx: i64 = find_provided_idx(provided, dname);
+                if pidx < 0 { fail(st, "struct literal missing field '" + dname + "'"); }
+                let pk2: i64 = provided[pidx][1];
+                let pcode2: str = provided[pidx][2];
+                let cf: list = coerce_code_box(st, pcode2, pk2, dkind);
+                if cf[0] != dkind { fail(st, "struct field type mismatch for " + dname); }
+                let bf: list = coerce_code_box(st, cf[1], cf[0], 13);
+                let keyptr: i64 = intern_str(st, dname);
+                emit_local_get_box(b, tmpm);
+                emit_i32_const_box(b, keyptr);
+                emit_call_box(b, 15); // box_str key
+                box_add(b, bf[1]); // boxed dyn value
+                emit_call_box(b, 21); // map_set
+                emit_op(b, 0x1A); // drop map ptr
+                fi = fi + 1;
+            }
+            emit_local_get_box(b, tmpm);
+            return 40 + si;
+            }
+        }
         if nt[0] == 3 && nt[1] == "(" {
             st[1] = st[1] + 1;
             expect_punct(st, "(");
@@ -1066,7 +1210,7 @@ fn parse_primary(st: list) -> i64 {
             if name == "len" {
                 let k: i64 = parse_expr(st);
                 expect_punct(st, ")");
-                if k >= 10 {
+                if kind_is_list(k) == 1 {
                     emit_op(st[5], 0x28); hb(st[5], 0x02); hb(st[5], 0x00); // i32.load len
                     emit_op(st[5], 0xAD); // i64.extend_i32_u
                     return 0;
@@ -1248,6 +1392,11 @@ fn parse_primary(st: list) -> i64 {
             if name == "dyn_len" || name == "json_len" {
                 let k: i64 = parse_expr(st);
                 expect_punct(st, ")");
+                if kind_is_list(k) == 1 {
+                    emit_op(st[5], 0x28); hb(st[5], 0x02); hb(st[5], 0x00);
+                    emit_op(st[5], 0xAD);
+                    return 0;
+                }
                 k = emit_coerce_box(st, k, 13);
                 emit_call_box(st[5], 30);
                 return 0;
@@ -1293,9 +1442,44 @@ fn parse_primary(st: list) -> i64 {
             if name == "json_encode" {
                 let k: i64 = parse_expr(st);
                 expect_punct(st, ")");
-                k = emit_coerce_box(st, k, 13);
-                emit_call_box(st[5], 39); // json_encode(dyn) -> str
+                let b: list = st[5];
+                if k == 10 || k == 11 || k == 12 {
+                    emit_i64_const_box(b, k - 10);
+                    emit_call_box(b, 48); // list_boxify(ptr, ek)
+                    emit_call_box(b, 16); // box_list
+                } else if k == 19 || k == 23 {
+                    emit_call_box(b, 16);
+                } else if k == 20 || kind_is_struct(k) == 1 {
+                    emit_call_box(b, 17);
+                } else {
+                    k = emit_coerce_box(st, k, 13);
+                }
+                emit_call_box(b, 39); // json_encode(dyn) -> str
                 return 2;
+            }
+            if name == "json_eq" {
+                let k1: i64 = parse_expr(st);
+                k1 = emit_coerce_box(st, k1, 13);
+                expect_punct(st, ",");
+                let k2: i64 = parse_expr(st);
+                k2 = emit_coerce_box(st, k2, 13);
+                expect_punct(st, ")");
+                emit_call_box(st[5], 50); // dyn_deep_eq
+                emit_op(st[5], 0xAD); // i32 -> i64
+                return 0;
+            }
+            if name == "json_set_at" || name == "dyn_set_at" {
+                let k1: i64 = parse_expr(st);
+                k1 = emit_coerce_box(st, k1, 13);
+                expect_punct(st, ",");
+                let k2: i64 = parse_expr(st);
+                if k2 != 0 { fail(st, "json_set_at index expects i64"); }
+                expect_punct(st, ",");
+                let k3: i64 = parse_expr(st);
+                k3 = emit_coerce_box(st, k3, 13);
+                expect_punct(st, ")");
+                emit_call_box(st[5], 49); // dyn_set_at
+                return 13;
             }
             let rec: list = find_func(st, name);
             let pkinds: list = rec[2];
@@ -1336,6 +1520,24 @@ fn parse_primary(st: list) -> i64 {
             emit_op(b, 0x6A); // + header
             load_op(b, elem_kind(lk));
             return elem_kind(lk);
+        }
+        if nt2[0] == 3 && nt2[1] == "." && kind_is_struct(lk) == 1 {
+            let si2: i64 = lk - 40;
+            expect_punct(st, ".");
+            let fname: str = expect_ident(st);
+            let fk: i64 = find_field_kind(st[13][si2][1], fname);
+            if fk < 0 { fail(st, "unknown struct field '" + fname + "'"); }
+            let keyptr: i64 = intern_str(st, fname);
+            let b: list = st[5];
+            emit_i32_const_box(b, keyptr);
+            emit_call_box(b, 15); // box_str
+            emit_call_box(b, 22); // map_get -> dyn
+            if fk == 0 { emit_call_box(b, 25); }
+            else if fk == 1 { emit_call_box(b, 26); }
+            else if fk == 2 { emit_call_box(b, 27); }
+            else if fk == 20 { emit_call_box(b, 28); }
+            else if fk != 13 { fail(st, "unsupported struct field kind"); }
+            return fk;
         }
         return lk;
     }
@@ -1637,6 +1839,43 @@ fn parse_stmt(st: list) -> list {
             accept_punct(st, ";");
             return st;
         }
+        // struct field assignment: p.x = v
+        let ntdot: list = tk2(st);
+        if ntdot[0] == 3 && ntdot[1] == "." {
+            let lvname: str = w;
+            let lkidx: i64 = find_local(st, lvname);
+            if lkidx >= 0 {
+                let lkk: i64 = local_kind(st, lvname);
+                if kind_is_struct(lkk) == 1 {
+                    st[1] = st[1] + 1; // ident
+                    expect_punct(st, ".");
+                    let fname: str = expect_ident(st);
+                    let si2: i64 = lkk - 40;
+                    let fk: i64 = find_field_kind(st[13][si2][1], fname);
+                    if fk < 0 { fail(st, "unknown struct field '" + fname + "'"); }
+                    expect_punct(st, "=");
+                    let oldb1: list = st[5];
+                    let tmprhs: list = [""];
+                    st[5] = tmprhs;
+                    let rk: i64 = parse_expr(st);
+                    let rhscode: str = tmprhs[0];
+                    st[5] = oldb1;
+                    let cf: list = coerce_code_box(st, rhscode, rk, fk);
+                    if cf[0] != fk { fail(st, "struct field assignment type mismatch for " + fname); }
+                    let bf: list = coerce_code_box(st, cf[1], cf[0], 13);
+                    let b: list = st[5];
+                    emit_local_get_box(b, lkidx);
+                    let keyptr: i64 = intern_str(st, fname);
+                    emit_i32_const_box(b, keyptr);
+                    emit_call_box(b, 15);
+                    box_add(b, bf[1]);
+                    emit_call_box(b, 21);
+                    emit_op(b, 0x1A);
+                    accept_punct(st, ";");
+                    return st;
+                }
+            }
+        }
         // list element assignment: xs[i] = v
         let ntidx: list = tk2(st);
         if ntidx[0] == 3 && ntidx[1] == "[" {
@@ -1725,7 +1964,33 @@ fn parse_functions(st: list) -> list {
     while 1 {
         let t: list = tk(st);
         if t[0] == 5 { return st; }
-        if accept_kw(st, "fn") == 0 { fail(st, "wasm MVP: only fn declarations supported"); }
+        if accept_kw(st, "struct") == 1 {
+            let sname: str = expect_ident(st);
+            expect_punct(st, "{");
+            let fields: list = [];
+            if accept_punct(st, "}") == 0 {
+                while 1 {
+                    let fname: str = expect_ident(st);
+                    let fkind: i64 = 0;
+                    if accept_punct(st, ":") == 1 { fkind = parse_type_tok(st); }
+                    if fkind != 0 && fkind != 1 && fkind != 2 && fkind != 13 && fkind != 20 {
+                        fail(st, "wasm struct fields support i64/f64/str/dyn/map");
+                    }
+                    fields = push(fields, [fname, fkind]);
+                    if accept_punct(st, ",") == 1 {
+                        if accept_punct(st, "}") == 1 { break; }
+                        continue;
+                    }
+                    expect_punct(st, "}");
+                    break;
+                }
+            }
+            let ss: list = st[13];
+            ss = push(ss, [sname, fields]);
+            st[13] = ss;
+            continue;
+        }
+        if accept_kw(st, "fn") == 0 { fail(st, "wasm MVP: only fn and struct declarations supported"); }
         let name: str = expect_ident(st);
         expect_punct(st, "(");
         let pnames: list = [];
@@ -1837,6 +2102,9 @@ fn rt_type_list() -> list {
     xs = push(xs, "60017f017f");
     xs = push(xs, "60017f017f");
     xs = push(xs, "60017f017f");
+    xs = push(xs, "60027f7e017f");
+    xs = push(xs, "60037f7e7f017f");
+    xs = push(xs, "60027f7f017f");
     return xs;
 }
 
@@ -1887,6 +2155,9 @@ fn rt_body_list() -> list {
     xs = push(xs, "01067f200010281a200028020021012000280204210220002802082103200220034e200120026a2d000041db0047720440000b2000200241016a36020441081003210520054100360200200541046a4100360200200010281a20002802042102200120026a2d000041dd004604402000200241016a360204200510100f0b024003402000102c210620052006101d2105200010281a20002802042102200220034e200120026a2d0000412c46200120026a2d000041dd00467245720440000b200120026a2d0000412c4604402000200241016a3602040c01052000200241016a3602040c020b0b0b200510100b");
     xs = push(xs, "01087f200010281a200028020021012000280204210220002802082103200220034e200120026a2d000041fb0047720440000b2000200241016a36020410142105200010281a20002802042102200120026a2d000041fd004604402000200241016a360204200510110f0b02400340200010281a20002802042102200120026a2d00004122470440000b2000102a21082008100f2106200010281a20002802042102200120026a2d0000413a470440000b2000200241016a3602042000102c210720052006200710152105200010281a20002802042102200220034e200120026a2d0000412c46200120026a2d000041fd00467245720440000b200120026a2d0000412c4604402000200241016a3602040c01052000200241016a3602040c020b0b0b200510110b");
     xs = push(xs, "01047f41101003210120002103200041046b280200210420012003360200200141046a4100360200200141086a20043602002001102c2102200110281a20012802042004470440000b20020b");
+    xs = push(xs, "01067f20002102200228020021034108200341086c6a10032104200420033602004100210502400340200520034e0d01200241086a20054103746a2107200142005104402007290300100d2106052001420151044020072b0300100e210605200142025104402007280200100f2106052001420d510440200728020021060520014214510440200728020010112106052001421351044020072802001010210605200142175104402007280200210605000b0b0b0b0b0b0b200441086a20054103746a2006360200200541016a21050c000b0b20040b");
+    xs = push(xs, "01027f20002802004103470440000b20002802082103200341086a2001a74103746a21042004200236020020000b");
+    xs = push(xs, "02097f027c2000280200210220012802002103200241014c200341014c7104402002410146044020002b0308210b052000290308b9210b0b2003410146044020012b0308210c052001290308b9210c0b200b200c610f0b2002200347044041000f0b200245044020002903082001290308510f0b2002410146044020002b030820012b0308610f0b200241024604402000280208200128020810060f0b2002410546044041010f0b2002410646044020002903082001290308510f0b2002410346044020002802082104200128020821052004280200200528020047044041000f0b200428020021064100210702400340200720064e0d01200441086a20074103746a2802002109200541086a20074103746a280200210a2009200a103245044041000f0b200741016a21070c000b0b41010f0b2002410446044020002802082104200128020821052004280200200528020047044041000f0b20042802042108024003402008450d01200828020421092008280208210a2005200910222107200745044041000f0b200a2007280208103245044041000f0b200828020021080c000b0b41010f0b2000200110180b");
     return xs;
 }
 
@@ -1895,7 +2166,7 @@ fn rt_preamble_hex() -> str {
 }
 
 fn compile_source(src: str) -> str {
-    let st: list = [tokenize(src), 0, [], [], [], [""], [], 0, 0, [], 1024, [""], 0];
+    let st: list = [tokenize(src), 0, [], [], [], [""], [], 0, 0, [], 1024, [""], 0, []];
     parse_functions(st);
     let fs: list = st[2];
     let nfuncs: i64 = len(fs);

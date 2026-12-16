@@ -50,16 +50,23 @@ Closed this pass: bitwise + hex/bin; `+=` / `step`; short-circuit; integer `matc
 |---|---|---|---|
 | `i64`/`f64`/`str`, control flow, функции/рекурсия | ✅ | ✅ | ✅ |
 | однородные списки, `for x in xs`, `slice` | ✅ | ✅ | ✅ |
+| вложенные/смешанные списки: литералы `[[1,2],[3]]`, `[1,"a",2.5]`, `json_len`/`json_at`, обход, `json_encode` | ✅ (typed → kind 10–12; вложенные/смешанные → dyn-list kind 23) | ✅ | ✅ |
 | Map: `map_new/set/get/has`, `len(map)`, порядок вставок | ✅ | ✅ | ✅ |
 | JSON: `json_parse`/`json_encode`/`json_field`/`json_at`/`json_has`/`json_len`/`json_i64`/`json_f64`/`json_str`, `dyn_*` | ✅ | ✅ | ✅ (см. ограничение `\uXXXX` ниже) |
 | JSON `null`/`bool`: печать, `to_str`, `if`/`assert`, `== true/false/1/0`, отсутствующий ключ/map_get → `null`/`""` | ✅ | ✅ | ✅ |
-| `agent_json.kenga` (один исходник, вложенный JSON → изменения → JSON-снимок → отчёт) | ✅ | ✅ | ✅ (вывод побайтово совпадает) |
+| `json_eq(a,b)` — глубокое сравнение (объекты без учёта порядка ключей, массивы с учётом порядка, числа i64/f64) | ✅ | ✅ | ✅ |
+| `json_set_at(list, i, v)` — замена элемента массива на месте | ✅ | ✅ | ✅ |
+| `struct`: объявление, литералы, поля, присваивание полям, параметры/возврат функций | ✅ поля `i64/f64/str/dyn/map` | ✅ только `i64`-поля | ✅ динамические поля |
+| struct ↔ JSON в общем исходнике (`point_from_json`/`point_to_json` из `json_tree.kenga`) | ✅ | ✅ | ✅ |
+| прямой `json_encode(struct)` | ⚠️ объект `{...}` | ❌ ошибка | ⚠️ массив `[...]` (struct = список) — не портативно |
+| `agent_json.kenga` и `json_tree.kenga` (один исходник без изменений, побайтово одинаковый вывод) | ✅ | ✅ | ✅ |
 | `to_str(f64)`/JSON-float | ✅ упрощённый `%g` (6 знач. цифр, обычный диапазон) | ✅ C `%g` | ✅ свои 6 знаков после запятой (обычные значения совпадают; edge-формат отличается) |
 | полный UTF-8 в `\uXXXX`, `\b`, `\f` в JSON | ✅ | ✅ | ⚠️ `\uXXXX` — printable ASCII + `\n`/`\r`/`\t`; `\b`/`\f`/не-ASCII → `?` |
 | legacy `json_get`/`json_set`/`json_escape` | ❌ | ✅ (`json_get`/`json_escape`; `json_set` — more) | ✅ (`json_set`/`json_get`/`json_escape`) |
-| `struct`/`enum`/`match`, события, `import`, файлы, сеть | ❌ | ✅ (lite-подмножество; без `json_set`/части more) | ✅ (more-подмножество) |
-| вложенные typed-списки/`list`-параметры, `dyn`-арифметика без скаляра, GC | ❌ | частично (`list` — да; GC нет) | ✅ динамические списки; GC нет |
+| `enum`/`match`, события, `import`, файлы, сеть | ❌ | ✅ (lite-подмножество) | ✅ (more-подмножество) |
+| `list`-параметры, `dyn`-арифметика без скаляра, GC | ❌ (`list`-параметры/GC нет) | частично (`list`-параметры — да; GC нет) | ✅ динамические списки; GC нет |
 | запись состояния агента в файл | ❌ (нет файлов; `agent_json` сохраняет JSON-снимок в памяти/выводе) | ✅ | ✅ |
 
-Подробности и команды: `docs/WASM.md`. Единый контрольный пример:
-`examples/agent_json.kenga` (тройной паритет вывода WASM/lite/more-VM).
+Подробности и команды: `docs/WASM.md`. Контрольные примеры тройного паритета:
+`examples/agent_json.kenga` и `examples/json_tree.kenga` (одна и та же программа
+без изменений, вывод WASM/lite/more-VM совпадает побайтово после CRLF).

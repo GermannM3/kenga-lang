@@ -93,7 +93,9 @@ fn main() -> i64 {
     s = s + "  OP_JSON_LEN,\n";
     s = s + "  OP_JSON_I64,\n";
     s = s + "  OP_JSON_F64,\n";
-    s = s + "  OP_JSON_STR\n";
+    s = s + "  OP_JSON_STR,\n";
+    s = s + "  OP_JSON_EQ,\n";
+    s = s + "  OP_JSON_SET_AT\n";
     s = s + "};\n";    s = s + "static int g_kargc = 0;\n";
     s = s + "static char **g_kargv = NULL;\n";
     s = s + "\n";

@@ -271,7 +271,7 @@ HTTP/JSON) — берётся `lower_kv`; иначе `lower_c`. Явно: `--kv`
 `to_str` в `lower_kv` диспетчеризуется по KVal-тегу в рантайме (i64/f64/str/…):
 `"x=${xs[0]}"` с f64-значением печатает `0.5`, а не `0`.
 
-## Map + JSON runtime (WASM, lite, more-VM)
+## Map + JSON runtime + деревья (WASM, lite, more-VM)
 
 ```kenga
 let m = map_new();
@@ -288,7 +288,12 @@ if active { println("active"); }                    // bool truthiness
 println(active == true);                            // 1
 let pts = json_field(doc, "pts");
 println(json_i64(json_at(pts, 1)));                 // 2
-println(json_encode(doc));                          // {"name":"ann","active":true,"pts":[1,2]}
+println(json_eq(doc, json_parse(json_encode(doc)))); // 1 — глубокое сравнение
+
+let matrix = [[1, 2], [3, 4]];
+println(json_encode(matrix));                       // [[1,2],[3,4]]
+let rows = json_field(doc, "pts");
+json_set_at(rows, 0, 9);                            // изменить элемент массива на месте
 ```
 
 - Map: `map_new` `map_set` `map_get` `map_has` + `len(map)`; ключи/значения —
@@ -299,21 +304,32 @@ println(json_encode(doc));                          // {"name":"ann","active":tr
   доступ: `json_field` `json_has` `json_at` `json_len` `json_i64` `json_f64`
   `json_str` (алиасы `dyn_*`); отсутствующий `json_field` → `null`
   (`json_encode` → `"null"`, `json_len` → `0`, `if`/`== true/false` работают).
+- Дерево и сравнение: `json_eq(a, b)` — глубокое сравнение (объекты без учёта
+  порядка ключей, массивы с учётом порядка, числа i64/f64); `json_set_at(list, i, v)`
+  — замена элемента массива на месте (изменение видно в исходном документе);
+  вложенные списки литералами `[[1,2],[3]]` и смешанные `[1,"a",2.5]` (в WASM
+  вложенные/смешанные литералы становятся dyn-list kind 23, доступ через
+  `json_len`/`json_at`/`json_i64`/`json_str`/`json_f64`).
+- `struct`: `struct Point { x: i64, y: i64 }`, литералы `Point { x: 3, y: 4 }`,
+  чтение/присваивание полей (`p.x`, `p.x = 6`), параметры/возврат функций.
+  WASM поддерживает поля `i64/f64/str/dyn/map`; lite — только `i64`-поля; more —
+  динамические. Конверсия struct ↔ JSON в общем исходнике — явными функциями
+  (`point_from_json`/`point_to_json` в `examples/json_tree.kenga`); прямой
+  `json_encode(struct)` не портативен (WASM — объект, lite — ошибка, more — массив).
 - **Где работает:** WASM (`emit-wasm`), нативный lite-хост (`kenga-lite run --lite`,
   standalone-бинарь без `more.kenga` — и default `run`) и more-VM (default `run`
-  в клоне). Один и тот же `examples/agent_json.kenga` (вложенный JSON → изменения →
-  JSON-снимок → восстановление → отчёт) исполняется во всех трёх с побайтово
-  одинаковым выводом (CRLF нормализуется); это проверяет `scripts/wasm-smoke.sh`.
+  в клоне). `examples/agent_json.kenga` и `examples/json_tree.kenga` исполняются
+  во всех трёх с побайтово одинаковым выводом (CRLF нормализуется); проверяется
+  `scripts/wasm-smoke.sh`.
 - **Различия сред (честно):** полного паритета нет. WASM не умеет файлы/сеть/
-  `struct`/`enum`/`match`, legacy `json_get`/`json_set`/`json_escape`, и не принимает
-  типизированные homogeneous-списки в `json_encode`. more-VM: `\uXXXX` — printable
-  ASCII + `\n`/`\r`/`\t`, `\b`/`\f`/не-ASCII → `?`; свой f64-формат (6 знаков
-  после запятой; обычные значения совпадают, edge отличается); `json_set` есть в
-  more, в lite/WASM его нет. Полная матрица — в `docs/WASM.md`.
+  `enum`/`match`/события/`import`, legacy `json_get`/`json_set`/`json_escape`,
+  `list`-параметры; more-VM: `\uXXXX` — printable ASCII + `\n`/`\r`/`\t`,
+  `\b`/`\f`/не-ASCII → `?`, свой f64-формат (6 знаков после запятой); lite struct
+  только `i64`-поля. Полная матрица — в `docs/WASM.md`.
 - **Ограничения общие:** `dyn`-арифметика/сравнения требуют скалярного операнда
   или явного `json_i64`/`json_f64`/`json_str`; `dyn`/`dyn` арифметика и `< > <= >=`
-  для `dyn` не поддержаны; `json_encode` не принимает типизированные списки
-  (`[1,2]`), только dyn-списки из `json_parse`; целые > i64 не поддержаны; нет GC;
+  для `dyn` не поддержаны; прямая вложенная индексация `xs[i][j]` для dyn-списков
+  в WASM не поддержана (`json_at(xs[i], j)`); целые > i64 не поддержаны; нет GC;
   в WASM состояние агента сохраняется JSON-снимком в памяти/выводе, не файлом.
 
 ## emit-wasm (WebAssembly без C)
@@ -328,23 +344,29 @@ node scripts/wasm-run.mjs hello.hex
 ```
 
 Поддержано: `i64`, `f64` (арифметика/сравнения/`round`/печать/`to_str`, смешанные
-i64/f64), `str` (литералы/переменные/параметры, `+`, `==`/`!=`, `len`, `slice`,
-`index_of`, `starts_with`, `split`, `ord`, `to_str`), однородные списки `list`
-(литералы, `len`, `xs[i]`, `xs[i]=v`, `push`, `slice`, `for x in xs`), Map runtime
-(`map_new`/`map_set`/`map_get`/`map_has`, `len`), JSON runtime (`json_parse`/
-`json_encode`/`json_field`/`json_at`/`json_has`/`json_len`/`json_i64`/`json_f64`/
-`json_str`, алиасы `dyn_*`), bool/null и truthiness, `fn`/рекурсия,
-`let`/присваивание/`+=`, `if`/`else if`/`else`, `while`, `for i in a..b [step k]`,
-`break`/`continue`, `return`, `println`/`print`, `assert`, bitwise/сравнения/логика,
-`0x`/`0b`. Демо: `wasm_nn.kenga`, `wasm_report.kenga`, `wasm_map.kenga`,
-`wasm_data.kenga`, и единый **`examples/agent_json.kenga`** — один исходник для
-WASM, lite и more-VM (вложенный JSON → изменения → JSON-снимок → отчёт; вывод
-трёх сред совпадает). Smoke: 14 примеров WASM↔lite + тройной паритет `agent_json`.
-Пока нет в WASM: вложенные списки, `list`-параметры, `xs[i] += v`, `dyn`-арифметика
-без скалярного операнда, типизированные списки в `json_encode`, legacy
-`json_get/json_set/json_escape`, интерполяция `${...}`, `struct`/`enum`/`match`,
-события, `import`, файлы/сеть, GC; неподдерживаемое даёт `wasm emit error: ...`.
-Таблица различий WASM/lite/more-VM — в `docs/WASM.md`; подробности и JS ABI там же.
+i64/f64), `str`, однородные списки `list` и вложенные/смешанные списки (литералы,
+`len`, `xs[i]`, `xs[i]=v`, `push`, `slice`, `for x in xs`, `json_len`/`json_at`),
+Map runtime (`map_new`/`map_set`/`map_get`/`map_has`, `len`), JSON runtime
+(`json_parse`/`json_encode`/`json_field`/`json_at`/`json_has`/`json_len`/`json_i64`/
+`json_f64`/`json_str`/`json_eq`/`json_set_at`, алиасы `dyn_*`), bool/null и
+truthiness, `struct` (объявление, литералы, поля, присваивание, параметры/возврат;
+поля `i64/f64/str/dyn/map`), `fn`/рекурсия, `let`/присваивание/`+=`,
+`if`/`else if`/`else`, `while`, `for i in a..b [step k]`, `break`/`continue`,
+`return`, `println`/`print`, `assert`, bitwise/сравнения/логика, `0x`/`0b`.
+Демо: `wasm_nn.kenga`, `wasm_report.kenga`, `wasm_map.kenga`, `wasm_data.kenga`,
+и единые **`examples/agent_json.kenga`** (JSON-снимок состояния) и
+**`examples/json_tree.kenga`** (вложенные списки, struct ↔ JSON, `json_eq`,
+`json_set_at`, обход дерева) — один исходник для WASM, lite и more-VM с
+побайтово одинаковым выводом. Smoke: 15 примеров WASM↔lite + тройной паритет
+`agent_json`/`json_tree`. Пока нет в WASM: `list`-параметры, `xs[i] += v`,
+прямая вложенная индексация `xs[i][j]` для dyn-списков, `dyn`-арифметика без
+скалярного операнда, legacy `json_get/json_set/json_escape`, интерполяция
+`${...}`, `enum`/`match`, события, `import`, файлы/сеть, GC; прямой
+`json_encode(struct)` не портативен (используйте функции конверсии); неподдерживаемое
+даёт `wasm emit error: ...`. Таблица различий WASM/lite/more-VM — в
+`docs/WASM.md`; подробности и JS ABI там же.
+
+
 
 ## Примеры по темам
 

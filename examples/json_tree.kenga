@@ -1,0 +1,119 @@
+// json_tree.kenga — Stage 2 control example for three Kenga runtimes:
+// nested typed/dyn lists, struct <-> JSON, nested field/array mutation,
+// deep equality, tree traversal and report. Same source for:
+//   WASM:  bootstrap\bin\kenga-lite.exe emit-wasm examples\json_tree.kenga -o json_tree.hex
+//          node scripts\wasm-run.mjs json_tree.hex
+//   lite:  bootstrap\bin\kenga-lite.exe run --lite examples\json_tree.kenga
+//   more:  bootstrap\bin\kenga-lite.exe run examples\json_tree.kenga
+
+struct Point { x: i64, y: i64 }
+
+fn point_from_json(doc: dyn) -> Point {
+    return Point { x: json_i64(json_field(doc, "x")), y: json_i64(json_field(doc, "y")) };
+}
+
+fn point_to_json(p: Point) -> str {
+    let m = map_new();
+    m = map_set(m, "x", p.x);
+    m = map_set(m, "y", p.y);
+    return json_encode(m);
+}
+
+fn main() -> i64 {
+    // 1. Nested typed/dyn lists: matrix and 3-level nesting.
+    let matrix = [[1, 2, 3], [4, 5, 6], [7, 8, 9]];
+    println("matrix=" + json_encode(matrix));
+    let msum: i64 = 0;
+    for row in matrix {
+        let mj: i64 = 0;
+        while mj < json_len(row) {
+            msum = msum + json_i64(json_at(row, mj));
+            mj = mj + 1;
+        }
+    }
+    println("mrows=" + to_str(json_len(matrix)) + " sum=" + to_str(msum));
+    println("cell11=" + to_str(json_i64(json_at(matrix[1], 1))));
+
+    let cube = [[[1, 2], [3]], [[4, 5]]];
+    println("cube=" + json_encode(cube));
+    let outer: i64 = 0;
+    let pi: i64 = 0;
+    while pi < json_len(cube) {
+        let plane = json_at(cube, pi);
+        let ri: i64 = 0;
+        while ri < json_len(plane) {
+            let crow = json_at(plane, ri);
+            let j: i64 = 0;
+            while j < json_len(crow) {
+                outer = outer + json_i64(json_at(crow, j));
+                j = j + 1;
+            }
+            ri = ri + 1;
+        }
+        pi = pi + 1;
+    }
+    println("cube_sum=" + to_str(outer));
+
+    let mixed = [1, "two", 2.5];
+    println("mixed=" + json_encode(mixed));
+    println("mixed0=" + to_str(json_i64(mixed[0])));
+    println("mixed1=" + json_str(mixed[1]));
+    println("mixed2=" + to_str(json_f64(mixed[2])));
+
+    // 2. JSON tree: parse nested doc, traverse, modify nested field and array slots.
+    let input: str = "{\"profile\":{\"name\":\"Ada\",\"tags\":[\"lang\",\"wasm\"]},\"history\":[{\"turn\":1,\"score\":1.25},{\"turn\":2,\"score\":2.5}]}";
+    let doc = json_parse(input);
+    let profile = json_field(doc, "profile");
+    let history = json_field(doc, "history");
+    let tags = json_field(profile, "tags");
+
+    // Deep equality: field order-insensitive for objects, order-sensitive for arrays.
+    let clone = json_parse(json_encode(doc));
+    assert(json_eq(doc, clone) == 1);
+    assert(json_eq(json_parse("{\"a\":1,\"b\":[true,null]}"), json_parse("{\"b\":[true,null],\"a\":1}")) == 1);
+    assert(json_eq(json_parse("{\"a\":[1,2]}"), json_parse("{\"a\":[2,1]}")) == 0);
+    assert(json_eq(json_parse("{\"a\":1}"), json_parse("{\"a\":1.0}")) == 1);
+
+    // Modify nested object field in array element (shared handle semantics).
+    let second = json_at(history, 1);
+    second = map_set(second, "score", 3.75);
+    let second_turn: i64 = json_i64(json_field(second, "turn"));
+
+    // Replace array element in place: history[0] = {"turn":1,"score":9.5}.
+    let replacement = json_parse("{\"turn\":1,\"score\":9.5}");
+    json_set_at(history, 0, replacement);
+    // Replace tags[1] in place.
+    json_set_at(tags, 1, "native");
+
+    let new_first = json_at(history, 0);
+    let new_first_score: f64 = json_f64(json_field(new_first, "score"));
+    let new_first_turn: i64 = json_i64(json_field(new_first, "turn"));
+    let tag1: str = json_str(json_at(tags, 1));
+
+    assert(json_eq(doc, clone) == 0);
+    assert(second_turn == 2);
+    assert(new_first_turn == 1);
+    assert(new_first_score == 9.5);
+    assert(tag1 == "native");
+    assert(json_str(json_at(tags, 0)) == "lang");
+
+    println("profile=" + json_str(json_field(profile, "name")) + " tags=" + json_encode(tags));
+    println("history[0]=" + json_encode(new_first) + " history[1].score=" + to_str(json_f64(json_field(second, "score"))));
+    println("score_field=" + to_str(json_f64(json_field(second, "score"))));
+    println("doc=" + json_encode(doc));
+
+    // 3. struct <-> JSON conversion round-trips through JSON.
+    let p = point_from_json(json_parse("{\"x\":3,\"y\":4}"));
+    assert(p.x == 3);
+    assert(p.y == 4);
+    p.x = 6;
+    let pj: str = point_to_json(p);
+    println("point=" + pj);
+    assert(pj == "{\"x\":6,\"y\":4}");
+    assert(json_eq(json_parse(pj), json_parse("{\"y\":4,\"x\":6}")) == 1);
+    let p2 = point_from_json(json_parse(pj));
+    assert(p2.x == 6);
+    assert(p2.y == 4);
+    println("OK json_tree");
+    return 0;
+}

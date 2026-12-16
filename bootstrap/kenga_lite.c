@@ -142,6 +142,45 @@ static int km_val_eq(Value a, Value b, StrA *strs) {
     default: return a.payload == b.payload;
   }
 }
+static int64_t k_deep_eq_c(Value a, Value b, StrA *strs, ListHeap *lists) {
+  int numa = (a.tag == TAG_I64 || a.tag == TAG_F64);
+  int numb = (b.tag == TAG_I64 || b.tag == TAG_F64);
+  if (numa && numb) return to_f64(a, "eq") == to_f64(b, "eq");
+  if (a.tag != b.tag) return 0;
+  if (a.tag == TAG_I64) return a.payload == b.payload;
+  if (a.tag == TAG_F64) return f64_bits(a) == f64_bits(b);
+  if (a.tag == TAG_STR) {
+    if (a.payload < 0 || b.payload < 0 || (size_t)a.payload >= strs->len || (size_t)b.payload >= strs->len) die("bad str handle");
+    return strcmp(strs->data[a.payload], strs->data[b.payload]) == 0;
+  }
+  if (a.tag == TAG_BOOL) return (a.payload != 0) == (b.payload != 0);
+  if (a.tag == TAG_NULL) return 1;
+  if (a.tag == TAG_LIST) {
+    ValA *A, *B; size_t i;
+    if (a.payload < 0 || (size_t)a.payload >= lists->len || b.payload < 0 || (size_t)b.payload >= lists->len) die("bad list handle");
+    A = &lists->data[a.payload]; B = &lists->data[b.payload];
+    if (A->len != B->len) return 0;
+    for (i = 0; i < A->len; i++) if (!k_deep_eq_c(A->data[i], B->data[i], strs, lists)) return 0;
+    return 1;
+  }
+  if (a.tag == TAG_MAP) {
+    KMapObj *A = kmap_obj(a.payload), *B = kmap_obj(b.payload); size_t i, j;
+    if (A->len != B->len) return 0;
+    for (i = 0; i < A->len; i++) {
+      int found = 0;
+      for (j = 0; j < B->len; j++) {
+        if (km_val_eq(A->data[i].key, B->data[j].key, strs)) {
+          found = 1;
+          if (!k_deep_eq_c(A->data[i].val, B->data[j].val, strs, lists)) return 0;
+          break;
+        }
+      }
+      if (!found) return 0;
+    }
+    return 1;
+  }
+  return a.payload == b.payload;
+}
 static Value k_map_new(void) { return V_map(kmap_alloc()); }
 static Value k_map_set(Value m, Value key, Value val, StrA *strs) {
   KMapObj *o; size_t i;

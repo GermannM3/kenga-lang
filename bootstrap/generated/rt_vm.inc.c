@@ -524,6 +524,32 @@ static int64_t vm_exec(Program *prog) {
       vala_push(&stack, k_json_str_c(v));
       continue;
     }
+    case OP_JSON_EQ: {
+      Value vb, va;
+      if (stack.len < 2) die("stack underflow json_eq");
+      vb = stack.data[--stack.len];
+      va = stack.data[--stack.len];
+      vala_push(&stack, V_i64(k_deep_eq_c(va, vb, strs, &lists)));
+      continue;
+    }
+    case OP_JSON_SET_AT: {
+      Value vv, vi, vl;
+      int64_t idx;
+      if (stack.len < 3) die("stack underflow json_set_at");
+      vv = stack.data[--stack.len];
+      vi = stack.data[--stack.len];
+      vl = stack.data[--stack.len];
+      idx = as_i64(vi, "json_set_at index must be i64");
+      if (vl.tag != TAG_LIST) die("json_set_at expects list");
+      if (vl.payload < 0 || (size_t)vl.payload >= lists.len) die("bad list handle");
+      {
+        ValA *L = &lists.data[vl.payload];
+        if (idx < 0 || (size_t)idx >= L->len) die("json_set_at index out of bounds");
+        L->data[idx] = vv;
+      }
+      vala_push(&stack, vl);
+      continue;
+    }
     case OP_QDOT_I8: {
       Value vb, va;
       ValA *A, *B;

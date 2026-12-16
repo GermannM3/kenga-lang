@@ -516,7 +516,9 @@ static size_t emit_factor(const char *s, size_t i, size_t n, I64A *code, StrA *v
         j++;
         i64a_push(code, OP_MAP_NEW);
         i = j;
-      } else if (strcmp(id.name, "map_set") == 0) {
+      } else if (strcmp(id.name, "map_set") == 0 || strcmp(id.name, "json_set_at") == 0 || strcmp(id.name, "dyn_set_at") == 0) {
+        int mop = OP_MAP_SET;
+        if (strcmp(id.name, "json_set_at") == 0 || strcmp(id.name, "dyn_set_at") == 0) mop = OP_JSON_SET_AT;
         int kk;
         free(id.name);
         j++;
@@ -530,13 +532,14 @@ static size_t emit_factor(const char *s, size_t i, size_t n, I64A *code, StrA *v
         }
         if (j >= n || s[j] != ')') die("expected ) in map_set");
         j++;
-        i64a_push(code, OP_MAP_SET);
+        i64a_push(code, mop);
         i = j;
       } else if (strcmp(id.name, "map_get") == 0 || strcmp(id.name, "map_has") == 0 ||
                  strcmp(id.name, "json_field") == 0 || strcmp(id.name, "json_at") == 0 ||
                  strcmp(id.name, "json_has") == 0 || strcmp(id.name, "dyn_field") == 0 ||
-                 strcmp(id.name, "dyn_at") == 0 || strcmp(id.name, "dyn_has") == 0) {
+                 strcmp(id.name, "dyn_at") == 0 || strcmp(id.name, "dyn_has") == 0 || strcmp(id.name, "json_eq") == 0) {
         int opm = OP_MAP_GET;
+        if (strcmp(id.name, "json_eq") == 0) opm = OP_JSON_EQ;
         if (strcmp(id.name, "map_has") == 0) opm = OP_MAP_HAS;
         if (strcmp(id.name, "json_field") == 0 || strcmp(id.name, "dyn_field") == 0) opm = OP_JSON_FIELD;
         if (strcmp(id.name, "json_at") == 0 || strcmp(id.name, "dyn_at") == 0) opm = OP_JSON_AT;
