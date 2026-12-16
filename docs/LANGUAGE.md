@@ -320,11 +320,14 @@ json_set_at(rows, 0, 9);                            // изменить элем
   standalone-бинарь без `more.kenga` — и default `run`) и more-VM (default `run`
   в клоне). `examples/agent_json.kenga`, `examples/json_tree.kenga`,
   `examples/agent_runtime.kenga`, `examples/living_agent.kenga`, `examples/living_agent_smoke.kenga`,
-  `examples/living_agent_v2.kenga` и `examples/living_agent_v2_smoke.kenga` исполняются
+  `examples/living_agent_v2.kenga`, `examples/living_agent_v2_smoke.kenga`,
+  `examples/general_agent.kenga` и `examples/general_agent_smoke.kenga` исполняются
   во всех трёх с одинаковым canonical JSON-выводом (raw-байты могут отличаться только
-  CRLF/LF); проверяется `scripts/wasm-smoke.sh`, `scripts/living-smoke.sh` и
-  `scripts/living-v2-smoke.sh` (быстрый CI smoke < 5 c/среда), а также
-  `scripts/living-research.sh` / `scripts/living-v2-research.sh` (полные 5 seeds × 4 контроля).
+  CRLF/LF); проверяется `scripts/wasm-smoke.sh`, `scripts/living-smoke.sh`,
+  `scripts/living-v2-smoke.sh` и `scripts/general-smoke.sh` (быстрый CI smoke < 5 c/среда),
+  а также `scripts/living-research.sh` / `scripts/living-v2-research.sh` /
+  `scripts/general-research.sh`. Native Prophet-мосты `living_prophet_bridge.kenga` и
+  `general_prophet_bridge.kenga` — lite/more отдельно, не в parity-отчёте.
 - **Различия сред (честно):** полного паритета нет. WASM не умеет файлы/сеть/
   `enum`/`match`/события/`import`, legacy `json_get`/`json_set`/`json_escape`,
   `list`-параметры; more-VM: `\uXXXX` — printable ASCII + `\n`/`\r`/`\t`,
@@ -369,9 +372,14 @@ Interface, лимиты, перезапуск по JSON-снимку; см. `doc
 `docs/LIVING_AGENT.md`), `examples/living_agent_smoke.kenga` (быстрый CI smoke),
 а также Stage 4.1 `examples/living_agent_v2.kenga` / `examples/living_agent_v2_smoke.kenga`
 (A_guard acceptance vs закрытый A_test, seeds 201–205, raw/normalized/canonical bytes;
-см. `docs/LIVING_AGENT_V2.md`). Smoke: 16 примеров WASM↔lite + тройной паритет
+см. `docs/LIVING_AGENT_V2.md`), а также Stage 5 `examples/general_agent.kenga` /
+`examples/general_agent_smoke.kenga` (Transfer, Continual A→B→C→A', Self-Improvement
+V-политика и ablations, портируемый Prophet-совместимый слой; см.
+`docs/GENERAL_AGENT.md`). Smoke: 16 примеров WASM↔lite + тройной паритет
 `agent_json`/`json_tree`/`agent_runtime`; Stage 4 smoke —
-`scripts/living-smoke.sh/.cmd`, Stage 4.1 — `scripts/living-v2-smoke.sh/.cmd`; Prophet-мост `examples/living_prophet_bridge.kenga`
+`scripts/living-smoke.sh/.cmd`, Stage 4.1 — `scripts/living-v2-smoke.sh/.cmd`,
+Stage 5 — `scripts/general-smoke.sh/.cmd`; Prophet-мосты `examples/living_prophet_bridge.kenga`
+и `examples/general_prophet_bridge.kenga`
 — lite/more (в WASM нет `Memory`/Prophet builtins). Пока нет в WASM: `list`-параметры, `xs[i] += v`,
 прямая вложенная индексация `xs[i][j]` для dyn-списков, `dyn`-арифметика без
 скалярного операнда, legacy `json_get/json_set/json_escape`, интерполяция

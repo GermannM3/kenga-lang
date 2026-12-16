@@ -1,0 +1,51 @@
+// general_prophet_bridge.kenga — native lite/more bridge between Stage 5 general
+// agent memory roles and existing Kenga Prophet Memory builtins
+// (Memory/foresee/remember/consolidate/recall/surprise). WASM has no native
+// Prophet/Memory builtins; examples/general_agent.kenga implements a portable
+// Kenga/JSON Prophet-compatible layer for triple parity. This bridge verifies
+// the native path separately and is never mixed into the triple-parity report.
+// Compatibility, not bit-identical implementation: both keep surprise-gated
+// episodic memory, importance, consolidation and similarity recall, while the
+// portable layer serializes episodes/facts explicitly as JSON.
+
+fn main() -> i64 {
+    let mind: Memory = memory_config(10, 64, 32); // threshold 0.10, ep 64, core 32
+    // Facts are semantic metadata and stay outside Prophet episodes.
+    let facts: dyn = map_new();
+    facts = map_set(facts, "task", "general_agent_stage5");
+    facts = map_set(facts, "phases", "A->B->C->A_prime");
+    facts = map_set(facts, "portable_layer", "episodes/facts/surprise-gate/consolidation/retrieval");
+    // Episodic experience vectors from compact agent patterns.
+    let calm = [1, 2, 3];
+    let pred0 = foresee(mind, calm);
+    let sur0 = surprise(pred0, calm);
+    let stored0 = remember(mind, calm, sur0);
+    assert(stored0 == false);
+    let ep1 = [8, 2, 9];
+    let ep2 = [7, 1, 8];
+    let ep3 = [2, 2, 2];
+    assert(remember(mind, ep1, 80) == true);
+    assert(remember(mind, ep2, 70) == true);
+    assert(remember(mind, ep3, 5) == false);
+    let before: dyn = mem_stats(mind);
+    let folded: dyn = consolidate(mind);
+    let after: dyn = mem_stats(mind);
+    let rec: dyn = recall(mind, ep1, 2);
+    // Parametric state is a separate JSON snapshot (same split as general_agent.kenga).
+    let w = [100, -200, 300, 0];
+    let snap: dyn = map_new();
+    snap = map_set(snap, "schema_version", 1);
+    snap = map_set(snap, "weights", w);
+    snap = map_set(snap, "episodes", 2);
+    let sj: str = json_encode(snap);
+    let sb: dyn = json_parse(sj);
+    assert(json_len(json_field(sb, "weights")) == 4);
+    println("facts=" + json_encode(facts));
+    println("prophet_before=" + json_encode(before));
+    println("prophet_folded=" + json_encode(folded));
+    println("prophet_after=" + json_encode(after));
+    println("recall_len=" + to_str(len(rec)));
+    println("portable_roles=episodes,facts,surprise_gate,importance,consolidation,retrieval,serialize_restore");
+    println("OK general_prophet_bridge");
+    return 0;
+}

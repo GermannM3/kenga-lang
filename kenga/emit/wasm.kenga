@@ -54,11 +54,42 @@ fn hex_val(ch: str) -> i64 {
     return c - 55;
 }
 
+fn box_text(box: list) -> str {
+    let chunks: list = box[0];
+    let n: i64 = len(chunks);
+    if n == 0 { return ""; }
+    let cur: list = chunks;
+    while len(cur) > 1 {
+        let nxt: list = [];
+        let i: i64 = 0;
+        let m: i64 = len(cur);
+        while i < m {
+            if i + 1 < m { nxt = push(nxt, cur[i] + cur[i + 1]); }
+            else { nxt = push(nxt, cur[i]); }
+            i = i + 2;
+        }
+        cur = nxt;
+    }
+    return cur[0];
+}
+
 fn hb(box: list, b: i64) -> list {
     let h: str = "0123456789abcdef";
     let hi: i64 = (b >> 4) & 15;
     let lo: i64 = b & 15;
-    box[0] = box[0] + h[hi] + h[lo];
+    let pair: str = h[hi] + h[lo];
+    let chunks: list = box[0];
+    let n: i64 = len(chunks);
+    if n == 0 {
+        box[0] = [pair];
+        return box;
+    }
+    let last: str = chunks[n - 1];
+    if len(last) >= 250 {
+        box[0] = push(chunks, pair);
+    } else {
+        chunks[n - 1] = last + pair;
+    }
     return box;
 }
 
@@ -110,7 +141,19 @@ fn emit_len_str_box(box: list, s: str) -> list {
 
 // append hex code string raw to box
 fn box_add(box: list, hex: str) -> list {
-    box[0] = box[0] + hex;
+    if len(hex) == 0 { return box; }
+    let chunks: list = box[0];
+    let n: i64 = len(chunks);
+    if n == 0 {
+        box[0] = [hex];
+        return box;
+    }
+    let last: str = chunks[n - 1];
+    if len(hex) >= 250 || len(last) + len(hex) > 250 {
+        box[0] = push(chunks, hex);
+    } else {
+        chunks[n - 1] = last + hex;
+    }
     return box;
 }
 
@@ -160,7 +203,7 @@ fn emit_local_set_box(box: list, idx: i64) -> list {
 }
 
 fn box_has(box: list, s: str) -> i64 {
-    let t: str = box[0];
+    let t: str = box_text(box);
     let i: i64 = 0;
     while i + len(s) <= len(t) {
         if slice(t, i, i + len(s)) == s { return 1; }
@@ -205,21 +248,30 @@ fn tokenize(src: str) -> list {
         if c == "\"" {
             i = i + 1;
             let out: str = "";
+            let seg: i64 = i;
+            let closed: i64 = 0;
             while i < n {
                 let ch: str = src[i];
-                if ch == "\"" { i = i + 1; break; }
+                if ch == "\"" {
+                    out = out + slice(src, seg, i);
+                    i = i + 1;
+                    closed = 1;
+                    break;
+                }
                 if ch == "\\" && i + 1 < n {
+                    out = out + slice(src, seg, i);
                     let e: str = src[i + 1];
                     if e == "n" { out = out + "\n"; }
                     else if e == "t" { out = out + "\t"; }
                     else if e == "r" { out = out + "\r"; }
                     else { out = out + e; }
                     i = i + 2;
+                    seg = i;
                     continue;
                 }
-                out = out + ch;
                 i = i + 1;
             }
+            if closed == 0 { out = out + slice(src, seg, n); }
             toks = push(toks, [2, out]);
             continue;
         }
@@ -590,10 +642,10 @@ fn emit_truthy(box: list, kind: i64) -> list {
 // capture expression code into temporary box; returns [kind, hex]
 fn capture_expr(st: list) -> list {
     let oldbox: list = st[5];
-    let tmp: list = [""];
+    let tmp: list = [[""]];
     st[5] = tmp;
     let k: i64 = parse_expr(st);
-    let code: str = tmp[0];
+    let code: str = box_text(tmp);
     st[5] = oldbox;
     return [k, code];
 }
@@ -686,10 +738,10 @@ fn parse_eq(st: list) -> i64 {
             let op: str = t[1];
             st[1] = st[1] + 1;
             let oldb: list = st[5];
-            let tmp: list = [""];
+            let tmp: list = [[""]];
             st[5] = tmp;
             let rk: i64 = parse_rel(st);
-            let rc: str = tmp[0];
+            let rc: str = box_text(tmp);
             st[5] = oldb;
             let b: list = st[5];
             if k == 13 && rk == 13 {
@@ -744,10 +796,10 @@ fn parse_rel(st: list) -> i64 {
             let op: str = t[1];
             st[1] = st[1] + 1;
             let oldb: list = st[5];
-            let tmp: list = [""];
+            let tmp: list = [[""]];
             st[5] = tmp;
             let rk: i64 = parse_shift(st);
-            let rc: str = tmp[0];
+            let rc: str = box_text(tmp);
             st[5] = oldb;
             let b: list = st[5];
             if k == 13 && rk == 13 { fail(st, "dyn relational compare needs typed accessor"); }
@@ -805,10 +857,10 @@ fn parse_add(st: list) -> i64 {
             let op: str = t[1];
             st[1] = st[1] + 1;
             let oldb: list = st[5];
-            let tmp: list = [""];
+            let tmp: list = [[""]];
             st[5] = tmp;
             let rk: i64 = parse_mul(st);
-            let rc: str = tmp[0];
+            let rc: str = box_text(tmp);
             st[5] = oldb;
             let b: list = st[5];
             if k == 13 && rk == 13 { fail(st, "dyn arithmetic needs typed accessor (json_i64/json_f64/json_str)"); }
@@ -851,10 +903,10 @@ fn parse_mul(st: list) -> i64 {
             let op: str = t[1];
             st[1] = st[1] + 1;
             let oldb: list = st[5];
-            let tmp: list = [""];
+            let tmp: list = [[""]];
             st[5] = tmp;
             let rk: i64 = parse_unary(st);
-            let rc: str = tmp[0];
+            let rc: str = box_text(tmp);
             st[5] = oldb;
             let b: list = st[5];
             if k == 13 && rk == 13 { fail(st, "dyn arithmetic needs typed accessor (json_i64/json_f64)"); }
@@ -964,17 +1016,17 @@ fn emit_coerce_box(st: list, from: i64, to: i64) -> i64 {
 fn coerce_code_box(st: list, code: str, from: i64, to: i64) -> list {
     if from == to { return [from, code]; }
     let oldb: list = st[5];
-    let tb: list = [code];
+    let tb: list = [[code]];
     st[5] = tb;
     let k: i64 = emit_coerce_box(st, from, to);
     st[5] = oldb;
-    return [k, tb[0]];
+    return [k, box_text(tb)];
 }
 
 fn box_elem_code(st: list, code: str, pk: i64) -> str {
     if pk == 13 { return code; }
     let oldb: list = st[5];
-    let tb: list = [code];
+    let tb: list = [[code]];
     st[5] = tb;
     if pk == 0 { emit_call_box(tb, 13); }
     else if pk == 1 { emit_call_box(tb, 14); }
@@ -990,7 +1042,7 @@ fn box_elem_code(st: list, code: str, pk: i64) -> str {
         fail(st, "unsupported list element kind " + to_str(pk));
         return "";
     }
-    let out: str = tb[0];
+    let out: str = box_text(tb);
     st[5] = oldb;
     return out;
 }
@@ -1633,8 +1685,8 @@ fn parse_while(st: list) -> list {
 
 fn parse_for_list(st: list, var: str, lk: i64) -> list {
     // list expression already emitted into st[5]; save it
-    let expr_code: str = st[5][0];
-    st[5] = [""];
+    let expr_code: str = box_text(st[5]);
+    st[5] = [[""]];
     let b: list = st[5];
     let ek: i64 = elem_kind(lk);
     let vi: i64 = find_local(st, var);
@@ -1862,10 +1914,10 @@ fn parse_stmt(st: list) -> list {
                     if fk < 0 { fail(st, "unknown struct field '" + fname + "'"); }
                     expect_punct(st, "=");
                     let oldb1: list = st[5];
-                    let tmprhs: list = [""];
+                    let tmprhs: list = [[""]];
                     st[5] = tmprhs;
                     let rk: i64 = parse_expr(st);
-                    let rhscode: str = tmprhs[0];
+                    let rhscode: str = box_text(tmprhs);
                     st[5] = oldb1;
                     let cf: list = coerce_code_box(st, rhscode, rk, fk);
                     if cf[0] != fk { fail(st, "struct field assignment type mismatch for " + fname); }
@@ -1894,19 +1946,19 @@ fn parse_stmt(st: list) -> list {
                     st[1] = st[1] + 1; // ident
                     st[1] = st[1] + 1; // [
                     let oldb0: list = st[5];
-                    let tmpidx: list = [""];
+                    let tmpidx: list = [[""]];
                     st[5] = tmpidx;
                     let ik: i64 = parse_expr(st);
-                    let idxcode: str = tmpidx[0];
+                    let idxcode: str = box_text(tmpidx);
                     st[5] = oldb0;
                     if ik != 0 { fail(st, "list index expects i64"); }
                     expect_punct(st, "]");
                     expect_punct(st, "=");
                     let oldb1: list = st[5];
-                    let tmprhs: list = [""];
+                    let tmprhs: list = [[""]];
                     st[5] = tmprhs;
                     let rk: i64 = parse_expr(st);
-                    let rhscode: str = tmprhs[0];
+                    let rhscode: str = box_text(tmprhs);
                     st[5] = oldb1;
                     if rk != elem_kind(lkk) { fail(st, "list element assignment type mismatch"); }
                     let b: list = st[5];
@@ -2173,7 +2225,7 @@ fn rt_preamble_hex() -> str {
 }
 
 fn compile_source(src: str) -> str {
-    let st: list = [tokenize(src), 0, [], [], [], [""], [], 0, 0, [], 1024, [""], 0, []];
+    let st: list = [tokenize(src), 0, [], [], [], [[""]], [], 0, 0, [], 1024, [[""]], 0, []];
     parse_functions(st);
     let fs: list = st[2];
     let nfuncs: i64 = len(fs);
@@ -2197,7 +2249,7 @@ fn compile_source(src: str) -> str {
         st[1] = rec[4]; // body_start
         st[3] = [];
         st[4] = [];
-        st[5] = [""];
+        st[5] = [[""]];
         st[6] = [];
         st[7] = 0;
         st[8] = rec[3];
@@ -2217,7 +2269,7 @@ fn compile_source(src: str) -> str {
         hb(st[5], 0x0F);
         hb(st[5], 0x0B); // function end
         // local declarations
-        let lbox: list = [""];
+        let lbox: list = [[""]];
         let add: list = st[4];
         emit_u32_box(lbox, len(add));
         let lj: i64 = 0;
@@ -2226,19 +2278,19 @@ fn compile_source(src: str) -> str {
             hb(lbox, valtype(add[lj]));
             lj = lj + 1;
         }
-        let bodyhex: str = lbox[0] + st[5][0];
+        let bodyhex: str = box_text(lbox) + box_text(st[5]);
         bodies = push(bodies, bodyhex);
         fi = fi + 1;
     }
 
-    let mod: list = [""];
+    let mod: list = [[""]];
     box_add(mod, "0061736d01000000");
 
     // types: imports 0..2, runtime helpers 3.., user after
     let rt_types: list = rt_type_list();
     let rt_bodies: list = rt_body_list();
     let nrt: i64 = len(rt_types);
-    let tb: list = [""];
+    let tb: list = [[""]];
     emit_u32_box(tb, 3 + nrt + nfuncs);
     let t0: list = [0, 2]; emit_user_type_box(tb, t0, -1); // print_i64(i64,i32)
     let t1: list = [1, 2]; emit_user_type_box(tb, t1, -1); // print_f64(f64,i32)
@@ -2253,18 +2305,18 @@ fn compile_source(src: str) -> str {
         emit_user_type_box(tb, fs[ti][2], fs[ti][3]);
         ti = ti + 1;
     }
-    append_section(mod, 1, tb[0]);
+    append_section(mod, 1, box_text(tb));
 
     // imports
-    let ib: list = [""];
+    let ib: list = [[""]];
     emit_u32_box(ib, 3);
     emit_len_str_box(ib, "env"); emit_len_str_box(ib, "print_i64"); hb(ib, 0x00); emit_u32_box(ib, 0);
     emit_len_str_box(ib, "env"); emit_len_str_box(ib, "print_f64"); hb(ib, 0x00); emit_u32_box(ib, 1);
     emit_len_str_box(ib, "env"); emit_len_str_box(ib, "print_str"); hb(ib, 0x00); emit_u32_box(ib, 2);
-    append_section(mod, 2, ib[0]);
+    append_section(mod, 2, box_text(ib));
 
     // function section: runtime helpers, then user functions
-    let fb: list = [""];
+    let fb: list = [[""]];
     emit_u32_box(fb, nrt + nfuncs);
     let hfi: i64 = 0;
     while hfi < nrt {
@@ -2276,34 +2328,34 @@ fn compile_source(src: str) -> str {
         emit_u32_box(fb, 3 + nrt + fj);
         fj = fj + 1;
     }
-    append_section(mod, 3, fb[0]);
+    append_section(mod, 3, box_text(fb));
 
-    // memory: 256 pages (16 MiB); string data < 64 KiB, heap bump from 65536
-    let mb: list = [""];
+    // memory: 8192 pages (512 MiB); string data < 64 KiB, heap bump from 65536
+    let mb: list = [[""]];
     emit_u32_box(mb, 1);
     hb(mb, 0x00);
-    emit_u32_box(mb, 256);
-    append_section(mod, 5, mb[0]);
+    emit_u32_box(mb, 8192);
+    append_section(mod, 5, box_text(mb));
 
     // global 0: mutable heap pointer = 65536
-    let gb: list = [""];
+    let gb: list = [[""]];
     emit_u32_box(gb, 1);
     hb(gb, 0x7F); // i32
     hb(gb, 0x01); // mutable
     hb(gb, 0x41); // i32.const
     emit_sleb_box(gb, 65536);
     hb(gb, 0x0B); // end init expr
-    append_section(mod, 6, gb[0]);
+    append_section(mod, 6, box_text(gb));
 
     // exports: memory + main
-    let eb: list = [""];
+    let eb: list = [[""]];
     emit_u32_box(eb, 2);
     emit_len_str_box(eb, "memory"); hb(eb, 0x02); emit_u32_box(eb, 0);
     emit_len_str_box(eb, "main"); hb(eb, 0x00); emit_u32_box(eb, main_idx);
-    append_section(mod, 7, eb[0]);
+    append_section(mod, 7, box_text(eb));
 
     // code: runtime helpers, then user bodies
-    let cb: list = [""];
+    let cb: list = [[""]];
     emit_u32_box(cb, nrt + nfuncs);
     let hj: i64 = 0;
     while hj < nrt {
@@ -2319,13 +2371,13 @@ fn compile_source(src: str) -> str {
         box_add(cb, bh);
         ci = ci + 1;
     }
-    append_section(mod, 10, cb[0]);
+    append_section(mod, 10, box_text(cb));
 
     // data: fixed runtime literal preamble at 128, user strings at 1024
     let db: list = st[11];
     let has_user: i64 = 0;
-    if len(db[0]) > 0 { has_user = 1; }
-    let ds: list = [""];
+    if len(box_text(db)) > 0 { has_user = 1; }
+    let ds: list = [[""]];
     emit_u32_box(ds, 1 + has_user);
     hb(ds, 0x00); hb(ds, 0x41); // active segment, i32.const 128
     emit_sleb_box(ds, 128);
@@ -2337,12 +2389,12 @@ fn compile_source(src: str) -> str {
         hb(ds, 0x00); hb(ds, 0x41); // i32.const 1024
         emit_sleb_box(ds, 1024);
         hb(ds, 0x0B);
-        let datahex: str = db[0];
+        let datahex: str = box_text(db);
         emit_u32_box(ds, len(datahex) / 2);
         box_add(ds, datahex);
     }
-    append_section(mod, 11, ds[0]);
-    return mod[0];
+    append_section(mod, 11, box_text(ds));
+    return box_text(mod);
 }
 
 fn main() -> i64 {

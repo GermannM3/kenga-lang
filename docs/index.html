@@ -224,6 +224,14 @@ kenga run examples/living_agent_v2_smoke.kenga
 bash scripts/living-v2-smoke.sh
 bash scripts/living-v2-research.sh
 <span class="c"># Исторический Stage 4 сохранён без изменений: bash scripts/living-smoke.sh / living-research.sh</span>
+<span class="c"># Stage 5 General Agent (Transfer → Continual → Self-Improvement → Hardware):</span>
+kenga emit-wasm examples/general_agent_smoke.kenga -o general_agent_smoke.hex
+node wasm-run.mjs general_agent_smoke.hex
+kenga run --lite examples/general_agent_smoke.kenga
+kenga run examples/general_agent_smoke.kenga
+bash scripts/general-smoke.sh
+bash scripts/general-research.sh
+<span class="c"># native Prophet bridge (lite/more only, separate from parity): examples/general_prophet_bridge.kenga</span>
 <span class="c"># CI: 16 wasm-примеров + тройной паритет agent_json/json_tree/agent_runtime: bash scripts/wasm-smoke.sh</span></code></pre>
       <p style="color:var(--dim);font-size:14px;margin-top:10px">
         Поддержано в WASM MVP: i64/f64/str, строки, однородные/вложенные/смешанные списки и for-in,
@@ -251,8 +259,18 @@ bash scripts/living-v2-research.sh
         Prophet-мост <code>living_prophet_bridge.kenga</code> (lite/more).
         Единые <code>agent_json.kenga</code>, <code>json_tree.kenga</code>,
         <code>agent_runtime.kenga</code>, <code>living_agent.kenga</code>, <code>living_agent_smoke.kenga</code>,
-        <code>living_agent_v2.kenga</code> и <code>living_agent_v2_smoke.kenga</code> исполняются без изменений
-        в WASM, lite и more-VM с одинаковым canonical JSON-выводом (raw-байты могут отличаться только CRLF/LF).
+        <code>living_agent_v2.kenga</code> и <code>living_agent_v2_smoke.kenga</code>, а также
+        <b>Stage 5 General Agent</b> <code>general_agent.kenga</code> / <code>general_agent_smoke.kenga</code>
+        исполняются без изменений в WASM, lite и more-VM с одинаковым canonical JSON-выводом
+        (raw-байты могут отличаться только CRLF/LF). Stage 5: Transfer (2D geometry, 1D tabular,
+        logic XOR/AND/composite, новая комбинация, бинарный Iris; zero-shot/fine-tune/partial-freeze/
+        cross-domain/from-scratch), Continual A→B→C→A' с 5 контролями и save/restore после каждой фазы,
+        Self-Improvement с детерминированной V-политикой и 5 ablations, переносимый Prophet-совместимый слой;
+        отдельно native Prophet-мост <code>general_prophet_bridge.kenga</code> (lite/more) и hardware-валидация
+        (<code>docs/GENERAL_AGENT_BENCH.json</code>, <code>docs/GENERAL_AGENT_HARDWARE.json</code>,
+        <a href="https://github.com/GermannM3/kenga-lang/blob/main/docs/GENERAL_AGENT.md">docs/GENERAL_AGENT.md</a>).
+        Компактный CI smoke <code>general_agent_smoke.kenga</code> (<code>scripts/general-smoke.sh</code>)
+        укладывается в &lt; 5 c на среду; полный research — <code>scripts/general-research.sh</code>.
         <b>Полного паритета сред нет</b> — отдельная таблица и ограничения (WASM: без файлов/сети/
         enum/match/legacy json_get; lite struct — только i64-поля; more-VM: ограниченные
         <code>\uXXXX</code> и f64-edge; прямой json_encode(struct) не портативен) в
@@ -303,7 +321,7 @@ println(<span class="s">"qdot=${qdot(qw, quantize(x, sc))} argmax=${argmax(w)}"<
            <a href="https://github.com/GermannM3/kenga-lang/blob/main/docs/SPEC.md">Спека</a> ·
            <a href="https://github.com/GermannM3/kenga-lang/blob/main/docs/LEARN.md">Учебник</a> ·
            <a href="https://github.com/GermannM3/kenga-lang/blob/main/docs/TOUR.md">Тур</a> ·
-           <a href="https://github.com/GermannM3/kenga-lang/blob/main/docs/EXAMPLES_INDEX.md">212 примеров</a></p></div>
+           <a href="https://github.com/GermannM3/kenga-lang/blob/main/docs/EXAMPLES_INDEX.md">215 примеров</a></p></div>
       <div class="card"><h3>Примеры</h3>
         <p><a href="https://github.com/GermannM3/kenga-lang/tree/main/examples">examples/</a> —
            от <code>hello.kenga</code> до <code>ml/</code> и <code>telegram_bot.kenga</code>.</p></div>

@@ -13,6 +13,9 @@
 | [`examples/deep_train.kenga`](../examples/deep_train.kenga) | Более жёсткая тренировка world-model + проверка accuracy, save mind. | 63 |
 | [`examples/dict_kit.kenga`](../examples/dict_kit.kenga) | Портативный словарь stdlib/dict.kenga: set/get/has/del/keys/values/merge. | 53 |
 | [`examples/exercises/e01_sum.kenga`](../examples/exercises/e01_sum.kenga) | e01 sum | 10 |
+| [`examples/general_agent.kenga`](../examples/general_agent.kenga) | general_agent.kenga — Stage 5 Kenga General Agent (Transfer -> Continual -> Self-Improvement -> Hardware) | 1808 |
+| [`examples/general_agent_smoke.kenga`](../examples/general_agent_smoke.kenga) | general_agent_smoke.kenga — compact CI apparatus smoke for Stage 5 General Agent. | 535 |
+| [`examples/general_prophet_bridge.kenga`](../examples/general_prophet_bridge.kenga) | general_prophet_bridge.kenga — native lite/more bridge between Stage 5 general | 51 |
 | [`examples/hello.kenga`](../examples/hello.kenga) | hello | 7 |
 | [`examples/json_tree.kenga`](../examples/json_tree.kenga) | json_tree.kenga — Stage 2 control example for three Kenga runtimes: | 119 |
 | [`examples/kenga_demo.kenga`](../examples/kenga_demo.kenga) | Kenga demo: one self-contained file, zero imports, zero dependencies. | 261 |

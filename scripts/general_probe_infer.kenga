@@ -1,0 +1,50 @@
+// scripts/general_probe_infer.kenga — isolated Q=1024 4-input H=4 inference probe.
+// Same compact layout/forward pass as examples/general_agent.kenga.
+// Host benchmark replaces the count literal per runtime and subtracts startup.
+fn main() -> i64 {
+    let count: i64 = 10000;
+    let hid: i64 = 4;
+    let w = [];
+    let i: i64 = 0;
+    let v: i64 = 0;
+    while i < 6 * hid + 1 {
+        v = 0;
+        if i < 4 * hid { v = (i * 37) % 301 - 150; }
+        if i >= 5 * hid { if i < 6 * hid { v = (i * 29) % 301 - 150; } }
+        w = push(w, v);
+        i = i + 1;
+    }
+    let hvals = [];
+    i = 0;
+    while i < hid { hvals = push(hvals, 0); i = i + 1; }
+    let step: i64 = 0;
+    let x0: i64 = 0;
+    let x1: i64 = 0;
+    let x2: i64 = 0;
+    let x3: i64 = 0;
+    let h: i64 = 0;
+    let out: i64 = 0;
+    let z: i64 = 0;
+    let acc: i64 = 0;
+    while step < count {
+        x0 = (step * 17) % 2001 - 1000;
+        x1 = (step * 53) % 2001 - 1000;
+        x2 = (step * 91) % 2001 - 1000;
+        x3 = (step * 37) % 2001 - 1000;
+        h = 0;
+        out = 0;
+        while h < hid {
+            z = ((w[h * 4] * x0 + w[h * 4 + 1] * x1 + w[h * 4 + 2] * x2 + w[h * 4 + 3] * x3 + 512) >> 10) + w[4 * hid + h];
+            if z < 0 { z = 0; }
+            if z > 12288 { z = 12288; }
+            hvals[h] = z;
+            out = out + w[5 * hid + h] * z;
+            h = h + 1;
+        }
+        out = ((out + 512) >> 10) + w[6 * hid];
+        if out > 0 { acc = acc + 1; }
+        step = step + 1;
+    }
+    println("GEN_INFER_PROBE=" + to_str(acc) + ":" + to_str(count));
+    return 0;
+}

@@ -1,0 +1,535 @@
+// general_agent_smoke.kenga — compact CI apparatus smoke for Stage 5 General Agent.
+// Exercises the same fixed-point 4-input MLP kernels, growth, JSON snapshot/restore,
+// portable Prophet-compatible layer, transfer probe, continual save/restore parity
+// and deterministic value-policy decision path in a tiny frozen workload.
+// This is NOT the research experiment; full frozen protocol is examples/general_agent.kenga.
+
+fn jtrue() -> dyn { return json_parse("true"); }
+fn jfalse() -> dyn { return json_parse("false"); }
+
+fn iabs(v: i64) -> i64 {
+    if v < 0 { return -v; }
+    return v;
+}
+
+fn rng_next(s: i64) -> i64 { return (s * 1103515245 + 12345) % 2147483648; }
+
+fn init_param(seed: i64, rev: i64, idx: i64) -> i64 {
+    let s: i64 = (seed * 1009 + rev * 7919 + idx * 37 + 12345) % 2147483648;
+    s = rng_next(s);
+    return ((s / 65536) % 601) - 300;
+}
+
+fn zeros(n: i64) -> dyn {
+    let out = [];
+    let i: i64 = 0;
+    while i < n { out = push(out, 0); i = i + 1; }
+    return out;
+}
+
+fn copy_list(src: dyn) -> dyn {
+    let out = [];
+    let i: i64 = 0;
+    while i < json_len(src) { out = push(out, json_i64(json_at(src, i))); i = i + 1; }
+    return out;
+}
+
+fn msize(hid: i64) -> i64 { return 6 * hid + 1; }
+
+fn model_init(seed: i64, hid: i64, rev: i64) -> dyn {
+    let out: dyn = zeros(msize(hid));
+    let h: i64 = 0;
+    let k: i64 = 0;
+    while h < hid {
+        k = 0;
+        while k < 4 { json_set_at(out, h * 4 + k, init_param(seed, rev, h * 4 + k)); k = k + 1; }
+        json_set_at(out, 4 * hid + h, 0);
+        json_set_at(out, 5 * hid + h, init_param(seed, rev, 5 * hid + h));
+        h = h + 1;
+    }
+    json_set_at(out, 6 * hid, 0);
+    return out;
+}
+
+fn eval_acc(w: dyn, hid: i64, data: dyn) -> i64 {
+    let n: i64 = json_len(data) / 5;
+    let ok: i64 = 0;
+    let i: i64 = 0;
+    let out: i64 = 0;
+    let h: i64 = 0;
+    let z: i64 = 0;
+    while i < n {
+        let b: i64 = i * 5;
+        let x0: i64 = json_i64(json_at(data, b));
+        let x1: i64 = json_i64(json_at(data, b + 1));
+        let x2: i64 = json_i64(json_at(data, b + 2));
+        let x3: i64 = json_i64(json_at(data, b + 3));
+        let lab: i64 = json_i64(json_at(data, b + 4));
+        out = 0;
+        h = 0;
+        while h < hid {
+            z = ((json_i64(json_at(w, h * 4)) * x0 + json_i64(json_at(w, h * 4 + 1)) * x1
+                + json_i64(json_at(w, h * 4 + 2)) * x2 + json_i64(json_at(w, h * 4 + 3)) * x3 + 512) >> 10)
+                + json_i64(json_at(w, 4 * hid + h));
+            if z < 0 { z = 0; }
+            if z > 12288 { z = 12288; }
+            out = out + json_i64(json_at(w, 5 * hid + h)) * z;
+            h = h + 1;
+        }
+        out = ((out + 512) >> 10) + json_i64(json_at(w, 6 * hid));
+        if lab == 1 { if out > 0 { ok = ok + 1; } }
+        else { if out <= 0 { ok = ok + 1; } }
+        i = i + 1;
+    }
+    return ok;
+}
+
+fn train_one(w: dyn, v: dyn, hid: i64, x0: i64, x1: i64, x2: i64, x3: i64, lab: i64, freeze: i64) -> i64 {
+    let hv: dyn = zeros(hid);
+    let ow: dyn = zeros(hid);
+    let out: i64 = 0;
+    let h: i64 = 0;
+    let z: i64 = 0;
+    while h < hid {
+        z = ((json_i64(json_at(w, h * 4)) * x0 + json_i64(json_at(w, h * 4 + 1)) * x1
+            + json_i64(json_at(w, h * 4 + 2)) * x2 + json_i64(json_at(w, h * 4 + 3)) * x3 + 512) >> 10)
+            + json_i64(json_at(w, 4 * hid + h));
+        if z < 0 { z = 0; }
+        if z > 12288 { z = 12288; }
+        json_set_at(hv, h, z);
+        let ww: i64 = json_i64(json_at(w, 5 * hid + h));
+        json_set_at(ow, h, ww);
+        out = out + ww * z;
+        h = h + 1;
+    }
+    out = ((out + 512) >> 10) + json_i64(json_at(w, 6 * hid));
+    let target: i64 = -1024;
+    if lab == 1 { target = 1024; }
+    if target > 0 { if out >= 1024 { return 0; } }
+    else { if out <= -1024 { return 0; } }
+    let err: i64 = target - out;
+    if err < -2048 { err = -2048; }
+    if err > 2048 { err = 2048; }
+    let lr: i64 = 100;
+    let mu: i64 = 512;
+    let idx: i64 = 6 * hid;
+    let d: i64 = (lr * err + 512) >> 10;
+    let nv: i64 = ((mu * json_i64(json_at(v, idx)) + 512) >> 10) + d;
+    json_set_at(v, idx, nv);
+    let wv: i64 = json_i64(json_at(w, idx)) + nv;
+    if wv < -4096 { wv = -4096; }
+    if wv > 4096 { wv = 4096; }
+    json_set_at(w, idx, wv);
+    h = 0;
+    while h < hid {
+        z = json_i64(json_at(hv, h));
+        idx = 5 * hid + h;
+        d = (lr * err * z + 524288) >> 20;
+        nv = ((mu * json_i64(json_at(v, idx)) + 512) >> 10) + d;
+        json_set_at(v, idx, nv);
+        wv = json_i64(json_at(w, idx)) + nv;
+        if wv < -4096 { wv = -4096; }
+        if wv > 4096 { wv = 4096; }
+        json_set_at(w, idx, wv);
+        if z > 0 {
+            let g: i64 = (err * json_i64(json_at(ow, h)) + 512) >> 10;
+            if freeze == 0 {
+                let k: i64 = 0;
+                while k < 4 {
+                    let inp: i64 = 0;
+                    if k == 0 { inp = x0; }
+                    if k == 1 { inp = x1; }
+                    if k == 2 { inp = x2; }
+                    if k == 3 { inp = x3; }
+                    let wi: i64 = h * 4 + k;
+                    d = (lr * g * inp + 524288) >> 20;
+                    nv = ((mu * json_i64(json_at(v, wi)) + 512) >> 10) + d;
+                    json_set_at(v, wi, nv);
+                    wv = json_i64(json_at(w, wi)) + nv;
+                    if wv < -4096 { wv = -4096; }
+                    if wv > 4096 { wv = 4096; }
+                    json_set_at(w, wi, wv);
+                    k = k + 1;
+                }
+                let bi: i64 = 4 * hid + h;
+                d = (lr * g + 512) >> 10;
+                nv = ((mu * json_i64(json_at(v, bi)) + 512) >> 10) + d;
+                json_set_at(v, bi, nv);
+                wv = json_i64(json_at(w, bi)) + nv;
+                if wv < -4096 { wv = -4096; }
+                if wv > 4096 { wv = 4096; }
+                json_set_at(w, bi, wv);
+            }
+        }
+        h = h + 1;
+    }
+    return 1;
+}
+
+fn train_epochs(w: dyn, v: dyn, hid: i64, data: dyn, ep: i64, freeze: i64) -> i64 {
+    let n: i64 = json_len(data) / 5;
+    let e: i64 = 0;
+    let i: i64 = 0;
+    while e < ep {
+        i = 0;
+        while i < n {
+            let b: i64 = i * 5;
+            train_one(w, v, hid, json_i64(json_at(data, b)), json_i64(json_at(data, b + 1)),
+                json_i64(json_at(data, b + 2)), json_i64(json_at(data, b + 3)),
+                json_i64(json_at(data, b + 4)), freeze);
+            i = i + 1;
+        }
+        e = e + 1;
+    }
+    return n * ep;
+}
+
+fn grow_w(old: dyn, hid: i64, newh: i64, seed: i64, rev: i64) -> dyn {
+    let nw: dyn = zeros(msize(newh));
+    let h: i64 = 0;
+    let k: i64 = 0;
+    while h < hid {
+        k = 0;
+        while k < 4 { json_set_at(nw, h * 4 + k, json_i64(json_at(old, h * 4 + k))); k = k + 1; }
+        json_set_at(nw, 4 * newh + h, json_i64(json_at(old, 4 * hid + h)));
+        json_set_at(nw, 5 * newh + h, json_i64(json_at(old, 5 * hid + h)));
+        h = h + 1;
+    }
+    json_set_at(nw, 6 * newh, json_i64(json_at(old, 6 * hid)));
+    h = hid;
+    while h < newh {
+        k = 0;
+        while k < 4 { json_set_at(nw, h * 4 + k, init_param(seed, rev, h * 4 + k)); k = k + 1; }
+        json_set_at(nw, 4 * newh + h, 0);
+        json_set_at(nw, 5 * newh + h, init_param(seed, rev, 5 * newh + h));
+        h = h + 1;
+    }
+    return nw;
+}
+
+// Tiny balanced task generator: task 1 geom V, task 2 logic XOR; split changes data.
+fn gen_data(task: i64, split: i64, n: i64, seed: i64) -> dyn {
+    let state: i64 = ((seed * 10007 + split * 101 + task * 37 + 12345) * 7919 + 12345) % 2147483648;
+    state = rng_next(state);
+    let half: i64 = n / 2;
+    let pos = [];
+    let neg = [];
+    let pc: i64 = 0;
+    let nc: i64 = 0;
+    while pc < half || nc < half {
+        let x: i64 = 0;
+        let y: i64 = 0;
+        let lab: i64 = 0;
+        if task == 2 {
+            state = rng_next(state);
+            if (state / 65536) % 2 == 1 { x = 1000; } else { x = -1000; }
+            state = rng_next(state);
+            if (state / 65536) % 2 == 1 { y = 1000; } else { y = -1000; }
+            if (x > 0) != (y > 0) { lab = 1; }
+        } else {
+            state = rng_next(state);
+            x = ((state / 65536) % 2001) - 1000;
+            state = rng_next(state);
+            y = ((state / 65536) % 2001) - 1000;
+            if y > -iabs(x + 300) + 200 { lab = 1; }
+        }
+        if lab == 1 {
+            if pc < half { pos = push(pos, x); pos = push(pos, y); pos = push(pos, 0); pos = push(pos, 0); pos = push(pos, 1); pc = pc + 1; }
+        } else {
+            if nc < half { neg = push(neg, x); neg = push(neg, y); neg = push(neg, 0); neg = push(neg, 0); neg = push(neg, 0); nc = nc + 1; }
+        }
+    }
+    let out = [];
+    let i: i64 = 0;
+    while i < half {
+        let b: i64 = i * 5;
+        let j: i64 = 0;
+        while j < 5 { out = push(out, json_i64(json_at(pos, b + j))); j = j + 1; }
+        j = 0;
+        while j < 5 { out = push(out, json_i64(json_at(neg, b + j))); j = j + 1; }
+        i = i + 1;
+    }
+    return out;
+}
+
+// Mini portable Prophet-compatible layer.
+fn pnew() -> dyn {
+    let m: dyn = map_new();
+    m = map_set(m, "episodes", []);
+    m = map_set(m, "facts", []);
+    m = map_set(m, "gate", 512);
+    m = map_set(m, "max_episodes", 6);
+    m = map_set(m, "stored", 0);
+    m = map_set(m, "gated", 0);
+    m = map_set(m, "consolidations", 0);
+    m = map_set(m, "retrievals", 0);
+    return m;
+}
+
+fn pobs(m: dyn, phase: i64, x0: i64, x1: i64, lab: i64, out: i64) -> dyn {
+    let target: i64 = -1024;
+    if lab == 1 { target = 1024; }
+    let sur: i64 = iabs(target - out);
+    if sur > 4096 { sur = 4096; }
+    let wrong: i64 = 0;
+    if lab == 1 { if out <= 0 { wrong = 1; } } else { if out > 0 { wrong = 1; } }
+    if sur < 512 {
+        if wrong == 0 { return map_set(m, "gated", json_i64(json_field(m, "gated")) + 1); }
+    }
+    let eps: dyn = json_field(m, "episodes");
+    if json_len(eps) >= json_i64(json_field(m, "max_episodes")) {
+        return map_set(m, "gated", json_i64(json_field(m, "gated")) + 1);
+    }
+    let xs = [x0, x1, 0, 0];
+    let ep: dyn = map_new();
+    ep = map_set(ep, "phase", phase);
+    ep = map_set(ep, "x", xs);
+    ep = map_set(ep, "label", lab);
+    ep = map_set(ep, "importance", 1 + sur / 512 + wrong * 2);
+    let neps = [];
+    let i: i64 = 0;
+    while i < json_len(eps) { neps = push(neps, json_at(eps, i)); i = i + 1; }
+    neps = push(neps, ep);
+    m = map_set(m, "episodes", neps);
+    return map_set(m, "stored", json_i64(json_field(m, "stored")) + 1);
+}
+
+fn pcons(m: dyn) -> dyn {
+    let eps: dyn = json_field(m, "episodes");
+    let n: i64 = json_len(eps);
+    let facts = [];
+    let phase: i64 = 1;
+    let i: i64 = 0;
+    let ep: dyn = map_new();
+    let xs: dyn = map_new();
+    let cnt: i64 = 0;
+    let s0: i64 = 0;
+    let s1: i64 = 0;
+    let imp: i64 = 0;
+    let f: dyn = map_new();
+    while phase <= 4 {
+        let lab: i64 = 0;
+        while lab <= 1 {
+            cnt = 0; s0 = 0; s1 = 0; imp = 0; i = 0;
+            while i < n {
+                ep = json_at(eps, i);
+                if json_i64(json_field(ep, "phase")) == phase {
+                    if json_i64(json_field(ep, "label")) == lab {
+                        xs = json_field(ep, "x");
+                        s0 = s0 + json_i64(json_at(xs, 0));
+                        s1 = s1 + json_i64(json_at(xs, 1));
+                        imp = imp + json_i64(json_field(ep, "importance"));
+                        cnt = cnt + 1;
+                    }
+                }
+                i = i + 1;
+            }
+            if cnt > 0 {
+                f = map_new();
+                f = map_set(f, "phase", phase);
+                f = map_set(f, "label", lab);
+                f = map_set(f, "x", [s0 / cnt, s1 / cnt, 0, 0]);
+                f = map_set(f, "count", cnt);
+                f = map_set(f, "importance", imp);
+                facts = push(facts, f);
+            }
+            lab = lab + 1;
+        }
+        phase = phase + 1;
+    }
+    m = map_set(m, "facts", facts);
+    return map_set(m, "consolidations", json_i64(json_field(m, "consolidations")) + 1);
+}
+
+fn pret(m: dyn, x0: i64, x1: i64, exclude: i64) -> dyn {
+    let eps: dyn = json_field(m, "episodes");
+    let n: i64 = json_len(eps);
+    let i: i64 = 0;
+    let found: i64 = 0;
+    let best: i64 = -1000000;
+    let bx0: i64 = 0;
+    let bx1: i64 = 0;
+    let bl: i64 = 0;
+    let ep: dyn = map_new();
+    let xs: dyn = map_new();
+    while i < n {
+        ep = json_at(eps, i);
+        if json_i64(json_field(ep, "phase")) != exclude {
+            xs = json_field(ep, "x");
+            let ex0: i64 = json_i64(json_at(xs, 0));
+            let ex1: i64 = json_i64(json_at(xs, 1));
+            let sc: i64 = json_i64(json_field(ep, "importance")) * 4096 - iabs(ex0 - x0) - iabs(ex1 - x1);
+            if sc > best { best = sc; bx0 = ex0; bx1 = ex1; bl = json_i64(json_field(ep, "label")); found = 1; }
+        }
+        i = i + 1;
+    }
+    if found == 1 { return [bx0, bx1, 0, 0, bl]; }
+    return [];
+}
+
+// Mini state snapshot with checksum.
+fn schecksum(hid: i64, seed: i64, phase: i64, w: dyn, v: dyn, rp: dyn, nadapt: i64) -> i64 {
+    let h: i64 = 17;
+    h = (h * 131 + hid) % 1000000007;
+    h = (h * 131 + seed) % 1000000007;
+    h = (h * 131 + phase) % 1000000007;
+    h = (h * 131 + nadapt) % 1000000007;
+    let i: i64 = 0;
+    while i < json_len(w) { h = (h * 133 + json_i64(json_at(w, i))) % 1000000007; i = i + 1; }
+    i = 0;
+    while i < json_len(v) { h = (h * 137 + json_i64(json_at(v, i))) % 1000000007; i = i + 1; }
+    i = 0;
+    while i < json_len(rp) { h = (h * 139 + json_i64(json_at(rp, i))) % 1000000007; i = i + 1; }
+    return h;
+}
+
+fn sto_json(hid: i64, seed: i64, phase: i64, w: dyn, v: dyn, rp: dyn, nadapt: i64) -> str {
+    let ck: i64 = schecksum(hid, seed, phase, w, v, rp, nadapt);
+    let s: dyn = map_new();
+    s = map_set(s, "schema_version", 1);
+    s = map_set(s, "seed", seed);
+    s = map_set(s, "phase", phase);
+    s = map_set(s, "hidden", hid);
+    s = map_set(s, "weights", w);
+    s = map_set(s, "momentum", v);
+    s = map_set(s, "replay", rp);
+    s = map_set(s, "nadapt", nadapt);
+    s = map_set(s, "checksum", ck);
+    return json_encode(s);
+}
+
+fn st_restore(s: str) -> dyn {
+    let doc: dyn = json_parse(s);
+    let r: dyn = map_new();
+    let hid: i64 = json_i64(json_field(doc, "hidden"));
+    let seed: i64 = json_i64(json_field(doc, "seed"));
+    let phase: i64 = json_i64(json_field(doc, "phase"));
+    let w: dyn = json_field(doc, "weights");
+    let v: dyn = json_field(doc, "momentum");
+    let rp: dyn = json_field(doc, "replay");
+    let na: i64 = json_i64(json_field(doc, "nadapt"));
+    let exp: i64 = schecksum(hid, seed, phase, w, v, rp, na);
+    if json_i64(json_field(doc, "checksum")) != exp {
+        r = map_set(r, "ok", 0);
+        r = map_set(r, "error", "checksum_mismatch");
+        return r;
+    }
+    r = map_set(r, "ok", 1);
+    r = map_set(r, "hidden", hid);
+    r = map_set(r, "weights", w);
+    r = map_set(r, "momentum", v);
+    r = map_set(r, "replay", rp);
+    return r;
+}
+
+// Tiny deterministic value policy probe (same formula family as research source).
+fn pick_action(room: i64, mem_cov: i64, ret: i64, phase: i64, costs_on: i64) -> dyn {
+    let gain_mem: i64 = (room * mem_cov) / 3000;
+    let gain_ft: i64 = (room * 3) / 5;
+    let gain_grow: i64 = room / 2;
+    let rloss: i64 = 0;
+    if phase > 1 { rloss = ((1000 - ret) * 6) / 10 + 50; }
+    let mu: i64 = 0;
+    let nu: i64 = 0;
+    if costs_on == 1 { mu = 30; nu = 25; }
+    let v_mem: i64 = gain_mem - mu * 1 - nu * 1;
+    let v_ft: i64 = gain_ft - rloss - mu * 2 - nu * 1;
+    let v_grow: i64 = gain_grow - mu * 4 - nu * 3;
+    let act: str = "refuse";
+    let best: i64 = 0;
+    if v_mem > best { best = v_mem; act = "use_memory"; }
+    if v_ft > best { best = v_ft; act = "fine_tune"; }
+    if v_grow > best { best = v_grow; act = "grow"; }
+    let r: dyn = map_new();
+    r = map_set(r, "action", act);
+    r = map_set(r, "value", best);
+    r = map_set(r, "values", "{\"use_memory\":" + to_str(v_mem) + ",\"fine_tune\":" + to_str(v_ft) + ",\"grow\":" + to_str(v_grow) + "}");
+    return r;
+}
+
+fn main() -> i64 {
+    let seed: i64 = 301;
+    let hid: i64 = 2;
+    // 1) transfer probe: source V -> target XOR
+    let s_tr: dyn = gen_data(1, 1, 4, seed);
+    let t_te: dyn = gen_data(2, 3, 2, seed);
+    let wsrc: dyn = model_init(seed, hid, 11);
+    let vsrc: dyn = zeros(msize(hid));
+    train_epochs(wsrc, vsrc, hid, s_tr, 2, 0);
+    let zero_acc: i64 = eval_acc(wsrc, hid, t_te);
+    let wft: dyn = copy_list(wsrc);
+    let vft: dyn = zeros(msize(hid));
+    let tt_tr: dyn = gen_data(2, 1, 4, seed);
+    train_epochs(wft, vft, hid, tt_tr, 2, 0);
+    let ft_acc: i64 = eval_acc(wft, hid, t_te);
+    let wpf: dyn = copy_list(wsrc);
+    let vpf: dyn = zeros(msize(hid));
+    train_epochs(wpf, vpf, hid, tt_tr, 2, 1);
+    let pf_acc: i64 = eval_acc(wpf, hid, t_te);
+    let wsc: dyn = model_init(seed, hid, 77);
+    let vsc: dyn = zeros(msize(hid));
+    train_epochs(wsc, vsc, hid, tt_tr, 2, 0);
+    let sc_acc: i64 = eval_acc(wsc, hid, t_te);
+    // growth + snapshot/restore checksum check
+    let wg: dyn = grow_w(wsrc, hid, 4, seed, 40);
+    let vg: dyn = zeros(msize(4));
+    train_epochs(wg, vg, 4, s_tr, 1, 0);
+    let grow_acc: i64 = eval_acc(wg, 4, s_tr);
+    let rp = [];
+    rp = push(rp, 1);
+    rp = push(rp, 2);
+    let snap: str = sto_json(hid, seed, 1, wsrc, vsrc, rp, 0);
+    let back: dyn = st_restore(snap);
+    let bad_doc: dyn = json_parse(snap);
+    bad_doc = map_set(bad_doc, "checksum", 0);
+    let bad: dyn = st_restore(json_encode(bad_doc));
+    // 2) portable Prophet layer
+    let mem: dyn = pnew();
+    mem = pobs(mem, 1, 0, 0, 1, -1024);
+    mem = pobs(mem, 1, 1000, 1000, 1, 900);
+    mem = pobs(mem, 2, -1000, 1000, 0, 1024);
+    mem = pcons(mem);
+    let hit: dyn = pret(mem, 0, 0, 2);
+    mem = map_set(mem, "retrievals", 1);
+    let mj: str = json_encode(mem);
+    let mback: dyn = json_parse(mj);
+    let mem_eq: i64 = 0;
+    if json_encode(mback) == mj { mem_eq = 1; }
+    // 3) mini continual living: phase A train -> save/restore -> phase B, compare continuous vs segmented
+    let cw: dyn = model_init(seed, hid, 21);
+    let cv: dyn = zeros(msize(hid));
+    let p1: dyn = gen_data(1, 1, 4, seed);
+    train_epochs(cw, cv, hid, p1, 1, 0);
+    let s1: str = sto_json(hid, seed, 1, cw, cv, rp, 0);
+    let rst: dyn = st_restore(s1);
+    let rw: dyn = json_field(rst, "weights");
+    let rv: dyn = json_field(rst, "momentum");
+    let p2: dyn = gen_data(2, 1, 4, seed + 1009);
+    train_epochs(rw, rv, hid, p2, 1, 0);
+    let seg_acc: i64 = eval_acc(rw, hid, gen_data(2, 3, 2, seed + 1009));
+    let cw2: dyn = copy_list(cw);
+    let cv2: dyn = copy_list(cv);
+    train_epochs(cw2, cv2, hid, p2, 1, 0);
+    let cont_acc: i64 = eval_acc(cw2, hid, gen_data(2, 3, 2, seed + 1009));
+    let eq: i64 = 0;
+    if seg_acc == cont_acc { eq = 1; }
+    // 4) policy probe: same inputs with and without costs
+    let d0: dyn = pick_action(500, 0, 1000, 1, 0);
+    let d1: dyn = pick_action(500, 0, 1000, 1, 1);
+    let d2: dyn = pick_action(400, 1000, 700, 2, 1);
+    let rep: dyn = map_new();
+    rep = map_set(rep, "schema_version", 1);
+    rep = map_set(rep, "status", "ok");
+    rep = map_set(rep, "kind", "general_agent_smoke");
+    rep = map_set(rep, "transfer", json_parse("{\"zero\":" + to_str(zero_acc) + ",\"fine_tune\":" + to_str(ft_acc) + ",\"partial_freeze\":" + to_str(pf_acc) + ",\"from_scratch\":" + to_str(sc_acc) + "}"));
+    rep = map_set(rep, "growth", json_parse("{\"hidden\":" + to_str(4) + ",\"train_acc\":" + to_str(grow_acc) + "}"));
+    rep = map_set(rep, "snapshot", json_parse("{\"bytes\":" + to_str(len(snap)) + ",\"restore_ok\":" + to_str(json_i64(json_field(back, "ok"))) + ",\"corrupt_rejected\":" + to_str(1 - json_i64(json_field(bad, "ok"))) + "}"));
+    rep = map_set(rep, "prophet", json_parse("{\"episodes\":" + to_str(json_len(json_field(mem, "episodes"))) + ",\"facts\":" + to_str(json_len(json_field(mem, "facts"))) + ",\"retrieve_len\":" + to_str(json_len(hit)) + ",\"serialize_restore_equal\":" + to_str(mem_eq) + "}"));
+    rep = map_set(rep, "continual", json_parse("{\"segmented_acc\":" + to_str(seg_acc) + ",\"continuous_acc\":" + to_str(cont_acc) + ",\"equivalent\":" + to_str(eq) + "}"));
+    rep = map_set(rep, "policy", json_parse("{\"no_cost_action\":\"" + json_str(json_field(d0, "action")) + "\",\"full_action\":\"" + json_str(json_field(d1, "action")) + "\",\"second_action\":\"" + json_str(json_field(d2, "action")) + "\"}"));
+    print("report_json=");
+    print(json_encode(rep));
+    println("");
+    println("OK general_agent_smoke");
+    return 0;
+}
