@@ -9,6 +9,7 @@ static void cli_usage(void) {
   printf("  kenga run <file.kenga>     execute\n");
   printf("  kenga eval '<src>'         evaluate expression source\n");
   printf("  kenga emit-c [--kv] <in> [-o out.c]   Kenga -> C99\n");
+  printf("  kenga emit-wasm <in> [-o out.hex]   Kenga -> WebAssembly hex (no C)\n");
   printf("  kenga build <in> [-o exe]      Kenga -> native binary\n");
   printf("  kenga chat [mind.km] [--script file]\n");
   printf("  kenga demo                 run examples/showcase.kenga\n");
@@ -99,6 +100,33 @@ int main(int argc, char **argv) {
     g_kargc = 3;
     g_kargv = abuf;
     src = load_with_imports(lc, 0);
+    r = run_lite(src);
+    free(src);
+    return (int)r;
+  }
+  if (argc >= 3 && strcmp(argv[1], "emit-wasm") == 0) {
+    int ai = 2;
+    const char *in_path;
+    const char *out_path = "out.wasm.hex";
+    const char *we;
+    static char *abuf[4];
+    char *src;
+    int64_t r;
+    int i;
+    if (ai >= argc) { cli_usage(); return 2; }
+    in_path = argv[ai];
+    for (i = ai + 1; i < argc; i++) {
+      if (strcmp(argv[i], "-o") == 0 && i + 1 < argc) out_path = argv[++i];
+    }
+    we = find_kenga_file("kenga/emit/wasm.kenga", "kenga\\emit\\wasm.kenga");
+    if (!we) we = find_kenga_file("wasm.kenga", "wasm.kenga");
+    if (!we) { fprintf(stderr, "cannot find kenga/emit/wasm.kenga (or wasm.kenga)\n"); return 1; }
+    abuf[0] = (char *)we;
+    abuf[1] = (char *)in_path;
+    abuf[2] = (char *)out_path;
+    g_kargc = 3;
+    g_kargv = abuf;
+    src = load_with_imports(we, 0);
     r = run_lite(src);
     free(src);
     return (int)r;

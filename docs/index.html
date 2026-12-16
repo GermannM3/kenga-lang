@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kenga — язык для людей и нейросетей</title>
-<meta name="description" content="Kenga: самодостаточный язык программирования — компилятор на самом себе, байткод-VM, выход в C99. Тензоры, autograd, память, события.">
+<meta name="description" content="Kenga: самодостаточный язык программирования — компилятор на самом себе, байткод-VM, выход в C99 и WebAssembly (без C). Тензоры, autograd, память, события.">
 <style>
 :root{
   --bg:#0d1117; --panel:#161b22; --line:#30363d; --text:#e6edf3; --dim:#9aa7b4;
@@ -60,8 +60,8 @@ footer{padding:34px 0 60px;color:var(--dim);font-size:14px}
   <div class="wrap">
     <h1>Kenga — <span>язык</span> для людей и нейросетей</h1>
     <p class="lead">
-      Самодостаточный язык: компилятор написан на самом Kenga, байткод-VM, выход в C99.
-      Хост — ~140 KB, без Rust и Python. Тензоры, autograd, память и события — в самом языке.
+      Самодостаточный язык: компилятор написан на самом Kenga, байткод-VM, выход в C99 и WebAssembly.
+      C99 — только bootstrap-хост; WASM-цель вообще без C-компилятора и C-рантайма. Тензоры, autograd, память и события — в самом языке.
     </p>
     <ul class="badges">
       <li><a href="https://github.com/GermannM3/kenga-lang/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/GermannM3/kenga-lang/actions/workflows/ci.yml/badge.svg"></a></li>
@@ -135,15 +135,15 @@ bash bootstrap/build.sh
         <p>Интерполяция строк, деструктуризация, тернарник, <code>match</code> по строкам,
            составные присваивания, <code>for … in</code> со <code>step</code>. Меньше строк — та же логика.</p></div>
       <div class="card"><h3>Самодостаточность</h3>
-        <p>Компилятор и VM написаны на Kenga. Хост — C99 (~140 KB). Ни Rust, ни Python в сборке не нужны.</p></div>
+        <p>Компилятор и VM написаны на Kenga. C99 — bootstrap-хост; независимая WASM-цель <code>emit-wasm</code> вообще не использует C-компилятор и C-рантайм. Ни Rust, ни Python в сборке не нужны.</p></div>
       <div class="card"><h3>Нейросети в языке</h3>
         <p>Тензоры, tape-autograd, память <code>remember</code>/<code>foresee</code>, Пророки,
            int8-квантизация — без внешних библиотек.</p></div>
       <div class="card"><h3>Живые программы</h3>
         <p>События и таймеры в самом языке: <code>on</code> / <code>emit</code> / <code>after_ms</code> / <code>pump</code>.
            Агент слушает мир и учится на лету.</p></div>
-      <div class="card"><h3>Три исполнения одного диалекта</h3>
-        <p>lite C VM, more-VM и байткод → нативный C. Один и тот же исходник.</p></div>
+      <div class="card"><h3>Три исполнения + WASM</h3>
+        <p>lite C VM, more-VM, байткод → нативный C и отдельный WebAssembly backend на Kenga (без C-кодогенерации). Один и тот же исходник.</p></div>
       <div class="card"><h3>Нейросети на Kenga</h3><p><code>stdlib/nn.kenga</code>: слои, autograd, SGD, сохранение весов. Пример MLP учится до нулевой ошибки без внешних библиотек.</p></div>
 <div class="card"><h3>Лёгкость на слабом железе</h3>
         <p>Никакого GC-рантайма и тяжёлых зависимостей: один маленький бинарь,
@@ -186,6 +186,23 @@ println(predict(mind, x));
     <span class="k">return</span> <span class="n">0</span>;
 }</code></pre>
       </div>
+    </div>
+    <div style="margin-top:24px">
+      <h3>WASM без C-компилятора: эмиттер на Kenga</h3>
+      <pre><code><span class="c"># kenga/emit/wasm.kenga - чистая Kenga, без C-кодогенерации и C-рантайма</span>
+<span class="c"># запуск: release-бинарь v3.15.0 (wasm.kenga + wasm-run.mjs из Releases)</span>
+kenga run wasm.kenga examples/hello.kenga hello.hex
+node wasm-run.mjs hello.hex
+<span class="c"># hello from kenga</span>
+<span class="c"># 42</span>
+
+<span class="c"># новые сборки: kenga emit-wasm examples/hello.kenga -o hello.hex</span>
+<span class="c"># CI проверяет hello, fact_lite, bitops, wasm_kit: bash scripts/wasm-smoke.sh</span></code></pre>
+      <p style="color:var(--dim);font-size:14px;margin-top:10px">
+        Поддержано в WASM MVP: i64/str, функции/рекурсия, if/else, while, for/step, break/continue,
+        bitwise, assert, print. Пока нет: f64, списки, struct/enum — честный список в
+        <a href="https://github.com/GermannM3/kenga-lang/blob/main/docs/WASM.md">docs/WASM.md</a>.
+      </p>
     </div>
     <div style="margin-top:16px">
       <h3>int8-квантизация: лёгкий инференс</h3>
@@ -231,7 +248,7 @@ println(<span class="s">"qdot=${qdot(qw, quantize(x, sc))} argmax=${argmax(w)}"<
            <a href="https://github.com/GermannM3/kenga-lang/blob/main/docs/SPEC.md">Спека</a> ·
            <a href="https://github.com/GermannM3/kenga-lang/blob/main/docs/LEARN.md">Учебник</a> ·
            <a href="https://github.com/GermannM3/kenga-lang/blob/main/docs/TOUR.md">Тур</a> ·
-           <a href="https://github.com/GermannM3/kenga-lang/blob/main/docs/EXAMPLES_INDEX.md">178 примеров</a></p></div>
+           <a href="https://github.com/GermannM3/kenga-lang/blob/main/docs/EXAMPLES_INDEX.md">196 примеров</a></p></div>
       <div class="card"><h3>Примеры</h3>
         <p><a href="https://github.com/GermannM3/kenga-lang/tree/main/examples">examples/</a> —
            от <code>hello.kenga</code> до <code>ml/</code> и <code>telegram_bot.kenga</code>.</p></div>
@@ -246,8 +263,8 @@ println(<span class="s">"qdot=${qdot(qw, quantize(x, sc))} argmax=${argmax(w)}"<
 <footer>
   <div class="wrap">
     <span class="pill">MIT</span>
-    <span class="pill">C99 host ~140 KB</span>
-    <span class="pill">self-host</span>
+    <span class="pill">C99 bootstrap + WASM без C</span>
+    <span class="pill">self-host fixpoint</span>
     <span class="pill">тензоры · autograd · память · события</span>
     <p style="margin-top:14px">
       Экосистема: <a href="https://germannm3.github.io/">хаб Kenga AI</a> ·

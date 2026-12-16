@@ -11,6 +11,7 @@ kenga run file.kenga
 kenga run --lite file.kenga   # C99 bootstrap, подмножество
 kenga eval 'println(1+2)'
 kenga emit-c file.kenga -o out.c
+kenga emit-wasm file.kenga -o out.hex
 kenga build file.kenga -o app
 kenga chat minds/agent.km
 kenga demo
@@ -255,7 +256,7 @@ kenga run --lite examples/agent.kenga
 kenga run --lite examples/selfhost/for_lite.kenga
 ```
 
-Пока на полном VM (Rust): GPU / production-scale path. Tape на lite: `docs/TAPE_LITE.md`.
+Пока на полном more-VM: GPU / production-scale path. Tape на lite: `docs/TAPE_LITE.md`.
 
 ## emit-c / build
 
@@ -269,6 +270,24 @@ HTTP/JSON) — берётся `lower_kv`; иначе `lower_c`. Явно: `--kv`
 `kenga build in.kenga -o app` компилирует и линкует через `gcc`/`cc` (`-Ibootstrap/generated`).
 `to_str` в `lower_kv` диспетчеризуется по KVal-тегу в рантайме (i64/f64/str/…):
 `"x=${xs[0]}"` с f64-значением печатает `0.5`, а не `0`.
+
+## emit-wasm (WebAssembly без C)
+
+`kenga/emit/wasm.kenga` — эмиттер WebAssembly (MVP) на самом Kenga: **без C-компилятора,
+без C-рантайма и без `lower_c`/`lower_kv`**. Пишет `.wasm` как hex-текст; запуск через
+`scripts/wasm-run.mjs` в Node/браузере:
+
+```bash
+kenga emit-wasm examples/hello.kenga -o hello.hex
+node scripts/wasm-run.mjs hello.hex
+```
+
+Поддержано: `i64`, `str` (статические строки/переменные/параметры), `fn`/рекурсия,
+`let`/присваивание/`+=`, `if`/`else if`/`else`, `while`, `for i in a..b [step k]`,
+`break`/`continue`, `return`, `println`/`print`, `assert`, bitwise/сравнения/логика,
+`0x`/`0b`. Пока нет: `f64`, списки, `struct`/`enum`/`match`, события, `import`;
+неподдерживаемое даёт `wasm emit error: ...`. Подробности и JS ABI: `docs/WASM.md`.
+Smoke: `bash scripts/wasm-smoke.sh` / `scripts\wasm-smoke.cmd`.
 
 ## Примеры по темам
 

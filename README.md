@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <strong>Kenga</strong> — язык со своим компилятором, VM и выходом в C99<br/>
+  <strong>Kenga</strong> — язык со своим компилятором, VM и выходом в C99/WebAssembly<br/>
   MIT · ~140 KB host · без pip и cargo
 </p>
 
@@ -56,7 +56,20 @@ Invoke-WebRequest https://github.com/GermannM3/kenga-lang/releases/latest/downlo
 
 Ожидаемый хвост: `f64 MLP accuracy: 147/150`, `int8 qdot_i8 accuracy: 147/150`, `kenga demo ok: one binary, one file, no imports`. macOS: `kenga-macos-arm64.tar.gz` / `kenga-macos-x86_64.tar.gz`. Из клона репозитория: `kenga-lite run --lite examples\kenga_demo.kenga` (~1 с; без `--lite` в корне репо demo пойдёт через more-VM и будет медленнее). CI проверяет этот сценарий, копируя бинарь и demo в пустой каталог.
 
-Замеры и честные победы/поражения (Iris, int8 qdot, packed-память, living drift) против Python/NumPy/PyTorch/C: [docs/BENCH.md](docs/BENCH.md). Справочник: [docs/LANGUAGE.md](docs/LANGUAGE.md) · спека: [docs/SPEC.md](docs/SPEC.md) · self-host: [docs/SELFHOST.md](docs/SELFHOST.md). Подсветка `.kenga` — [Marketplace](https://marketplace.visualstudio.com/items?itemName=Kenga-ai.kenga) (3.13.0). Unix: [docs/UNIX.md](docs/UNIX.md). Сайт языка: [germannm3.github.io/kenga-lang](https://germannm3.github.io/kenga-lang/) (`docs/index.html`, Pages через `.github/workflows/pages.yml`). Хаб экосистемы: [germannm3.github.io](https://germannm3.github.io/).
+Замеры и честные победы/поражения (Iris, int8 qdot, packed-память, living drift) против Python/NumPy/PyTorch/C: [docs/BENCH.md](docs/BENCH.md). Справочник: [docs/LANGUAGE.md](docs/LANGUAGE.md) · спека: [docs/SPEC.md](docs/SPEC.md) · self-host: [docs/SELFHOST.md](docs/SELFHOST.md).
+
+## WASM без C-компилятора
+
+`kenga/emit/wasm.kenga` — независимый backend, **написанный на Kenga**: он компилирует `.kenga` в стандартный WebAssembly (hex) без C-кодогенерации, C-компилятора и C-рантайма. Запуск — Node/браузер через `scripts/wasm-run.mjs` (~50 строк JS-host):
+
+```bash
+kenga emit-wasm examples/hello.kenga -o hello.hex
+node scripts/wasm-run.mjs hello.hex
+# hello from kenga
+# 42
+```
+
+В репозитории: `bootstrap\bin\kenga-lite.exe emit-wasm examples\selfhost\wasm_kit.kenga -o wasm_kit.hex`; проверка всех примеров: `bash scripts/wasm-smoke.sh` / `scripts\wasm-smoke.cmd`. В release v3.15.0 (где ещё нет сабкоманды `emit-wasm`) работает `kenga run wasm.kenga hello.kenga hello.hex` с ассетами `wasm.kenga` + `wasm-run.mjs` из Releases. Подробности и честный список того, что ещё не поддержано (`f64`, списки, struct/enum): [docs/WASM.md](docs/WASM.md). CI проверяет WASM-цель на `hello`, `fact_lite`, `bitops`, `wasm_kit` и standalone-раскладку release-архива. Подсветка `.kenga` — [Marketplace](https://marketplace.visualstudio.com/items?itemName=Kenga-ai.kenga) (3.13.0). Unix: [docs/UNIX.md](docs/UNIX.md). Сайт языка: [germannm3.github.io/kenga-lang](https://germannm3.github.io/kenga-lang/) (`docs/index.html`, Pages через `.github/workflows/pages.yml`). Хаб экосистемы: [germannm3.github.io](https://germannm3.github.io/).
 
 GitHub Linguist ещё не знает `.kenga` (порог: тысячи публичных файлов у разных авторов). TextMate-грамматика уже отдельно: [kenga-grammar](https://github.com/GermannM3/kenga-grammar). Черновик PR: `editors/linguist/`. Полоска «Kenga» на github.com появится после их релиза, не после нашего пуша.
 
@@ -64,9 +77,9 @@ GitHub Linguist ещё не знает `.kenga` (порог: тысячи пуб
 
 ## Что это
 
-Язык. Компилятор `kenga/compiler/more.kenga` написан на Kenga. Байткод-VM. Emit в C (`lower_c`, `lower_kv`, `bc_src_c`). Весь код — в `kenga/` и `bootstrap/`.
+Язык. Компилятор `kenga/compiler/more.kenga` написан на Kenga. Байткод-VM. Emit в C (`lower_c`, `lower_kv`, `bc_src_c`) и **в WebAssembly** (`kenga/emit/wasm.kenga`, без C-компилятора и C-рантайма). Весь код — в `kenga/` и `bootstrap/`.
 
-Rust из дерева удалён (3.15): сборка, CI, Release и тесты идут только на Kenga + C99-хост. Исходная Rust-реализация сохранена в ветке `rust-legacy` и в истории git (теги ≤ v3.14).
+Rust из дерева удалён (3.15): сборка, CI, Release и тесты идут только на Kenga + C99-хост. Исходная Rust-реализация сохранена в ветке `rust-legacy` и в истории git (теги ≤ v3.14). C пока остаётся bootstrap-хостом (`kenga_lite.c`) и native-сборкой через gcc/cl, но это уже не единственный путь: WASM-цель полностью написана на Kenga и не проходит через C-кодогенератор.
 
 В языке же: тензоры, tape-autograd, память `remember` / `foresee`, события. Это библиотека рантайма, не отдельный продукт.
 
@@ -90,7 +103,7 @@ Telegram-бот (токен в env): `examples/telegram_bot.kenga` — файл 
 
 Пророки — модели с телом в файле, которые создаются на самом языке (память, генераторы Kenga-кода, энкодеры 42M на HF): [docs/PROPHETS.md](docs/PROPHETS.md).
 
-Полный self-host без gcc/cl — последний шаг лестницы. `kenga_lite.c` — каркас из ~90 строк includes.
+C остаётся bootstrap-хостом (`kenga_lite.c` — каркас из ~90 строк includes) и сборкой native через gcc/cl. Независимая от C цель — `emit-wasm` (WebAssembly, без C-компилятора и C-рантайма; см. [docs/WASM.md](docs/WASM.md)).
 
 ---
 
@@ -116,6 +129,7 @@ CLI `kenga` из [Releases](https://github.com/GermannM3/kenga-lang/releases) �
 kenga run <file.kenga>        # исполнение
 kenga eval '<src>'            # выражение
 kenga emit-c <in> -o out.c    # Kenga -> C99
+kenga emit-wasm <in> -o out.hex # Kenga -> WebAssembly hex (без C)
 kenga build <in> -o app       # Kenga -> нативный бинарь
 kenga chat [mind.km] [--script file]
 kenga demo                    # examples/showcase.kenga

@@ -185,6 +185,7 @@
 | [`examples/selfhost/typeof_lite.kenga`](../examples/selfhost/typeof_lite.kenga) | typeof / to_str on more.kenga (lite already has typeof) | 10 |
 | [`examples/selfhost/unroll_more.kenga`](../examples/selfhost/unroll_more.kenga) | unroll more | 10 |
 | [`examples/selfhost/vision_more.kenga`](../examples/selfhost/vision_more.kenga) | Vision/audio host builtins on more.kenga VM. | 24 |
+| [`examples/selfhost/wasm_kit.kenga`](../examples/selfhost/wasm_kit.kenga) | Wasm backend + lite dialect feature kit: functions, recursion, while, for/step, | 72 |
 | [`examples/selfhost/z_alive.kenga`](../examples/selfhost/z_alive.kenga) | Z identity on CPU: alive = weights file exists; verified = .passport.json sidecar. | 12 |
 | [`examples/showcase.kenga`](../examples/showcase.kenga) | Kenga language showcase | 49 |
 | [`examples/stdlib_demo.kenga`](../examples/stdlib_demo.kenga) | stdlib demo | 18 |

@@ -14,13 +14,14 @@
 | `memory.rs` | ✅ на lite | `kenga/emit/rt_prophet.kenga` |
 | `talk.rs` (chat) | ✅ на lite | `kenga/compiler/chat.kenga` + `ml_host`; C chat не в `kenga_lite.c` |
 | `codegen.rs` (emit-c) | 🟢 растёт | `lower_c` + **`lower_kv`**: Tensor/tape как lite, native CE |
+| был бы отдельный WASM-codegen | ✅ MVP | **`kenga/emit/wasm.kenga`** — Kenga → WebAssembly без C-компилятора/C-рантайма; JS-host `scripts/wasm-run.mjs` |
 | `main.rs` / `driver.rs` | 🟡 | CLI `main` пишет `kenga/emit/rt_cli.kenga` |
 | `demo.rs` / `build.rs` | ⬜ | позже |
 
 ## Как добиваем Rust
 
 1. `kenga/compiler/more.kenga` покрывает диалект `*_lite` + всё больше examples.  
-2. Emit из Kenga пишет C/bytecode. `kenga_lite.c` — каркас из `#include`.  
+2. Emit из Kenga пишет C, bytecode и WebAssembly (`kenga/emit/wasm.kenga`). `kenga_lite.c` — каркас из `#include`.  
 3. Releases = только lite-бинарник; `cargo` ушёл из README и CI.  
 4. ✅ `src/` удалён (3.15); архив — ветка `rust-legacy`.
 

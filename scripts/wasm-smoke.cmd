@@ -1,0 +1,29 @@
+@echo off
+setlocal
+cd /d "%~dp0\.."
+if not exist bootstrap\bin\kenga-lite.exe (
+  echo build lite first: bootstrap\build.cmd
+  exit /b 1
+)
+where node >nul 2>&1 || (
+  echo node required for wasm host
+  exit /b 1
+)
+if not exist tb_wasm mkdir tb_wasm
+for %%f in (examples\hello.kenga examples\selfhost\fact_lite.kenga examples\selfhost\bitops.kenga examples\selfhost\wasm_kit.kenga) do (
+  echo == wasm %%f
+  bootstrap\bin\kenga-lite.exe emit-wasm %%f -o tb_wasm\out.hex
+  if errorlevel 1 exit /b 1
+  node scripts\wasm-run.mjs tb_wasm\out.hex > tb_wasm\wasm.out
+  if errorlevel 1 exit /b 1
+  bootstrap\bin\kenga-lite.exe run --lite %%f > tb_wasm\host.out
+  if errorlevel 1 exit /b 1
+  powershell -NoProfile -Command "$a=(Get-Content 'tb_wasm/host.out' -Raw) -replace '\r',''; $b=(Get-Content 'tb_wasm/wasm.out' -Raw) -replace '\r',''; if ($a -ne $b) { exit 1 }"
+  if errorlevel 1 (
+    echo FAIL: output mismatch for %%f
+    exit /b 1
+  )
+)
+rmdir /s /q tb_wasm
+echo WASM smoke ok
+exit /b 0

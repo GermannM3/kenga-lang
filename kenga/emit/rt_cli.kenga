@@ -1,7 +1,7 @@
 // Emit kenga-lite CLI (main) from Kenga. Host includes the generated file.
 // Run: bootstrap\bin\kenga-lite.exe run kenga\emit\rt_cli.kenga
 //
-// Commands: run / eval / chat / emit-c / build / demo / version / help
+// Commands: run / eval / chat / emit-c / emit-wasm / build / demo / version / help
 
 fn main() -> i64 {
     let s: str = "";
@@ -16,6 +16,7 @@ fn main() -> i64 {
     s = s + "  printf(\"  kenga run <file.kenga>     execute\\n\");\n";
     s = s + "  printf(\"  kenga eval '<src>'         evaluate expression source\\n\");\n";
     s = s + "  printf(\"  kenga emit-c [--kv] <in> [-o out.c]   Kenga -> C99\\n\");\n";
+    s = s + "  printf(\"  kenga emit-wasm <in> [-o out.hex]   Kenga -> WebAssembly hex (no C)\\n\");\n";
     s = s + "  printf(\"  kenga build <in> [-o exe]      Kenga -> native binary\\n\");\n";
     s = s + "  printf(\"  kenga chat [mind.km] [--script file]\\n\");\n";
     s = s + "  printf(\"  kenga demo                 run examples/showcase.kenga\\n\");\n";
@@ -109,6 +110,34 @@ fn main() -> i64 {
     s = s + "    g_kargc = 3;\n";
     s = s + "    g_kargv = abuf;\n";
     s = s + "    src = load_with_imports(lc, 0);\n";
+    s = s + "    r = run_lite(src);\n";
+    s = s + "    free(src);\n";
+    s = s + "    return (int)r;\n";
+    s = s + "  }\n";
+    // emit-wasm: pure-Kenga emitter, output is .wasm hex (no C compiler/runtime)
+    s = s + "  if (argc >= 3 && strcmp(argv[1], \"emit-wasm\") == 0) {\n";
+    s = s + "    int ai = 2;\n";
+    s = s + "    const char *in_path;\n";
+    s = s + "    const char *out_path = \"out.wasm.hex\";\n";
+    s = s + "    const char *we;\n";
+    s = s + "    static char *abuf[4];\n";
+    s = s + "    char *src;\n";
+    s = s + "    int64_t r;\n";
+    s = s + "    int i;\n";
+    s = s + "    if (ai >= argc) { cli_usage(); return 2; }\n";
+    s = s + "    in_path = argv[ai];\n";
+    s = s + "    for (i = ai + 1; i < argc; i++) {\n";
+    s = s + "      if (strcmp(argv[i], \"-o\") == 0 && i + 1 < argc) out_path = argv[++i];\n";
+    s = s + "    }\n";
+    s = s + "    we = find_kenga_file(\"kenga/emit/wasm.kenga\", \"kenga\\\\emit\\\\wasm.kenga\");\n";
+    s = s + "    if (!we) we = find_kenga_file(\"wasm.kenga\", \"wasm.kenga\");\n";
+    s = s + "    if (!we) { fprintf(stderr, \"cannot find kenga/emit/wasm.kenga (or wasm.kenga)\\n\"); return 1; }\n";
+    s = s + "    abuf[0] = (char *)we;\n";
+    s = s + "    abuf[1] = (char *)in_path;\n";
+    s = s + "    abuf[2] = (char *)out_path;\n";
+    s = s + "    g_kargc = 3;\n";
+    s = s + "    g_kargv = abuf;\n";
+    s = s + "    src = load_with_imports(we, 0);\n";
     s = s + "    r = run_lite(src);\n";
     s = s + "    free(src);\n";
     s = s + "    return (int)r;\n";

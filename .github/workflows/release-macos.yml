@@ -47,12 +47,14 @@ jobs:
         run: |
           mkdir -p dist
           cp examples/kenga_demo.kenga dist/kenga_demo.kenga
+          cp kenga/emit/wasm.kenga dist/wasm.kenga
+          cp scripts/wasm-run.mjs dist/wasm-run.mjs
           for arch in arm64 x86_64; do
             cp "bootstrap/bin/kenga-lite-$arch" dist/kenga
             cp "bootstrap/bin/kenga-lite-$arch" dist/kenga-lite
             cp "bootstrap/bin/kenga-lite-$arch" "dist/kenga-macos-$arch"
             chmod +x dist/kenga dist/kenga-lite "dist/kenga-macos-$arch"
-            tar -C dist -czf "dist/kenga-macos-$arch.tar.gz" kenga kenga-lite "kenga-macos-$arch" kenga_demo.kenga
+            tar -C dist -czf "dist/kenga-macos-$arch.tar.gz" kenga kenga-lite "kenga-macos-$arch" kenga_demo.kenga wasm.kenga wasm-run.mjs
           done
 
       - name: Upload to release

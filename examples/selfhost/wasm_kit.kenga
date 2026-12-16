@@ -1,0 +1,72 @@
+// Wasm backend + lite dialect feature kit: functions, recursion, while, for/step,
+// break/continue, if/assert, i64/f64-free arithmetic, bitwise, string locals.
+// Run host:  bootstrap\bin\kenga-lite.exe run --lite examples\selfhost\wasm_kit.kenga
+// Run wasm:  bootstrap\bin\kenga-lite.exe run --lite kenga\emit\wasm.kenga examples\selfhost\wasm_kit.kenga out.hex
+//            node scripts\wasm-run.mjs out.hex
+
+fn fib(n: i64) -> i64 {
+    if n < 2 { return n; }
+    return fib(n - 1) + fib(n - 2);
+}
+
+fn add(a: i64, b: i64) -> i64 {
+    return a + b;
+}
+
+fn main() -> i64 {
+    let msg: str = "wasm kit ok";
+    println(msg);
+
+    let fact: i64 = 1;
+    let i: i64 = 1;
+    while i <= 6 {
+        fact *= i;
+        i += 1;
+    }
+    println(fact);
+    assert(fact == 720);
+
+    let acc: i64 = 0;
+    for j in 0..5 {
+        if j == 3 { break; }
+        acc = acc + j;
+    }
+    println(acc);
+    assert(acc == 3);
+
+    let skip: i64 = 0;
+    for k in 0..5 {
+        if k == 2 { continue; }
+        skip = skip + k;
+    }
+    println(skip);
+    assert(skip == 8);
+
+    let total: i64 = 0;
+    for m in 0..10 step 2 {
+        total = total + m;
+    }
+    println(total);
+    assert(total == 20);
+
+    let x: i64 = 7;
+    let y: i64 = 3;
+    assert((x & y) == 3);
+    assert((x | y) == 7);
+    assert((x ^ y) == 4);
+    assert((~0) == -1);
+    assert((1 << 4) == 16);
+    assert((16 >> 2) == 4);
+
+    assert(!0 == 1);
+    assert(!1 == 0);
+    let z: i64 = -5;
+    println(z);
+    assert(-z == 5);
+    assert(z * -1 == 5);
+
+    println(fib(10));
+    assert(fib(10) == 55);
+    println(add(-20, 42));
+    return 0;
+}

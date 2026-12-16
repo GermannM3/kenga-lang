@@ -94,6 +94,9 @@ jobs:
           ./bootstrap/bin/kenga-lite run --lite examples/ml/bench_i8mem_packed.kenga | grep -q "mode=packed items=1400000 words=200000"
           echo "bench smoke ok"
 
+      - name: "WASM target (pure-Kenga emitter + Node host, no C compiler)"
+        run: bash scripts/wasm-smoke.sh
+
       - name: "Killer demo (release binary, empty dir, no repo files)"
         run: |
           set -euo pipefail

@@ -31,6 +31,8 @@
 | **живые сети**: рост 1→2 нейрона на плато, XOR 4/4, drift 0/4→4/4 онлайн; 9.6 мс native vs 35.6 мс pure Python | `examples/ml/living_grow.kenga` |
 | **packed int8**: 7 int8 в i64-word, `pack_i8`/`qdot_packed`/`qdot_i8_packed` во всех живых диалектах; вес-список 1.4M значений 22.4 МБ→3.2 МБ (7×), RSS 33.3→6.4 MiB | `stdlib/quant.kenga`, `examples/ml/quant_packed.kenga`, `bench_i8mem_*` |
 | **воспроизводимый бенч** vs Python/NumPy/PyTorch/C: Iris, qdot, packed-память, living, cold start; честные победы/поражения | `scripts/bench_nn.py`, `scripts/bench_ref.py`, `scripts/bench_qdot_ref.c`, `docs/BENCH.md`, CI bench smoke |
+| **WASM-цель без C**: `kenga/emit/wasm.kenga` (эмиттер на Kenga) → WebAssembly hex → Node/browser host; `kenga emit-wasm`, CI smoke на `hello`/`fact_lite`/`bitops`/`wasm_kit` | `kenga/emit/wasm.kenga`, `examples/selfhost/wasm_kit.kenga`, `scripts/wasm-run.mjs`, `scripts/wasm-smoke.sh/.cmd`, `docs/WASM.md` |
+| **Packed int8** (`pack_i8`/`qdot_packed`/`qdot_i8_packed`) во всех живых диалектах; реальная упаковка 7 int8/word | `stdlib/quant.kenga`, CI bench smoke |
 
 ## 3.14 (2026-12-14)
 

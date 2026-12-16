@@ -51,7 +51,9 @@ jobs:
           Copy-Item "bootstrap\bin\kenga-lite.exe" "dist\kenga-lite.exe"
           Copy-Item "bootstrap\bin\kenga-lite.exe" "dist\${{ matrix.artifact }}.exe"
           Copy-Item "examples\kenga_demo.kenga" "dist\kenga_demo.kenga"
-          Compress-Archive -Path "dist\kenga.exe","dist\kenga-lite.exe","dist\${{ matrix.artifact }}.exe","dist\kenga_demo.kenga" -DestinationPath "dist\${{ matrix.artifact }}.zip" -Force
+          Copy-Item "kenga\emit\wasm.kenga" "dist\wasm.kenga"
+          Copy-Item "scripts\wasm-run.mjs" "dist\wasm-run.mjs"
+          Compress-Archive -Path "dist\kenga.exe","dist\kenga-lite.exe","dist\${{ matrix.artifact }}.exe","dist\kenga_demo.kenga","dist\wasm.kenga","dist\wasm-run.mjs" -DestinationPath "dist\${{ matrix.artifact }}.zip" -Force
 
       - name: Pack (Linux)
         if: runner.os == 'Linux'
@@ -61,8 +63,10 @@ jobs:
           cp bootstrap/bin/kenga-lite dist/kenga-lite
           cp bootstrap/bin/kenga-lite "dist/${{ matrix.artifact }}"
           cp examples/kenga_demo.kenga dist/kenga_demo.kenga
+          cp kenga/emit/wasm.kenga dist/wasm.kenga
+          cp scripts/wasm-run.mjs dist/wasm-run.mjs
           chmod +x dist/*
-          cd dist && tar -czf "${{ matrix.artifact }}.tar.gz" kenga kenga-lite "${{ matrix.artifact }}" kenga_demo.kenga
+          cd dist && tar -czf "${{ matrix.artifact }}.tar.gz" kenga kenga-lite "${{ matrix.artifact }}" kenga_demo.kenga wasm.kenga wasm-run.mjs
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
@@ -85,8 +89,11 @@ jobs:
           path: release-assets
           merge-multiple: true
 
-      - name: Add standalone demo asset
-        run: cp examples/kenga_demo.kenga release-assets/kenga_demo.kenga
+      - name: Add standalone demo + WASM assets
+        run: |
+          cp examples/kenga_demo.kenga release-assets/kenga_demo.kenga
+          cp kenga/emit/wasm.kenga release-assets/wasm.kenga
+          cp scripts/wasm-run.mjs release-assets/wasm-run.mjs
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2

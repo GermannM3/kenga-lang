@@ -1,0 +1,1199 @@
+// Kenga -> WebAssembly (MVP) emitter, written in Kenga.
+// No C compiler and no C runtime: emits a .wasm binary as lowercase hex text.
+// Run:
+//   kenga-lite run --lite kenga/emit/wasm.kenga in.kenga out.wasm.hex
+//   node scripts/wasm-run.mjs out.wasm.hex
+//
+// WASM host ABI (JS object env):
+//   env.print_i64(i64 x, i32 newline)
+//   env.print_f64(f64 x, i32 newline)  // reserved; f64 not emitted yet
+//   env.print_str(i32 ptr, i32 len, i32 newline)
+// Strings live in linear memory at ptr with 4-byte LE length at ptr-4.
+// MVP scope: i64, str literals/vars/params, fn/recursion, let/assign/compound,
+// if/else if/else, while, for range (positive step), break/continue, return,
+// println/print/assert, bitwise/logical/comparison ops, hex/bin int literals.
+// Not yet: f64, lists, structs/enums, events, imports, str concat/slice. Fail loudly.
+
+fn fail(st: list, msg: str) -> list {
+    println("wasm emit error: " + msg);
+    assert(1 == 0);
+    return st;
+}
+
+fn is_alpha(ch: str) -> i64 {
+    let c: i64 = ord(ch);
+    if c >= 97 { if c <= 122 { return 1; } }
+    if c >= 65 { if c <= 90 { return 1; } }
+    if ch == "_" { return 1; }
+    return 0;
+}
+
+fn is_digit(ch: str) -> i64 {
+    let c: i64 = ord(ch);
+    if c >= 48 { if c <= 57 { return 1; } }
+    return 0;
+}
+
+fn is_alnum(ch: str) -> i64 {
+    if is_alpha(ch) == 1 { return 1; }
+    return is_digit(ch);
+}
+
+fn is_hex(ch: str) -> i64 {
+    let c: i64 = ord(ch);
+    if c >= 48 { if c <= 57 { return 1; } }
+    if c >= 97 { if c <= 102 { return 1; } }
+    if c >= 65 { if c <= 70 { return 1; } }
+    return 0;
+}
+
+fn hex_val(ch: str) -> i64 {
+    let c: i64 = ord(ch);
+    if c >= 48 { if c <= 57 { return c - 48; } }
+    if c >= 97 { if c <= 102 { return c - 87; } }
+    return c - 55;
+}
+
+fn hb(box: list, b: i64) -> list {
+    let h: str = "0123456789abcdef";
+    let hi: i64 = (b >> 4) & 15;
+    let lo: i64 = b & 15;
+    box[0] = box[0] + h[hi] + h[lo];
+    return box;
+}
+
+fn emit_u32_box(box: list, n: i64) -> list {
+    let v: i64 = n;
+    if v < 0 { v = 0; }
+    let more: i64 = 1;
+    while more == 1 {
+        let b: i64 = v & 127;
+        v = v >> 7;
+        if v > 0 { b = b | 128; } else { more = 0; }
+        hb(box, b);
+    }
+    return box;
+}
+
+fn emit_sleb_box(box: list, n: i64) -> list {
+    let v: i64 = n;
+    let more: i64 = 1;
+    while more == 1 {
+        let b: i64 = v & 127;
+        v = v >> 7;
+        let sign: i64 = b & 64;
+        if (v == 0 && sign == 0) || (v == -1 && sign != 0) {
+            more = 0;
+        } else {
+            b = b | 128;
+        }
+        hb(box, b);
+    }
+    return box;
+}
+
+fn emit_bytes_box(box: list, s: str) -> list {
+    let i: i64 = 0;
+    while i < len(s) {
+        hb(box, ord(s[i]));
+        i = i + 1;
+    }
+    return box;
+}
+
+fn emit_len_str_box(box: list, s: str) -> list {
+    let n: i64 = len(s);
+    emit_u32_box(box, n);
+    emit_bytes_box(box, s);
+    return box;
+}
+
+// append hex code string raw to box
+fn box_add(box: list, hex: str) -> list {
+    box[0] = box[0] + hex;
+    return box;
+}
+
+fn emit_op(box: list, op: i64) -> list {
+    hb(box, op);
+    return box;
+}
+
+fn emit_u32(box: list, n: i64) -> list {
+    emit_u32_box(box, n);
+    return box;
+}
+
+fn emit_sleb(box: list, n: i64) -> list {
+    emit_sleb_box(box, n);
+    return box;
+}
+
+fn emit_i32_const_box(box: list, v: i64) -> list {
+    hb(box, 0x41);
+    emit_sleb_box(box, v);
+    return box;
+}
+
+fn emit_i64_const_box(box: list, v: i64) -> list {
+    hb(box, 0x42);
+    emit_sleb_box(box, v);
+    return box;
+}
+
+fn emit_call_box(box: list, idx: i64) -> list {
+    hb(box, 0x10);
+    emit_u32_box(box, idx);
+    return box;
+}
+
+fn emit_local_get_box(box: list, idx: i64) -> list {
+    hb(box, 0x20);
+    emit_u32_box(box, idx);
+    return box;
+}
+
+fn emit_local_set_box(box: list, idx: i64) -> list {
+    hb(box, 0x21);
+    emit_u32_box(box, idx);
+    return box;
+}
+
+fn box_has(box: list, s: str) -> i64 {
+    let t: str = box[0];
+    let i: i64 = 0;
+    while i + len(s) <= len(t) {
+        if slice(t, i, i + len(s)) == s { return 1; }
+        i = i + 1;
+    }
+    return 0;
+}
+
+// ---------- tokenizer ----------
+// token kinds: 0 ident, 1 i64 int, 2 str, 3 punct/op, 4 f64 (unsupported), 5 eof
+fn tokenize(src: str) -> list {
+    let toks: list = [];
+    let n: i64 = len(src);
+    let i: i64 = 0;
+    while i < n {
+        let c: str = src[i];
+        if c == " " || c == "\t" || c == "\n" || c == "\r" { i = i + 1; continue; }
+        if c == "/" && i + 1 < n {
+            if src[i + 1] == "/" {
+                i = i + 2;
+                while i < n { if src[i] == "\n" { break; } i = i + 1; }
+                continue;
+            }
+            if src[i + 1] == "*" {
+                i = i + 2;
+                while i + 1 < n {
+                    if src[i] == "*" { if src[i + 1] == "/" { i = i + 2; break; } }
+                    i = i + 1;
+                }
+                continue;
+            }
+        }
+        if is_alpha(c) == 1 {
+            let st0: i64 = i;
+            while i < n {
+                if is_alnum(src[i]) == 0 { break; }
+                i = i + 1;
+            }
+            toks = push(toks, [0, slice(src, st0, i)]);
+            continue;
+        }
+        if c == "\"" {
+            i = i + 1;
+            let out: str = "";
+            while i < n {
+                let ch: str = src[i];
+                if ch == "\"" { i = i + 1; break; }
+                if ch == "\\" && i + 1 < n {
+                    let e: str = src[i + 1];
+                    if e == "n" { out = out + "\n"; }
+                    else if e == "t" { out = out + "\t"; }
+                    else if e == "r" { out = out + "\r"; }
+                    else { out = out + e; }
+                    i = i + 2;
+                    continue;
+                }
+                out = out + ch;
+                i = i + 1;
+            }
+            toks = push(toks, [2, out]);
+            continue;
+        }
+        if is_digit(c) == 1 {
+            let st0: i64 = i;
+            let base: i64 = 10;
+            if c == "0" && i + 1 < n {
+                if src[i + 1] == "x" || src[i + 1] == "X" { base = 16; i = i + 2; }
+                else if src[i + 1] == "b" || src[i + 1] == "B" { base = 2; i = i + 2; }
+            }
+            let v: i64 = 0;
+            while i < n {
+                let ch: str = src[i];
+                let d: i64 = -1;
+                if is_digit(ch) == 1 { d = ord(ch) - 48; }
+                else if base == 16 && is_hex(ch) == 1 { d = hex_val(ch); }
+                if d < 0 || d >= base { break; }
+                v = v * base + d;
+                i = i + 1;
+            }
+            if base == 10 && i < n && src[i] == "." && i + 1 < n && is_digit(src[i + 1]) == 1 {
+                i = i + 1;
+                while i < n { if is_digit(src[i]) == 0 { break; } i = i + 1; }
+                toks = push(toks, [4, slice(src, st0, i)]);
+                continue;
+            }
+            toks = push(toks, [1, v]);
+            continue;
+        }
+        // multi-char ops / punctuation
+        let two: str = "";
+        if i + 1 < n { two = slice(src, i, i + 2); }
+        if two == "==" || two == "!=" || two == "<=" || two == ">=" || two == "&&" ||
+           two == "||" || two == "<<" || two == ">>" || two == "+=" || two == "-=" ||
+           two == "*=" || two == "/=" || two == ".." || two == "->" || two == "=>" {
+            toks = push(toks, [3, two]);
+            i = i + 2;
+            continue;
+        }
+        toks = push(toks, [3, c]);
+        i = i + 1;
+    }
+    toks = push(toks, [5, ""]);
+    return toks;
+}
+
+// ---------- parser state helpers ----------
+// st layout:
+// 0 toks, 1 ti, 2 funcs(records), 3 locals, 4 added [i64,f64,i32], 5 code box,
+// 6 loops, 7 depth, 8 ret_kind, 9 strings, 10 next_addr, 11 data box, 12 nparams
+fn tk(st: list) -> list {
+    let toks: list = st[0];
+    let ti: i64 = st[1];
+    if ti >= len(toks) { return [5, ""]; }
+    return toks[ti];
+}
+
+fn tk2(st: list) -> list {
+    let toks: list = st[0];
+    let ti: i64 = st[1] + 1;
+    if ti >= len(toks) { return [5, ""]; }
+    return toks[ti];
+}
+
+fn advance(st: list) -> list {
+    st[1] = st[1] + 1;
+    return tk(st);
+}
+
+fn accept_punct(st: list, p: str) -> i64 {
+    let t: list = tk(st);
+    if t[0] == 3 {
+        if t[1] == p {
+            st[1] = st[1] + 1;
+            return 1;
+        }
+    }
+    return 0;
+}
+
+fn expect_punct(st: list, p: str) -> list {
+    if accept_punct(st, p) == 0 { fail(st, "expected '" + p + "'"); }
+    return st;
+}
+
+fn accept_kw(st: list, w: str) -> i64 {
+    let t: list = tk(st);
+    if t[0] == 0 {
+        if t[1] == w {
+            st[1] = st[1] + 1;
+            return 1;
+        }
+    }
+    return 0;
+}
+
+fn expect_ident(st: list) -> str {
+    let t: list = tk(st);
+    if t[0] != 0 { fail(st, "expected identifier"); }
+    st[1] = st[1] + 1;
+    return t[1];
+}
+
+fn expect_kw(st: list, w: str) -> list {
+    if accept_kw(st, w) == 0 { fail(st, "expected keyword '" + w + "'"); }
+    return st;
+}
+
+fn parse_type_tok(st: list) -> i64 {
+    let t: str = expect_ident(st);
+    if t == "i64" { return 0; }
+    if t == "str" { return 2; }
+    if t == "f64" { fail(st, "f64 is not supported in wasm MVP"); }
+    fail(st, "unsupported type '" + t + "'");
+    return 0;
+}
+
+fn find_local(st: list, name: str) -> i64 {
+    let loc: list = st[3];
+    let i: i64 = 0;
+    while i < len(loc) {
+        if loc[i][0] == name { return loc[i][2]; }
+        i = i + 1;
+    }
+    return -1;
+}
+
+fn local_kind(st: list, name: str) -> i64 {
+    let loc: list = st[3];
+    let i: i64 = 0;
+    while i < len(loc) {
+        if loc[i][0] == name { return loc[i][1]; }
+        i = i + 1;
+    }
+    return -1;
+}
+
+fn add_local(st: list, name: str, kind: i64) -> i64 {
+    if find_local(st, name) >= 0 { fail(st, "duplicate local '" + name + "'"); }
+    let add: list = st[4];
+    let idx: i64 = st[12] + len(add);
+    add = push(add, kind);
+    st[4] = add;
+    st[3] = push(st[3], [name, kind, idx]);
+    return idx;
+}
+
+fn find_func(st: list, name: str) -> list {
+    let fs: list = st[2];
+    let i: i64 = 0;
+    while i < len(fs) {
+        if fs[i][0] == name { return fs[i]; }
+        i = i + 1;
+    }
+    fail(st, "unknown function '" + name + "'");
+    return [];
+}
+
+fn intern_str(st: list, s: str) -> i64 {
+    let strs: list = st[9];
+    let i: i64 = 0;
+    while i < len(strs) {
+        if strs[i][0] == s { return strs[i][1]; }
+        i = i + 1;
+    }
+    let base: i64 = st[10];
+    if base + 4 + len(s) >= 260000 { fail(st, "string data exceeds wasm memory"); }
+    let ptr: i64 = base + 4;
+    let data: list = st[11];
+    let ln: i64 = len(s);
+    hb(data, ln & 255);
+    hb(data, (ln >> 8) & 255);
+    hb(data, (ln >> 16) & 255);
+    hb(data, (ln >> 24) & 255);
+    let j: i64 = 0;
+    while j < ln { hb(data, ord(s[j])); j = j + 1; }
+    st[10] = base + 4 + ln;
+    st[9] = push(st[9], [s, ptr]);
+    return ptr;
+}
+
+fn valtype(kind: i64) -> i64 {
+    if kind == 0 { return 0x7E; }
+    if kind == 1 { return 0x7C; }
+    return 0x7F;
+}
+
+fn emit_truthy(box: list, kind: i64) -> list {
+    if kind == 0 {
+        emit_i64_const_box(box, 0);
+        emit_op(box, 0x52); // i64.ne -> i32
+    } else {
+        fail([], "truthy expects i64");
+    }
+    return box;
+}
+
+fn promote_pair(box: list, lk: i64, rk: i64) -> i64 {
+    if lk == 1 || rk == 1 { fail([], "f64 is not supported in wasm MVP"); }
+    if lk != rk { fail([], "type mismatch in numeric op"); }
+    return lk;
+}
+
+// capture expression code into temporary box; returns [kind, hex]
+fn capture_expr(st: list) -> list {
+    let oldbox: list = st[5];
+    let tmp: list = [""];
+    st[5] = tmp;
+    let k: i64 = parse_expr(st);
+    let code: str = tmp[0];
+    st[5] = oldbox;
+    return [k, code];
+}
+
+fn emit_expr_code(st: list, kind: i64, hex: str) -> list {
+    let b: list = st[5];
+    box_add(b, hex);
+    return st;
+}
+
+fn parse_expr(st: list) -> i64 {
+    return parse_or(st);
+}
+
+fn parse_or(st: list) -> i64 {
+    let k: i64 = parse_and(st);
+    while accept_punct(st, "||") == 1 {
+        let rk: i64 = parse_and(st);
+        if k != 0 || rk != 0 { fail(st, "logical ops expect i64"); }
+        let b: list = st[5];
+        // normalize both sides already? values are i64 0/1; bitwise or
+        emit_op(b, 0x84); // i64.or
+        k = 0;
+    }
+    return k;
+}
+
+fn parse_and(st: list) -> i64 {
+    let k: i64 = parse_bitor(st);
+    while accept_punct(st, "&&") == 1 {
+        let rk: i64 = parse_bitor(st);
+        if k != 0 || rk != 0 { fail(st, "logical ops expect i64"); }
+        let b: list = st[5];
+        emit_op(b, 0x83); // i64.and
+        k = 0;
+    }
+    return k;
+}
+
+fn parse_bitor(st: list) -> i64 {
+    let k: i64 = parse_bitxor(st);
+    while 1 {
+        let t: list = tk(st);
+        if t[0] == 3 && t[1] == "|" {
+            st[1] = st[1] + 1;
+            let rk: i64 = parse_bitxor(st);
+            if k != 0 || rk != 0 { fail(st, "bitwise or expects i64"); }
+            emit_op(st[5], 0x84); // i64.or
+            k = 0;
+        } else { break; }
+    }
+    return k;
+}
+
+fn parse_bitxor(st: list) -> i64 {
+    let k: i64 = parse_bitand(st);
+    while 1 {
+        let t: list = tk(st);
+        if t[0] == 3 && t[1] == "^" {
+            st[1] = st[1] + 1;
+            let rk: i64 = parse_bitand(st);
+            if k != 0 || rk != 0 { fail(st, "bitwise xor expects i64"); }
+            emit_op(st[5], 0x85);
+            k = 0;
+        } else { break; }
+    }
+    return k;
+}
+
+fn parse_bitand(st: list) -> i64 {
+    let k: i64 = parse_eq(st);
+    while 1 {
+        let t: list = tk(st);
+        if t[0] == 3 && t[1] == "&" {
+            st[1] = st[1] + 1;
+            let rk: i64 = parse_eq(st);
+            if k != 0 || rk != 0 { fail(st, "bitwise and expects i64"); }
+            emit_op(st[5], 0x83);
+            k = 0;
+        } else { break; }
+    }
+    return k;
+}
+
+fn parse_eq(st: list) -> i64 {
+    let k: i64 = parse_rel(st);
+    while 1 {
+        let t: list = tk(st);
+        if t[0] == 3 && (t[1] == "==" || t[1] == "!=") {
+            let op: str = t[1];
+            st[1] = st[1] + 1;
+            let rk: i64 = parse_rel(st);
+            let kk: i64 = promote_pair(st[5], k, rk);
+            if kk == 1 { fail(st, "f64 comparison unsupported"); }
+            emit_op(st[5], 0x51); // i64.eq
+            if op == "!=" { emit_op(st[5], 0x45); } // i32.eqz
+            emit_op(st[5], 0xAD); // i64.extend_i32_u
+            k = 0;
+        } else { break; }
+    }
+    return k;
+}
+
+fn parse_rel(st: list) -> i64 {
+    let k: i64 = parse_shift(st);
+    while 1 {
+        let t: list = tk(st);
+        if t[0] == 3 && (t[1] == "<" || t[1] == ">" || t[1] == "<=" || t[1] == ">=") {
+            let op: str = t[1];
+            st[1] = st[1] + 1;
+            let rk: i64 = parse_shift(st);
+            let kk: i64 = promote_pair(st[5], k, rk);
+            if kk == 1 { fail(st, "f64 comparison unsupported"); }
+            if op == "<" { emit_op(st[5], 0x53); }
+            else if op == ">" { emit_op(st[5], 0x55); }
+            else if op == "<=" { emit_op(st[5], 0x57); }
+            else { emit_op(st[5], 0x59); }
+            emit_op(st[5], 0xAD);
+            k = 0;
+        } else { break; }
+    }
+    return k;
+}
+
+fn parse_shift(st: list) -> i64 {
+    let k: i64 = parse_add(st);
+    while 1 {
+        let t: list = tk(st);
+        if t[0] == 3 && (t[1] == "<<" || t[1] == ">>") {
+            let op: str = t[1];
+            st[1] = st[1] + 1;
+            let rk: i64 = parse_add(st);
+            if k != 0 || rk != 0 { fail(st, "shift expects i64"); }
+            if op == "<<" { emit_op(st[5], 0x86); } else { emit_op(st[5], 0x87); }
+            k = 0;
+        } else { break; }
+    }
+    return k;
+}
+
+fn parse_add(st: list) -> i64 {
+    let k: i64 = parse_mul(st);
+    while 1 {
+        let t: list = tk(st);
+        if t[0] == 3 && (t[1] == "+" || t[1] == "-") {
+            let op: str = t[1];
+            st[1] = st[1] + 1;
+            let rk: i64 = parse_mul(st);
+            let kk: i64 = promote_pair(st[5], k, rk);
+            if kk == 1 { fail(st, "f64 unsupported"); }
+            if op == "+" { emit_op(st[5], 0x7C); } else { emit_op(st[5], 0x7D); }
+            k = 0;
+        } else { break; }
+    }
+    return k;
+}
+
+fn parse_mul(st: list) -> i64 {
+    let k: i64 = parse_unary(st);
+    while 1 {
+        let t: list = tk(st);
+        if t[0] == 3 && (t[1] == "*" || t[1] == "/" || t[1] == "%") {
+            let op: str = t[1];
+            st[1] = st[1] + 1;
+            let rk: i64 = parse_unary(st);
+            let kk: i64 = promote_pair(st[5], k, rk);
+            if kk == 1 { fail(st, "f64 unsupported"); }
+            if op == "*" { emit_op(st[5], 0x7E); }
+            else if op == "/" { emit_op(st[5], 0x7F); }
+            else { emit_op(st[5], 0x81); }
+            k = 0;
+        } else { break; }
+    }
+    return k;
+}
+
+fn parse_unary(st: list) -> i64 {
+    let t: list = tk(st);
+    if t[0] == 3 && t[1] == "-" {
+        st[1] = st[1] + 1;
+        let k: i64 = parse_unary(st);
+        if k != 0 { fail(st, "unary minus expects i64 in wasm MVP"); }
+        emit_i64_const_box(st[5], -1);
+        emit_op(st[5], 0x7E); // i64.mul
+        return 0;
+    }
+    if t[0] == 3 && t[1] == "!" {
+        st[1] = st[1] + 1;
+        let k: i64 = parse_unary(st);
+        if k != 0 { fail(st, "logical not expects i64"); }
+        emit_op(st[5], 0x50); // i64.eqz
+        emit_op(st[5], 0xAD); // i64.extend_i32_u
+        return 0;
+    }
+    if t[0] == 3 && t[1] == "~" {
+        st[1] = st[1] + 1;
+        let k: i64 = parse_unary(st);
+        if k != 0 { fail(st, "bitwise not expects i64"); }
+        emit_i64_const_box(st[5], -1);
+        emit_op(st[5], 0x85); // i64.xor
+        return 0;
+    }
+    return parse_primary(st);
+}
+
+fn parse_primary(st: list) -> i64 {
+    let t: list = tk(st);
+    if t[0] == 1 {
+        st[1] = st[1] + 1;
+        emit_i64_const_box(st[5], t[1]);
+        return 0;
+    }
+    if t[0] == 2 {
+        st[1] = st[1] + 1;
+        let ptr: i64 = intern_str(st, t[1]);
+        emit_i32_const_box(st[5], ptr);
+        return 2;
+    }
+    if t[0] == 4 {
+        fail(st, "f64 literal is not supported in wasm MVP");
+    }
+    if t[0] == 3 && t[1] == "(" {
+        st[1] = st[1] + 1;
+        let k: i64 = parse_expr(st);
+        expect_punct(st, ")");
+        return k;
+    }
+    if t[0] == 0 {
+        let name: str = t[1];
+        if name == "true" {
+            st[1] = st[1] + 1;
+            emit_i64_const_box(st[5], 1);
+            return 0;
+        }
+        if name == "false" {
+            st[1] = st[1] + 1;
+            emit_i64_const_box(st[5], 0);
+            return 0;
+        }
+        let nt: list = tk2(st);
+        if nt[0] == 3 && nt[1] == "(" {
+            st[1] = st[1] + 1;
+            expect_punct(st, "(");
+            if name == "println" || name == "print" {
+                let nl: i64 = 0;
+                if name == "println" { nl = 1; }
+                let k: i64 = parse_expr(st);
+                expect_punct(st, ")");
+                if k == 0 {
+                    emit_i32_const_box(st[5], nl);
+                    emit_call_box(st[5], 0);
+                } else if k == 2 {
+                    // print_str(ptr, nl): JS host reads u32 length at ptr-4
+                    emit_i32_const_box(st[5], nl);
+                    emit_call_box(st[5], 2);
+                } else {
+                    fail(st, "println/print f64 unsupported in wasm MVP");
+                }
+                return -1;
+            }
+            if name == "assert" {
+                let k: i64 = parse_expr(st);
+                expect_punct(st, ")");
+                if k != 0 { fail(st, "assert expects i64"); }
+                emit_op(st[5], 0x50); // i64.eqz -> i32 (1 if false)
+                let b: list = st[5];
+                hb(b, 0x04); // if
+                hb(b, 0x40); // void
+                hb(b, 0x00); // unreachable
+                hb(b, 0x0B); // end
+                return -1;
+            }
+            let rec: list = find_func(st, name);
+            let pkinds: list = rec[2];
+            let nparams: i64 = len(pkinds);
+            let ai: i64 = 0;
+            while ai < nparams {
+                if ai > 0 { expect_punct(st, ","); }
+                let ak: i64 = parse_expr(st);
+                if ak != pkinds[ai] { fail(st, "argument type mismatch in call to " + name); }
+                ai = ai + 1;
+            }
+            expect_punct(st, ")");
+            emit_call_box(st[5], rec[6]);
+            return rec[3];
+        }
+        // local variable
+        let idx: i64 = find_local(st, name);
+        if idx < 0 { fail(st, "unknown identifier '" + name + "'"); }
+        let lk: i64 = local_kind(st, name);
+        st[1] = st[1] + 1;
+        emit_local_get_box(st[5], idx);
+        return lk;
+    }
+    fail(st, "unexpected token in expression");
+    return 0;
+}
+
+// ---------- statements ----------
+fn parse_stmts(st: list) -> list {
+    while 1 {
+        let t: list = tk(st);
+        if t[0] == 5 { fail(st, "unexpected end of file in body"); }
+        if t[0] == 3 && t[1] == "}" {
+            st[1] = st[1] + 1;
+            return st;
+        }
+        parse_stmt(st);
+    }
+    return st;
+}
+
+fn expect_lbrace(st: list) -> list {
+    expect_punct(st, "{");
+    return st;
+}
+
+fn parse_if_after_if(st: list) -> list {
+    let ck: i64 = parse_expr(st);
+    if ck != 0 { fail(st, "if condition expects i64"); }
+    let b: list = st[5];
+    emit_i64_const_box(b, 0);
+    emit_op(b, 0x52); // i64.ne -> i32
+    hb(b, 0x04); // if
+    hb(b, 0x40); // void
+    st[7] = st[7] + 1;
+    expect_lbrace(st);
+    parse_stmts(st);
+    if accept_kw(st, "else") == 1 {
+        hb(st[5], 0x05); // else
+        if accept_kw(st, "if") == 1 {
+            parse_if_after_if(st);
+        } else {
+            expect_lbrace(st);
+            parse_stmts(st);
+        }
+    }
+    hb(st[5], 0x0B); // end if
+    st[7] = st[7] - 1;
+    return st;
+}
+
+fn parse_if(st: list) -> list {
+    expect_kw(st, "if");
+    return parse_if_after_if(st);
+}
+
+fn parse_while(st: list) -> list {
+    expect_kw(st, "while");
+    let ce: list = capture_expr(st);
+    if ce[0] != 0 { fail(st, "while condition expects i64"); }
+    let b: list = st[5];
+    let d0: i64 = st[7];
+    hb(b, 0x02); hb(b, 0x40); // block void
+    st[7] = d0 + 1;
+    let brk: i64 = d0 + 1;
+    hb(b, 0x03); hb(b, 0x40); // loop void
+    st[7] = d0 + 2;
+    let cont: i64 = d0 + 2;
+    st[6] = push(st[6], [brk, cont]);
+    box_add(b, ce[1]);
+    emit_op(b, 0x50); // i64.eqz -> i32 true if zero
+    hb(b, 0x0D); // br_if
+    emit_u32_box(b, 1); // break block
+    expect_lbrace(st);
+    parse_stmts(st);
+    let loops: list = st[6];
+    let nlp: i64 = len(loops);
+    st[6] = slice(loops, 0, nlp - 1);
+    hb(b, 0x0C); emit_u32_box(b, 0); // br loop
+    hb(b, 0x0B); // end loop
+    hb(b, 0x0B); // end block
+    st[7] = d0;
+    return st;
+}
+
+fn parse_for(st: list) -> list {
+    expect_kw(st, "for");
+    let var: str = expect_ident(st);
+    expect_kw(st, "in");
+    let lk: i64 = parse_expr(st);
+    if lk != 0 { fail(st, "for range expects i64 start"); }
+    expect_punct(st, "..");
+    let hk: i64 = parse_expr(st);
+    if hk != 0 { fail(st, "for range expects i64 end"); }
+    if accept_kw(st, "step") == 1 {
+        let sk: i64 = parse_expr(st);
+        if sk != 0 { fail(st, "for step expects i64"); }
+    } else {
+        emit_i64_const_box(st[5], 1);
+    }
+    // declare loop var, limit, step locals; stack has [lo, hi, step]
+    let vi: i64 = find_local(st, var);
+    if vi < 0 {
+        vi = add_local(st, var, 0);
+    } else {
+        if local_kind(st, var) != 0 { fail(st, "for variable is not i64"); }
+    }
+    let tag: str = to_str(st[1]);
+    let limname: str = "__lim_" + tag;
+    let stepname: str = "__step_" + tag;
+    let li: i64 = add_local(st, limname, 0);
+    let si: i64 = add_local(st, stepname, 0);
+    emit_local_set_box(st[5], si);
+    emit_local_set_box(st[5], li);
+    emit_local_set_box(st[5], vi);
+    let b: list = st[5];
+    let d0: i64 = st[7];
+    hb(b, 0x02); hb(b, 0x40); // block break
+    st[7] = d0 + 1;
+    let brk: i64 = d0 + 1;
+    hb(b, 0x03); hb(b, 0x40); // loop
+    st[7] = d0 + 2;
+    let loop_lvl: i64 = d0 + 2;
+    // condition: var < limit; for positive step
+    emit_local_get_box(b, vi);
+    emit_local_get_box(b, li);
+    emit_op(b, 0x53); // i64.lt_s -> i32
+    emit_op(b, 0x45); // i32.eqz
+    hb(b, 0x0D); emit_u32_box(b, 1); // br_if break
+    hb(b, 0x02); hb(b, 0x40); // inner block for continue target
+    st[7] = d0 + 3;
+    let cont_lvl: i64 = d0 + 3;
+    st[6] = push(st[6], [brk, cont_lvl]);
+    expect_lbrace(st);
+    parse_stmts(st);
+    let loops: list = st[6];
+    st[6] = slice(loops, 0, len(loops) - 1);
+    hb(b, 0x0B); // end inner continue block
+    st[7] = d0 + 2;
+    // increment var += step
+    emit_local_get_box(b, vi);
+    emit_local_get_box(b, si);
+    emit_op(b, 0x7C); // i64.add
+    emit_local_set_box(b, vi);
+    hb(b, 0x0C); emit_u32_box(b, 0); // br loop
+    hb(b, 0x0B); // end loop
+    hb(b, 0x0B); // end break block
+    st[7] = d0;
+    return st;
+}
+
+fn parse_stmt(st: list) -> list {
+    let t: list = tk(st);
+    if t[0] == 0 {
+        let w: str = t[1];
+        if w == "let" {
+            st[1] = st[1] + 1;
+            let name: str = expect_ident(st);
+            let ann: i64 = -1;
+            if accept_punct(st, ":") == 1 {
+                ann = parse_type_tok(st);
+            }
+            expect_punct(st, "=");
+            let k: i64 = parse_expr(st);
+            if ann >= 0 {
+                if ann != k { fail(st, "let type mismatch for " + name); }
+            }
+            let idx: i64 = add_local(st, name, k);
+            emit_local_set_box(st[5], idx);
+            accept_punct(st, ";");
+            return st;
+        }
+        if w == "return" {
+            st[1] = st[1] + 1;
+            let nxt: list = tk(st);
+            let retk: i64 = st[8];
+            if nxt[0] == 5 || (nxt[0] == 3 && (nxt[1] == "}" || nxt[1] == ";")) {
+                if retk == 0 { emit_i64_const_box(st[5], 0); }
+                else if retk == 2 { emit_i32_const_box(st[5], 0); }
+                hb(st[5], 0x0F);
+                accept_punct(st, ";");
+                return st;
+            }
+            let k: i64 = parse_expr(st);
+            if k != retk { fail(st, "return type mismatch"); }
+            hb(st[5], 0x0F); // return
+            accept_punct(st, ";");
+            return st;
+        }
+        if w == "if" { return parse_if(st); }
+        if w == "while" { return parse_while(st); }
+        if w == "for" { return parse_for(st); }
+        if w == "break" {
+            st[1] = st[1] + 1;
+            let loops: list = st[6];
+            if len(loops) == 0 { fail(st, "break outside loop"); }
+            let top: list = loops[len(loops) - 1];
+            let lvl: i64 = top[0];
+            let d: i64 = st[7] - lvl;
+            if d < 0 { fail(st, "break depth error"); }
+            hb(st[5], 0x0C);
+            emit_u32_box(st[5], d);
+            accept_punct(st, ";");
+            return st;
+        }
+        if w == "continue" {
+            st[1] = st[1] + 1;
+            let loops: list = st[6];
+            if len(loops) == 0 { fail(st, "continue outside loop"); }
+            let top: list = loops[len(loops) - 1];
+            let lvl: i64 = top[1];
+            let d: i64 = st[7] - lvl;
+            if d < 0 { fail(st, "continue depth error"); }
+            hb(st[5], 0x0C);
+            emit_u32_box(st[5], d);
+            accept_punct(st, ";");
+            return st;
+        }
+        // assignment?
+        let nt: list = tk2(st);
+        if nt[0] == 3 && (nt[1] == "=" || nt[1] == "+=" || nt[1] == "-=" || nt[1] == "*=" || nt[1] == "/=") {
+            let name: str = w;
+            st[1] = st[1] + 1;
+            let op: str = tk(st)[1];
+            st[1] = st[1] + 1;
+            let idx: i64 = find_local(st, name);
+            if idx < 0 { fail(st, "assignment to unknown local " + name); }
+            let lk: i64 = local_kind(st, name);
+            let b: list = st[5];
+            if op == "=" {
+                let rk: i64 = parse_expr(st);
+                if lk != rk { fail(st, "assignment type mismatch for " + name); }
+                emit_local_set_box(b, idx);
+            } else {
+                if lk != 0 { fail(st, "compound assignment expects i64 local"); }
+                emit_local_get_box(b, idx);
+                let rk: i64 = parse_expr(st);
+                if rk != 0 { fail(st, "compound assignment expects i64 rhs"); }
+                if op == "+=" { emit_op(b, 0x7C); }
+                else if op == "-=" { emit_op(b, 0x7D); }
+                else if op == "*=" { emit_op(b, 0x7E); }
+                else { emit_op(b, 0x7F); }
+                emit_local_set_box(b, idx);
+            }
+            accept_punct(st, ";");
+            return st;
+        }
+    }
+    let k: i64 = parse_expr(st);
+    if k != -1 { emit_op(st[5], 0x1A); } // drop result
+    accept_punct(st, ";");
+    return st;
+}
+
+// ---------- module assembly ----------
+fn parse_functions(st: list) -> list {
+    while 1 {
+        let t: list = tk(st);
+        if t[0] == 5 { return st; }
+        if accept_kw(st, "fn") == 0 { fail(st, "wasm MVP: only fn declarations supported"); }
+        let name: str = expect_ident(st);
+        expect_punct(st, "(");
+        let pnames: list = [];
+        let pkinds: list = [];
+        if accept_punct(st, ")") == 0 {
+            while 1 {
+                let pn: str = expect_ident(st);
+                expect_punct(st, ":");
+                let pk: i64 = parse_type_tok(st);
+                pnames = push(pnames, pn);
+                pkinds = push(pkinds, pk);
+                if accept_punct(st, ",") == 1 { continue; }
+                expect_punct(st, ")");
+                break;
+            }
+        }
+        let ret: i64 = 0;
+        if accept_punct(st, "->") == 1 { ret = parse_type_tok(st); }
+        expect_punct(st, "{");
+        let body_start: i64 = st[1];
+        let toks: list = st[0];
+        let depth: i64 = 1;
+        let j: i64 = st[1];
+        while depth > 0 && j < len(toks) {
+            let tj: list = toks[j];
+            if tj[0] == 3 {
+                if tj[1] == "{" { depth = depth + 1; }
+                else if tj[1] == "}" { depth = depth - 1; }
+            }
+            if depth > 0 { j = j + 1; }
+        }
+        if depth != 0 { fail(st, "unbalanced braces in function " + name); }
+        let body_end: i64 = j;
+        st[1] = j + 1;
+        let fidx: i64 = 3 + len(st[2]);
+        st[2] = push(st[2], [name, pnames, pkinds, ret, body_start, body_end, fidx]);
+    }
+    return st;
+}
+
+fn emit_user_type_box(box: list, pkinds: list, ret: i64) -> list {
+    hb(box, 0x60);
+    emit_u32_box(box, len(pkinds));
+    let i: i64 = 0;
+    while i < len(pkinds) {
+        hb(box, valtype(pkinds[i]));
+        i = i + 1;
+    }
+    if ret < 0 {
+        emit_u32_box(box, 0);
+    } else {
+        emit_u32_box(box, 1);
+        hb(box, valtype(ret));
+    }
+    return box;
+}
+
+fn append_section(mod: list, id: i64, content: str) -> list {
+    hb(mod, id);
+    emit_u32_box(mod, len(content) / 2);
+    box_add(mod, content);
+    return mod;
+}
+
+fn compile_source(src: str) -> str {
+    let st: list = [tokenize(src), 0, [], [], [], [""], [], 0, 0, [], 1024, [""], 0];
+    parse_functions(st);
+    let fs: list = st[2];
+    let nfuncs: i64 = len(fs);
+    let has_main: i64 = 0;
+    let main_idx: i64 = 0;
+    let fi0: i64 = 0;
+    while fi0 < nfuncs {
+        if fs[fi0][0] == "main" {
+            has_main = 1;
+            main_idx = fs[fi0][6];
+        }
+        fi0 = fi0 + 1;
+    }
+    if has_main == 0 { fail(st, "wasm MVP requires fn main"); }
+
+    // Pass 2: emit bodies
+    let bodies: list = [];
+    let fi: i64 = 0;
+    while fi < nfuncs {
+        let rec: list = fs[fi];
+        st[1] = rec[4]; // body_start
+        st[3] = [];
+        st[4] = [];
+        st[5] = [""];
+        st[6] = [];
+        st[7] = 0;
+        st[8] = rec[3];
+        let pns: list = rec[1];
+        let pks: list = rec[2];
+        st[12] = len(pns);
+        let pi: i64 = 0;
+        while pi < len(pns) {
+            st[3] = push(st[3], [pns[pi], pks[pi], pi]);
+            pi = pi + 1;
+        }
+        parse_stmts(st);
+        if st[1] != rec[5] + 1 { fail(st, "body parser lost sync in " + rec[0]); }
+        // default return to satisfy wasm validator after explicit returns
+        if rec[3] == 0 { emit_i64_const_box(st[5], 0); }
+        else if rec[3] == 2 { emit_i32_const_box(st[5], 0); }
+        hb(st[5], 0x0F);
+        hb(st[5], 0x0B); // function end
+        // local declarations
+        let lbox: list = [""];
+        let add: list = st[4];
+        emit_u32_box(lbox, len(add));
+        let lj: i64 = 0;
+        while lj < len(add) {
+            emit_u32_box(lbox, 1);
+            hb(lbox, valtype(add[lj]));
+            lj = lj + 1;
+        }
+        let bodyhex: str = lbox[0] + st[5][0];
+        bodies = push(bodies, bodyhex);
+        fi = fi + 1;
+    }
+
+    let mod: list = [""];
+    box_add(mod, "0061736d01000000");
+
+    // types
+    let tb: list = [""];
+    emit_u32_box(tb, 3 + nfuncs);
+    let t0: list = [0, 2]; emit_user_type_box(tb, t0, -1); // print_i64(i64,i32)
+    let t1: list = [1, 2]; emit_user_type_box(tb, t1, -1); // print_f64(f64,i32)
+    let t2: list = [2, 2]; emit_user_type_box(tb, t2, -1); // print_str(ptr,nl)
+    let ti: i64 = 0;
+    while ti < nfuncs {
+        emit_user_type_box(tb, fs[ti][2], fs[ti][3]);
+        ti = ti + 1;
+    }
+    append_section(mod, 1, tb[0]);
+
+    // imports
+    let ib: list = [""];
+    emit_u32_box(ib, 3);
+    emit_len_str_box(ib, "env"); emit_len_str_box(ib, "print_i64"); hb(ib, 0x00); emit_u32_box(ib, 0);
+    emit_len_str_box(ib, "env"); emit_len_str_box(ib, "print_f64"); hb(ib, 0x00); emit_u32_box(ib, 1);
+    emit_len_str_box(ib, "env"); emit_len_str_box(ib, "print_str"); hb(ib, 0x00); emit_u32_box(ib, 2);
+    append_section(mod, 2, ib[0]);
+
+    // function section
+    let fb: list = [""];
+    emit_u32_box(fb, nfuncs);
+    let fj: i64 = 0;
+    while fj < nfuncs {
+        emit_u32_box(fb, 3 + fj);
+        fj = fj + 1;
+    }
+    append_section(mod, 3, fb[0]);
+
+    // memory: 4 pages
+    let mb: list = [""];
+    emit_u32_box(mb, 1);
+    hb(mb, 0x00);
+    emit_u32_box(mb, 4);
+    append_section(mod, 5, mb[0]);
+
+    // exports: memory + main
+    let eb: list = [""];
+    emit_u32_box(eb, 2);
+    emit_len_str_box(eb, "memory"); hb(eb, 0x02); emit_u32_box(eb, 0);
+    emit_len_str_box(eb, "main"); hb(eb, 0x00); emit_u32_box(eb, main_idx);
+    append_section(mod, 7, eb[0]);
+
+    // code
+    let cb: list = [""];
+    emit_u32_box(cb, nfuncs);
+    let ci: i64 = 0;
+    while ci < nfuncs {
+        let bh: str = bodies[ci];
+        emit_u32_box(cb, len(bh) / 2);
+        box_add(cb, bh);
+        ci = ci + 1;
+    }
+    append_section(mod, 10, cb[0]);
+
+    // data
+    let db: list = st[11];
+    if len(db[0]) > 0 {
+        let ds: list = [""];
+        emit_u32_box(ds, 1); // one segment
+        hb(ds, 0x00); // active, memory 0
+        hb(ds, 0x41); // i32.const 1024
+        emit_sleb_box(ds, 1024);
+        hb(ds, 0x0B); // end offset expr
+        let datahex: str = db[0];
+        emit_u32_box(ds, len(datahex) / 2);
+        box_add(ds, datahex);
+        append_section(mod, 11, ds[0]);
+    }
+    return mod[0];
+}
+
+fn main() -> i64 {
+    if argc() >= 3 {
+        let in_path: str = arg(1);
+        let out_path: str = arg(2);
+        let src: str = read_file(in_path);
+        let hex: str = compile_source(src);
+        assert(write_file(out_path, hex) == true);
+        println("wrote " + out_path + " (" + to_str(len(hex) / 2) + " bytes wasm)");
+        return 0;
+    }
+    let demo: str = "fn add(a: i64, b: i64) -> i64 { return a + b; } fn main() -> i64 { println(\"wasm ok\"); println(add(20, 22)); return 0; }";
+    let hex: str = compile_source(demo);
+    assert(slice(hex, 0, 8) == "0061736d");
+    println("wasm emitter ok (" + to_str(len(hex) / 2) + " bytes)");
+    return 0;
+}
