@@ -318,9 +318,9 @@ json_set_at(rows, 0, 9);                            // изменить элем
   `json_encode(struct)` не портативен (WASM — объект, lite — ошибка, more — массив).
 - **Где работает:** WASM (`emit-wasm`), нативный lite-хост (`kenga-lite run --lite`,
   standalone-бинарь без `more.kenga` — и default `run`) и more-VM (default `run`
-  в клоне). `examples/agent_json.kenga` и `examples/json_tree.kenga` исполняются
-  во всех трёх с побайтово одинаковым выводом (CRLF нормализуется); проверяется
-  `scripts/wasm-smoke.sh`.
+  в клоне). `examples/agent_json.kenga`, `examples/json_tree.kenga` и
+  `examples/agent_runtime.kenga` исполняются во всех трёх с побайтово одинаковым
+  выводом (CRLF нормализуется); проверяется `scripts/wasm-smoke.sh`.
 - **Различия сред (честно):** полного паритета нет. WASM не умеет файлы/сеть/
   `enum`/`match`/события/`import`, legacy `json_get`/`json_set`/`json_escape`,
   `list`-параметры; more-VM: `\uXXXX` — printable ASCII + `\n`/`\r`/`\t`,
@@ -354,11 +354,14 @@ truthiness, `struct` (объявление, литералы, поля, прис
 `if`/`else if`/`else`, `while`, `for i in a..b [step k]`, `break`/`continue`,
 `return`, `println`/`print`, `assert`, bitwise/сравнения/логика, `0x`/`0b`.
 Демо: `wasm_nn.kenga`, `wasm_report.kenga`, `wasm_map.kenga`, `wasm_data.kenga`,
-и единые **`examples/agent_json.kenga`** (JSON-снимок состояния) и
+и единые **`examples/agent_json.kenga`** (JSON-снимок состояния),
 **`examples/json_tree.kenga`** (вложенные списки, struct ↔ JSON, `json_eq`,
-`json_set_at`, обход дерева) — один исходник для WASM, lite и more-VM с
-побайтово одинаковым выводом. Smoke: 15 примеров WASM↔lite + тройной паритет
-`agent_json`/`json_tree`. Пока нет в WASM: `list`-параметры, `xs[i] += v`,
+`json_set_at`, обход дерева) и **`examples/agent_runtime.kenga`** (Stage 3 Agent
+Runtime: память, State Engine, Tool Runtime, Neural Core, Host Capability
+Interface, лимиты, перезапуск по JSON-снимку; см. `docs/AGENT_RUNTIME.md`) — один
+исходник для WASM, lite и more-VM с побайтово одинаковым выводом. Smoke: 16
+примеров WASM↔lite + тройной паритет `agent_json`/`json_tree`/`agent_runtime`.
+Пока нет в WASM: `list`-параметры, `xs[i] += v`,
 прямая вложенная индексация `xs[i][j]` для dyn-списков, `dyn`-арифметика без
 скалярного операнда, legacy `json_get/json_set/json_escape`, интерполяция
 `${...}`, `enum`/`match`, события, `import`, файлы/сеть, GC; прямой

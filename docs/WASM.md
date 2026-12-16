@@ -25,7 +25,7 @@ bootstrap/bin/kenga-lite run --lite kenga/emit/wasm.kenga examples/hello.kenga h
 
 Проверка набора примеров (`hello`, `fact_lite`, `bitops`, `float_lite`,
 `wasm_f64`, `wasm_kit`, `wasm_list`, `wasm_nn`, `wasm_str`, `wasm_text`,
-`wasm_report`, `wasm_map`, `wasm_data`, `agent_json`, `json_tree`):
+`wasm_report`, `wasm_map`, `wasm_data`, `agent_json`, `json_tree`, `agent_runtime`):
 
 ```bash
 bash scripts/wasm-smoke.sh
@@ -100,7 +100,7 @@ node wasm-run.mjs hello.hex
 | `struct`: объявление, литералы, поля, присваивание полям, параметры/возврат функций | ✅ поля `i64/f64/str/dyn/map` | ✅ только `i64`-поля | ✅ динамические поля |
 | struct ↔ JSON в общем исходнике (`point_from_json`/`point_to_json` из `json_tree.kenga`) | ✅ | ✅ | ✅ |
 | прямой `json_encode(struct)` | ⚠️ объект `{...}` | ❌ ошибка | ⚠️ массив `[...]` (struct = список) — не портативно |
-| `agent_json.kenga` и `json_tree.kenga` (один исходник без изменений, побайтово одинаковый вывод) | ✅ | ✅ | ✅ |
+| `agent_json.kenga`, `json_tree.kenga`, `agent_runtime.kenga` (один исходник без изменений, побайтово одинаковый вывод) | ✅ | ✅ | ✅ |
 | `to_str(f64)`/JSON-float | ✅ упрощённый `%g` (6 знач. цифр, обычный диапазон) | ✅ C `%g` | ✅ свои 6 знаков после запятой (обычные значения совпадают; edge-формат отличается) |
 | полный UTF-8 в `\uXXXX`, `\b`, `\f` в JSON | ✅ | ✅ | ⚠️ `\uXXXX` — printable ASCII + `\n`/`\r`/`\t`; `\b`/`\f`/не-ASCII → `?` |
 | legacy `json_get`/`json_set`/`json_escape` | ❌ | ✅ (`json_get`/`json_escape`; `json_set` — more) | ✅ (`json_set`/`json_get`/`json_escape`) |
@@ -110,10 +110,14 @@ node wasm-run.mjs hello.hex
 
 Контрольные примеры тройного паритета (один и тот же исходник, вывод совпадает
 побайтово после нормализации CRLF): `agent_json.kenga` (вложенный JSON → изменения
-→ JSON-снимок → отчёт) и `json_tree.kenga` (вложенные списки, struct ↔ JSON,
-глубокое сравнение, замена элементов массива, обход дерева). Файловый I/O в WASM
-отсутствует, поэтому «сохранение состояния» — переносимый JSON-снимок
-(`saved` / `restored`), а не запись на диск.
+→ JSON-снимок → отчёт), `json_tree.kenga` (вложенные списки, struct ↔ JSON,
+глубокое сравнение, замена элементов массива, обход дерева) и
+`agent_runtime.kenga` (Stage 3 Agent Runtime: версионированная память, State
+Engine, Tool Runtime, локальный Neural Core `neural.score`, Host Capability
+Interface `host_invoke`, лимиты шагов/инструментов/памяти и восстановление после
+перезапуска по JSON-снимку). Файловый I/O в WASM отсутствует, поэтому
+«сохранение состояния» — переносимый JSON-снимок (`saved` / `restored`), а не
+запись на диск.
 
 ## Чего пока нет (честно)
 
@@ -131,7 +135,7 @@ node wasm-run.mjs hello.hex
 - строковые `< > <= >=` (в lite-хосте их тоже нет), интерполяция `${...}` (эмиттер
   видит её как обычный текст), `parse_i64`/`trim`/`replace` и прочий stdlib без
   явной реализации;
-- GC/free: bump-аллокатор (heap со смещения 65536, memory 16 pages = 1 MiB) не
+- GC/free: bump-аллокатор (heap со смещения 65536, memory 64 pages = 4 MiB) не
   освобождает память; `push` копирует список; строки/JSON/map-записи выделяются в
   heap и не освобождаются; локальные имена должны быть уникальны в функции;
 - f64 `%`, subnormal-литералы и literals >18 значащих цифр;
@@ -142,7 +146,7 @@ node wasm-run.mjs hello.hex
   бита для длинных мантисс не гарантируется); целые больше `i64` не поддержаны;
 - статическая область строк ограничена 64 KiB (offset 1024, перед байтами u32 LE
   длина) + фиксированная data-преамбула runtime-литералов с offset 128;
-  динамический heap — от 65536 до 1 MiB;
+  динамический heap — от 65536 до 4 MiB;
 - значения `&&`/`||` вычисляются eagerly (без short-circuit);
 - `step` в `for` только положительный.
 
@@ -158,7 +162,7 @@ node wasm-run.mjs hello.hex
 3. `parse_stmts`/`parse_expr` — рекурсивный спуск, сразу генерирует байты
    WebAssembly в hex-буфер. Типы отслеживаются для `i64`/`str`; для правил
    приоритетов — отдельные функции на уровень.
-4. Структура модуля: Type, Import, Function, Memory (16 pages), Global (heap
+4. Структура модуля: Type, Import, Function, Memory (64 pages = 4 MiB), Global (heap
    pointer), Export (`memory`, `main`), Code, Data. Импорты JS-host (без новых
    импортов — только три print-функции):
    `env.print_i64(i64,i32)`, `env.print_f64(f64,i32)`, `env.print_str(i32,i32)`.
@@ -197,7 +201,10 @@ node wasm-run.mjs hello.hex
 объекта/документа; `agent_json.kenga` — тройной паритет WASM/lite/more-VM
 (вложенный JSON → изменения → JSON-снимок → отчёт); `json_tree.kenga` — Stage 2:
 вложенные типизированные/dyn-списки, `struct ↔ JSON` через функции конверсии,
-`json_eq`, `json_set_at`, обход дерева; `wasm_nn.kenga` — MLP 2→4→1 (softsign,
+`json_eq`, `json_set_at`, обход дерева; `agent_runtime.kenga` — Stage 3 Agent
+Runtime: версионированная память, State Engine, Tool Runtime, локальный Neural
+Core, Host Capability Interface, лимиты и перезапуск по JSON-снимку;
+`wasm_nn.kenga` — MLP 2→4→1 (softsign,
 online SGD) учится XOR 4/4. Все примеры целиком исполняются в WebAssembly без
 C-компилятора и C-рантайма (2–11 КБ wasm, Node ~0.06 с), вывод побайтово
 совпадает с нативным lite-хостом (`--lite`) после нормализации переводов строк.
@@ -219,8 +226,8 @@ C-компилятора и C-рантайма (2–11 КБ wasm, Node ~0.06 с)
   Исправлен разбор десятичных литералов (`parse_number`: мантисса + деление на
   10^k) — теперь `1.25 + 0.5 == 1.75` и в more-VM.
 
-Поэтому `scripts/wasm-smoke.sh` проверяет 15 примеров (WASM vs lite), а для
-`examples/agent_json.kenga` и `examples/json_tree.kenga` — **тройной паритет**
+Поэтому `scripts/wasm-smoke.sh` проверяет 16 примеров (WASM vs lite), а для
+`examples/agent_json.kenga`, `examples/json_tree.kenga` и `examples/agent_runtime.kenga` — **тройной паритет**
 WASM / lite / more-VM. Ограничения more-VM: `\uXXXX` в JSON — printable ASCII и
 `\n`/`\r`/`\t`, `\b`/`\f`/не-ASCII дают `?`; f64-формат more — свои 6 знаков
 после запятой (для обычных значений совпадает, edge-формат отличается); прямой

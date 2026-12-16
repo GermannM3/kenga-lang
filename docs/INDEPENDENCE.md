@@ -11,7 +11,7 @@ Kenga должна **жить на себе**. C и Rust — подмости.
 | Компилятор на Kenga | ✅ **`more.kenga`**: `kenga-lite run file` → more VM; сьют без аргументов | ❌ CRT |
 | Emit на Kenga | ✅ **`lower_c`** + **`lower_kv`/`rt_kval`** + **`bc_src_c`** + **`wasm.kenga`** (WebAssembly) | ❌ gcc/cl для C-emit; ✅ **WASM-цель без C-компилятора и C-рантайма** |
 | Native из `.kenga` | ✅ agent / net / **birth** (`bc_from_birth.c` → пишет `kenga_born.kenga`) / **`argc_more`** (`bc_from_argc.c` через `g_kargc`/`g_kargv`) | ❌ |
-| WASM из `.kenga` | ✅ **`kenga/emit/wasm.kenga`** — эмиттер на Kenga, без C-кодогенерации; i64/f64/str/list/for-in, вложенные/смешанные списки, `struct`, **Map + JSON runtime** (`map_*`, `json_parse`/`json_encode`/`json_field`/`json_at`/`json_eq`/`json_set_at`/…), bool/null, `agent_json.kenga` и `json_tree.kenga` (тройной паритет WASM/lite/more-VM), MLP XOR, Data Engine | ✅ **нет C-компилятора/C-рантайма**; JS-host ~50 строк (`scripts/wasm-run.mjs`, только 3 print-импорта) |
+| WASM из `.kenga` | ✅ **`kenga/emit/wasm.kenga`** — эмиттер на Kenga, без C-кодогенерации; i64/f64/str/list/for-in, вложенные/смешанные списки, `struct`, **Map + JSON runtime** (`map_*`, `json_parse`/`json_encode`/`json_field`/`json_at`/`json_eq`/`json_set_at`/…), bool/null, `agent_json.kenga`, `json_tree.kenga` и `agent_runtime.kenga` (тройной паритет WASM/lite/more-VM), MLP XOR, Data Engine | ✅ **нет C-компилятора/C-рантайма**; JS-host ~50 строк (`scripts/wasm-run.mjs`, только 3 print-импорта) |
 | Каталог замены Rust | ✅ **`kenga/`** + `docs/REPLACE_RUST.md` + `bootstrap/generated/_bc_path.txt` (host → guest) | — |
 | Полный CLI | ✅ self-host `kenga` (C99-хост), без Rust | ❌ |
 

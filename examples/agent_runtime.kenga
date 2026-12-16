@@ -1,0 +1,659 @@
+// agent_runtime.kenga — Kenga Agent Runtime (Stage 3)
+// One unchanged source for WASM, native lite and more-VM:
+//   WASM:  bootstrap\bin\kenga-lite.exe emit-wasm examples\agent_runtime.kenga -o agent_runtime.hex
+//          node scripts\wasm-run.mjs agent_runtime.hex
+//   lite:  bootstrap\bin\kenga-lite.exe run --lite examples\agent_runtime.kenga
+//   more:  bootstrap\bin\kenga-lite.exe run examples\agent_runtime.kenga
+//
+// Architecture implemented in Kenga:
+//   - Memory Engine: versioned JSON memory (memory_version=1), long-term facts map,
+//     bounded history, working context snapshots.
+//   - State Engine: explicit states and transitions (init -> loading_context ->
+//     planning -> calling_tool -> observing -> ... -> updating_memory -> done;
+//     error / limit_exceeded paths).
+//   - Tool Runtime: JSON tool registry, local tools (calc, neural.score, remember,
+//     memory.read), deterministic dispatcher, per-call events and counters.
+//   - Neural Core: local pure-Kenga tiny fixed-point ReLU MLP (neural.score):
+//     2 inputs -> 2 hidden -> 1 output, integer arithmetic only, deterministic
+//     in WASM/lite/more-VM (no f64 formatting or external runtime needed).
+//   - Host Capability Interface: external capabilities (model.infer, clock.now)
+//     are NOT implemented in WASM; they are requested through host_invoke() from
+//     the request's deterministic "host" fixture. A real host adapter may bind
+//     the same interface to files/network/models.
+//   - Agent Core: JSON request -> context -> plan -> tools -> memory update ->
+//     structured JSON response; deterministic, limits on steps/facts/tool calls/
+//     history; restart by passing only the serialized memory snapshot.
+
+// ---------- deterministic JSON booleans (real JSON true/false) ----------
+fn jtrue() -> dyn { return json_parse("true"); }
+fn jfalse() -> dyn { return json_parse("false"); }
+
+// ---------- Memory Engine: versioned initial state ----------
+fn agent_initial_state(ms: i64, mt: i64, mf: i64, mh: i64) -> str {
+    let st = map_new();
+    st = map_set(st, "memory_version", 1);
+    st = map_set(st, "agent", "kenga-agent-runtime");
+    let lim = map_new();
+    lim = map_set(lim, "max_steps", ms);
+    lim = map_set(lim, "max_tool_calls", mt);
+    lim = map_set(lim, "max_facts", mf);
+    lim = map_set(lim, "max_history", mh);
+    st = map_set(st, "config", lim);
+    let cnt = map_new();
+    cnt = map_set(cnt, "steps", 0);
+    cnt = map_set(cnt, "tool_calls", 0);
+    cnt = map_set(cnt, "requests", 0);
+    st = map_set(st, "counters", cnt);
+    st = map_set(st, "state", "init");
+    let fts = map_new();
+    st = map_set(st, "facts", fts);
+    st = map_set(st, "history", json_parse("[]"));
+    st = map_set(st, "last_request_id", "");
+    st = map_set(st, "last_intent", "");
+    st = map_set(st, "last_answer", "");
+    return json_encode(st);
+}
+
+// ---------- State Engine: explicit deterministic transitions ----------
+fn state_next(cur: str, ev: str) -> str {
+    if ev == "request" {
+        if cur == "init" || cur == "done" { return "loading_context"; }
+        return "error";
+    }
+    if ev == "context_loaded" {
+        if cur == "loading_context" { return "planning"; }
+        return "error";
+    }
+    if ev == "plan_ready" {
+        if cur == "planning" { return "calling_tool"; }
+        return "error";
+    }
+    if ev == "tool_done" {
+        if cur == "calling_tool" { return "observing"; }
+        return "error";
+    }
+    if ev == "next_step" {
+        if cur == "observing" { return "planning"; }
+        return "error";
+    }
+    if ev == "plan_finished" {
+        if cur == "planning" { return "updating_memory"; }
+        return "error";
+    }
+    if ev == "memory_updated" {
+        if cur == "updating_memory" { return "done"; }
+        return "error";
+    }
+    if ev == "fail" { return "error"; }
+    if ev == "limit" { return "limit_exceeded"; }
+    return "error";
+}
+
+fn apply_transition(state: dyn, ev: str, max_steps: i64) -> str {
+    let cur: str = json_str(json_field(state, "state"));
+    let ns: str = state_next(cur, ev);
+    let cnt = json_field(state, "counters");
+    let stp: i64 = json_i64(json_field(cnt, "steps")) + 1;
+    cnt = map_set(cnt, "steps", stp);
+    if ns != "error" && ns != "limit_exceeded" {
+        if stp > max_steps { ns = "limit_exceeded"; }
+    }
+    state = map_set(state, "state", ns);
+    state = map_set(state, "counters", cnt);
+    return ns;
+}
+
+fn transition_error(ns: str) -> str {
+    if ns == "limit_exceeded" { return "limit_steps_exceeded"; }
+    if ns == "error" { return "invalid_state_transition"; }
+    return "";
+}
+
+// ---------- Tool Runtime: registry ----------
+fn tool_registry_json() -> str {
+    return "[{\"name\":\"model.infer\",\"kind\":\"host\",\"capability\":\"model.infer\"},{\"name\":\"calc\",\"kind\":\"local\"},{\"name\":\"neural.score\",\"kind\":\"local\"},{\"name\":\"remember\",\"kind\":\"local\"},{\"name\":\"memory.read\",\"kind\":\"local\"},{\"name\":\"clock.now\",\"kind\":\"host\",\"capability\":\"clock.now\"}]";
+}
+
+fn tool_registry_allows(registry: dyn, name: str) -> i64 {
+    let n: i64 = json_len(registry);
+    let i: i64 = 0;
+    while i < n {
+        let item = json_at(registry, i);
+        if json_str(json_field(item, "name")) == name { return 1; }
+        i = i + 1;
+    }
+    return 0;
+}
+
+// ---------- Host Capability Interface (deterministic fixture lookup) ----------
+fn host_invoke(host_obj: dyn, cap: str, args: dyn) -> dyn {
+    let out = map_new();
+    out = map_set(out, "capability", cap);
+    out = map_set(out, "args", args);
+    if json_has(host_obj, cap) == 1 {
+        let hres = json_field(host_obj, cap);
+        out = map_set(out, "ok", jtrue());
+        out = map_set(out, "result", hres);
+    } else {
+        out = map_set(out, "ok", jfalse());
+        out = map_set(out, "error", "capability_unavailable");
+    }
+    return out;
+}
+
+// ---------- Local tools (pure Kenga) ----------
+fn tool_calc(args: dyn) -> dyn {
+    let a: i64 = json_i64(json_field(args, "a"));
+    let b: i64 = json_i64(json_field(args, "b"));
+    let mul: i64 = json_i64(json_field(args, "mul"));
+    let val: i64 = (a + b) * mul;
+    let out = map_new();
+    out = map_set(out, "ok", jtrue());
+    out = map_set(out, "op", "(a+b)*mul");
+    out = map_set(out, "value", val);
+    return out;
+}
+
+fn tool_memory_read(facts: dyn, args: dyn) -> dyn {
+    let key: str = json_str(json_field(args, "key"));
+    let out = map_new();
+    out = map_set(out, "ok", jtrue());
+    out = map_set(out, "key", key);
+    if json_has(facts, key) == 1 {
+        out = map_set(out, "found", jtrue());
+        out = map_set(out, "value", json_field(facts, key));
+    } else {
+        out = map_set(out, "found", jfalse());
+        out = map_set(out, "value", json_parse("null"));
+    }
+    return out;
+}
+
+fn neural_relu(v: i64) -> i64 {
+    if v < 0 { return 0; }
+    return v;
+}
+
+// ---------- Neural Core: tiny local deterministic ReLU MLP (pure Kenga) ----------
+fn tool_neural_score(args: dyn) -> dyn {
+    let a: i64 = json_i64(json_field(args, "a"));
+    let b: i64 = json_i64(json_field(args, "b"));
+    let h1: i64 = neural_relu(a * 6 + b * 3);
+    let h2: i64 = neural_relu(a * 2 + b * 5);
+    let score: i64 = neural_relu(h1 * 4 + h2 * 2);
+    let label: str = "low";
+    if score >= 100 { label = "positive"; }
+    let out = map_new();
+    out = map_set(out, "ok", jtrue());
+    out = map_set(out, "model", "mlp-relu-2x2x1");
+    out = map_set(out, "a", a);
+    out = map_set(out, "b", b);
+    out = map_set(out, "h1", h1);
+    out = map_set(out, "h2", h2);
+    out = map_set(out, "score", score);
+    out = map_set(out, "label", label);
+    return out;
+}
+
+fn tool_remember(facts: dyn, args: dyn, max_facts: i64) -> dyn {
+    let key: str = json_str(json_field(args, "key"));
+    let val = json_field(args, "value");
+    let out = map_new();
+    out = map_set(out, "key", key);
+    if json_has(facts, key) == 0 {
+        let nfacts: i64 = len(facts);
+        if nfacts >= max_facts {
+            out = map_set(out, "ok", jfalse());
+            out = map_set(out, "error", "limit_facts_exceeded");
+            out = map_set(out, "count", nfacts);
+            return out;
+        }
+    }
+    facts = map_set(facts, key, val);
+    out = map_set(out, "ok", jtrue());
+    out = map_set(out, "stored", jtrue());
+    out = map_set(out, "count", len(facts));
+    return out;
+}
+
+// ---------- Agent Core: one deterministic step (cold start or resume) ----------
+fn agent_step_json(state_json: str, request_json: str) -> str {
+    // Parse persisted memory snapshot and request.
+    let state = json_parse(state_json);
+    let ver: i64 = json_i64(json_field(state, "memory_version"));
+    if ver != 1 {
+        let er = map_new();
+        er = map_set(er, "ok", jfalse());
+        er = map_set(er, "error", "unsupported_memory_version");
+        er = map_set(er, "found_version", ver);
+        er = map_set(er, "memory_version", 1);
+        return json_encode(er);
+    }
+    let req = json_parse(request_json);
+    let req_id: str = json_str(json_field(req, "id"));
+    let user: str = json_str(json_field(req, "user"));
+    let text: str = json_str(json_field(req, "text"));
+    let intent: str = json_str(json_field(req, "intent"));
+    let params = json_field(req, "params");
+    let host_obj = json_field(req, "host");
+
+    let cfg = json_field(state, "config");
+    let max_steps: i64 = json_i64(json_field(cfg, "max_steps"));
+    let max_tools: i64 = json_i64(json_field(cfg, "max_tool_calls"));
+    let max_facts: i64 = json_i64(json_field(cfg, "max_facts"));
+    let max_hist: i64 = json_i64(json_field(cfg, "max_history"));
+
+    let state_before: str = json_str(json_field(state, "state"));
+    let counters = json_field(state, "counters");
+    let req_no: i64 = json_i64(json_field(counters, "requests")) + 1;
+    // Steps/tool calls are per-request budgets; requests counter is persistent.
+    counters = map_set(counters, "requests", req_no);
+    counters = map_set(counters, "steps", 0);
+    counters = map_set(counters, "tool_calls", 0);
+    state = map_set(state, "counters", counters);
+    state = map_set(state, "last_request_id", req_id);
+
+    // Context snapshot (long-term facts before this request + short-term history size).
+    let facts = json_field(state, "facts");
+    let hist_old = json_field(state, "history");
+    let hist_old_len: i64 = json_len(hist_old);
+    let context_facts = json_parse(json_encode(facts));
+    let context_obj = map_new();
+    context_obj = map_set(context_obj, "facts", context_facts);
+    context_obj = map_set(context_obj, "history_len", hist_old_len);
+    context_obj = map_set(context_obj, "state_before", state_before);
+
+    let trace = [];
+    let events = [];
+    let results = map_new();
+    let ok: i64 = 1;
+    let err_msg: str = "";
+    let answer: str = "";
+
+    // Transition: request -> loading_context
+    let ns: str = apply_transition(state, "request", max_steps);
+    trace = push(trace, ns);
+    let te1: str = transition_error(ns);
+    if len(te1) > 0 { ok = 0; err_msg = te1; }
+
+    // Transition: context_loaded -> planning
+    if ok == 1 {
+        ns = apply_transition(state, "context_loaded", max_steps);
+        trace = push(trace, ns);
+        let te2: str = transition_error(ns);
+        if len(te2) > 0 { ok = 0; err_msg = te2; }
+    }
+
+    // Plan selection from intent (deterministic tool chain).
+    let plan = [];
+    if intent == "compute" {
+        plan = push(plan, "model.infer");
+        plan = push(plan, "calc");
+        plan = push(plan, "neural.score");
+        plan = push(plan, "remember");
+        plan = push(plan, "clock.now");
+    } else {
+        if intent == "recall" {
+            plan = push(plan, "memory.read");
+            plan = push(plan, "model.infer");
+            plan = push(plan, "remember");
+        }
+    }
+    let registry = json_parse(tool_registry_json());
+    if ok == 1 {
+        if len(plan) == 0 {
+            ok = 0;
+            err_msg = "unknown_intent";
+            ns = apply_transition(state, "fail", max_steps);
+            trace = push(trace, ns);
+        }
+    }
+    let pval: i64 = 0;
+    while pval < len(plan) {
+        if ok == 0 { break; }
+        if tool_registry_allows(registry, plan[pval]) == 0 {
+            ok = 0;
+            err_msg = "unknown_tool";
+            ns = apply_transition(state, "fail", max_steps);
+            trace = push(trace, ns);
+            break;
+        }
+        pval = pval + 1;
+    }
+
+    // Tool execution loop with state machine and limits.
+    let plan_i: i64 = 0;
+    while plan_i < len(plan) {
+        if ok == 0 { break; }
+        // planning -> calling_tool
+        ns = apply_transition(state, "plan_ready", max_steps);
+        trace = push(trace, ns);
+        let te3: str = transition_error(ns);
+        if len(te3) > 0 { ok = 0; err_msg = te3; break; }
+
+        // Tool call counter + limit.
+        let cnt_t = json_field(state, "counters");
+        let tc: i64 = json_i64(json_field(cnt_t, "tool_calls")) + 1;
+        cnt_t = map_set(cnt_t, "tool_calls", tc);
+        state = map_set(state, "counters", cnt_t);
+        if tc > max_tools {
+            ns = apply_transition(state, "limit", max_steps);
+            trace = push(trace, ns);
+            ok = 0;
+            err_msg = "limit_tool_calls_exceeded";
+            break;
+        }
+
+        let tool_name: str = plan[plan_i];
+        // Build tool arguments deterministically.
+        let targs = map_new();
+        if tool_name == "model.infer" {
+            targs = map_set(targs, "text", text);
+            targs = map_set(targs, "intent", intent);
+            targs = map_set(targs, "user", user);
+        } else {
+            if tool_name == "calc" {
+                targs = params;
+            } else {
+                if tool_name == "neural.score" {
+                    targs = map_set(targs, "a", json_field(params, "a"));
+                    targs = map_set(targs, "b", json_field(params, "b"));
+                } else {
+                if tool_name == "memory.read" {
+                    targs = map_set(targs, "key", json_field(params, "key"));
+                } else {
+                    if tool_name == "remember" {
+                        let arg_rkey: str = json_str(json_field(params, "fact_key"));
+                        let rval = json_parse("null");
+                        if intent == "compute" {
+                            let arg_cres = json_field(results, "calc");
+                            rval = json_field(arg_cres, "value");
+                        } else {
+                            let arg_rres = json_field(results, "memory.read");
+                            rval = json_field(arg_rres, "value");
+                        }
+                        targs = map_set(targs, "key", arg_rkey);
+                        targs = map_set(targs, "value", rval);
+                    } else {
+                        if tool_name == "clock.now" {
+                            targs = map_set(targs, "tz", "UTC");
+                        }
+                    }
+                }
+                }
+            }
+        }
+
+        // Dispatch: local tools in Kenga, host capabilities through host_invoke.
+        let tres: dyn = map_new();
+        if tool_name == "model.infer" {
+            tres = host_invoke(host_obj, "model.infer", targs);
+        } else {
+            if tool_name == "clock.now" {
+                tres = host_invoke(host_obj, "clock.now", targs);
+            } else {
+                if tool_name == "calc" {
+                    tres = tool_calc(targs);
+                } else {
+                    if tool_name == "neural.score" {
+                        tres = tool_neural_score(targs);
+                    } else {
+                        if tool_name == "memory.read" {
+                            tres = tool_memory_read(facts, targs);
+                        } else {
+                            if tool_name == "remember" {
+                                tres = tool_remember(facts, targs, max_facts);
+                            } else {
+                                let uerr = map_new();
+                                uerr = map_set(uerr, "ok", jfalse());
+                                uerr = map_set(uerr, "error", "unknown_tool");
+                                tres = uerr;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        results = map_set(results, tool_name, tres);
+
+        // Record deterministic tool event.
+        let ev: dyn = map_new();
+        ev = map_set(ev, "call_id", "call-" + to_str(tc));
+        ev = map_set(ev, "tool", tool_name);
+        ev = map_set(ev, "args", targs);
+        ev = map_set(ev, "ok", json_field(tres, "ok"));
+        ev = map_set(ev, "result", tres);
+        events = push(events, ev);
+
+        // calling_tool -> observing
+        ns = apply_transition(state, "tool_done", max_steps);
+        trace = push(trace, ns);
+        let te4: str = transition_error(ns);
+        if len(te4) > 0 { ok = 0; err_msg = te4; break; }
+
+        // Tool error handling: limit_* -> limit_exceeded, others -> error.
+        if json_i64(json_field(tres, "ok")) != 1 {
+            let emsg: str = "";
+            if json_has(tres, "error") == 1 {
+                emsg = json_str(json_field(tres, "error"));
+            }
+            if len(emsg) == 0 { emsg = "tool_failed"; }
+            if starts_with(emsg, "limit") == 1 {
+                ns = apply_transition(state, "limit", max_steps);
+                trace = push(trace, ns);
+            } else {
+                ns = apply_transition(state, "fail", max_steps);
+                trace = push(trace, ns);
+            }
+            ok = 0;
+            err_msg = emsg;
+            break;
+        }
+
+        // observing -> planning
+        ns = apply_transition(state, "next_step", max_steps);
+        trace = push(trace, ns);
+        let te5: str = transition_error(ns);
+        if len(te5) > 0 { ok = 0; err_msg = te5; break; }
+        plan_i = plan_i + 1;
+    }
+
+    // Compose answer and update memory on success, then updating_memory -> done.
+    if ok == 1 {
+        ns = apply_transition(state, "plan_finished", max_steps);
+        trace = push(trace, ns);
+        let te6: str = transition_error(ns);
+        if len(te6) > 0 { ok = 0; err_msg = te6; }
+    }
+    if ok == 1 {
+        let mres = json_field(results, "model.infer");
+        let mbody = json_field(mres, "result");
+        let msum: str = json_str(json_field(mbody, "summary"));
+        let rres = json_field(results, "remember");
+        let rkey: str = json_str(json_field(rres, "key"));
+        if intent == "compute" {
+            let cres = json_field(results, "calc");
+            let cval: i64 = json_i64(json_field(cres, "value"));
+            let clockres = json_field(results, "clock.now");
+            let cbody = json_field(clockres, "result");
+            let iso: str = json_str(json_field(cbody, "iso"));
+            let nres = json_field(results, "neural.score");
+            let nscore: i64 = json_i64(json_field(nres, "score"));
+            let nlabel: str = json_str(json_field(nres, "label"));
+            answer = "computed " + to_str(cval) + "; neural " + to_str(nscore) + " (" + nlabel + "); " + msum + "; saved " + rkey + "=" + to_str(cval) + " at " + iso;
+        } else {
+            let rdres = json_field(results, "memory.read");
+            let rdkey: str = json_str(json_field(rdres, "key"));
+            let rfound: i64 = json_i64(json_field(rdres, "found"));
+            if rfound == 1 {
+                let rdval: i64 = json_i64(json_field(rdres, "value"));
+                answer = "recalled " + rdkey + "=" + to_str(rdval) + "; " + msum + "; saved " + rkey + "=" + to_str(rdval);
+            } else {
+                answer = "not found " + rdkey + "; " + msum;
+            }
+        }
+        // Memory update: last fields; transition updating_memory -> done; bounded history append.
+        state = map_set(state, "last_intent", intent);
+        state = map_set(state, "last_answer", answer);
+        ns = apply_transition(state, "memory_updated", max_steps);
+        trace = push(trace, ns);
+        let te7: str = transition_error(ns);
+        if len(te7) > 0 { ok = 0; err_msg = te7; }
+        let hentry: dyn = map_new();
+        hentry = map_set(hentry, "request_id", req_id);
+        hentry = map_set(hentry, "intent", intent);
+        hentry = map_set(hentry, "state", json_field(state, "state"));
+        hentry = map_set(hentry, "answer", answer);
+        hentry = map_set(hentry, "tool_calls", len(events));
+        hentry = map_set(hentry, "trace", trace);
+        let hist_new = [];
+        let old_hist = json_field(state, "history");
+        let old_n: i64 = json_len(old_hist);
+        let start_i: i64 = 0;
+        if old_n + 1 > max_hist { start_i = old_n + 1 - max_hist; }
+        let hi: i64 = start_i;
+        while hi < old_n {
+            hist_new = push(hist_new, json_at(old_hist, hi));
+            hi = hi + 1;
+        }
+        hist_new = push(hist_new, hentry);
+        state = map_set(state, "history", hist_new);
+        state = map_set(state, "counters", json_field(state, "counters"));
+    }
+
+    // Structured response object.
+    let resp = map_new();
+    if ok == 1 {
+        resp = map_set(resp, "ok", jtrue());
+    } else {
+        resp = map_set(resp, "ok", jfalse());
+        resp = map_set(resp, "error", err_msg);
+    }
+    resp = map_set(resp, "request_id", req_id);
+    resp = map_set(resp, "user", user);
+    resp = map_set(resp, "intent", intent);
+    resp = map_set(resp, "state", json_field(state, "state"));
+    resp = map_set(resp, "answer", answer);
+    resp = map_set(resp, "context", context_obj);
+    resp = map_set(resp, "state_trace", trace);
+    resp = map_set(resp, "tool_events", events);
+    resp = map_set(resp, "memory_version", 1);
+    resp = map_set(resp, "memory", state);
+    return json_encode(resp);
+}
+
+// ---------- Demo / parity driver ----------
+fn main() -> i64 {
+    let request1: str = "{\"id\":\"req-1\",\"user\":\"alice\",\"intent\":\"compute\",\"text\":\"compute (7 + 5) * 2 and remember it\",\"params\":{\"a\":7,\"b\":5,\"mul\":2,\"fact_key\":\"last_compute\"},\"host\":{\"model.infer\":{\"label\":\"compute\",\"summary\":\"model confirmed compute intent\",\"confidence\":0.99},\"clock.now\":{\"iso\":\"2026-12-16T00:00:00Z\",\"tz\":\"UTC\"}}}";
+    let request2: str = "{\"id\":\"req-2\",\"user\":\"alice\",\"intent\":\"recall\",\"text\":\"recall last_compute from memory\",\"params\":{\"key\":\"last_compute\",\"fact_key\":\"last_recall\"},\"host\":{\"model.infer\":{\"label\":\"recall\",\"summary\":\"model answered from stored memory\",\"confidence\":0.95}}}";
+
+    // Run 1: cold start (versioned initial memory).
+    let state0: str = agent_initial_state(24, 6, 16, 8);
+    let resp1_json: str = agent_step_json(state0, request1);
+    let resp1 = json_parse(resp1_json);
+    // State snapshot extracted from response; parser state on restart is only this JSON string.
+    let snap1: str = json_encode(json_field(resp1, "memory"));
+
+    // Run 2: simulated restart — fresh agent_step call receives only snap1 + request2.
+    let resp2_json: str = agent_step_json(snap1, request2);
+    let resp2 = json_parse(resp2_json);
+    let mem2 = json_field(resp2, "memory");
+    let facts2 = json_field(mem2, "facts");
+    let counters2 = json_field(mem2, "counters");
+
+    // Determinism: replay of run 1 yields the exact same response JSON.
+    let replay_json: str = agent_step_json(state0, request1);
+    assert(replay_json == resp1_json);
+
+    // Limits: tool-call limit, facts/memory limit, step limit.
+    let st_tool_lim: str = agent_initial_state(24, 1, 4, 4);
+    let resp_tool_lim_json: str = agent_step_json(st_tool_lim, request1);
+    let resp_tool_lim = json_parse(resp_tool_lim_json);
+    assert(json_str(json_field(resp_tool_lim, "error")) == "limit_tool_calls_exceeded");
+    assert(json_str(json_field(resp_tool_lim, "state")) == "limit_exceeded");
+
+    let st_mem_lim: str = agent_initial_state(24, 6, 0, 4);
+    let resp_mem_lim_json: str = agent_step_json(st_mem_lim, request1);
+    let resp_mem_lim = json_parse(resp_mem_lim_json);
+    assert(json_str(json_field(resp_mem_lim, "error")) == "limit_facts_exceeded");
+    assert(json_str(json_field(resp_mem_lim, "state")) == "limit_exceeded");
+
+    let st_step_lim: str = agent_initial_state(3, 6, 4, 4);
+    let resp_step_lim_json: str = agent_step_json(st_step_lim, request1);
+    let resp_step_lim = json_parse(resp_step_lim_json);
+    assert(json_str(json_field(resp_step_lim, "error")) == "limit_steps_exceeded");
+    assert(json_str(json_field(resp_step_lim, "state")) == "limit_exceeded");
+
+    // Memory version check.
+    let resp_bad_ver_json: str = agent_step_json("{\"memory_version\":99}", "{}");
+    let resp_bad_ver = json_parse(resp_bad_ver_json);
+    assert(json_str(json_field(resp_bad_ver, "error")) == "unsupported_memory_version");
+
+    // Assertions: primary flow, restart recovery, memory updates, context, trace, tools.
+    assert(json_i64(json_field(resp1, "ok")) == 1);
+    assert(json_str(json_field(resp1, "state")) == "done");
+    assert(json_str(json_field(resp1, "intent")) == "compute");
+    assert(json_i64(json_field(resp2, "ok")) == 1);
+    assert(json_str(json_field(resp2, "state")) == "done");
+    assert(json_str(json_field(resp2, "intent")) == "recall");
+    assert(json_str(json_field(resp2, "answer")) == "recalled last_compute=24; model answered from stored memory; saved last_recall=24");
+    assert(json_i64(json_field(facts2, "last_compute")) == 24);
+    assert(json_i64(json_field(facts2, "last_recall")) == 24);
+    assert(json_len(json_field(mem2, "history")) == 2);
+    assert(json_i64(json_field(counters2, "requests")) == 2);
+    assert(json_i64(json_field(counters2, "tool_calls")) == 3);
+    assert(json_str(json_field(mem2, "last_request_id")) == "req-2");
+    assert(json_str(json_field(mem2, "last_intent")) == "recall");
+    assert(json_i64(json_field(json_field(mem2, "config"), "max_steps")) == 24);
+
+    let ctx2 = json_field(resp2, "context");
+    let ctx2_facts = json_field(ctx2, "facts");
+    assert(json_i64(json_field(ctx2_facts, "last_compute")) == 24);
+    assert(json_i64(json_field(ctx2, "history_len")) == 1);
+    assert(json_str(json_field(ctx2, "state_before")) == "done");
+
+    let trace2 = json_field(resp2, "state_trace");
+    assert(json_len(trace2) > 5);
+    assert(json_str(json_at(trace2, 0)) == "loading_context");
+    assert(json_str(json_at(trace2, json_len(trace2) - 1)) == "done");
+    let events2 = json_field(resp2, "tool_events");
+    assert(json_len(events2) == 3);
+    assert(json_str(json_field(json_at(events2, 0), "tool")) == "memory.read");
+    assert(json_str(json_field(json_at(events2, 0), "call_id")) == "call-1");
+    assert(json_str(json_field(json_at(events2, 1), "tool")) == "model.infer");
+    assert(json_str(json_field(json_at(events2, 2), "tool")) == "remember");
+    let ctx1 = json_field(resp1, "context");
+    assert(json_len(json_field(ctx1, "facts")) == 0);
+    assert(json_str(json_field(ctx1, "state_before")) == "init");
+    let mem1 = json_field(resp1, "memory");
+    let facts1 = json_field(mem1, "facts");
+    assert(json_i64(json_field(facts1, "last_compute")) == 24);
+    assert(json_i64(json_field(json_field(mem1, "counters"), "tool_calls")) == 5);
+    assert(json_len(json_field(mem1, "history")) == 1);
+    let events1 = json_field(resp1, "tool_events");
+    assert(json_len(events1) == 5);
+    assert(json_str(json_field(json_at(events1, 2), "tool")) == "neural.score");
+    let neural_ev = json_field(json_at(events1, 2), "result");
+    assert(json_i64(json_field(neural_ev, "score")) == 306);
+    assert(json_i64(json_field(neural_ev, "h1")) == 57);
+    assert(json_i64(json_field(neural_ev, "h2")) == 39);
+    assert(json_str(json_field(neural_ev, "label")) == "positive");
+    assert(json_str(json_field(neural_ev, "model")) == "mlp-relu-2x2x1");
+    // Deep JSON equality: memory snapshot round-trips, and two independent runs match.
+    let mem1_roundtrip = json_parse(json_encode(mem1));
+    assert(json_eq(mem1, mem1_roundtrip) == 1);
+    assert(json_eq(resp1, json_parse(replay_json)) == 1);
+
+    println("AGENT RUNTIME v1 (memory_version=" + to_str(json_i64(json_field(resp1, "memory_version"))) + ")");
+    println("req1 ok=" + to_str(json_i64(json_field(resp1, "ok"))) + " state=" + json_str(json_field(resp1, "state")) + " answer=" + json_str(json_field(resp1, "answer")));
+    println("req1_json=" + resp1_json);
+    println("req2 ok=" + to_str(json_i64(json_field(resp2, "ok"))) + " state=" + json_str(json_field(resp2, "state")) + " answer=" + json_str(json_field(resp2, "answer")));
+    println("req2_json=" + resp2_json);
+    println("limit_steps=" + json_str(json_field(resp_step_lim, "error")) + " state=" + json_str(json_field(resp_step_lim, "state")));
+    println("limit_tool_calls=" + json_str(json_field(resp_tool_lim, "error")) + " state=" + json_str(json_field(resp_tool_lim, "state")));
+    println("limit_facts=" + json_str(json_field(resp_mem_lim, "error")) + " state=" + json_str(json_field(resp_mem_lim, "state")));
+    println("bad_version=" + json_str(json_field(resp_bad_ver, "error")));
+    println("restored facts: last_compute=" + to_str(json_i64(json_field(facts2, "last_compute"))) + " last_recall=" + to_str(json_i64(json_field(facts2, "last_recall"))) + " history=" + to_str(json_len(json_field(mem2, "history"))) + " requests=" + to_str(json_i64(json_field(counters2, "requests"))));
+    println("OK agent_runtime");
+    return 0;
+}

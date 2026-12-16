@@ -947,6 +947,13 @@ fn emit_coerce_box(st: list, from: i64, to: i64) -> i64 {
         if from == 2 { emit_call_box(b, 15); return 13; }
         if from == 20 { emit_call_box(b, 17); return 13; }
         if from == 23 { emit_call_box(b, 16); return 13; }
+        if from == 19 { emit_call_box(b, 16); return 13; }
+        if from == 10 || from == 11 || from == 12 {
+            emit_i64_const_box(b, from - 10);
+            emit_call_box(b, 48);
+            emit_call_box(b, 16);
+            return 13;
+        }
         fail(st, "cannot box kind " + to_str(from) + " to dyn");
         return 0;
     }
@@ -2275,7 +2282,7 @@ fn compile_source(src: str) -> str {
     let mb: list = [""];
     emit_u32_box(mb, 1);
     hb(mb, 0x00);
-    emit_u32_box(mb, 16);
+    emit_u32_box(mb, 64);
     append_section(mod, 5, mb[0]);
 
     // global 0: mutable heap pointer = 65536

@@ -6,6 +6,7 @@
 |---|---|---:|
 | [`examples/agent.kenga`](../examples/agent.kenga) | Native event loop — observe → think → act | 29 |
 | [`examples/agent_json.kenga`](../examples/agent_json.kenga) | agent_json.kenga — one unchanged source for all three Kenga runtimes: | 126 |
+| [`examples/agent_runtime.kenga`](../examples/agent_runtime.kenga) | agent_runtime.kenga — Kenga Agent Runtime (Stage 3) | 659 |
 | [`examples/async_tick.kenga`](../examples/async_tick.kenga) | Cooperative timers: after_ms + pump. Not threads � one VM, many due events. | 21 |
 | [`examples/bitops.kenga`](../examples/bitops.kenga) | bitops.kenga — smoke for & \| ^ ~ << >> (opcodes 1–109 parity). | 54 |
 | [`examples/control_elif.kenga`](../examples/control_elif.kenga) | else if + assert (full VM) | 25 |
