@@ -1,0 +1,64 @@
+// living_prophet_bridge.kenga — native lite/more bridge between Stage 4 living memory
+// and existing Kenga Prophet Memory (Memory/foresee/remember/consolidate/recall).
+// WASM target has no Prophet/Memory builtins (see docs/WASM.md); the portable
+// living_agent.kenga therefore keeps the same three memory roles explicit in JSON:
+// facts (semantic), replay_buffer (episodic), weights+momentum (parametric).
+// This example runs on lite and more-VM and checks Prophet's episodic/core path.
+
+fn main() -> i64 {
+    // Prophet world-model + episodic buffer + core memory.
+    let mind: Memory = memory_config(10, 64, 32); // threshold 0.10, ep 64, core 32
+
+    // Semantic facts stay a separate map (not fed to Prophet as episodes).
+    let facts = map_new();
+    facts = map_set(facts, "task", "two_phase_nonlinear_concept_drift");
+    facts = map_set(facts, "phase_a", "left_v_boundary");
+    facts = map_set(facts, "phase_b", "right_xor_drift");
+
+    // Episodic experience examples from the living experiment (pattern vectors).
+    let calm = [1, 2, 3];
+    let pred0 = foresee(mind, calm);
+    let s0 = surprise(pred0, calm);
+    let stored0 = remember(mind, calm, s0);
+    assert(stored0 == false);
+
+    let ep1 = [8, 2, 9];
+    let ep2 = [7, 1, 8];
+    let ep3 = [2, 2, 2];
+    let pred1 = foresee(mind, ep1);
+    let sur1 = surprise(pred1, ep1);
+    // Surprise-gated storage: use deterministic importance scores for episodes.
+    assert(remember(mind, ep1, 80) == true);
+    assert(remember(mind, ep2, 70) == true);
+    assert(remember(mind, ep3, 5) == false);
+
+    let before = mem_stats(mind);
+    let folded = consolidate(mind); // sleep: episodic -> core with importance locks
+    let after = mem_stats(mind);
+
+    // Recall similar episodes from core/episodic memory.
+    let rec = recall(mind, ep1, 2);
+    let pred2 = foresee(mind, ep1);
+
+    // Parametric neural memory is a separate JSON snapshot (same split as living_agent):
+    // architecture + fixed-point weights + momentum, not stored in Prophet episodes/facts.
+    let neural = map_new();
+    neural = map_set(neural, "schema_version", 1);
+    neural = map_set(neural, "model_version", 1);
+    neural = map_set(neural, "architecture", "mlp-relu-2x2x1-q1024");
+    neural = map_set(neural, "weights", [220, 44, -132, 294, 0, 0, -233, 192, 0]);
+    neural = map_set(neural, "momentum", [0, 0, 0, 0, 0, 0, 0, 0, 0]);
+    let neural_json: str = json_encode(neural);
+    let neural_back = json_parse(neural_json);
+    assert(json_str(json_field(neural_back, "architecture")) == "mlp-relu-2x2x1-q1024");
+
+    println("facts=" + json_encode(facts));
+    println("prophet_before=" + json_encode(before));
+    println("prophet_folded=" + json_encode(folded));
+    println("prophet_after=" + json_encode(after));
+    println("recall=" + json_encode(rec));
+    println("foresee_len=" + to_str(len(pred2)));
+    println("neural=" + neural_json);
+    println("OK living_prophet_bridge");
+    return 0;
+}

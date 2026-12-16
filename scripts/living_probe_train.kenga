@@ -1,0 +1,140 @@
+// scripts/living_probe_train.kenga — isolated fixed-point training probe for scripts/living_bench.py.
+// Same i64 Q=1024 MLP kernels as examples/living_agent.kenga: 2 -> 4 -> 1 ReLU,
+// hinge SGD + momentum, explicit arithmetic-shift rounding. Host benchmark replaces
+// the count literal with per-runtime counts and measures actual wall-clock time.
+fn main() -> i64 {
+    let count: i64 = 1000;
+    let hid: i64 = 4;
+    let lr: i64 = 100;
+    let mu: i64 = 512;
+    let w = [];
+    let vel = [];
+    let i: i64 = 0;
+    let v: i64 = 0;
+    while i < 4 * hid + 1 {
+        v = 0;
+        if i < 2 * hid {
+            v = (i * 37) % 301 - 150;
+        } else {
+            if i >= 3 * hid {
+                if i < 4 * hid { v = (i * 29) % 301 - 150; }
+            }
+        }
+        w = push(w, v);
+        vel = push(vel, 0);
+        i = i + 1;
+    }
+    let hvals = [];
+    let oldw2 = [];
+    i = 0;
+    while i < hid {
+        hvals = push(hvals, 0);
+        oldw2 = push(oldw2, 0);
+        i = i + 1;
+    }
+    let step: i64 = 0;
+    let sx: i64 = 0;
+    let sy: i64 = 0;
+    let target: i64 = 0;
+    let h: i64 = 0;
+    let out: i64 = 0;
+    let w0: i64 = 0;
+    let w1: i64 = 0;
+    let z: i64 = 0;
+    let ww: i64 = 0;
+    let need: i64 = 0;
+    let err: i64 = 0;
+    let idx: i64 = 0;
+    let delta: i64 = 0;
+    let nv: i64 = 0;
+    let wv: i64 = 0;
+    let g: i64 = 0;
+    let i0: i64 = 0;
+    let i1: i64 = 0;
+    let bi: i64 = 0;
+    let acc: i64 = 0;
+    while step < count {
+        sx = (step * 37) % 2001 - 1000;
+        sy = (step * 91) % 2001 - 1000;
+        target = -1024;
+        if step % 2 == 0 { target = 1024; }
+        out = 0;
+        h = 0;
+        while h < hid {
+            w0 = w[h * 2];
+            w1 = w[h * 2 + 1];
+            z = ((w0 * sx + w1 * sy + 512) >> 10) + w[2 * hid + h];
+            if z < 0 { z = 0; }
+            if z > 12288 { z = 12288; }
+            hvals[h] = z;
+            ww = w[3 * hid + h];
+            oldw2[h] = ww;
+            out = out + ww * z;
+            h = h + 1;
+        }
+        out = ((out + 512) >> 10) + w[4 * hid];
+        need = 0;
+        if target > 0 {
+            if out < 1024 { need = 1; }
+        } else {
+            if out > -1024 { need = 1; }
+        }
+        if need == 1 {
+            err = target - out;
+            if err < -2048 { err = -2048; }
+            if err > 2048 { err = 2048; }
+            idx = 4 * hid;
+            delta = (lr * err + 512) >> 10;
+            nv = ((mu * vel[idx] + 512) >> 10) + delta;
+            vel[idx] = nv;
+            wv = w[idx] + nv;
+            if wv < -4096 { wv = -4096; }
+            if wv > 4096 { wv = 4096; }
+            w[idx] = wv;
+            h = 0;
+            while h < hid {
+                z = hvals[h];
+                idx = 3 * hid + h;
+                delta = (lr * err * z + 524288) >> 20;
+                nv = ((mu * vel[idx] + 512) >> 10) + delta;
+                vel[idx] = nv;
+                wv = w[idx] + nv;
+                if wv < -4096 { wv = -4096; }
+                if wv > 4096 { wv = 4096; }
+                w[idx] = wv;
+                if z > 0 {
+                    g = (err * oldw2[h] + 512) >> 10;
+                    i0 = h * 2;
+                    delta = (lr * g * sx + 524288) >> 20;
+                    nv = ((mu * vel[i0] + 512) >> 10) + delta;
+                    vel[i0] = nv;
+                    wv = w[i0] + nv;
+                    if wv < -4096 { wv = -4096; }
+                    if wv > 4096 { wv = 4096; }
+                    w[i0] = wv;
+                    i1 = h * 2 + 1;
+                    delta = (lr * g * sy + 524288) >> 20;
+                    nv = ((mu * vel[i1] + 512) >> 10) + delta;
+                    vel[i1] = nv;
+                    wv = w[i1] + nv;
+                    if wv < -4096 { wv = -4096; }
+                    if wv > 4096 { wv = 4096; }
+                    w[i1] = wv;
+                    bi = 2 * hid + h;
+                    delta = (lr * g + 512) >> 10;
+                    nv = ((mu * vel[bi] + 512) >> 10) + delta;
+                    vel[bi] = nv;
+                    wv = w[bi] + nv;
+                    if wv < -4096 { wv = -4096; }
+                    if wv > 4096 { wv = 4096; }
+                    w[bi] = wv;
+                }
+                h = h + 1;
+            }
+            acc = acc + 1;
+        }
+        step = step + 1;
+    }
+    println("TRAIN_PROBE=" + to_str(acc) + ":" + to_str(w[0]) + ":" + to_str(count));
+    return 0;
+}

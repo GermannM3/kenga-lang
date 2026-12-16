@@ -216,6 +216,13 @@ kenga emit-wasm examples/agent_runtime.kenga -o agent_runtime.hex
 node wasm-run.mjs agent_runtime.hex
 kenga run --lite examples/agent_runtime.kenga
 kenga run examples/agent_runtime.kenga
+<span class="c"># Stage 4 Living Intelligence: быстрый smoke в трёх средах и полный 5-seed эксперимент:</span>
+kenga emit-wasm examples/living_agent_smoke.kenga -o living_smoke.hex
+node wasm-run.mjs living_smoke.hex
+kenga run --lite examples/living_agent_smoke.kenga
+kenga run examples/living_agent_smoke.kenga
+bash scripts/living-smoke.sh
+bash scripts/living-research.sh
 <span class="c"># CI: 16 wasm-примеров + тройной паритет agent_json/json_tree/agent_runtime: bash scripts/wasm-smoke.sh</span></code></pre>
       <p style="color:var(--dim);font-size:14px;margin-top:10px">
         Поддержано в WASM MVP: i64/f64/str, строки, однородные/вложенные/смешанные списки и for-in,
@@ -227,9 +234,19 @@ kenga run examples/agent_runtime.kenga
         (вложенные списки, struct ↔ JSON через функции конверсии, глубокое сравнение, обход/изменение
         дерева); <code>agent_runtime.kenga</code> — <b>Stage 3 Kenga Agent Runtime</b> (версионированная
         память, State Engine, Tool Runtime, локальный Neural Core <code>neural.score</code>,
-        Host Capability Interface, лимиты, перезапуск по JSON-снимку). Единые <code>agent_json.kenga</code>,
-        <code>json_tree.kenga</code> и <code>agent_runtime.kenga</code> исполняются без
-        изменений в WASM, lite и more-VM с побайтово одинаковым выводом.
+        Host Capability Interface, лимиты, перезапуск по JSON-снимку). <b>Stage 4 Living Intelligence</b>:
+        <code>living_agent.kenga</code> — полностью локальный i64-фиксированный MLP 2→2→1,
+        replay, plateau/рост с откатом и версионированный JSON-снимок с checksum;
+        5 seed × 4 контроля, Living 80.0% B / 87.5% retention против Online 62.1%/65.8%
+        и Replay 65.0%/86.3%; <code>living_agent_smoke.kenga</code> — быстрый CI smoke
+        (<code>scripts/living-smoke.sh</code>), Prophet-мост <code>living_prophet_bridge.kenga</code>
+        (lite/more), фактические замеры <code>scripts/living_bench.py</code> в
+        <code>docs/LIVING_AGENT_BENCH.json</code>, описание —
+        <a href="https://github.com/GermannM3/kenga-lang/blob/main/docs/LIVING_AGENT.md">docs/LIVING_AGENT.md</a>.
+        Единые <code>agent_json.kenga</code>, <code>json_tree.kenga</code>,
+        <code>agent_runtime.kenga</code>, <code>living_agent.kenga</code> и
+        <code>living_agent_smoke.kenga</code> исполняются без изменений в WASM, lite и more-VM
+        с побайтово одинаковым выводом.
         <b>Полного паритета сред нет</b> — отдельная таблица и ограничения (WASM: без файлов/сети/
         enum/match/legacy json_get; lite struct — только i64-поля; more-VM: ограниченные
         <code>\uXXXX</code> и f64-edge; прямой json_encode(struct) не портативен) в
@@ -280,7 +297,7 @@ println(<span class="s">"qdot=${qdot(qw, quantize(x, sc))} argmax=${argmax(w)}"<
            <a href="https://github.com/GermannM3/kenga-lang/blob/main/docs/SPEC.md">Спека</a> ·
            <a href="https://github.com/GermannM3/kenga-lang/blob/main/docs/LEARN.md">Учебник</a> ·
            <a href="https://github.com/GermannM3/kenga-lang/blob/main/docs/TOUR.md">Тур</a> ·
-           <a href="https://github.com/GermannM3/kenga-lang/blob/main/docs/EXAMPLES_INDEX.md">207 примеров</a></p></div>
+           <a href="https://github.com/GermannM3/kenga-lang/blob/main/docs/EXAMPLES_INDEX.md">210 примеров</a></p></div>
       <div class="card"><h3>Примеры</h3>
         <p><a href="https://github.com/GermannM3/kenga-lang/tree/main/examples">examples/</a> —
            от <code>hello.kenga</code> до <code>ml/</code> и <code>telegram_bot.kenga</code>.</p></div>

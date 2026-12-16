@@ -1,0 +1,562 @@
+// living_agent_smoke.kenga — fast CI apparatus smoke for Stage 4 Living Intelligence.
+// One unchanged source for WASM, native lite and more-VM; byte-identical JSON report.
+// This is NOT the research experiment: it exercises the same fixed-point kernels,
+// four controls, snapshot version/checksum rejection, one adaptation probe with
+// accept/rollback and deterministic replay in 1 seed. Full frozen protocol (5 seeds,
+// 4 groups, plateaus, retention growth) is examples/living_agent.kenga.
+
+fn jtrue() -> dyn { return json_parse("true"); }
+fn jfalse() -> dyn { return json_parse("false"); }
+
+fn iabs(v: i64) -> i64 {
+    if v < 0 { return -v; }
+    return v;
+}
+
+fn rng_next(s: i64) -> i64 {
+    return (s * 1103515245 + 12345) % 2147483648;
+}
+
+fn init_param(seed: i64, rev: i64, idx: i64) -> i64 {
+    let s: i64 = (seed * 1009 + rev * 7919 + idx * 37 + 12345) % 2147483648;
+    s = rng_next(s);
+    return ((s / 65536) % 601) - 300;
+}
+
+fn make_zeros(n: i64) -> dyn {
+    let out = [];
+    let i: i64 = 0;
+    while i < n {
+        out = push(out, 0);
+        i = i + 1;
+    }
+    return out;
+}
+
+fn copy_list(src: dyn) -> dyn {
+    let out = [];
+    let n: i64 = json_len(src);
+    let i: i64 = 0;
+    while i < n {
+        out = push(out, json_i64(json_at(src, i)));
+        i = i + 1;
+    }
+    return out;
+}
+
+// Compact Q=1024 model layout: W1 h*2, B1 2*h+h, W2 3*h+h, B2 4*h; size 4*h+1.
+fn init_model(seed: i64, hid: i64) -> dyn {
+    let out = make_zeros(4 * hid + 1);
+    let h: i64 = 0;
+    while h < hid {
+        json_set_at(out, h * 2, init_param(seed, 0, h * 2));
+        json_set_at(out, h * 2 + 1, init_param(seed, 0, h * 2 + 1));
+        json_set_at(out, 2 * hid + h, 0);
+        json_set_at(out, 3 * hid + h, init_param(seed, 0, 3 * hid + h));
+        h = h + 1;
+    }
+    json_set_at(out, 4 * hid, 0);
+    return out;
+}
+
+fn gen_data(seed: i64, phase: i64, split: i64, n: i64) -> dyn {
+    let state: i64 = ((seed * 10007 + split * 101 + phase * 17 + 12345) * 7919 + 12345) % 2147483648;
+    state = rng_next(state);
+    let half: i64 = n / 2;
+    let pts = [];
+    let pos: i64 = 0;
+    let neg: i64 = 0;
+    let xr: i64 = 0;
+    let yr: i64 = 0;
+    let xx: i64 = 0;
+    let yy: i64 = 0;
+    let lab: i64 = 0;
+    let tt: i64 = 0;
+    let px: i64 = 0;
+    let py: i64 = 0;
+    while pos < half || neg < half {
+        state = rng_next(state);
+        xr = (state / 65536) % 2001;
+        state = rng_next(state);
+        yr = (state / 65536) % 2001;
+        xx = xr - 1000;
+        yy = yr - 1000;
+        lab = 0;
+        if phase == 1 {
+            if xx > 0 { xx = -xx; }
+            tt = iabs(xx + 500);
+            if yy > -tt + 250 { lab = 1; }
+        } else {
+            if xx < 0 { xx = -xx; }
+            px = 0;
+            if xx > 500 { px = 1; }
+            py = 0;
+            if yy > 0 { py = 1; }
+            if px != py { lab = 1; }
+        }
+        if lab == 1 {
+            if pos < half {
+                pts = push(pts, xx);
+                pts = push(pts, yy);
+                pts = push(pts, 1);
+                pos = pos + 1;
+            }
+        } else {
+            if neg < half {
+                pts = push(pts, xx);
+                pts = push(pts, yy);
+                pts = push(pts, 0);
+                neg = neg + 1;
+            }
+        }
+    }
+    return pts;
+}
+
+fn eval_acc(model: dyn, hid: i64, data: dyn) -> i64 {
+    let n: i64 = json_len(data) / 3;
+    let ok: i64 = 0;
+    let i: i64 = 0;
+    let base: i64 = 0;
+    let x: i64 = 0;
+    let y: i64 = 0;
+    let lab: i64 = 0;
+    let out: i64 = 0;
+    let h: i64 = 0;
+    let w0: i64 = 0;
+    let w1: i64 = 0;
+    let z: i64 = 0;
+    let ww: i64 = 0;
+    let pred: i64 = 0;
+    while i < n {
+        base = i * 3;
+        x = json_i64(json_at(data, base));
+        y = json_i64(json_at(data, base + 1));
+        lab = json_i64(json_at(data, base + 2));
+        out = 0;
+        h = 0;
+        while h < hid {
+            w0 = json_i64(json_at(model, h * 2));
+            w1 = json_i64(json_at(model, h * 2 + 1));
+            z = ((w0 * x + w1 * y + 512) >> 10) + json_i64(json_at(model, 2 * hid + h));
+            if z < 0 { z = 0; }
+            if z > 12288 { z = 12288; }
+            ww = json_i64(json_at(model, 3 * hid + h));
+            out = out + ww * z;
+            h = h + 1;
+        }
+        out = ((out + 512) >> 10) + json_i64(json_at(model, 4 * hid));
+        pred = 0;
+        if out > 0 { pred = 1; }
+        if pred == lab { ok = ok + 1; }
+        i = i + 1;
+    }
+    return ok;
+}
+
+fn train_one(model: dyn, vel: dyn, hid: i64, x: i64, y: i64, target: i64) -> i64 {
+    let out: i64 = 0;
+    let h: i64 = 0;
+    let w0: i64 = 0;
+    let w1: i64 = 0;
+    let z: i64 = 0;
+    let ww: i64 = 0;
+    let hvals = make_zeros(hid);
+    let oldw2 = make_zeros(hid);
+    while h < hid {
+        w0 = json_i64(json_at(model, h * 2));
+        w1 = json_i64(json_at(model, h * 2 + 1));
+        z = ((w0 * x + w1 * y + 512) >> 10) + json_i64(json_at(model, 2 * hid + h));
+        if z < 0 { z = 0; }
+        if z > 12288 { z = 12288; }
+        json_set_at(hvals, h, z);
+        ww = json_i64(json_at(model, 3 * hid + h));
+        json_set_at(oldw2, h, ww);
+        out = out + ww * z;
+        h = h + 1;
+    }
+    out = ((out + 512) >> 10) + json_i64(json_at(model, 4 * hid));
+    let need: i64 = 0;
+    if target > 0 {
+        if out < 1024 { need = 1; }
+    } else {
+        if out > -1024 { need = 1; }
+    }
+    if need == 0 { return 0; }
+    let err: i64 = target - out;
+    if err < -2048 { err = -2048; }
+    if err > 2048 { err = 2048; }
+    let lr: i64 = 100;
+    let mu: i64 = 512;
+    let idx: i64 = 4 * hid;
+    let delta: i64 = (lr * err + 512) >> 10;
+    let nv: i64 = ((mu * json_i64(json_at(vel, idx)) + 512) >> 10) + delta;
+    json_set_at(vel, idx, nv);
+    let wv: i64 = json_i64(json_at(model, idx)) + nv;
+    if wv < -4096 { wv = -4096; }
+    if wv > 4096 { wv = 4096; }
+    json_set_at(model, idx, wv);
+    h = 0;
+    while h < hid {
+        z = json_i64(json_at(hvals, h));
+        idx = 3 * hid + h;
+        delta = (lr * err * z + 524288) >> 20;
+        nv = ((mu * json_i64(json_at(vel, idx)) + 512) >> 10) + delta;
+        json_set_at(vel, idx, nv);
+        wv = json_i64(json_at(model, idx)) + nv;
+        if wv < -4096 { wv = -4096; }
+        if wv > 4096 { wv = 4096; }
+        json_set_at(model, idx, wv);
+        if z > 0 {
+            let g: i64 = (err * json_i64(json_at(oldw2, h)) + 512) >> 10;
+            let i0: i64 = h * 2;
+            delta = (lr * g * x + 524288) >> 20;
+            nv = ((mu * json_i64(json_at(vel, i0)) + 512) >> 10) + delta;
+            json_set_at(vel, i0, nv);
+            wv = json_i64(json_at(model, i0)) + nv;
+            if wv < -4096 { wv = -4096; }
+            if wv > 4096 { wv = 4096; }
+            json_set_at(model, i0, wv);
+            let i1: i64 = h * 2 + 1;
+            delta = (lr * g * y + 524288) >> 20;
+            nv = ((mu * json_i64(json_at(vel, i1)) + 512) >> 10) + delta;
+            json_set_at(vel, i1, nv);
+            wv = json_i64(json_at(model, i1)) + nv;
+            if wv < -4096 { wv = -4096; }
+            if wv > 4096 { wv = 4096; }
+            json_set_at(model, i1, wv);
+            let bi: i64 = 2 * hid + h;
+            delta = (lr * g + 512) >> 10;
+            nv = ((mu * json_i64(json_at(vel, bi)) + 512) >> 10) + delta;
+            json_set_at(vel, bi, nv);
+            wv = json_i64(json_at(model, bi)) + nv;
+            if wv < -4096 { wv = -4096; }
+            if wv > 4096 { wv = 4096; }
+            json_set_at(model, bi, wv);
+        }
+        h = h + 1;
+    }
+    return 1;
+}
+
+fn train_epoch(model: dyn, vel: dyn, hid: i64, data: dyn, replay: dyn, use_rep: i64) -> i64 {
+    let n: i64 = json_len(data) / 3;
+    let rn: i64 = json_len(replay) / 3;
+    let stride: i64 = 1 + use_rep;
+    let total: i64 = n * stride;
+    let u: i64 = 0;
+    let idx: i64 = 0;
+    let x: i64 = 0;
+    let y: i64 = 0;
+    let lab: i64 = 0;
+    let attempts: i64 = 0;
+    while u < total {
+        if use_rep == 0 {
+            idx = u * 3;
+            x = json_i64(json_at(data, idx));
+            y = json_i64(json_at(data, idx + 1));
+            lab = json_i64(json_at(data, idx + 2));
+        } else {
+            if u % 2 == 0 {
+                idx = (u / 2) * 3;
+                x = json_i64(json_at(data, idx));
+                y = json_i64(json_at(data, idx + 1));
+                lab = json_i64(json_at(data, idx + 2));
+            } else {
+                idx = ((u / 2) % rn) * 3;
+                x = json_i64(json_at(replay, idx));
+                y = json_i64(json_at(replay, idx + 1));
+                lab = json_i64(json_at(replay, idx + 2));
+            }
+        }
+        if lab == 1 {
+            attempts = attempts + train_one(model, vel, hid, x, y, 1024);
+        } else {
+            attempts = attempts + train_one(model, vel, hid, x, y, -1024);
+        }
+        u = u + 1;
+    }
+    return total;
+}
+
+fn grow_model(old_model: dyn, hid: i64, newh: i64, seed: i64, rev: i64) -> dyn {
+    let out = make_zeros(4 * newh + 1);
+    let h: i64 = 0;
+    while h < hid {
+        json_set_at(out, h * 2, json_i64(json_at(old_model, h * 2)));
+        json_set_at(out, h * 2 + 1, json_i64(json_at(old_model, h * 2 + 1)));
+        json_set_at(out, 2 * newh + h, json_i64(json_at(old_model, 2 * hid + h)));
+        json_set_at(out, 3 * newh + h, json_i64(json_at(old_model, 3 * hid + h)));
+        h = h + 1;
+    }
+    json_set_at(out, 4 * newh, json_i64(json_at(old_model, 4 * hid)));
+    h = hid;
+    while h < newh {
+        json_set_at(out, h * 2, init_param(seed, rev, h * 2));
+        json_set_at(out, h * 2 + 1, init_param(seed, rev, h * 2 + 1));
+        json_set_at(out, 2 * newh + h, 0);
+        json_set_at(out, 3 * newh + h, init_param(seed, rev, 3 * newh + h));
+        h = h + 1;
+    }
+    return out;
+}
+
+fn grow_vel(old_vel: dyn, hid: i64, newh: i64) -> dyn {
+    let out = make_zeros(4 * newh + 1);
+    let h: i64 = 0;
+    while h < hid {
+        json_set_at(out, h * 2, json_i64(json_at(old_vel, h * 2)));
+        json_set_at(out, h * 2 + 1, json_i64(json_at(old_vel, h * 2 + 1)));
+        json_set_at(out, 2 * newh + h, json_i64(json_at(old_vel, 2 * hid + h)));
+        json_set_at(out, 3 * newh + h, json_i64(json_at(old_vel, 3 * hid + h)));
+        h = h + 1;
+    }
+    json_set_at(out, 4 * newh, json_i64(json_at(old_vel, 4 * hid)));
+    return out;
+}
+
+fn snap_checksum(hid: i64, seed: i64, weights: dyn, momentum: dyn, replay: dyn) -> i64 {
+    let h: i64 = 17;
+    let n: i64 = 0;
+    let i: i64 = 0;
+    h = (h * 131 + hid) % 1000000007;
+    h = (h * 131 + seed) % 1000000007;
+    n = json_len(weights);
+    while i < n {
+        h = (h * 133 + json_i64(json_at(weights, i))) % 1000000007;
+        i = i + 1;
+    }
+    n = json_len(momentum);
+    i = 0;
+    while i < n {
+        h = (h * 137 + json_i64(json_at(momentum, i))) % 1000000007;
+        i = i + 1;
+    }
+    n = json_len(replay);
+    i = 0;
+    while i < n {
+        h = (h * 139 + json_i64(json_at(replay, i))) % 1000000007;
+        i = i + 1;
+    }
+    return h;
+}
+
+fn build_snap(seed: i64, phase: str, hid: i64, weights: dyn, momentum: dyn, replay: dyn, rev: i64) -> str {
+    let s = map_new();
+    s = map_set(s, "schema_version", 1);
+    s = map_set(s, "model_version", 1);
+    s = map_set(s, "seed", seed);
+    s = map_set(s, "phase", phase);
+    s = map_set(s, "arch_revision", rev);
+    s = map_set(s, "hidden", hid);
+    s = map_set(s, "weights", weights);
+    s = map_set(s, "momentum", momentum);
+    s = map_set(s, "replay_buffer", replay);
+    s = map_set(s, "checksum", snap_checksum(hid, seed, weights, momentum, replay));
+    return json_encode(s);
+}
+
+fn validate_snap(s: str, max_bytes: i64, max_params: i64) -> str {
+    if len(s) > max_bytes { return "snapshot_too_large"; }
+    if len(s) < 2 { return "invalid_json"; }
+    if starts_with(s, "{") == 0 { return "invalid_json"; }
+    if slice(s, len(s) - 1, len(s)) != "}" { return "invalid_json"; }
+    let doc = json_parse(s);
+    if json_has(doc, "model_version") == 0 { return "missing_field:model_version"; }
+    if json_i64(json_field(doc, "model_version")) != 1 { return "unsupported_model_version"; }
+    if json_has(doc, "schema_version") == 0 { return "missing_field:schema_version"; }
+    if json_i64(json_field(doc, "schema_version")) != 1 { return "unsupported_schema_version"; }
+    if json_has(doc, "hidden") == 0 { return "missing_field:hidden"; }
+    if json_has(doc, "weights") == 0 { return "missing_field:weights"; }
+    if json_has(doc, "momentum") == 0 { return "missing_field:momentum"; }
+    if json_has(doc, "replay_buffer") == 0 { return "missing_field:replay_buffer"; }
+    if json_has(doc, "checksum") == 0 { return "missing_field:checksum"; }
+    let hid: i64 = json_i64(json_field(doc, "hidden"));
+    if hid < 1 { return "invalid_architecture"; }
+    if 4 * hid + 1 > max_params { return "param_limit_exceeded"; }
+    let weights = json_field(doc, "weights");
+    let momentum = json_field(doc, "momentum");
+    let replay = json_field(doc, "replay_buffer");
+    if json_len(weights) != 4 * hid + 1 { return "param_count_mismatch"; }
+    if json_len(momentum) != 4 * hid + 1 { return "param_count_mismatch"; }
+    if json_len(replay) % 3 != 0 { return "invalid_replay"; }
+    if json_len(replay) / 3 > 256 { return "replay_limit_exceeded"; }
+    let seed: i64 = json_i64(json_field(doc, "seed"));
+    let expected: i64 = snap_checksum(hid, seed, weights, momentum, replay);
+    if json_i64(json_field(doc, "checksum")) != expected { return "checksum_mismatch"; }
+    return "ok";
+}
+
+fn decide(cand_bv: i64, cand_ret: i64, inc_bv: i64, inc_ret: i64) -> i64 {
+    if cand_bv > inc_bv {
+        if cand_ret >= inc_ret { return 1; }
+    }
+    return 0;
+}
+
+fn run_mode(mode: i64, seed: i64) -> dyn {
+    let Atr = gen_data(seed, 1, 1, 12);
+    let Ate = gen_data(seed, 1, 3, 12);
+    let Btr = gen_data(seed, 2, 1, 12);
+    let Bval = gen_data(seed, 2, 2, 8);
+    let Bte = gen_data(seed, 2, 3, 12);
+    let model: dyn = init_model(seed, 2);
+    let vel: dyn = make_zeros(9);
+    let hid: i64 = 2;
+    let rev: i64 = 0;
+    let steps: i64 = 0;
+    let accepted: i64 = 0;
+    let hist = [];
+    let trace = [];
+    let ab: i64 = 0;
+    let aa: i64 = 0;
+    let bt: i64 = 0;
+    let restore_ok: i64 = 0;
+    let a_ep: i64 = 0;
+    let b_ep: i64 = 0;
+    let use_rep: i64 = 0;
+    let ev: str = "";
+    let doc: dyn = map_new();
+    let ew: dyn = map_new();
+    let em: dyn = map_new();
+    if mode == 0 {
+        trace = push(trace, "baseline");
+        ab = eval_acc(model, hid, Ate);
+    } else {
+        trace = push(trace, "start");
+        if mode >= 2 { use_rep = 1; }
+        while a_ep < 2 {
+            steps = steps + train_epoch(model, vel, hid, Atr, Atr, 0);
+            a_ep = a_ep + 1;
+        }
+        ab = eval_acc(model, hid, Ate);
+        let snapA: str = build_snap(seed, "A", hid, model, vel, Atr, rev);
+        ev = validate_snap(snapA, 262144, 4096);
+        if ev == "ok" {
+            doc = json_parse(snapA);
+            ew = json_field(doc, "weights");
+            em = json_field(doc, "momentum");
+            model = copy_list(ew);
+            vel = copy_list(em);
+            restore_ok = 1;
+        }
+        trace = push(trace, "snapshot_restored");
+        while b_ep < 3 {
+            steps = steps + train_epoch(model, vel, hid, Btr, Atr, use_rep);
+            b_ep = b_ep + 1;
+        }
+        trace = push(trace, "phase_b_trained");
+        if mode == 3 {
+            let bw: dyn = copy_list(model);
+            let bv: dyn = copy_list(vel);
+            let inc_ret: i64 = eval_acc(model, hid, Ate);
+            let inc_bv: i64 = eval_acc(model, hid, Bval);
+            let oldh: i64 = hid;
+            rev = rev + 1;
+            model = grow_model(model, oldh, 4, seed, rev);
+            vel = grow_vel(vel, oldh, 4);
+            hid = 4;
+            steps = steps + train_epoch(model, vel, hid, Btr, Atr, 1);
+            let cand_ret: i64 = eval_acc(model, hid, Ate);
+            let cand_bv: i64 = eval_acc(model, hid, Bval);
+            let accept: i64 = decide(cand_bv, cand_ret, inc_bv, inc_ret);
+            let he: dyn = map_new();
+            he = map_set(he, "attempt", 1);
+            he = map_set(he, "from_hidden", oldh);
+            he = map_set(he, "to_hidden", 4);
+            he = map_set(he, "b_val_before", inc_bv);
+            he = map_set(he, "b_val_after", cand_bv);
+            he = map_set(he, "retention_before", inc_ret);
+            he = map_set(he, "retention_after", cand_ret);
+            if accept == 1 {
+                he = map_set(he, "accepted", jtrue());
+                accepted = 1;
+                trace = push(trace, "accept_grow");
+            } else {
+                he = map_set(he, "accepted", jfalse());
+                model = bw;
+                vel = bv;
+                hid = oldh;
+                trace = push(trace, "reject_rollback");
+            }
+            hist = push(hist, he);
+        }
+    }
+    aa = eval_acc(model, hid, Ate);
+    bt = eval_acc(model, hid, Bte);
+    let snapF: str = build_snap(seed, "done", hid, model, vel, Atr, rev);
+    let fv: str = validate_snap(snapF, 262144, 4096);
+    if fv == "ok" { restore_ok = 1; }
+    trace = push(trace, "done");
+    let res = map_new();
+    if mode == 0 { res = map_set(res, "mode", "baseline"); }
+    if mode == 1 { res = map_set(res, "mode", "online"); }
+    if mode == 2 { res = map_set(res, "mode", "replay"); }
+    if mode == 3 { res = map_set(res, "mode", "living"); }
+    res = map_set(res, "seed", seed);
+    res = map_set(res, "hidden", hid);
+    res = map_set(res, "params", 4 * hid + 1);
+    res = map_set(res, "steps", steps);
+    res = map_set(res, "acc_a_before", ab);
+    res = map_set(res, "retention_a", aa);
+    res = map_set(res, "acc_b", bt);
+    res = map_set(res, "adaptations", accepted);
+    res = map_set(res, "history", hist);
+    res = map_set(res, "trace", trace);
+    res = map_set(res, "restore_ok", restore_ok);
+    return res;
+}
+
+fn validation_tests() -> dyn {
+    let w: dyn = init_model(101, 2);
+    let v: dyn = make_zeros(9);
+    let r = [];
+    r = push(r, 100);
+    r = push(r, 200);
+    r = push(r, 1);
+    let valid: str = build_snap(101, "init", 2, w, v, r, 0);
+    let out = map_new();
+    assert(validate_snap(valid, 262144, 4096) == "ok");
+    out = map_set(out, "valid", jtrue());
+    assert(validate_snap("{\"model_version\":99}", 262144, 4096) == "unsupported_model_version");
+    out = map_set(out, "bad_version", "unsupported_model_version");
+    assert(validate_snap(slice(valid, 0, len(valid) / 2), 262144, 4096) == "invalid_json");
+    out = map_set(out, "truncated", "invalid_json");
+    assert(validate_snap("{}", 262144, 4096) == "missing_field:model_version");
+    out = map_set(out, "missing", "missing_field:model_version");
+    assert(validate_snap(valid, 8, 4096) == "snapshot_too_large");
+    out = map_set(out, "too_large", "snapshot_too_large");
+    assert(validate_snap(valid, 262144, 4) == "param_limit_exceeded");
+    out = map_set(out, "param_limit", "param_limit_exceeded");
+    let d = json_parse(valid);
+    d = map_set(d, "checksum", 0);
+    let corrupt: str = json_encode(d);
+    assert(validate_snap(corrupt, 262144, 4096) == "checksum_mismatch");
+    out = map_set(out, "checksum", "checksum_mismatch");
+    assert(decide(10, 9, 9, 9) == 1);
+    assert(decide(9, 9, 9, 9) == 0);
+    assert(decide(10, 8, 9, 9) == 0);
+    out = map_set(out, "decision_rule", jtrue());
+    return out;
+}
+
+fn main() -> i64 {
+    let runs = [];
+    runs = push(runs, run_mode(0, 101));
+    runs = push(runs, run_mode(1, 101));
+    runs = push(runs, run_mode(2, 101));
+    runs = push(runs, run_mode(3, 101));
+    runs = push(runs, run_mode(3, 106));
+    let vtests = validation_tests();
+    let report = map_new();
+    report = map_set(report, "schema_version", 1);
+    report = map_set(report, "model_version", 1);
+    report = map_set(report, "smoke", "living_agent_smoke");
+    report = map_set(report, "seed", 101);
+    report = map_set(report, "groups", runs);
+    report = map_set(report, "validation", vtests);
+    report = map_set(report, "status", "ok");
+    println("SMOKE_REPORT=" + json_encode(report));
+    println("OK living_agent_smoke");
+    return 0;
+}

@@ -2278,11 +2278,11 @@ fn compile_source(src: str) -> str {
     }
     append_section(mod, 3, fb[0]);
 
-    // memory: 16 pages (1 MiB); string data < 64 KiB, heap bump from 65536
+    // memory: 256 pages (16 MiB); string data < 64 KiB, heap bump from 65536
     let mb: list = [""];
     emit_u32_box(mb, 1);
     hb(mb, 0x00);
-    emit_u32_box(mb, 64);
+    emit_u32_box(mb, 256);
     append_section(mod, 5, mb[0]);
 
     // global 0: mutable heap pointer = 65536

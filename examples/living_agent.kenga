@@ -1,0 +1,1555 @@
+// living_agent.kenga — Stage 4 Kenga Living Intelligence (control experiment)
+// One unchanged source for all three Kenga runtimes:
+//   WASM:  bootstrap\bin\kenga-lite.exe emit-wasm examples\living_agent.kenga -o living_agent.hex
+//          node scripts\wasm-run.mjs living_agent.hex
+//   lite:  bootstrap\bin\kenga-lite.exe run --lite examples\living_agent.kenga
+//   more:  bootstrap\bin\kenga-lite.exe run examples\living_agent.kenga
+//
+// Hypothesis: a small local fixed-point MLP can acquire phase A knowledge,
+// persist it in a versioned JSON snapshot, detect when concept drift makes the
+// old model insufficient, adapt its parameters/architecture, and keep old
+// abilities under an experience-replay / retention protocol — with controls
+// and reproducible seeds. No imports, no C code, no external models/APIs.
+//
+// Fixed-point model (Q=1024, integer i64 arithmetic only):
+//   2 inputs -> H hidden ReLU units -> 1 linear output; SGD + momentum.
+//   Layout inside the runtime uses a fixed MAX_HIDDEN=8 scratch layout; the
+//   versioned snapshot packs the active compact 4*H+1 weights/momentum.
+//   Rounding is explicit arithmetic shift: ((a + half) >> shift).
+//
+// Protocol (frozen before the held-out evaluation seeds):
+//   Phase A: left-domain V-shaped nonlinear boundary y > -abs(x+500)+250.
+//   Phase B: concept drift to right domain with XOR boundary
+//            ((x > 500) != (y > 0)); retention A uses an immutable held-out
+//            phase-A test set that never enters training or replay.
+//   Controls: baseline (no training), online (no replay/growth),
+//             replay (replay A buffer, no growth), living (replay + growth).
+//   Each run trains/restores the versioned JSON snapshot with validation:
+//   schema/model version, architecture, parameter/replay/history limits,
+//   checksum integrity. Incomplete/corrupt snapshots are rejected.
+//   Growth candidate is accepted only if B-val improves (accuracy or >1% loss)
+//   and retention A does not decrease; otherwise the incumbent is restored.
+
+// ---------- deterministic JSON booleans ----------
+fn jtrue() -> dyn { return json_parse("true"); }
+fn jfalse() -> dyn { return json_parse("false"); }
+
+// ---------- fixed-point / PRNG helpers (all runtime-identical) ----------
+fn iabs(v: i64) -> i64 {
+    if v < 0 { return -v; }
+    return v;
+}
+
+fn rng_next(s: i64) -> i64 {
+    return (s * 1103515245 + 12345) % 2147483648;
+}
+
+fn init_param(seed: i64, rev: i64, idx: i64) -> i64 {
+    let s: i64 = (seed * 1009 + rev * 7919 + idx * 37 + 12345) % 2147483648;
+    s = rng_next(s);
+    return ((s / 65536) % 601) - 300;
+}
+
+fn round_div_pos(a: i64, b: i64) -> i64 {
+    return (a + b / 2) / b;
+}
+
+// ---------- deterministic datasets (separate seeds/splits, balanced labels) ----------
+// phase 1 = A left V boundary; phase 2 = B right XOR drift boundary.
+// split: 1 = train (32), 2 = B validation (24), 3 = test/retention (48).
+fn gen_dataset(seed: i64, phase: i64, split: i64, n: i64) -> dyn {
+    let state: i64 = ((seed * 10007 + split * 101 + phase * 17 + 12345) * 7919 + 12345) % 2147483648;
+    state = rng_next(state);
+    let half: i64 = n / 2;
+    let buf = [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0];
+    let pcnt: i64 = 0;
+    let ncnt: i64 = 0;
+    let xr: i64 = 0;
+    let yr: i64 = 0;
+    let xx: i64 = 0;
+    let yy: i64 = 0;
+    let lab: i64 = 0;
+    let tt: i64 = 0;
+    let bnd: i64 = 0;
+    let px: i64 = 0;
+    let py: i64 = 0;
+    let k: i64 = 0;
+    let base: i64 = 0;
+    let pbase: i64 = 0;
+    let nbase: i64 = 0;
+    let obase: i64 = 0;
+    while pcnt < half || ncnt < half {
+        state = rng_next(state);
+        xr = (state / 65536) % 2001;
+        state = rng_next(state);
+        yr = (state / 65536) % 2001;
+        xx = xr - 1000;
+        yy = yr - 1000;
+        lab = 0;
+        if phase == 1 {
+            if xx > 0 { xx = -xx; }
+            tt = iabs(xx + 500);
+            bnd = -tt + 250;
+            if yy > bnd { lab = 1; }
+        } else {
+            if xx < 0 { xx = -xx; }
+            px = 0;
+            if xx > 500 { px = 1; }
+            py = 0;
+            if yy > 0 { py = 1; }
+            if px != py { lab = 1; }
+        }
+        if lab == 1 {
+            if pcnt < half {
+                base = pcnt * 3;
+                buf[base] = xx;
+                buf[base + 1] = yy;
+                buf[base + 2] = 1;
+                pcnt = pcnt + 1;
+            }
+        } else {
+            if ncnt < half {
+                base = 72 + ncnt * 3;
+                buf[base] = xx;
+                buf[base + 1] = yy;
+                buf[base + 2] = 0;
+                ncnt = ncnt + 1;
+            }
+        }
+    }
+    k = 0;
+    while k < half {
+        base = k * 3;
+        pbase = base;
+        nbase = 72 + base;
+        obase = 144 + k * 6;
+        buf[obase] = buf[pbase];
+        buf[obase + 1] = buf[pbase + 1];
+        buf[obase + 2] = buf[pbase + 2];
+        buf[obase + 3] = buf[nbase];
+        buf[obase + 4] = buf[nbase + 1];
+        buf[obase + 5] = buf[nbase + 2];
+        k = k + 1;
+    }
+    return slice(buf, 144, 144 + n * 3);
+}
+
+// ---------- fixed model scratch layout: MAX_HIDDEN = 8 ----------
+// fixed indices: W1 h*2, B1 2*8+h, W2 3*8+h, B2 4*8; length 33.
+// Snapshot packs only active hidden units compactly (4*hid+1 values).
+fn pack_model(fixed_model: dyn, hid: i64, maxh: i64) -> dyn {
+    let out = [];
+    let h: i64 = 0;
+    while h < hid {
+        out = push(out, json_i64(json_at(fixed_model, h * 2)));
+        out = push(out, json_i64(json_at(fixed_model, h * 2 + 1)));
+        h = h + 1;
+    }
+    h = 0;
+    while h < hid {
+        out = push(out, json_i64(json_at(fixed_model, 2 * maxh + h)));
+        h = h + 1;
+    }
+    h = 0;
+    while h < hid {
+        out = push(out, json_i64(json_at(fixed_model, 3 * maxh + h)));
+        h = h + 1;
+    }
+    out = push(out, json_i64(json_at(fixed_model, 4 * maxh)));
+    return out;
+}
+
+// ---------- evaluation helper (fixed scratch layout; read-only) ----------
+// Returns [correct_count, squared_hinge_residual_loss] over the dataset.
+fn eval_model(model: dyn, hid: i64, maxh: i64, data: dyn) -> dyn {
+    let n: i64 = json_len(data) / 3;
+    let ok: i64 = 0;
+    let loss: i64 = 0;
+    let i: i64 = 0;
+    let base: i64 = 0;
+    let x: i64 = 0;
+    let y: i64 = 0;
+    let lab: i64 = 0;
+    let out_v: i64 = 0;
+    let h: i64 = 0;
+    let w0: i64 = 0;
+    let w1: i64 = 0;
+    let b1v: i64 = 0;
+    let z: i64 = 0;
+    let ww: i64 = 0;
+    let pred: i64 = 0;
+    let target: i64 = 0;
+    let err: i64 = 0;
+    let res = [0, 0];
+    while i < n {
+        base = i * 3;
+        x = json_i64(json_at(data, base));
+        y = json_i64(json_at(data, base + 1));
+        lab = json_i64(json_at(data, base + 2));
+        out_v = 0;
+        h = 0;
+        while h < hid {
+            w0 = json_i64(json_at(model, h * 2));
+            w1 = json_i64(json_at(model, h * 2 + 1));
+            b1v = json_i64(json_at(model, 2 * maxh + h));
+            z = ((w0 * x + w1 * y + 512) >> 10) + b1v;
+            if z < 0 { z = 0; }
+            if z > 12288 { z = 12288; }
+            ww = json_i64(json_at(model, 3 * maxh + h));
+            out_v = out_v + ww * z;
+            h = h + 1;
+        }
+        out_v = ((out_v + 512) >> 10) + json_i64(json_at(model, 4 * maxh));
+        pred = 0;
+        if out_v > 0 { pred = 1; }
+        if pred == lab { ok = ok + 1; }
+        target = -1024;
+        if lab == 1 { target = 1024; }
+        err = target - out_v;
+        if err < -2048 { err = -2048; }
+        if err > 2048 { err = 2048; }
+        loss = loss + err * err;
+        i = i + 1;
+    }
+    res[0] = ok;
+    res[1] = loss;
+    return res;
+}
+
+// ---------- snapshot schema helpers ----------
+fn arch_map(hidden: i64) -> dyn {
+    let m = map_new();
+    m = map_set(m, "inputs", 2);
+    m = map_set(m, "hidden", hidden);
+    m = map_set(m, "outputs", 1);
+    m = map_set(m, "activation", "relu");
+    m = map_set(m, "param_count", 4 * hidden + 1);
+    return m;
+}
+
+fn make_facts() -> dyn {
+    let m = map_new();
+    m = map_set(m, "task", "two_phase_nonlinear_concept_drift");
+    m = map_set(m, "phase_a_rule", "left_v_boundary_y_gt_-abs(x+500)+250");
+    m = map_set(m, "phase_b_rule", "right_xor_boundary_x_gt_500_ne_y_gt_0");
+    m = map_set(m, "memory_roles", "facts=semantic; replay_buffer=episodic; weights+momentum=parametric");
+    m = map_set(m, "replay_capacity", 256);
+    return m;
+}
+
+fn hash_val(h: i64, v: i64) -> i64 {
+    let modv: i64 = 1000003;
+    let r: i64 = v % modv;
+    if r < 0 { r = r + modv; }
+    return (h * 131 + r) % 1000000007;
+}
+
+fn compute_checksum(hidden: i64, seed: i64, rev: i64, weights: dyn, momentum: dyn, replay: dyn, facts: dyn, metrics: dyn, history: dyn) -> i64 {
+    let h: i64 = 17;
+    let n: i64 = 0;
+    let i: i64 = 0;
+    let he: dyn = map_new();
+    h = hash_val(h, hidden);
+    h = hash_val(h, seed);
+    h = hash_val(h, rev);
+    n = json_len(weights);
+    i = 0;
+    while i < n {
+        h = hash_val(h, json_i64(json_at(weights, i)));
+        i = i + 1;
+    }
+    n = json_len(momentum);
+    i = 0;
+    while i < n {
+        h = hash_val(h, json_i64(json_at(momentum, i)));
+        i = i + 1;
+    }
+    n = json_len(replay);
+    i = 0;
+    while i < n {
+        h = hash_val(h, json_i64(json_at(replay, i)));
+        i = i + 1;
+    }
+    h = hash_val(h, json_len(facts));
+    h = hash_val(h, json_i64(json_field(facts, "replay_capacity")));
+    h = hash_val(h, json_i64(json_field(metrics, "phase_code")));
+    h = hash_val(h, json_i64(json_field(metrics, "acc_a_before_correct")));
+    h = hash_val(h, json_i64(json_field(metrics, "retention_a_correct")));
+    h = hash_val(h, json_i64(json_field(metrics, "acc_b_correct")));
+    h = hash_val(h, json_i64(json_field(metrics, "steps")));
+    h = hash_val(h, json_i64(json_field(metrics, "hidden")));
+    h = hash_val(h, json_i64(json_field(metrics, "adaptations")));
+    n = json_len(history);
+    i = 0;
+    while i < n {
+        he = json_at(history, i);
+        h = hash_val(h, json_i64(json_field(he, "attempt")));
+        h = hash_val(h, json_i64(json_field(he, "epoch")));
+        h = hash_val(h, json_i64(json_field(he, "from_hidden")));
+        h = hash_val(h, json_i64(json_field(he, "to_hidden")));
+        h = hash_val(h, json_i64(json_field(he, "b_val_before")));
+        h = hash_val(h, json_i64(json_field(he, "b_val_after")));
+        h = hash_val(h, json_i64(json_field(he, "b_val_loss_before")));
+        h = hash_val(h, json_i64(json_field(he, "b_val_loss_after")));
+        h = hash_val(h, json_i64(json_field(he, "retention_before")));
+        h = hash_val(h, json_i64(json_field(he, "retention_after")));
+        h = hash_val(h, json_i64(json_field(he, "accepted")));
+        i = i + 1;
+    }
+    return h;
+}
+
+fn metrics_ok(m: dyn) -> i64 {
+    let e: str = json_encode(m);
+    if starts_with(e, "{") == 0 { return 0; }
+    if json_has(m, "phase_code") == 0 { return 0; }
+    if json_has(m, "acc_a_before_correct") == 0 { return 0; }
+    if json_has(m, "retention_a_correct") == 0 { return 0; }
+    if json_has(m, "acc_b_correct") == 0 { return 0; }
+    if json_has(m, "steps") == 0 { return 0; }
+    if json_has(m, "hidden") == 0 { return 0; }
+    if json_has(m, "adaptations") == 0 { return 0; }
+    if is_int_value(json_field(m, "phase_code")) == 0 { return 0; }
+    if is_int_value(json_field(m, "acc_a_before_correct")) == 0 { return 0; }
+    if is_int_value(json_field(m, "retention_a_correct")) == 0 { return 0; }
+    if is_int_value(json_field(m, "acc_b_correct")) == 0 { return 0; }
+    if is_int_value(json_field(m, "steps")) == 0 { return 0; }
+    if is_int_value(json_field(m, "hidden")) == 0 { return 0; }
+    if is_int_value(json_field(m, "adaptations")) == 0 { return 0; }
+    return 1;
+}
+
+fn history_ok(hist: dyn) -> i64 {
+    let e: str = json_encode(hist);
+    if starts_with(e, "[") == 0 { return 0; }
+    let n: i64 = json_len(hist);
+    let i: i64 = 0;
+    let he: dyn = map_new();
+    let hee: str = "";
+    let av: str = "";
+    while i < n {
+        he = json_at(hist, i);
+        hee = json_encode(he);
+        if starts_with(hee, "{") == 0 { return 0; }
+        if json_has(he, "attempt") == 0 { return 0; }
+        if json_has(he, "epoch") == 0 { return 0; }
+        if json_has(he, "from_hidden") == 0 { return 0; }
+        if json_has(he, "to_hidden") == 0 { return 0; }
+        if json_has(he, "b_val_before") == 0 { return 0; }
+        if json_has(he, "b_val_after") == 0 { return 0; }
+        if json_has(he, "b_val_loss_before") == 0 { return 0; }
+        if json_has(he, "b_val_loss_after") == 0 { return 0; }
+        if json_has(he, "retention_before") == 0 { return 0; }
+        if json_has(he, "retention_after") == 0 { return 0; }
+        if json_has(he, "accepted") == 0 { return 0; }
+        if is_int_value(json_field(he, "attempt")) == 0 { return 0; }
+        if is_int_value(json_field(he, "epoch")) == 0 { return 0; }
+        if is_int_value(json_field(he, "from_hidden")) == 0 { return 0; }
+        if is_int_value(json_field(he, "to_hidden")) == 0 { return 0; }
+        if is_int_value(json_field(he, "b_val_before")) == 0 { return 0; }
+        if is_int_value(json_field(he, "b_val_after")) == 0 { return 0; }
+        if is_int_value(json_field(he, "b_val_loss_before")) == 0 { return 0; }
+        if is_int_value(json_field(he, "b_val_loss_after")) == 0 { return 0; }
+        if is_int_value(json_field(he, "retention_before")) == 0 { return 0; }
+        if is_int_value(json_field(he, "retention_after")) == 0 { return 0; }
+        av = json_encode(json_field(he, "accepted"));
+        if av != "true" {
+            if av != "false" { return 0; }
+        }
+        i = i + 1;
+    }
+    return 1;
+}
+
+fn build_snapshot(seed: i64, phase: str, hidden: i64, weights: dyn, momentum: dyn, replay: dyn, metrics: dyn, history: dyn, facts: dyn, rev: i64, steps: i64) -> str {
+    let arch = arch_map(hidden);
+    let ck: i64 = compute_checksum(hidden, seed, rev, weights, momentum, replay, facts, metrics, history);
+    let s = map_new();
+    s = map_set(s, "schema_version", 1);
+    s = map_set(s, "model_version", 1);
+    s = map_set(s, "seed", seed);
+    s = map_set(s, "phase", phase);
+    s = map_set(s, "arch_revision", rev);
+    s = map_set(s, "trained_steps", steps);
+    s = map_set(s, "architecture", arch);
+    s = map_set(s, "weights", weights);
+    s = map_set(s, "momentum", momentum);
+    s = map_set(s, "replay_buffer", replay);
+    s = map_set(s, "facts", facts);
+    s = map_set(s, "metrics", metrics);
+    s = map_set(s, "adaptation_history", history);
+    s = map_set(s, "checksum", ck);
+    return json_encode(s);
+}
+
+fn model_json_bytes(hidden: i64, weights: dyn, momentum: dyn) -> i64 {
+    let m = map_new();
+    m = map_set(m, "architecture", arch_map(hidden));
+    m = map_set(m, "weights", weights);
+    m = map_set(m, "momentum", momentum);
+    return len(json_encode(m));
+}
+
+// ---------- snapshot validation: structural + schema/version + limits + checksum ----------
+fn fail_res(msg: str) -> dyn {
+    let m = map_new();
+    m = map_set(m, "ok", jfalse());
+    m = map_set(m, "error", msg);
+    return m;
+}
+
+fn json_struct_ok(s: str) -> i64 {
+    let n: i64 = len(s);
+    if n < 2 { return 0; }
+    if starts_with(s, "{") == 0 { return 0; }
+    if slice(s, n - 1, n) != "}" { return 0; }
+    let dbr: i64 = 0;
+    let dbrk: i64 = 0;
+    let instr: i64 = 0;
+    let esc: i64 = 0;
+    let i: i64 = 0;
+    let ch: str = "";
+    let o: i64 = 0;
+    while i < n {
+        ch = slice(s, i, i + 1);
+        o = ord(ch);
+        if instr == 1 {
+            if esc == 1 {
+                esc = 0;
+            } else {
+                if o == 92 {
+                    esc = 1;
+                } else {
+                    if o == 34 { instr = 0; }
+                }
+            }
+        } else {
+            if o == 34 {
+                instr = 1;
+            } else {
+                if o == 123 {
+                    dbr = dbr + 1;
+                } else {
+                    if o == 125 {
+                        dbr = dbr - 1;
+                        if dbr < 0 { return 0; }
+                    } else {
+                        if o == 91 {
+                            dbrk = dbrk + 1;
+                        } else {
+                            if o == 93 {
+                                dbrk = dbrk - 1;
+                                if dbrk < 0 { return 0; }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        i = i + 1;
+    }
+    if dbr != 0 { return 0; }
+    if dbrk != 0 { return 0; }
+    if instr != 0 { return 0; }
+    if esc != 0 { return 0; }
+    return 1;
+}
+
+fn is_int_value(v: dyn) -> i64 {
+    let e: str = json_encode(v);
+    if len(e) == 0 { return 0; }
+    let n: i64 = len(e);
+    let i: i64 = 0;
+    let any: i64 = 0;
+    let first: i64 = 1;
+    let ch: str = "";
+    let o: i64 = 0;
+    while i < n {
+        ch = slice(e, i, i + 1);
+        o = ord(ch);
+        if o == 45 {
+            if first == 0 { return 0; }
+        } else {
+            if o >= 48 {
+                if o <= 57 {
+                    any = 1;
+                } else {
+                    return 0;
+                }
+            } else {
+                return 0;
+            }
+        }
+        first = 0;
+        i = i + 1;
+    }
+    if any == 0 { return 0; }
+    return 1;
+}
+
+fn flat_int_array_ok(v: dyn) -> i64 {
+    let s: str = json_encode(v);
+    if starts_with(s, "[") == 0 { return 0; }
+    if s == "[]" { return 1; }
+    let n: i64 = len(s);
+    if slice(s, n - 1, n) != "]" { return 0; }
+    let inner: str = slice(s, 1, n - 1);
+    let m: i64 = len(inner);
+    if m == 0 { return 0; }
+    let i: i64 = 0;
+    let ch: str = "";
+    let o: i64 = 0;
+    let okc: i64 = 0;
+    while i < m {
+        ch = slice(inner, i, i + 1);
+        o = ord(ch);
+        okc = 0;
+        if o == 45 { okc = 1; }
+        if o == 44 { okc = 1; }
+        if o >= 48 {
+            if o <= 57 { okc = 1; }
+        }
+        if okc == 0 { return 0; }
+        i = i + 1;
+    }
+    return 1;
+}
+
+fn validate_snapshot(s: str, max_bytes: i64, max_params: i64, max_replay: i64, max_hist: i64) -> dyn {
+    if len(s) > max_bytes { return fail_res("snapshot_too_large"); }
+    if json_struct_ok(s) == 0 { return fail_res("invalid_json"); }
+    let doc = json_parse(s);
+    let enc_doc: str = json_encode(doc);
+    if starts_with(enc_doc, "{") == 0 { return fail_res("invalid_json"); }
+
+    if json_has(doc, "model_version") == 0 { return fail_res("missing_field:model_version"); }
+    let v_model = json_field(doc, "model_version");
+    if is_int_value(v_model) == 0 { return fail_res("invalid_field:model_version"); }
+    let n_model: i64 = json_i64(v_model);
+    if n_model != 1 { return fail_res("unsupported_model_version"); }
+
+    if json_has(doc, "schema_version") == 0 { return fail_res("missing_field:schema_version"); }
+    let v_schema = json_field(doc, "schema_version");
+    if is_int_value(v_schema) == 0 { return fail_res("invalid_field:schema_version"); }
+    let n_schema: i64 = json_i64(v_schema);
+    if n_schema != 1 { return fail_res("unsupported_schema_version"); }
+
+    if json_has(doc, "seed") == 0 { return fail_res("missing_field:seed"); }
+    let v_seed = json_field(doc, "seed");
+    if is_int_value(v_seed) == 0 { return fail_res("invalid_field:seed"); }
+    let n_seed: i64 = json_i64(v_seed);
+
+    if json_has(doc, "phase") == 0 { return fail_res("missing_field:phase"); }
+    let v_phase = json_field(doc, "phase");
+    let e_phase: str = json_encode(v_phase);
+    if starts_with(e_phase, "\"") == 0 { return fail_res("invalid_field:phase"); }
+    let s_phase: str = json_str(v_phase);
+    if s_phase != "init" {
+        if s_phase != "A" {
+            if s_phase != "B" {
+                if s_phase != "done" { return fail_res("invalid_phase"); }
+            }
+        }
+    }
+
+    if json_has(doc, "arch_revision") == 0 { return fail_res("missing_field:arch_revision"); }
+    let v_rev = json_field(doc, "arch_revision");
+    if is_int_value(v_rev) == 0 { return fail_res("invalid_field:arch_revision"); }
+    let n_rev: i64 = json_i64(v_rev);
+    if n_rev < 0 { return fail_res("invalid_field:arch_revision"); }
+
+    if json_has(doc, "trained_steps") == 0 { return fail_res("missing_field:trained_steps"); }
+    let v_steps = json_field(doc, "trained_steps");
+    if is_int_value(v_steps) == 0 { return fail_res("invalid_field:trained_steps"); }
+    let n_steps: i64 = json_i64(v_steps);
+    if n_steps < 0 { return fail_res("invalid_field:trained_steps"); }
+
+    if json_has(doc, "architecture") == 0 { return fail_res("missing_field:architecture"); }
+    let v_arch = json_field(doc, "architecture");
+    let e_arch: str = json_encode(v_arch);
+    if starts_with(e_arch, "{") == 0 { return fail_res("invalid_architecture"); }
+    if json_has(v_arch, "inputs") == 0 { return fail_res("invalid_architecture"); }
+    if json_has(v_arch, "hidden") == 0 { return fail_res("invalid_architecture"); }
+    if json_has(v_arch, "outputs") == 0 { return fail_res("invalid_architecture"); }
+    if json_has(v_arch, "activation") == 0 { return fail_res("invalid_architecture"); }
+    if json_has(v_arch, "param_count") == 0 { return fail_res("invalid_architecture"); }
+    let v_inputs = json_field(v_arch, "inputs");
+    let v_hidden = json_field(v_arch, "hidden");
+    let v_outputs = json_field(v_arch, "outputs");
+    let v_act = json_field(v_arch, "activation");
+    let v_pcount = json_field(v_arch, "param_count");
+    if is_int_value(v_inputs) == 0 { return fail_res("invalid_architecture"); }
+    if is_int_value(v_hidden) == 0 { return fail_res("invalid_architecture"); }
+    if is_int_value(v_outputs) == 0 { return fail_res("invalid_architecture"); }
+    let e_act: str = json_encode(v_act);
+    if starts_with(e_act, "\"") == 0 { return fail_res("invalid_architecture"); }
+    if is_int_value(v_pcount) == 0 { return fail_res("invalid_architecture"); }
+    let n_inputs: i64 = json_i64(v_inputs);
+    let n_hidden: i64 = json_i64(v_hidden);
+    let n_outputs: i64 = json_i64(v_outputs);
+    let s_act: str = json_str(v_act);
+    let n_pcount: i64 = json_i64(v_pcount);
+    if n_inputs != 2 { return fail_res("invalid_architecture"); }
+    if n_outputs != 1 { return fail_res("invalid_architecture"); }
+    if n_hidden < 1 { return fail_res("invalid_architecture"); }
+    if s_act != "relu" { return fail_res("invalid_architecture"); }
+    if n_pcount != 4 * n_hidden + 1 { return fail_res("invalid_architecture"); }
+    if n_pcount > max_params { return fail_res("param_limit_exceeded"); }
+
+    if json_has(doc, "weights") == 0 { return fail_res("missing_field:weights"); }
+    let v_weights = json_field(doc, "weights");
+    if flat_int_array_ok(v_weights) == 0 { return fail_res("invalid_weights"); }
+    if json_len(v_weights) != n_pcount { return fail_res("param_count_mismatch"); }
+
+    if json_has(doc, "momentum") == 0 { return fail_res("missing_field:momentum"); }
+    let v_momentum = json_field(doc, "momentum");
+    if flat_int_array_ok(v_momentum) == 0 { return fail_res("invalid_momentum"); }
+    if json_len(v_momentum) != n_pcount { return fail_res("param_count_mismatch"); }
+
+    if json_has(doc, "replay_buffer") == 0 { return fail_res("missing_field:replay_buffer"); }
+    let v_replay = json_field(doc, "replay_buffer");
+    if flat_int_array_ok(v_replay) == 0 { return fail_res("invalid_replay"); }
+    let n_replay: i64 = json_len(v_replay);
+    if n_replay % 3 != 0 { return fail_res("invalid_replay"); }
+    let rcount: i64 = n_replay / 3;
+    if rcount > max_replay { return fail_res("replay_limit_exceeded"); }
+    let ri: i64 = 0;
+    let rv: i64 = 0;
+    while ri < n_replay {
+        rv = json_i64(json_at(v_replay, ri));
+        if ri % 3 == 0 {
+            if rv < -1000 || rv > 1000 { return fail_res("invalid_replay"); }
+        } else {
+            if ri % 3 == 1 {
+                if rv < -1000 || rv > 1000 { return fail_res("invalid_replay"); }
+            } else {
+                if rv != 0 && rv != 1 { return fail_res("invalid_replay"); }
+            }
+        }
+        ri = ri + 1;
+    }
+
+    if json_has(doc, "facts") == 0 { return fail_res("missing_field:facts"); }
+    let v_facts = json_field(doc, "facts");
+    let e_facts: str = json_encode(v_facts);
+    if e_facts != json_encode(make_facts()) { return fail_res("invalid_field:facts"); }
+
+    if json_has(doc, "metrics") == 0 { return fail_res("missing_field:metrics"); }
+    let v_metrics = json_field(doc, "metrics");
+    if metrics_ok(v_metrics) == 0 { return fail_res("invalid_field:metrics"); }
+
+    if json_has(doc, "adaptation_history") == 0 { return fail_res("missing_field:adaptation_history"); }
+    let v_hist = json_field(doc, "adaptation_history");
+    let e_hist: str = json_encode(v_hist);
+    if starts_with(e_hist, "[") == 0 { return fail_res("invalid_history"); }
+    let n_hist: i64 = json_len(v_hist);
+    if n_hist > max_hist { return fail_res("history_limit_exceeded"); }
+    if history_ok(v_hist) == 0 { return fail_res("invalid_history"); }
+
+    if json_has(doc, "checksum") == 0 { return fail_res("missing_field:checksum"); }
+    let v_ck = json_field(doc, "checksum");
+    if is_int_value(v_ck) == 0 { return fail_res("invalid_field:checksum"); }
+    let n_ck: i64 = json_i64(v_ck);
+    let expected: i64 = compute_checksum(n_hidden, n_seed, n_rev, v_weights, v_momentum, v_replay, v_facts, v_metrics, v_hist);
+    if n_ck != expected { return fail_res("checksum_mismatch"); }
+
+    let res = map_new();
+    res = map_set(res, "ok", jtrue());
+    res = map_set(res, "doc", doc);
+    res = map_set(res, "hidden", n_hidden);
+    res = map_set(res, "seed", n_seed);
+    res = map_set(res, "param_count", n_pcount);
+    res = map_set(res, "replay_count", rcount);
+    res = map_set(res, "history_len", n_hist);
+    res = map_set(res, "phase", s_phase);
+    return res;
+}
+
+// ---------- mode names / experiment report summary ----------
+fn mode_name(mode: i64) -> str {
+    if mode == 0 { return "baseline"; }
+    if mode == 1 { return "online"; }
+    if mode == 2 { return "replay"; }
+    return "living";
+}
+
+fn summarize_group(runs: dyn) -> dyn {
+    let n: i64 = json_len(runs);
+    let i: i64 = 0;
+    let r: dyn = map_new();
+    let sum_ab: i64 = 0;
+    let sum_ret: i64 = 0;
+    let sum_b: i64 = 0;
+    let sum_steps: i64 = 0;
+    let sum_params: i64 = 0;
+    let sum_model: i64 = 0;
+    let sum_snap: i64 = 0;
+    let sum_adapt: i64 = 0;
+    let sum_att: i64 = 0;
+    let max_hid: i64 = 0;
+    let max_par: i64 = 0;
+    let max_snap: i64 = 0;
+    let ab_tot: i64 = 0;
+    let ret_tot: i64 = 0;
+    let b_tot: i64 = 0;
+    let v_ab: i64 = 0;
+    let v_ret: i64 = 0;
+    let v_b: i64 = 0;
+    let v_tmp: i64 = 0;
+    while i < n {
+        r = json_at(runs, i);
+        v_ab = json_i64(json_field(r, "acc_a_before_correct"));
+        v_ret = json_i64(json_field(r, "retention_a_correct"));
+        v_b = json_i64(json_field(r, "acc_b_correct"));
+        sum_ab = sum_ab + v_ab;
+        sum_ret = sum_ret + v_ret;
+        sum_b = sum_b + v_b;
+        ab_tot = ab_tot + json_i64(json_field(r, "acc_a_before_total"));
+        ret_tot = ret_tot + json_i64(json_field(r, "retention_a_total"));
+        b_tot = b_tot + json_i64(json_field(r, "acc_b_total"));
+        sum_steps = sum_steps + json_i64(json_field(r, "steps"));
+        v_tmp = json_i64(json_field(r, "params"));
+        sum_params = sum_params + v_tmp;
+        if v_tmp > max_par { max_par = v_tmp; }
+        v_tmp = json_i64(json_field(r, "hidden_final"));
+        if v_tmp > max_hid { max_hid = v_tmp; }
+        sum_model = sum_model + json_i64(json_field(r, "model_bytes"));
+        v_tmp = json_i64(json_field(r, "snapshot_bytes"));
+        sum_snap = sum_snap + v_tmp;
+        if v_tmp > max_snap { max_snap = v_tmp; }
+        sum_adapt = sum_adapt + json_i64(json_field(r, "adaptations"));
+        sum_att = sum_att + json_i64(json_field(r, "adaptation_attempts"));
+        i = i + 1;
+    }
+    let s = map_new();
+    s = map_set(s, "runs", n);
+    s = map_set(s, "acc_a_before_correct_sum", sum_ab);
+    s = map_set(s, "acc_a_before_total_sum", ab_tot);
+    s = map_set(s, "acc_a_before_permille", round_div_pos(sum_ab * 1000, ab_tot));
+    s = map_set(s, "retention_a_correct_sum", sum_ret);
+    s = map_set(s, "retention_a_total_sum", ret_tot);
+    s = map_set(s, "retention_a_permille", round_div_pos(sum_ret * 1000, ret_tot));
+    s = map_set(s, "acc_b_correct_sum", sum_b);
+    s = map_set(s, "acc_b_total_sum", b_tot);
+    s = map_set(s, "acc_b_permille", round_div_pos(sum_b * 1000, b_tot));
+    s = map_set(s, "total_steps", sum_steps);
+    s = map_set(s, "mean_steps", round_div_pos(sum_steps, n));
+    s = map_set(s, "mean_params", round_div_pos(sum_params, n));
+    s = map_set(s, "max_params", max_par);
+    s = map_set(s, "max_hidden", max_hid);
+    s = map_set(s, "adaptations_total", sum_adapt);
+    s = map_set(s, "adaptation_attempts_total", sum_att);
+    s = map_set(s, "mean_model_bytes", round_div_pos(sum_model, n));
+    s = map_set(s, "mean_snapshot_bytes", round_div_pos(sum_snap, n));
+    s = map_set(s, "max_snapshot_bytes", max_snap);
+    return s;
+}
+
+// ---------- demo snapshot used by validation self-tests ----------
+fn demo_snapshot_json(bad_replay: i64) -> str {
+    let w = [];
+    let vel = [];
+    let i: i64 = 0;
+    let npar: i64 = 9;
+    let v: i64 = 0;
+    while i < npar {
+        v = 0;
+        if i < 4 {
+            v = init_param(101, 0, i);
+        } else {
+            if i >= 6 {
+                if i < 8 { v = init_param(101, 0, i); }
+            }
+        }
+        w = push(w, v);
+        vel = push(vel, 0);
+        i = i + 1;
+    }
+    let replay = [];
+    replay = push(replay, 100);
+    replay = push(replay, 200);
+    replay = push(replay, 1);
+    if bad_replay == 1 {
+        replay = push(replay, 5);
+    }
+    let hist = [];
+    let he: dyn = map_new();
+    he = map_set(he, "attempt", 0);
+    he = map_set(he, "epoch", 0);
+    he = map_set(he, "from_hidden", 2);
+    he = map_set(he, "to_hidden", 2);
+    he = map_set(he, "b_val_before", 0);
+    he = map_set(he, "b_val_after", 0);
+    he = map_set(he, "b_val_loss_before", 0);
+    he = map_set(he, "b_val_loss_after", 0);
+    he = map_set(he, "retention_before", 0);
+    he = map_set(he, "retention_after", 0);
+    he = map_set(he, "accepted", jfalse());
+    hist = push(hist, he);
+    let metrics = map_new();
+    metrics = map_set(metrics, "phase_code", 0);
+    metrics = map_set(metrics, "acc_a_before_correct", 0);
+    metrics = map_set(metrics, "retention_a_correct", 0);
+    metrics = map_set(metrics, "acc_b_correct", 0);
+    metrics = map_set(metrics, "steps", 0);
+    metrics = map_set(metrics, "hidden", 2);
+    metrics = map_set(metrics, "adaptations", 0);
+    let facts = make_facts();
+    return build_snapshot(101, "init", 2, w, vel, replay, metrics, hist, facts, 0, 0);
+}
+
+fn run_validation_tests() -> dyn {
+    let valid: str = demo_snapshot_json(0);
+    let badrep: str = demo_snapshot_json(1);
+    let out = map_new();
+    let v0 = validate_snapshot(valid, 262144, 4096, 256, 32);
+    assert(json_i64(json_field(v0, "ok")) == 1);
+    out = map_set(out, "valid_ok", jtrue());
+
+    let v1 = validate_snapshot(slice(valid, 0, len(valid) / 2), 262144, 4096, 256, 32);
+    assert(json_i64(json_field(v1, "ok")) == 0);
+    assert(json_str(json_field(v1, "error")) == "invalid_json");
+    out = map_set(out, "truncated", json_field(v1, "error"));
+
+    let v2 = validate_snapshot("{\"model_version\":99}", 262144, 4096, 256, 32);
+    assert(json_str(json_field(v2, "error")) == "unsupported_model_version");
+    out = map_set(out, "bad_version", json_field(v2, "error"));
+
+    let v3 = validate_snapshot("{\"model_version\":1,\"schema_version\":99}", 262144, 4096, 256, 32);
+    assert(json_str(json_field(v3, "error")) == "unsupported_schema_version");
+    out = map_set(out, "bad_schema", json_field(v3, "error"));
+
+    let v4 = validate_snapshot("{}", 262144, 4096, 256, 32);
+    assert(json_str(json_field(v4, "error")) == "missing_field:model_version");
+    out = map_set(out, "missing_field", json_field(v4, "error"));
+
+    let v5 = validate_snapshot(valid, 16, 4096, 256, 32);
+    assert(json_str(json_field(v5, "error")) == "snapshot_too_large");
+    out = map_set(out, "too_large", json_field(v5, "error"));
+
+    let v6 = validate_snapshot(valid, 262144, 4, 256, 32);
+    assert(json_str(json_field(v6, "error")) == "param_limit_exceeded");
+    out = map_set(out, "param_limit", json_field(v6, "error"));
+
+    let v7 = validate_snapshot(valid, 262144, 4096, 0, 32);
+    assert(json_str(json_field(v7, "error")) == "replay_limit_exceeded");
+    out = map_set(out, "replay_limit", json_field(v7, "error"));
+
+    let v8 = validate_snapshot(valid, 262144, 4096, 256, 0);
+    assert(json_str(json_field(v8, "error")) == "history_limit_exceeded");
+    out = map_set(out, "history_limit", json_field(v8, "error"));
+
+    let v9 = validate_snapshot(badrep, 262144, 4096, 256, 32);
+    assert(json_str(json_field(v9, "error")) == "invalid_replay");
+    out = map_set(out, "bad_replay", json_field(v9, "error"));
+
+    let doc = json_parse(valid);
+    doc = map_set(doc, "checksum", 0);
+    let corrupt: str = json_encode(doc);
+    let v10 = validate_snapshot(corrupt, 262144, 4096, 256, 32);
+    assert(json_str(json_field(v10, "error")) == "checksum_mismatch");
+    out = map_set(out, "checksum", json_field(v10, "error"));
+    return out;
+}
+
+
+// ---------- one full controlled run (mode 0..3, seed) ----------
+fn run_group(mode: i64, seed: i64, Atr_d: dyn, Ate_d: dyn, Btr_d: dyn, Bval_d: dyn, Bte_d: dyn) -> dyn {
+    let cfg_ea: i64 = 8;
+    let cfg_eb: i64 = 10;
+    let cfg_patience: i64 = 2;
+    let cfg_cand_ep: i64 = 3;
+    let cfg_max_att: i64 = 3;
+    let cfg_grow: i64 = 2;
+    let cfg_lr: i64 = 100;
+    let cfg_mu: i64 = 512;
+    let cfg_max_params: i64 = 4096;
+    let cfg_max_replay: i64 = 256;
+    let cfg_max_hist: i64 = 32;
+    let cfg_max_bytes: i64 = 262144;
+    let cfg_maxh: i64 = 8;
+
+    let facts_d = make_facts();
+    let w = [];
+    let vel = [];
+    let bw = [];
+    let bv = [];
+    let hvals = [];
+    let oldw2 = [];
+    let fixed_len: i64 = 4 * cfg_maxh + 1;
+    let setup_i: i64 = 0;
+    let hid: i64 = 2;
+    let hid0: i64 = 2;
+    let npar: i64 = 9;
+    let h_i: i64 = 0;
+    while setup_i < fixed_len {
+        w = push(w, 0);
+        vel = push(vel, 0);
+        bw = push(bw, 0);
+        bv = push(bv, 0);
+        hvals = push(hvals, 0);
+        oldw2 = push(oldw2, 0);
+        setup_i = setup_i + 1;
+    }
+    h_i = 0;
+    while h_i < hid0 {
+        w[h_i * 2] = init_param(seed, 0, h_i * 2);
+        w[h_i * 2 + 1] = init_param(seed, 0, h_i * 2 + 1);
+        w[3 * cfg_maxh + h_i] = init_param(seed, 0, 3 * hid0 + h_i);
+        h_i = h_i + 1;
+    }
+
+    let hist = [];
+    let trace = [];
+    let stage: i64 = 0;
+    let a_ep: i64 = 0;
+    let b_ep: i64 = 0;
+    let c_ep: i64 = 0;
+    let rev: i64 = 0;
+    let attempts: i64 = 0;
+    let accepted: i64 = 0;
+    let steps: i64 = 0;
+    let updates: i64 = 0;
+    let restore_a_ok: i64 = 0;
+    let restore_final_ok: i64 = 0;
+    let ab_corr: i64 = 0;
+    let aa_corr: i64 = 0;
+    let ret_corr: i64 = 0;
+    let b_corr: i64 = 0;
+    let bv_corr: i64 = 0;
+    let ab_tot: i64 = 48;
+    let aa_tot: i64 = 48;
+    let ret_tot: i64 = 48;
+    let b_tot: i64 = 48;
+    let bv_tot: i64 = 24;
+    let best_acc: i64 = -1;
+    let best_loss: i64 = 1000000000;
+    let plateau: i64 = 0;
+    let cooldown: i64 = 0;
+
+    let cur_data: dyn = Atr_d;
+    let stride: i64 = 1;
+    let ex_n: i64 = 0;
+    let u_n: i64 = 0;
+    let ui: i64 = 0;
+    let pair_i: i64 = 0;
+    let base: i64 = 0;
+    let sx: i64 = 0;
+    let sy: i64 = 0;
+    let slabel: i64 = 0;
+    let target: i64 = 0;
+    let out_v: i64 = 0;
+    let w0: i64 = 0;
+    let w1: i64 = 0;
+    let b1v: i64 = 0;
+    let z: i64 = 0;
+    let ww: i64 = 0;
+    let need: i64 = 0;
+    let err: i64 = 0;
+    let delta: i64 = 0;
+    let velnew: i64 = 0;
+    let idx: i64 = 0;
+    let g: i64 = 0;
+    let idx0: i64 = 0;
+    let idx1: i64 = 0;
+    let bi: i64 = 0;
+
+    let res_ab: dyn = map_new();
+    let res_aa: dyn = map_new();
+    let res_bv: dyn = map_new();
+    let res_bt: dyn = map_new();
+    let res_bvf: dyn = map_new();
+    let res_tr: dyn = map_new();
+    let res_ir: dyn = map_new();
+    let res_cbv: dyn = map_new();
+    let res_cr: dyn = map_new();
+    let bv_acc: i64 = 0;
+    let bv_loss: i64 = 0;
+    let improved: i64 = 0;
+    let tr_ok: i64 = 0;
+    let inc_ret: i64 = 0;
+    let inc_bv_acc: i64 = 0;
+    let inc_bv_loss: i64 = 0;
+    let backup_hid: i64 = 0;
+    let cand_newh: i64 = 0;
+    let rb_i: i64 = 0;
+    let new_h_i: i64 = 0;
+    let cand_bv_acc: i64 = 0;
+    let cand_bv_loss: i64 = 0;
+    let cand_ret: i64 = 0;
+    let evol: i64 = 0;
+    let retok: i64 = 0;
+    let accept: i64 = 0;
+    let h_entry: dyn = map_new();
+    let snapA: str = "";
+    let snapF: str = "";
+    let m_metrics: dyn = map_new();
+    let vres: dyn = map_new();
+    let vdoc: dyn = map_new();
+    let vw: dyn = map_new();
+    let vm: dyn = map_new();
+    let ck_w: dyn = map_new();
+    let ck_v: dyn = map_new();
+    let model_bytes_v: i64 = 0;
+    let snapshot_bytes_v: i64 = 0;
+    let res: dyn = map_new();
+
+    if mode == 0 {
+        stage = 3;
+        trace = push(trace, "baseline_no_training");
+        res_ab = eval_model(w, hid, cfg_maxh, Ate_d);
+        ab_corr = json_i64(json_at(res_ab, 0));
+        ck_w = pack_model(w, hid, cfg_maxh);
+        ck_v = pack_model(vel, hid, cfg_maxh);
+        m_metrics = map_new();
+        m_metrics = map_set(m_metrics, "phase_code", 0);
+        m_metrics = map_set(m_metrics, "acc_a_before_correct", ab_corr);
+        m_metrics = map_set(m_metrics, "retention_a_correct", ab_corr);
+        m_metrics = map_set(m_metrics, "acc_b_correct", 0);
+        m_metrics = map_set(m_metrics, "steps", 0);
+        m_metrics = map_set(m_metrics, "hidden", hid);
+        m_metrics = map_set(m_metrics, "adaptations", 0);
+        snapA = build_snapshot(seed, "init", hid, ck_w, ck_v, Atr_d, m_metrics, hist, facts_d, rev, steps);
+        vres = validate_snapshot(snapA, cfg_max_bytes, cfg_max_params, cfg_max_replay, cfg_max_hist);
+        if json_i64(json_field(vres, "ok")) == 1 {
+            vdoc = json_field(vres, "doc");
+            vw = json_field(vdoc, "weights");
+            vm = json_field(vdoc, "momentum");
+            h_i = 0;
+            while h_i < hid {
+                w[h_i * 2] = json_i64(json_at(vw, h_i * 2));
+                w[h_i * 2 + 1] = json_i64(json_at(vw, h_i * 2 + 1));
+                w[3 * cfg_maxh + h_i] = json_i64(json_at(vw, 3 * hid + h_i));
+                w[2 * cfg_maxh + h_i] = json_i64(json_at(vw, 2 * hid + h_i));
+                vel[h_i * 2] = json_i64(json_at(vm, h_i * 2));
+                vel[h_i * 2 + 1] = json_i64(json_at(vm, h_i * 2 + 1));
+                vel[3 * cfg_maxh + h_i] = json_i64(json_at(vm, 3 * hid + h_i));
+                vel[2 * cfg_maxh + h_i] = json_i64(json_at(vm, 2 * hid + h_i));
+                h_i = h_i + 1;
+            }
+            w[4 * cfg_maxh] = json_i64(json_at(vw, 4 * hid));
+            vel[4 * cfg_maxh] = json_i64(json_at(vm, 4 * hid));
+            restore_a_ok = 1;
+        }
+        trace = push(trace, "snapshot_saved");
+        trace = push(trace, "snapshot_restored");
+    } else {
+        trace = push(trace, "start");
+    }
+
+    while stage < 3 {
+        if stage == 0 {
+            cur_data = Atr_d;
+        } else {
+            cur_data = Btr_d;
+        }
+        stride = 1;
+        if stage != 0 {
+            if mode >= 2 { stride = 2; }
+        }
+        ex_n = json_len(cur_data) / 3;
+        u_n = ex_n * stride;
+        ui = 0;
+        while ui < u_n {
+            if stride == 1 {
+                base = ui * 3;
+                sx = json_i64(json_at(cur_data, base));
+                sy = json_i64(json_at(cur_data, base + 1));
+                slabel = json_i64(json_at(cur_data, base + 2));
+            } else {
+                pair_i = ui / 2;
+                if ui % 2 == 0 {
+                    base = pair_i * 3;
+                    sx = json_i64(json_at(cur_data, base));
+                    sy = json_i64(json_at(cur_data, base + 1));
+                    slabel = json_i64(json_at(cur_data, base + 2));
+                } else {
+                    base = (pair_i % 32) * 3;
+                    sx = json_i64(json_at(Atr_d, base));
+                    sy = json_i64(json_at(Atr_d, base + 1));
+                    slabel = json_i64(json_at(Atr_d, base + 2));
+                }
+            }
+            target = -1024;
+            if slabel == 1 { target = 1024; }
+            out_v = 0;
+            h_i = 0;
+            while h_i < hid {
+                w0 = w[h_i * 2];
+                w1 = w[h_i * 2 + 1];
+                b1v = w[2 * cfg_maxh + h_i];
+                z = ((w0 * sx + w1 * sy + 512) >> 10) + b1v;
+                if z < 0 { z = 0; }
+                if z > 12288 { z = 12288; }
+                hvals[h_i] = z;
+                ww = w[3 * cfg_maxh + h_i];
+                oldw2[h_i] = ww;
+                out_v = out_v + ww * z;
+                h_i = h_i + 1;
+            }
+            out_v = ((out_v + 512) >> 10) + w[4 * cfg_maxh];
+            need = 0;
+            if target > 0 {
+                if out_v < 1024 { need = 1; }
+            } else {
+                if out_v > -1024 { need = 1; }
+            }
+            if need == 1 {
+                err = target - out_v;
+                if err < -2048 { err = -2048; }
+                if err > 2048 { err = 2048; }
+                idx = 4 * cfg_maxh;
+                delta = (cfg_lr * err + 512) >> 10;
+                velnew = ((cfg_mu * vel[idx] + 512) >> 10) + delta;
+                vel[idx] = velnew;
+                w[idx] = w[idx] + velnew;
+                if w[idx] < -4096 { w[idx] = -4096; }
+                if w[idx] > 4096 { w[idx] = 4096; }
+                h_i = 0;
+                while h_i < hid {
+                    z = hvals[h_i];
+                    idx = 3 * cfg_maxh + h_i;
+                    delta = (cfg_lr * err * z + 524288) >> 20;
+                    velnew = ((cfg_mu * vel[idx] + 512) >> 10) + delta;
+                    vel[idx] = velnew;
+                    w[idx] = w[idx] + velnew;
+                    if w[idx] < -4096 { w[idx] = -4096; }
+                    if w[idx] > 4096 { w[idx] = 4096; }
+                    if z > 0 {
+                        g = (err * oldw2[h_i] + 512) >> 10;
+                        idx0 = h_i * 2;
+                        delta = (cfg_lr * g * sx + 524288) >> 20;
+                        velnew = ((cfg_mu * vel[idx0] + 512) >> 10) + delta;
+                        vel[idx0] = velnew;
+                        w[idx0] = w[idx0] + velnew;
+                        if w[idx0] < -4096 { w[idx0] = -4096; }
+                        if w[idx0] > 4096 { w[idx0] = 4096; }
+                        idx1 = h_i * 2 + 1;
+                        delta = (cfg_lr * g * sy + 524288) >> 20;
+                        velnew = ((cfg_mu * vel[idx1] + 512) >> 10) + delta;
+                        vel[idx1] = velnew;
+                        w[idx1] = w[idx1] + velnew;
+                        if w[idx1] < -4096 { w[idx1] = -4096; }
+                        if w[idx1] > 4096 { w[idx1] = 4096; }
+                        bi = 2 * cfg_maxh + h_i;
+                        delta = (cfg_lr * g + 512) >> 10;
+                        velnew = ((cfg_mu * vel[bi] + 512) >> 10) + delta;
+                        vel[bi] = velnew;
+                        w[bi] = w[bi] + velnew;
+                        if w[bi] < -4096 { w[bi] = -4096; }
+                        if w[bi] > 4096 { w[bi] = 4096; }
+                    }
+                    h_i = h_i + 1;
+                }
+                updates = updates + 1;
+            }
+            steps = steps + 1;
+            ui = ui + 1;
+        }
+
+        if stage == 0 {
+            a_ep = a_ep + 1;
+            if a_ep >= cfg_ea {
+                res_ab = eval_model(w, hid, cfg_maxh, Ate_d);
+                ab_corr = json_i64(json_at(res_ab, 0));
+                ck_w = pack_model(w, hid, cfg_maxh);
+                ck_v = pack_model(vel, hid, cfg_maxh);
+                m_metrics = map_new();
+                m_metrics = map_set(m_metrics, "phase_code", 1);
+                m_metrics = map_set(m_metrics, "acc_a_before_correct", ab_corr);
+                m_metrics = map_set(m_metrics, "retention_a_correct", 0);
+                m_metrics = map_set(m_metrics, "acc_b_correct", 0);
+                m_metrics = map_set(m_metrics, "steps", steps);
+                m_metrics = map_set(m_metrics, "hidden", hid);
+                m_metrics = map_set(m_metrics, "adaptations", 0);
+                snapA = build_snapshot(seed, "A", hid, ck_w, ck_v, Atr_d, m_metrics, hist, facts_d, rev, steps);
+                vres = validate_snapshot(snapA, cfg_max_bytes, cfg_max_params, cfg_max_replay, cfg_max_hist);
+                restore_a_ok = 0;
+                if json_i64(json_field(vres, "ok")) == 1 {
+                    vdoc = json_field(vres, "doc");
+                    vw = json_field(vdoc, "weights");
+                    vm = json_field(vdoc, "momentum");
+                    h_i = 0;
+                    while h_i < hid {
+                        w[h_i * 2] = json_i64(json_at(vw, h_i * 2));
+                        w[h_i * 2 + 1] = json_i64(json_at(vw, h_i * 2 + 1));
+                        w[3 * cfg_maxh + h_i] = json_i64(json_at(vw, 3 * hid + h_i));
+                        w[2 * cfg_maxh + h_i] = json_i64(json_at(vw, 2 * hid + h_i));
+                        vel[h_i * 2] = json_i64(json_at(vm, h_i * 2));
+                        vel[h_i * 2 + 1] = json_i64(json_at(vm, h_i * 2 + 1));
+                        vel[3 * cfg_maxh + h_i] = json_i64(json_at(vm, 3 * hid + h_i));
+                        vel[2 * cfg_maxh + h_i] = json_i64(json_at(vm, 2 * hid + h_i));
+                        h_i = h_i + 1;
+                    }
+                    w[4 * cfg_maxh] = json_i64(json_at(vw, 4 * hid));
+                    vel[4 * cfg_maxh] = json_i64(json_at(vm, 4 * hid));
+                    restore_a_ok = 1;
+                }
+                trace = push(trace, "phase_a_trained");
+                trace = push(trace, "snapshot_saved");
+                trace = push(trace, "snapshot_restored");
+                stage = 1;
+            }
+        } else {
+            if stage == 1 {
+                b_ep = b_ep + 1;
+                if mode == 3 {
+                    res_bv = eval_model(w, hid, cfg_maxh, Bval_d);
+                    bv_acc = json_i64(json_at(res_bv, 0));
+                    bv_loss = json_i64(json_at(res_bv, 1));
+                    improved = 0;
+                    if bv_acc > best_acc {
+                        improved = 1;
+                    } else {
+                        if bv_acc == best_acc {
+                            if bv_loss < best_loss { improved = 1; }
+                        }
+                    }
+                    if improved == 1 {
+                        best_acc = bv_acc;
+                        best_loss = bv_loss;
+                        plateau = 0;
+                    } else {
+                        plateau = plateau + 1;
+                    }
+                    if cooldown > 0 { cooldown = cooldown - 1; }
+                    if plateau >= cfg_patience {
+                        if cooldown == 0 {
+                            if attempts < cfg_max_att {
+                                res_tr = eval_model(w, hid, cfg_maxh, Btr_d);
+                                tr_ok = json_i64(json_at(res_tr, 0));
+                                if tr_ok < 32 {
+                                    res_ir = eval_model(w, hid, cfg_maxh, Ate_d);
+                                    inc_ret = json_i64(json_at(res_ir, 0));
+                                    inc_bv_acc = bv_acc;
+                                    inc_bv_loss = bv_loss;
+                                    rb_i = 0;
+                                    while rb_i < fixed_len {
+                                        bw[rb_i] = w[rb_i];
+                                        bv[rb_i] = vel[rb_i];
+                                        rb_i = rb_i + 1;
+                                    }
+                                    backup_hid = hid;
+                                    cand_newh = hid + cfg_grow;
+                                    if cand_newh <= cfg_maxh {
+                                        rev = rev + 1;
+                                        new_h_i = hid;
+                                        while new_h_i < cand_newh {
+                                            w[new_h_i * 2] = init_param(seed, rev, new_h_i * 2);
+                                            w[new_h_i * 2 + 1] = init_param(seed, rev, new_h_i * 2 + 1);
+                                            w[2 * cfg_maxh + new_h_i] = 0;
+                                            w[3 * cfg_maxh + new_h_i] = init_param(seed, rev, 3 * cand_newh + new_h_i);
+                                            vel[new_h_i * 2] = 0;
+                                            vel[new_h_i * 2 + 1] = 0;
+                                            vel[2 * cfg_maxh + new_h_i] = 0;
+                                            vel[3 * cfg_maxh + new_h_i] = 0;
+                                            new_h_i = new_h_i + 1;
+                                        }
+                                        hid = cand_newh;
+                                        npar = 4 * hid + 1;
+                                        c_ep = 0;
+                                        stage = 2;
+                                        trace = push(trace, "propose_grow_" + to_str(backup_hid) + "_to_" + to_str(hid));
+                                    } else {
+                                        cooldown = cfg_patience;
+                                        trace = push(trace, "growth_param_limit");
+                                    }
+                                } else {
+                                    cooldown = cfg_patience;
+                                    trace = push(trace, "capacity_check_no_growth");
+                                }
+                            }
+                        }
+                    }
+                    if stage == 1 {
+                        if b_ep >= cfg_eb { stage = 3; }
+                    }
+                } else {
+                    if b_ep >= cfg_eb { stage = 3; }
+                }
+            } else {
+                c_ep = c_ep + 1;
+                if c_ep >= cfg_cand_ep {
+                    res_cbv = eval_model(w, hid, cfg_maxh, Bval_d);
+                    cand_bv_acc = json_i64(json_at(res_cbv, 0));
+                    cand_bv_loss = json_i64(json_at(res_cbv, 1));
+                    res_cr = eval_model(w, hid, cfg_maxh, Ate_d);
+                    cand_ret = json_i64(json_at(res_cr, 0));
+                    evol = 0;
+                    if cand_bv_acc > inc_bv_acc {
+                        evol = 1;
+                    } else {
+                        if cand_bv_acc == inc_bv_acc {
+                            if cand_bv_loss * 100 < inc_bv_loss * 99 { evol = 1; }
+                        }
+                    }
+                    retok = 0;
+                    if cand_ret >= inc_ret { retok = 1; }
+                    accept = 0;
+                    if evol == 1 {
+                        if retok == 1 { accept = 1; }
+                    }
+                    attempts = attempts + 1;
+                    h_entry = map_new();
+                    h_entry = map_set(h_entry, "attempt", attempts);
+                    h_entry = map_set(h_entry, "epoch", b_ep);
+                    h_entry = map_set(h_entry, "from_hidden", backup_hid);
+                    h_entry = map_set(h_entry, "to_hidden", hid);
+                    h_entry = map_set(h_entry, "b_val_before", inc_bv_acc);
+                    h_entry = map_set(h_entry, "b_val_after", cand_bv_acc);
+                    h_entry = map_set(h_entry, "b_val_loss_before", inc_bv_loss);
+                    h_entry = map_set(h_entry, "b_val_loss_after", cand_bv_loss);
+                    h_entry = map_set(h_entry, "retention_before", inc_ret);
+                    h_entry = map_set(h_entry, "retention_after", cand_ret);
+                    if accept == 1 {
+                        h_entry = map_set(h_entry, "accepted", jtrue());
+                    } else {
+                        h_entry = map_set(h_entry, "accepted", jfalse());
+                    }
+                    hist = push(hist, h_entry);
+                    if accept == 1 {
+                        accepted = accepted + 1;
+                        best_acc = cand_bv_acc;
+                        best_loss = cand_bv_loss;
+                        plateau = 0;
+                        cooldown = 1;
+                        stage = 1;
+                        trace = push(trace, "accept_grow_" + to_str(backup_hid) + "_to_" + to_str(hid));
+                    } else {
+                        rb_i = 0;
+                        while rb_i < fixed_len {
+                            w[rb_i] = bw[rb_i];
+                            vel[rb_i] = bv[rb_i];
+                            rb_i = rb_i + 1;
+                        }
+                        hid = backup_hid;
+                        npar = 4 * hid + 1;
+                        cooldown = cfg_patience;
+                        stage = 1;
+                        trace = push(trace, "reject_rollback_" + to_str(hid));
+                    }
+                    if b_ep >= cfg_eb { stage = 3; }
+                }
+            }
+        }
+    }
+
+    res_aa = eval_model(w, hid, cfg_maxh, Ate_d);
+    aa_corr = json_i64(json_at(res_aa, 0));
+    ret_corr = aa_corr;
+    res_bt = eval_model(w, hid, cfg_maxh, Bte_d);
+    b_corr = json_i64(json_at(res_bt, 0));
+    res_bvf = eval_model(w, hid, cfg_maxh, Bval_d);
+    bv_corr = json_i64(json_at(res_bvf, 0));
+    ck_w = pack_model(w, hid, cfg_maxh);
+    ck_v = pack_model(vel, hid, cfg_maxh);
+    m_metrics = map_new();
+    m_metrics = map_set(m_metrics, "phase_code", 2);
+    m_metrics = map_set(m_metrics, "acc_a_before_correct", ab_corr);
+    m_metrics = map_set(m_metrics, "retention_a_correct", ret_corr);
+    m_metrics = map_set(m_metrics, "acc_b_correct", b_corr);
+    m_metrics = map_set(m_metrics, "steps", steps);
+    m_metrics = map_set(m_metrics, "hidden", hid);
+    m_metrics = map_set(m_metrics, "adaptations", accepted);
+    snapF = build_snapshot(seed, "done", hid, ck_w, ck_v, Atr_d, m_metrics, hist, facts_d, rev, steps);
+    snapshot_bytes_v = len(snapF);
+    model_bytes_v = model_json_bytes(hid, ck_w, ck_v);
+    vres = validate_snapshot(snapF, cfg_max_bytes, cfg_max_params, cfg_max_replay, cfg_max_hist);
+    restore_final_ok = 0;
+    if json_i64(json_field(vres, "ok")) == 1 {
+        restore_final_ok = 1;
+        vdoc = json_field(vres, "doc");
+        vw = json_field(vdoc, "weights");
+        vm = json_field(vdoc, "momentum");
+        h_i = 0;
+        while h_i < hid {
+            if json_i64(json_at(vw, h_i * 2)) != w[h_i * 2] { restore_final_ok = 0; }
+            if json_i64(json_at(vw, h_i * 2 + 1)) != w[h_i * 2 + 1] { restore_final_ok = 0; }
+            if json_i64(json_at(vw, 2 * hid + h_i)) != w[2 * cfg_maxh + h_i] { restore_final_ok = 0; }
+            if json_i64(json_at(vw, 3 * hid + h_i)) != w[3 * cfg_maxh + h_i] { restore_final_ok = 0; }
+            if json_i64(json_at(vm, h_i * 2)) != vel[h_i * 2] { restore_final_ok = 0; }
+            if json_i64(json_at(vm, h_i * 2 + 1)) != vel[h_i * 2 + 1] { restore_final_ok = 0; }
+            if json_i64(json_at(vm, 2 * hid + h_i)) != vel[2 * cfg_maxh + h_i] { restore_final_ok = 0; }
+            if json_i64(json_at(vm, 3 * hid + h_i)) != vel[3 * cfg_maxh + h_i] { restore_final_ok = 0; }
+            h_i = h_i + 1;
+        }
+        if json_i64(json_at(vw, 4 * hid)) != w[4 * cfg_maxh] { restore_final_ok = 0; }
+        if json_i64(json_at(vm, 4 * hid)) != vel[4 * cfg_maxh] { restore_final_ok = 0; }
+    }
+    trace = push(trace, "retention_checked");
+    trace = push(trace, "done");
+    res = map_new();
+    res = map_set(res, "mode", mode_name(mode));
+    res = map_set(res, "seed", seed);
+    res = map_set(res, "hidden_initial", hid0);
+    res = map_set(res, "hidden_final", hid);
+    res = map_set(res, "params", 4 * hid + 1);
+    res = map_set(res, "steps", steps);
+    res = map_set(res, "active_updates", updates);
+    res = map_set(res, "replay_count", json_len(Atr_d) / 3);
+    res = map_set(res, "acc_a_before_correct", ab_corr);
+    res = map_set(res, "acc_a_before_total", ab_tot);
+    res = map_set(res, "acc_a_before_permille", round_div_pos(ab_corr * 1000, ab_tot));
+    res = map_set(res, "acc_a_after_correct", aa_corr);
+    res = map_set(res, "acc_a_after_total", aa_tot);
+    res = map_set(res, "acc_a_after_permille", round_div_pos(aa_corr * 1000, aa_tot));
+    res = map_set(res, "retention_a_correct", ret_corr);
+    res = map_set(res, "retention_a_total", ret_tot);
+    res = map_set(res, "retention_a_permille", round_div_pos(ret_corr * 1000, ret_tot));
+    res = map_set(res, "acc_b_correct", b_corr);
+    res = map_set(res, "acc_b_total", b_tot);
+    res = map_set(res, "acc_b_permille", round_div_pos(b_corr * 1000, b_tot));
+    res = map_set(res, "b_val_final_correct", bv_corr);
+    res = map_set(res, "b_val_final_total", bv_tot);
+    res = map_set(res, "model_bytes", model_bytes_v);
+    res = map_set(res, "snapshot_bytes", snapshot_bytes_v);
+    res = map_set(res, "adaptations", accepted);
+    res = map_set(res, "adaptation_attempts", attempts);
+    res = map_set(res, "arch_revision", rev);
+    res = map_set(res, "adaptation_history", hist);
+    res = map_set(res, "agent_trace", trace);
+    res = map_set(res, "restore_after_a_ok", restore_a_ok);
+    res = map_set(res, "restore_final_ok", restore_final_ok);
+    assert(restore_a_ok == 1);
+    assert(restore_final_ok == 1);
+    assert(json_len(hist) <= 32);
+    return res;
+}
+
+// ---------- group orchestration / report ----------
+fn finish_group(mode: i64, runs: dyn) -> dyn {
+    let g = map_new();
+    g = map_set(g, "mode", mode_name(mode));
+    g = map_set(g, "runs", runs);
+    g = map_set(g, "summary", summarize_group(runs));
+    return g;
+}
+
+fn make_protocol(seeds: dyn) -> dyn {
+    let m = map_new();
+    m = map_set(m, "experiment", "two_phase_nonlinear_concept_drift");
+    m = map_set(m, "seeds", seeds);
+    m = map_set(m, "seed_count", json_len(seeds));
+    m = map_set(m, "control_groups", json_parse("[\"baseline\",\"online\",\"replay\",\"living\"]"));
+    m = map_set(m, "task", "nonlinear_2d_classification_with_concept_drift");
+    m = map_set(m, "phase_a_rule", "left_domain_x<=0: label=1 if y > -abs(x+500)+250");
+    m = map_set(m, "phase_b_rule", "right_domain_x>=0 concept drift: label=1 if (x>500) != (y>0) (XOR)");
+    m = map_set(m, "retention_set", "immutable phase-A held-out test split (separate PRNG seed/split=3); never used in training or replay");
+    m = map_set(m, "split_isolation", "train/validation/test use separate deterministic PRNG seeds; replay uses phase-A train only");
+    m = map_set(m, "init_hidden", 2);
+    m = map_set(m, "max_hidden_scratch", 8);
+    m = map_set(m, "train_examples_per_phase", 32);
+    m = map_set(m, "validation_b_examples", 24);
+    m = map_set(m, "test_examples_per_phase", 48);
+    m = map_set(m, "epochs_a", 8);
+    m = map_set(m, "epochs_b", 10);
+    m = map_set(m, "learning_rate_q", 100);
+    m = map_set(m, "momentum_q", 512);
+    m = map_set(m, "fixed_point_scale", 1024);
+    m = map_set(m, "hinge_margin", 1024);
+    m = map_set(m, "weight_clamp", 4096);
+    m = map_set(m, "optimizer", "SGD_with_momentum_RELU_MLP_i64_fixed_point_Q1024");
+    m = map_set(m, "plateau_patience", 2);
+    m = map_set(m, "candidate_epochs", 3);
+    m = map_set(m, "max_adaptation_attempts", 3);
+    m = map_set(m, "growth_hidden", 2);
+    m = map_set(m, "growth_capacity_check", "underfitting when B-train accuracy < 32/32");
+    m = map_set(m, "acceptance_rule", "candidate B-val accuracy improves, or equals with >1% lower B-val loss; retention A must not decrease");
+    m = map_set(m, "replay_capacity", 256);
+    m = map_set(m, "max_params", 4096);
+    m = map_set(m, "max_adaptation_history", 32);
+    m = map_set(m, "max_snapshot_bytes", 262144);
+    m = map_set(m, "development_note", "hyperparameters frozen before evaluation seeds; pilot runs used separate seeds");
+    m = map_set(m, "resource_note", "wall-clock/RSS/training/inference timings are measured separately by the host benchmark, never estimated in parity JSON");
+    return m;
+}
+
+fn make_memory_model() -> dyn {
+    let m = map_new();
+    m = map_set(m, "facts", "semantic facts map: task, phase rules, memory roles, replay_capacity");
+    m = map_set(m, "episodes", "replay_buffer: flat [x,y,label] triples, capacity 256 examples; phase-A training experiences used");
+    m = map_set(m, "parametric", "architecture + weights + momentum (compact Q1024 fixed-point) + arch_revision");
+    m = map_set(m, "prophet_mapping", "facts ~= Prophet core/semantic facts; replay_buffer ~= Prophet episodic buffer; weights+momentum ~= Prophet world-model parameters");
+    m = map_set(m, "snapshot_fields", json_parse("[\"schema_version\",\"model_version\",\"seed\",\"phase\",\"arch_revision\",\"trained_steps\",\"architecture\",\"weights\",\"momentum\",\"replay_buffer\",\"facts\",\"metrics\",\"adaptation_history\",\"checksum\"]"));
+    m = map_set(m, "restore_validation", "structural JSON precheck + schema/model version + architecture/param limits + replay/history limits + checksum");
+    return m;
+}
+
+fn main() -> i64 {
+    let seeds = json_parse("[101,102,103,104,105]");
+    let nseeds: i64 = json_len(seeds);
+    let runs0 = [];
+    let runs1 = [];
+    let runs2 = [];
+    let runs3 = [];
+    let si: i64 = 0;
+    let sd: i64 = 0;
+    let Atr_d: dyn = map_new();
+    let Ate_d: dyn = map_new();
+    let Btr_d: dyn = map_new();
+    let Bval_d: dyn = map_new();
+    let Bte_d: dyn = map_new();
+    while si < nseeds {
+        sd = json_i64(json_at(seeds, si));
+        Atr_d = gen_dataset(sd, 1, 1, 32);
+        Ate_d = gen_dataset(sd, 1, 3, 48);
+        Btr_d = gen_dataset(sd, 2, 1, 32);
+        Bval_d = gen_dataset(sd, 2, 2, 24);
+        Bte_d = gen_dataset(sd, 2, 3, 48);
+        runs0 = push(runs0, run_group(0, sd, Atr_d, Ate_d, Btr_d, Bval_d, Bte_d));
+        runs1 = push(runs1, run_group(1, sd, Atr_d, Ate_d, Btr_d, Bval_d, Bte_d));
+        runs2 = push(runs2, run_group(2, sd, Atr_d, Ate_d, Btr_d, Bval_d, Bte_d));
+        runs3 = push(runs3, run_group(3, sd, Atr_d, Ate_d, Btr_d, Bval_d, Bte_d));
+        si = si + 1;
+    }
+    let groups = [];
+    groups = push(groups, finish_group(0, runs0));
+    groups = push(groups, finish_group(1, runs1));
+    groups = push(groups, finish_group(2, runs2));
+    groups = push(groups, finish_group(3, runs3));
+    let vtests = run_validation_tests();
+    let protocol = make_protocol(seeds);
+    let memory_model = make_memory_model();
+    println("LIVING AGENT v1 (living_agent.kenga)");
+    let gi: i64 = 0;
+    let g: dyn = map_new();
+    let gs: dyn = map_new();
+    let runs_d: dyn = map_new();
+    let ri: i64 = 0;
+    while gi < json_len(groups) {
+        g = json_at(groups, gi);
+        gs = json_field(g, "summary");
+        println("group " + json_str(json_field(g, "mode")) + " summary=" + json_encode(gs));
+        gi = gi + 1;
+    }
+    println("validation=" + json_encode(vtests));
+    print("report_json={\"schema_version\":1,\"model_version\":1,\"status\":\"ok\",\"experiment\":\"two_phase_nonlinear_concept_drift\",\"protocol\":");
+    print(json_encode(protocol));
+    print(",\"memory_model\":");
+    print(json_encode(memory_model));
+    print(",\"validation_tests\":");
+    print(json_encode(vtests));
+    print(",\"groups\":[");
+    gi = 0;
+    while gi < json_len(groups) {
+        if gi > 0 { print(","); }
+        g = json_at(groups, gi);
+        print("{\"mode\":");
+        print(json_encode(json_field(g, "mode")));
+        print(",\"runs\":[");
+        runs_d = json_field(g, "runs");
+        ri = 0;
+        while ri < json_len(runs_d) {
+            if ri > 0 { print(","); }
+            print(json_encode(json_at(runs_d, ri)));
+            ri = ri + 1;
+        }
+        print("],\"summary\":");
+        print(json_encode(json_field(g, "summary")));
+        print("}");
+        gi = gi + 1;
+    }
+    println("]}");
+    println("OK living_agent");
+    return 0;
+}

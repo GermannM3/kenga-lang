@@ -17,6 +17,9 @@
 | [`examples/json_tree.kenga`](../examples/json_tree.kenga) | json_tree.kenga — Stage 2 control example for three Kenga runtimes: | 119 |
 | [`examples/kenga_demo.kenga`](../examples/kenga_demo.kenga) | Kenga demo: one self-contained file, zero imports, zero dependencies. | 261 |
 | [`examples/living.kenga`](../examples/living.kenga) | living | 18 |
+| [`examples/living_agent.kenga`](../examples/living_agent.kenga) | living_agent.kenga — Stage 4 Kenga Living Intelligence (control experiment) | 1555 |
+| [`examples/living_agent_smoke.kenga`](../examples/living_agent_smoke.kenga) | living_agent_smoke.kenga — fast CI apparatus smoke for Stage 4 Living Intelligence. | 562 |
+| [`examples/living_prophet_bridge.kenga`](../examples/living_prophet_bridge.kenga) | living_prophet_bridge.kenga — native lite/more bridge between Stage 4 living memory | 64 |
 | [`examples/ml/_birth_probe.kenga`](../examples/ml/_birth_probe.kenga) |  birth probe | 8 |
 | [`examples/ml/_mid_dbg.kenga`](../examples/ml/_mid_dbg.kenga) | Mid-Prophet M1: cluster Kenga programs by hash-of-letters-frequency. | 172 |
 | [`examples/ml/autograd_tape.kenga`](../examples/ml/autograd_tape.kenga) | Tape autograd: learn W for y ≈ W @ x via ag_* API | 33 |

@@ -187,9 +187,10 @@ label = "positive" if score >= 100 else "low"
   настоящей моделью без изменения Agent Core.
 - Планировщик детерминированный и табличный (`compute`/`recall`); это не LLM-
   планировщик. Состояния и переходы фиксированы в `state_next`.
-- WASM bump-аллокатор: memory 64 страницы = **4 MiB** (heap от 65536), GC/free
-  нет; агент создаёт много JSON-снимков, поэтому запас памяти увеличен с 1 MiB
-  до 4 MiB. В lite/more ограничений по 4 MiB нет.
+- WASM bump-аллокатор: с Stage 4 memory 256 страниц = **16 MiB** (heap от 65536),
+  GC/free нет; запас памяти поднят с 1 MiB (Stage 1–2) → 4 MiB (Stage 3) →
+  16 MiB, чтобы полный 5-seed `living_agent.kenga` с валидацией снимков
+  укладывался без OOB. В lite/more ограничений по 16 MiB нет.
 - `struct` в `agent_runtime` не используется: состояние и сообщения — JSON/map,
   чтобы исходник был единым для всех трёх сред.
 - Тройной parity проверяется для `agent_runtime.kenga`, `agent_json.kenga` и

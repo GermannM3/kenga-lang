@@ -30,6 +30,10 @@ bootstrap/bin/kenga-lite run --lite kenga/emit/wasm.kenga examples/hello.kenga h
 ```bash
 bash scripts/wasm-smoke.sh
 scripts\wasm-smoke.cmd
+
+# Stage 4: быстрый smoke Living Intelligence + Prophet-мост (lite/more)
+bash scripts/living-smoke.sh
+scripts\living-smoke.cmd
 ```
 
 В release-архивах (начиная со следующей сборки; для v3.15.0 ассеты `wasm.kenga` и
@@ -100,24 +104,31 @@ node wasm-run.mjs hello.hex
 | `struct`: объявление, литералы, поля, присваивание полям, параметры/возврат функций | ✅ поля `i64/f64/str/dyn/map` | ✅ только `i64`-поля | ✅ динамические поля |
 | struct ↔ JSON в общем исходнике (`point_from_json`/`point_to_json` из `json_tree.kenga`) | ✅ | ✅ | ✅ |
 | прямой `json_encode(struct)` | ⚠️ объект `{...}` | ❌ ошибка | ⚠️ массив `[...]` (struct = список) — не портативно |
-| `agent_json.kenga`, `json_tree.kenga`, `agent_runtime.kenga` (один исходник без изменений, побайтово одинаковый вывод) | ✅ | ✅ | ✅ |
+| `agent_json.kenga`, `json_tree.kenga`, `agent_runtime.kenga`, `living_agent.kenga`, `living_agent_smoke.kenga` (один исходник без изменений, побайтово одинаковый вывод) | ✅ | ✅ | ✅ |
+| `living_prophet_bridge.kenga` (Prophet `Memory` builtins) | ❌ нет builtins | ✅ | ✅ |
 | `to_str(f64)`/JSON-float | ✅ упрощённый `%g` (6 знач. цифр, обычный диапазон) | ✅ C `%g` | ✅ свои 6 знаков после запятой (обычные значения совпадают; edge-формат отличается) |
 | полный UTF-8 в `\uXXXX`, `\b`, `\f` в JSON | ✅ | ✅ | ⚠️ `\uXXXX` — printable ASCII + `\n`/`\r`/`\t`; `\b`/`\f`/не-ASCII → `?` |
 | legacy `json_get`/`json_set`/`json_escape` | ❌ | ✅ (`json_get`/`json_escape`; `json_set` — more) | ✅ (`json_set`/`json_get`/`json_escape`) |
 | `enum`/`match`, события, `import`, файлы, сеть | ❌ | ✅ (lite-подмножество) | ✅ (more-подмножество) |
 | `list`-параметры, `dyn`-арифметика без скаляра, GC | ❌ (`list`-параметры/GC нет) | частично (`list`-параметры — да; GC нет) | ✅ динамические списки; GC нет |
-| запись состояния агента в файл | ❌ (нет файлов; `agent_json` сохраняет JSON-снимок в памяти/выводе) | ✅ | ✅ |
+| запись состояния агента в файл | ❌ (нет файлов; `agent_json`/`agent_runtime`/`living_agent` сохраняют JSON-снимок в памяти/выводе) | ✅ | ✅ |
 
 Контрольные примеры тройного паритета (один и тот же исходник, вывод совпадает
 побайтово после нормализации CRLF): `agent_json.kenga` (вложенный JSON → изменения
 → JSON-снимок → отчёт), `json_tree.kenga` (вложенные списки, struct ↔ JSON,
-глубокое сравнение, замена элементов массива, обход дерева) и
+глубокое сравнение, замена элементов массива, обход дерева),
 `agent_runtime.kenga` (Stage 3 Agent Runtime: версионированная память, State
 Engine, Tool Runtime, локальный Neural Core `neural.score`, Host Capability
 Interface `host_invoke`, лимиты шагов/инструментов/памяти и восстановление после
-перезапуска по JSON-снимку). Файловый I/O в WASM отсутствует, поэтому
-«сохранение состояния» — переносимый JSON-снимок (`saved` / `restored`), а не
-запись на диск.
+перезапуска по JSON-снимку) и Stage 4: `living_agent.kenga` (полный эксперимент
+Living Intelligence: 5 seed × 4 контроля, i64 Q1024 MLP, replay, plateau/рост с
+откатом, версионированный JSON-снимок и checksum; расширенный прогон —
+`scripts/living-research.sh/.cmd`) вместе с компактным `living_agent_smoke.kenga`
+(быстрый CI smoke — `scripts/living-smoke.sh/.cmd`, < 5 c на среду). Файловый
+I/O в WASM отсутствует, поэтому «сохранение состояния» — переносимый
+JSON-снимок (`saved` / `restored`), а не запись на диск. Prophet-мост
+`living_prophet_bridge.kenga` нативно исполняется в lite/more (в WASM нет
+`Memory`/Prophet builtins).
 
 ## Чего пока нет (честно)
 
@@ -135,9 +146,12 @@ Interface `host_invoke`, лимиты шагов/инструментов/пам
 - строковые `< > <= >=` (в lite-хосте их тоже нет), интерполяция `${...}` (эмиттер
   видит её как обычный текст), `parse_i64`/`trim`/`replace` и прочий stdlib без
   явной реализации;
-- GC/free: bump-аллокатор (heap со смещения 65536, memory 64 pages = 4 MiB) не
+- GC/free: bump-аллокатор (heap со смещения 65536, memory 256 pages = 16 MiB) не
   освобождает память; `push` копирует список; строки/JSON/map-записи выделяются в
   heap и не освобождаются; локальные имена должны быть уникальны в функции;
+  полный 5-seed эксперимент `living_agent.kenga` требует ~15 MiB bump-heap, поэтому
+  лимит поднят с 4 MiB (Stage 3) до 16 MiB; быстрый `living_agent_smoke.kenga`
+  укладывается с большим запасом;
 - f64 `%`, subnormal-литералы и literals >18 значащих цифр;
 - f64-форматирование в `to_str(f64)`/`json_encode` — упрощённый `%g`-подобный
   алгоритм (6 значащих цифр, обычный диапазон; `inf`/`nan` и очень большие
@@ -146,7 +160,7 @@ Interface `host_invoke`, лимиты шагов/инструментов/пам
   бита для длинных мантисс не гарантируется); целые больше `i64` не поддержаны;
 - статическая область строк ограничена 64 KiB (offset 1024, перед байтами u32 LE
   длина) + фиксированная data-преамбула runtime-литералов с offset 128;
-  динамический heap — от 65536 до 4 MiB;
+  динамический heap — от 65536 до 16 MiB;
 - значения `&&`/`||` вычисляются eagerly (без short-circuit);
 - `step` в `for` только положительный.
 
@@ -162,11 +176,11 @@ Interface `host_invoke`, лимиты шагов/инструментов/пам
 3. `parse_stmts`/`parse_expr` — рекурсивный спуск, сразу генерирует байты
    WebAssembly в hex-буфер. Типы отслеживаются для `i64`/`str`; для правил
    приоритетов — отдельные функции на уровень.
-4. Структура модуля: Type, Import, Function, Memory (64 pages = 4 MiB), Global (heap
+4. Структура модуля: Type, Import, Function, Memory (256 pages = 16 MiB), Global (heap
    pointer), Export (`memory`, `main`), Code, Data. Импорты JS-host (без новых
    импортов — только три print-функции):
    `env.print_i64(i64,i32)`, `env.print_f64(f64,i32)`, `env.print_str(i32,i32)`.
-   Внутренние WASM-функции (45 runtime-хелперов, hex-тела встроены в эмиттер):
+   Внутренние WASM-функции (48 runtime-хелперов, hex-тела встроены в эмиттер):
    `alloc` (bump allocator от 65536), `list_push`, строковые хелперы
    (`str_concat`/`str_eq`/`str_find`/`str_slice`/`list_slice`/`split`/`str_ord`),
    `i64_to_str`, `f64_to_str`, `dyn_to_str`, `print_dyn`,
@@ -204,10 +218,16 @@ Interface `host_invoke`, лимиты шагов/инструментов/пам
 `json_eq`, `json_set_at`, обход дерева; `agent_runtime.kenga` — Stage 3 Agent
 Runtime: версионированная память, State Engine, Tool Runtime, локальный Neural
 Core, Host Capability Interface, лимиты и перезапуск по JSON-снимку;
+`living_agent.kenga` — Stage 4 Living Intelligence (5 seeds × 4 controls,
+fixed-point i64 MLP, replay, adaptive growth/rollback, versioned snapshot);
+`living_agent_smoke.kenga` — быстрый CI smoke того же аппарата;
 `wasm_nn.kenga` — MLP 2→4→1 (softsign,
 online SGD) учится XOR 4/4. Все примеры целиком исполняются в WebAssembly без
-C-компилятора и C-рантайма (2–11 КБ wasm, Node ~0.06 с), вывод побайтово
-совпадает с нативным lite-хостом (`--lite`) после нормализации переводов строк.
+C-компилятора и C-рантайма; малые примеры — 2–11 КБ wasm, Node ~0.06 с; полный
+`living_agent.kenga` — ~18 КБ wasm (bump-memory 16 MiB) и заметно дольше
+эмитится (десятки секунд) из-за размера исходника; его быстрый CI smoke
+`living_agent_smoke.kenga` эмитится ~1.3 с. Вывод побайтово совпадает с
+нативным lite-хостом (`--lite`) после нормализации переводов строк.
 
 ### Три среды: WASM, lite и more-VM
 

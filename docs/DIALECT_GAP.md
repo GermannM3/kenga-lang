@@ -59,7 +59,8 @@ Closed this pass: bitwise + hex/bin; `+=` / `step`; short-circuit; integer `matc
 | `struct`: объявление, литералы, поля, присваивание полям, параметры/возврат функций | ✅ поля `i64/f64/str/dyn/map` | ✅ только `i64`-поля | ✅ динамические поля |
 | struct ↔ JSON в общем исходнике (`point_from_json`/`point_to_json` из `json_tree.kenga`) | ✅ | ✅ | ✅ |
 | прямой `json_encode(struct)` | ⚠️ объект `{...}` | ❌ ошибка | ⚠️ массив `[...]` (struct = список) — не портативно |
-| `agent_json.kenga`, `json_tree.kenga`, `agent_runtime.kenga` (один исходник без изменений, побайтово одинаковый вывод) | ✅ | ✅ | ✅ |
+| `agent_json.kenga`, `json_tree.kenga`, `agent_runtime.kenga`, `living_agent.kenga`, `living_agent_smoke.kenga` (один исходник без изменений, побайтово одинаковый вывод) | ✅ | ✅ | ✅ |
+| `living_prophet_bridge.kenga` (Prophet `Memory` builtins) | ❌ нет builtins | ✅ | ✅ |
 | `to_str(f64)`/JSON-float | ✅ упрощённый `%g` (6 знач. цифр, обычный диапазон) | ✅ C `%g` | ✅ свои 6 знаков после запятой (обычные значения совпадают; edge-формат отличается) |
 | полный UTF-8 в `\uXXXX`, `\b`, `\f` в JSON | ✅ | ✅ | ⚠️ `\uXXXX` — printable ASCII + `\n`/`\r`/`\t`; `\b`/`\f`/не-ASCII → `?` |
 | legacy `json_get`/`json_set`/`json_escape` | ❌ | ✅ (`json_get`/`json_escape`; `json_set` — more) | ✅ (`json_set`/`json_get`/`json_escape`) |
@@ -67,7 +68,9 @@ Closed this pass: bitwise + hex/bin; `+=` / `step`; short-circuit; integer `matc
 | `list`-параметры, `dyn`-арифметика без скаляра, GC | ❌ (`list`-параметры/GC нет) | частично (`list`-параметры — да; GC нет) | ✅ динамические списки; GC нет |
 | запись состояния агента в файл | ❌ (нет файлов; `agent_json`/`agent_runtime` сохраняют JSON-снимок в памяти/выводе) | ✅ | ✅ |
 
-Подробности и команды: `docs/WASM.md`, `docs/AGENT_RUNTIME.md`. Контрольные
-примеры тройного паритета: `examples/agent_json.kenga`, `examples/json_tree.kenga`
-и `examples/agent_runtime.kenga` (одна и та же программа без изменений, вывод
-WASM/lite/more-VM совпадает побайтово после CRLF).
+Подробности и команды: `docs/WASM.md`, `docs/AGENT_RUNTIME.md`,
+`docs/LIVING_AGENT.md`. Контрольные примеры тройного паритета:
+`examples/agent_json.kenga`, `examples/json_tree.kenga`,
+`examples/agent_runtime.kenga`, `examples/living_agent.kenga` и
+`examples/living_agent_smoke.kenga` (одна и та же программа без изменений,
+вывод WASM/lite/more-VM совпадает побайтово после CRLF).

@@ -1,0 +1,60 @@
+// scripts/living_probe_infer.kenga — isolated fixed-point inference probe for scripts/living_bench.py.
+// Same i64 Q=1024 2 -> 4 -> 1 ReLU forward pass as examples/living_agent.kenga.
+// Host benchmark replaces count literal with per-runtime counts and measures actual wall time.
+fn main() -> i64 {
+    let count: i64 = 10000;
+    let hid: i64 = 4;
+    let w = [];
+    let i: i64 = 0;
+    let v: i64 = 0;
+    while i < 4 * hid + 1 {
+        v = 0;
+        if i < 2 * hid {
+            v = (i * 37) % 301 - 150;
+        } else {
+            if i >= 3 * hid {
+                if i < 4 * hid { v = (i * 29) % 301 - 150; }
+            }
+        }
+        w = push(w, v);
+        i = i + 1;
+    }
+    let hvals = [];
+    i = 0;
+    while i < hid {
+        hvals = push(hvals, 0);
+        i = i + 1;
+    }
+    let step: i64 = 0;
+    let x: i64 = 0;
+    let y: i64 = 0;
+    let h: i64 = 0;
+    let out: i64 = 0;
+    let w0: i64 = 0;
+    let w1: i64 = 0;
+    let z: i64 = 0;
+    let acc: i64 = 0;
+    while step < count {
+        x = (step * 17) % 2001 - 1000;
+        y = (step * 53) % 2001 - 1000;
+        h = 0;
+        out = 0;
+        while h < hid {
+            w0 = w[h * 2];
+            w1 = w[h * 2 + 1];
+            z = ((w0 * x + w1 * y + 512) >> 10) + w[2 * hid + h];
+            if z < 0 { z = 0; }
+            if z > 12288 { z = 12288; }
+            hvals[h] = z;
+            out = out + w[3 * hid + h] * z;
+            h = h + 1;
+        }
+        out = ((out + 512) >> 10) + w[4 * hid];
+        if out > 0 {
+            acc = acc + 1;
+        }
+        step = step + 1;
+    }
+    println("INFER_PROBE=" + to_str(acc) + ":" + to_str(count));
+    return 0;
+}
