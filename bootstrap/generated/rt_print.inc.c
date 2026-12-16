@@ -58,6 +58,10 @@ static void print_val_raw(Value v, StrA *strs, ListHeap *lists, StructHeap *stru
 
 static int values_eq(Value a, Value b, StrA *strs) {
   if (is_num(a) && is_num(b)) return to_f64(a, "eq") == to_f64(b, "eq");
+  if (a.tag == TAG_BOOL && b.tag == TAG_I64) return (a.payload != 0) == (b.payload != 0);
+  if (a.tag == TAG_I64 && b.tag == TAG_BOOL) return (a.payload != 0) == (b.payload != 0);
+  if (a.tag == TAG_BOOL && b.tag == TAG_F64) return (a.payload ? 1.0 : 0.0) == f64_bits(b);
+  if (a.tag == TAG_F64 && b.tag == TAG_BOOL) return f64_bits(a) == (b.payload ? 1.0 : 0.0);
   if (a.tag != b.tag) return 0;
   if (a.tag == TAG_I64) return a.payload == b.payload;
   if (a.tag == TAG_STR) {

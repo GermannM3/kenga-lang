@@ -119,6 +119,14 @@ static KMapObj *kmap_obj(int64_t h) {
   if (h < 0 || (size_t)h >= g_maps_len) die("bad map handle");
   return &g_maps[h];
 }
+static int k_truthy_c(Value v) {
+  if (v.tag == TAG_I64) return v.payload != 0;
+  if (v.tag == TAG_F64) return f64_bits(v) != 0.0;
+  if (v.tag == TAG_BOOL) return v.payload != 0;
+  if (v.tag == TAG_NULL) return 0;
+  die("condition must be i64/bool");
+  return 0;
+}
 static int km_val_eq(Value a, Value b, StrA *strs) {
   if (a.tag == TAG_I64 || a.tag == TAG_F64) {
     if (b.tag != TAG_I64 && b.tag != TAG_F64) return 0;

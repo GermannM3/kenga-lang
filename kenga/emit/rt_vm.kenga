@@ -1101,7 +1101,7 @@ fn main() -> i64 {
     s = s + "    case OP_ASSERT: {\n";
     s = s + "      if (!stack.len) die(\"stack underflow ASSERT\");\n";
     s = s + "      Value v = stack.data[--stack.len];\n";
-    s = s + "      int64_t ok = as_i64(v, \"assert expects i64\");\n";
+    s = s + "      int ok = k_truthy_c(v);\n";
     s = s + "      if (!ok) die(\"assert failed\");\n";
     s = s + "      vala_push(&stack, V_i64(0));\n";
     s = s + "      continue;\n";
@@ -1133,7 +1133,7 @@ fn main() -> i64 {
     s = s + "      int64_t t = code->data[ip++];\n";
     s = s + "      if (!stack.len) die(\"stack underflow JMPF\");\n";
     s = s + "      Value c = stack.data[--stack.len];\n";
-    s = s + "      int64_t cv = as_i64(c, \"condition must be i64\");\n";
+    s = s + "      int cv = k_truthy_c(c);\n";
     s = s + "      if (cv == 0) ip = (size_t)t;\n";
     s = s + "      continue;\n";
     s = s + "    }\n";

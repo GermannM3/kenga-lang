@@ -203,15 +203,22 @@ node wasm-run.mjs wasm_nn.hex
 <span class="c"># Map + JSON (Data Engine): парсинг, обход, агрегация, json_encode — без C:</span>
 kenga emit-wasm examples/selfhost/wasm_data.kenga -o wasm_data.hex
 node wasm-run.mjs wasm_data.hex
-<span class="c"># CI проверяет 13 wasm-примеров и их паритет с нативным run --lite: bash scripts/wasm-smoke.sh</span></code></pre>
+<span class="c"># Один agent_json.kenga без изменений в WASM / lite / more-VM:</span>
+kenga emit-wasm examples/agent_json.kenga -o agent_json.hex
+node wasm-run.mjs agent_json.hex
+kenga run --lite examples/agent_json.kenga
+kenga run examples/agent_json.kenga
+<span class="c"># CI: 14 wasm-примеров + тройной паритет agent_json (wasm/lite/more): bash scripts/wasm-smoke.sh</span></code></pre>
       <p style="color:var(--dim);font-size:14px;margin-top:10px">
         Поддержано в WASM MVP: i64/f64/str, строки, однородные списки и for-in, Map runtime
         (map_new/set/get/has), JSON runtime (json_parse/json_encode/json_field/json_at/json_has/
-        json_len/json_i64/json_f64/json_str), to_str(f64/dyn), функции/рекурсия, control flow.
-        Примеры: <code>wasm_nn.kenga</code> — MLP XOR 4/4; <code>wasm_data.kenga</code> — Data Engine
-        (парсинг JSON, обход массива, агрегация, map, encode); <code>wasm_map.kenga</code> — Map+dyn.
-        Нативный <code>run --lite</code> и WASM дают одинаковый вывод. Пока нет: вложенные списки,
-        list-параметры, dyn-арифметика без скаляра, struct/enum/match/события — честный список в
+        json_len/json_i64/json_f64/json_str), bool/null и truthiness, <code>to_str(f64/dyn)</code>,
+        функции/рекурсия, control flow. Примеры: <code>wasm_nn.kenga</code> — MLP XOR 4/4;
+        <code>wasm_data.kenga</code> — Data Engine; <code>wasm_map.kenga</code> — Map+dyn.
+        Единый <code>agent_json.kenga</code> (вложенный JSON → изменения → JSON-снимок → отчёт)
+        исполняется без изменений в WASM, lite и more-VM с одинаковым выводом.
+        <b>Полного паритета сред нет</b> — отдельная таблица и ограничения (WASM: без файлов/сети/
+        struct/legacy json_get; more-VM: ограниченные <code>\uXXXX</code> и f64-формат) в
         <a href="https://github.com/GermannM3/kenga-lang/blob/main/docs/WASM.md">docs/WASM.md</a>.
       </p>
     </div>
@@ -259,7 +266,7 @@ println(<span class="s">"qdot=${qdot(qw, quantize(x, sc))} argmax=${argmax(w)}"<
            <a href="https://github.com/GermannM3/kenga-lang/blob/main/docs/SPEC.md">Спека</a> ·
            <a href="https://github.com/GermannM3/kenga-lang/blob/main/docs/LEARN.md">Учебник</a> ·
            <a href="https://github.com/GermannM3/kenga-lang/blob/main/docs/TOUR.md">Тур</a> ·
-           <a href="https://github.com/GermannM3/kenga-lang/blob/main/docs/EXAMPLES_INDEX.md">204 примеров</a></p></div>
+           <a href="https://github.com/GermannM3/kenga-lang/blob/main/docs/EXAMPLES_INDEX.md">205 примеров</a></p></div>
       <div class="card"><h3>Примеры</h3>
         <p><a href="https://github.com/GermannM3/kenga-lang/tree/main/examples">examples/</a> —
            от <code>hello.kenga</code> до <code>ml/</code> и <code>telegram_bot.kenga</code>.</p></div>

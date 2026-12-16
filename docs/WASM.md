@@ -25,7 +25,7 @@ bootstrap/bin/kenga-lite run --lite kenga/emit/wasm.kenga examples/hello.kenga h
 
 Проверка набора примеров (`hello`, `fact_lite`, `bitops`, `float_lite`,
 `wasm_f64`, `wasm_kit`, `wasm_list`, `wasm_nn`, `wasm_str`, `wasm_text`,
-`wasm_report`, `wasm_map`, `wasm_data`):
+`wasm_report`, `wasm_map`, `wasm_data`, `agent_json`):
 
 ```bash
 bash scripts/wasm-smoke.sh
@@ -82,6 +82,32 @@ node wasm-run.mjs hello.hex
 - `if` / `else if` / `else`, `while`, `break`, `continue`, `return`, `assert`,
   `true`/`false`;
 - комментарии `//` и `/* */`, CRLF.
+
+## Матрица возможностей трёх сред (честно)
+
+Полного паритета всех сред нет; ниже — что именно где работает (на 2026-12-16):
+
+| Возможность | WASM (`emit-wasm`) | lite (`run --lite` / standalone) | more-VM (`run` в клоне) |
+|---|---|---|---|
+| `i64`/`f64`/`str`, control flow, функции/рекурсия | ✅ | ✅ | ✅ |
+| однородные списки, `for x in xs`, `slice` | ✅ | ✅ | ✅ |
+| Map: `map_new/set/get/has`, `len(map)`, порядок вставок | ✅ | ✅ | ✅ |
+| JSON: `json_parse`/`json_encode`/`json_field`/`json_at`/`json_has`/`json_len`/`json_i64`/`json_f64`/`json_str`, `dyn_*` | ✅ | ✅ | ✅ (см. ограничение `\uXXXX` ниже) |
+| JSON `null`/`bool`: печать, `to_str`, `if`/`assert`, `== true/false/1/0`, отсутствующий ключ/map_get → `null`/`""` | ✅ | ✅ | ✅ |
+| `agent_json.kenga` (один исходник, вложенный JSON → изменения → JSON-снимок → отчёт) | ✅ | ✅ | ✅ (вывод побайтово совпадает) |
+| `to_str(f64)`/JSON-float | ✅ упрощённый `%g` (6 знач. цифр, обычный диапазон) | ✅ C `%g` | ✅ свои 6 знаков после запятой (обычные значения совпадают; edge-формат отличается) |
+| полный UTF-8 в `\uXXXX`, `\b`, `\f` в JSON | ✅ | ✅ | ⚠️ `\uXXXX` — printable ASCII + `\n`/`\r`/`\t`; `\b`/`\f`/не-ASCII → `?` |
+| legacy `json_get`/`json_set`/`json_escape` | ❌ | ✅ (`json_get`/`json_escape`; `json_set` — more) | ✅ (`json_set`/`json_get`/`json_escape`) |
+| `struct`/`enum`/`match`, события, `import`, файлы, сеть | ❌ | ✅ (lite-подмножество; без `json_set`/части more) | ✅ (more-подмножество) |
+| вложенные typed-списки/`list`-параметры, `dyn`-арифметика без скаляра, GC | ❌ | частично (`list` — да; GC нет) | ✅ динамические списки; GC нет |
+| запись состояния агента в файл | ❌ (нет файлов; `agent_json` сохраняет JSON-снимок в памяти/выводе) | ✅ | ✅ |
+
+`agent_json.kenga` — единый контрольный пример: один и тот же исходник
+запускается в WASM, `lite` и `more-VM`, разбирает вложенный JSON, меняет
+вложенные поля/массив, сохраняет состояние как JSON-снимок, восстанавливает его
+и печатает отчёт; вывод трёх сред совпадает побайтово (после нормализации CRLF).
+Файловый I/O в WASM отсутствует, поэтому «сохранение состояния» — переносимый
+JSON-снимок (`saved` / `restored`), а не запись на диск.
 
 ## Чего пока нет (честно)
 
@@ -163,20 +189,29 @@ XOR 4/4. Все примеры целиком исполняются в WebAssem
 C-рантайма (2–9 КБ wasm, Node ~0.06 с), вывод побайтово совпадает с нативным
 lite-хостом (`--lite`) после нормализации переводов строк.
 
-### Нативная пара (lite-хост) и честная граница с more-VM
+### Три среды: WASM, lite и more-VM
 
-Тот же Map + JSON runtime добавлен в C-хост `bootstrap/kenga_lite.c`
-(`TAG_MAP`/`TAG_BOOL`/`TAG_NULL`, map-heap, рекурсивный JSON-парсер/энкодер,
-опкоды `OP_MAP_*`/`OP_JSON_*` в `rt_types`/`rt_factor`/`rt_vm`; генераторы
-`rt_*.kenga` обновлены и `.inc.c` перегенерированы). Поэтому `kenga-lite
-run --lite file.kenga` и WASM дают одинаковый вывод для `wasm_map.kenga` и
-`wasm_data.kenga`; именно это проверяет `scripts/wasm-smoke.sh`.
+- **WASM** — `kenga/emit/wasm.kenga` + JS-host `scripts/wasm-run.mjs`; без C-компилятора
+  и C-рантайма, только 3 print-импорта.
+- **lite** — C-хост `bootstrap/kenga_lite.c` (`run --lite`, а в standalone-бинаре без
+  `more.kenga` — и default `run`): `TAG_MAP`/`TAG_BOOL`/`TAG_NULL`, map-heap,
+  рекурсивный JSON-парсер/энкодер, опкоды `OP_MAP_*`/`OP_JSON_*` в
+  `rt_types`/`rt_factor`/`rt_vm`, генераторы `rt_*.kenga` и `.inc.c` обновлены.
+- **more-VM** — `kenga/compiler/more.kenga` (default `run` в клоне, когда
+  `more.kenga` найден): Map/JSON runtime реализован **на чистой Kenga** внутри
+  more-VM (tagged map-список `[marker, [k,v], ...]`, маркеры `true/false/null`,
+  `k_json_parse_text`/`k_json_encode_val`/`k_json_*_val`, новые опкоды
+  `OP_JSON_PARSE`…`OP_JSON_STR` и компиляторные маппинги; `oEq`/`oNe`/`oJmpf`/
+  `oAssert`/`oPrintln`/`oToStr`/`oLen`/`oTypeof` учитывают маркеры/map).
+  Исправлен разбор десятичных литералов (`parse_number`: мантисса + деление на
+  10^k) — теперь `1.25 + 0.5 == 1.75` и в more-VM.
 
-Граница: в репозитории `kenga-lite run file.kenga` **без** `--lite` по-прежнему
-уходит в `more.kenga` (more-VM), где исторически есть `map_*`/`json_set`/
-`json_get`/`json_escape` на списках, но ещё нет новых `json_parse`/`json_encode`/
-`dyn`-аксессоров. В standalone-бинаре без `kenga/compiler/more.kenga` работает
-lite-хост, поэтому новые builtins доступны и без `--lite`.
+Поэтому `scripts/wasm-smoke.sh` проверяет 14 примеров (WASM vs lite), а для
+`examples/agent_json.kenga` — **тройной паритет** WASM / lite / more-VM.
+Ограничения more-VM: `\uXXXX` в JSON — printable ASCII и `\n`/`\r`/`\t`,
+`\b`/`\f`/не-ASCII дают `?`; f64-формат more — свои 6 знаков после запятой
+(для обычных значений совпадает, edge-формат отличается); legacy `json_set`
+остаётся только в more/lite-совместимом виде (в WASM его нет).
 
 ## Почему это важно для независимости от C
 

@@ -1,0 +1,126 @@
+// agent_json.kenga — one unchanged source for all three Kenga runtimes:
+//   WASM:  bootstrap\bin\kenga-lite.exe emit-wasm examples\agent_json.kenga -o agent_json.hex
+//          node scripts\wasm-run.mjs agent_json.hex
+//   lite:  bootstrap\bin\kenga-lite.exe run --lite examples\agent_json.kenga
+//   more:  bootstrap\bin\kenga-lite.exe run examples\agent_json.kenga
+//
+// Scenario: an agent receives a nested JSON document (profile, memory array,
+// stats, null field, escaped text), mutates nested objects/fields, saves its
+// state as a JSON snapshot (portable across runtimes: no file I/O needed in
+// WASM), restores it, verifies round-trip, and prints a report.
+// All three runtimes must print byte-identical output (after CRLF normalization).
+
+fn main() -> i64 {
+    let input: str = "{\"agent\":\"kenga-demo\",\"version\":1,\"profile\":{\"name\":\"Ada\",\"level\":2,\"tags\":[\"lang\",\"wasm\",\"json\"],\"active\":true},\"memory\":[{\"role\":\"user\",\"text\":\"hello\"},{\"role\":\"agent\",\"text\":\"hi\"}],\"stats\":{\"visits\":3,\"score\":1.25,\"best\":2.25},\"meta\":null,\"note\":\"line1\\n\\\"quoted\\\" \\\\ path\"}";
+
+    // 1. Parse nested JSON structure.
+    let doc = json_parse(input);
+    let agent: str = json_str(json_field(doc, "agent"));
+    let version: i64 = json_i64(json_field(doc, "version"));
+    let profile = json_field(doc, "profile");
+    let memory = json_field(doc, "memory");
+    let stats = json_field(doc, "stats");
+    let name: str = json_str(json_field(profile, "name"));
+    let level: i64 = json_i64(json_field(profile, "level"));
+    let visits: i64 = json_i64(json_field(stats, "visits"));
+    let score: f64 = json_f64(json_field(stats, "score"));
+
+    // 2. Modify nested data: counters, nested object fields, array element object,
+    //    a real JSON boolean via json_parse("false"), and new fields.
+    visits = visits + 1;
+    score = score + 0.5;
+    stats = map_set(stats, "visits", visits);
+    stats = map_set(stats, "score", score);
+    stats = map_set(stats, "sessions", visits);
+
+    let mem_n: i64 = json_len(memory);
+    let last_mem = json_at(memory, mem_n - 1);
+    last_mem = map_set(last_mem, "text", "hi (updated)");
+    last_mem = map_set(last_mem, "turn", mem_n);
+
+    let inactive: str = "{\"tags\":[\"lang\",\"wasm\",\"json\",\"agent\"],\"active\":false}";
+    let profile_update = json_parse(inactive);
+    profile = map_set(profile, "active", json_field(profile_update, "active"));
+    profile = map_set(profile, "tags", json_field(profile_update, "tags"));
+    profile = map_set(profile, "last_seen", "2026-12-16");
+
+    doc = map_set(doc, "status", "ready");
+    doc = map_set(doc, "owner", name);
+    let true_val = json_parse("true");
+    doc = map_set(doc, "updated", true_val);
+
+    // 3. Save state: serialize the whole nested document to a JSON snapshot.
+    let saved: str = json_encode(doc);
+
+    // 4. Restore state from the snapshot and verify round-trip.
+    let restored = json_parse(saved);
+    let restored_saved: str = json_encode(restored);
+    assert(restored_saved == saved);
+
+    let r_profile = json_field(restored, "profile");
+    let r_stats = json_field(restored, "stats");
+    let r_memory = json_field(restored, "memory");
+    let r_name: str = json_str(json_field(r_profile, "name"));
+    let r_active: i64 = json_i64(json_field(r_profile, "active"));
+    let r_level: i64 = json_i64(json_field(r_profile, "level"));
+    let r_visits: i64 = json_i64(json_field(r_stats, "visits"));
+    let r_sessions: i64 = json_i64(json_field(r_stats, "sessions"));
+    let r_score: f64 = json_f64(json_field(r_stats, "score"));
+    let r_best: f64 = json_f64(json_field(r_stats, "best"));
+    let r_is_active_field: i64 = json_i64(json_field(r_profile, "active"));
+    let r_mem_n: i64 = json_len(r_memory);
+    let r_last = json_at(r_memory, r_mem_n - 1);
+    let r_last_text: str = json_str(json_field(r_last, "text"));
+    let r_last_turn: i64 = json_i64(json_field(r_last, "turn"));
+
+    assert(agent == "kenga-demo");
+    assert(version == 1);
+    assert(r_name == "Ada");
+    assert(r_level == 2);
+    assert(r_active == 0);
+    assert(r_is_active_field == 0);
+    assert(r_visits == 4);
+    assert(r_sessions == 4);
+    assert(r_score == 1.75);
+    assert(r_best == 2.25);
+    assert(r_mem_n == 2);
+    assert(r_last_text == "hi (updated)");
+    assert(r_last_turn == 2);
+    assert(json_str(json_field(restored, "status")) == "ready");
+    assert(json_str(json_field(restored, "owner")) == "Ada");
+    assert(json_i64(json_field(restored, "updated")) == 1);
+    assert(json_has(restored, "meta") == 1);
+    assert(json_has(restored, "missing") == 0);
+    assert(json_encode(json_field(restored, "meta")) == "null");
+    assert(json_encode(json_field(restored, "missing")) == "null");
+    assert(json_len(json_field(restored, "meta")) == 0);
+    assert(json_encode(json_field(r_profile, "tags")) == "[\"lang\",\"wasm\",\"json\",\"agent\"]");
+    assert(len(json_str(json_field(restored, "note"))) == 21);
+
+    // 5. Form the report (from restored state).
+    let tag_count: i64 = json_len(json_field(r_profile, "tags"));
+    println("AGENT REPORT");
+    println("agent=" + agent + " version=" + to_str(version));
+    println("profile=" + r_name + " level=" + to_str(r_level) +
+            " active=" + to_str(r_active) + " tags=" + to_str(tag_count));
+    println("stats visits=" + to_str(r_visits) + " sessions=" + to_str(r_sessions) +
+            " score=" + to_str(r_score) + " best=" + to_str(r_best));
+    println("memory n=" + to_str(r_mem_n) + " last=" + to_str(r_last_turn) + ":" + r_last_text);
+    println("status=" + json_str(json_field(restored, "status")) +
+            " owner=" + json_str(json_field(restored, "owner")) +
+            " updated=" + to_str(json_i64(json_field(restored, "updated"))));
+    println("meta=" + json_encode(json_field(restored, "meta")) +
+            " missing=" + json_encode(json_field(restored, "missing")));
+    println("state=" + restored_saved);
+
+    // Report map -> JSON line as a compact machine-readable summary.
+    let summary = map_new();
+    summary = map_set(summary, "agent", agent);
+    summary = map_set(summary, "visits", r_visits);
+    summary = map_set(summary, "score", r_score);
+    summary = map_set(summary, "active", json_field(r_profile, "active"));
+    summary = map_set(summary, "last", r_last_text);
+    println("summary=" + json_encode(summary));
+
+    return 0;
+}

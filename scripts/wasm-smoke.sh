@@ -12,7 +12,7 @@ command -v node >/dev/null 2>&1 || { echo "node required for wasm host" >&2; exi
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 
-for f in examples/hello.kenga examples/selfhost/fact_lite.kenga examples/selfhost/bitops.kenga examples/selfhost/float_lite.kenga examples/selfhost/wasm_f64.kenga examples/selfhost/wasm_kit.kenga examples/selfhost/wasm_list.kenga examples/selfhost/wasm_nn.kenga examples/selfhost/wasm_str.kenga examples/selfhost/wasm_text.kenga examples/selfhost/wasm_report.kenga examples/selfhost/wasm_map.kenga examples/selfhost/wasm_data.kenga; do
+for f in examples/hello.kenga examples/selfhost/fact_lite.kenga examples/selfhost/bitops.kenga examples/selfhost/float_lite.kenga examples/selfhost/wasm_f64.kenga examples/selfhost/wasm_kit.kenga examples/selfhost/wasm_list.kenga examples/selfhost/wasm_nn.kenga examples/selfhost/wasm_str.kenga examples/selfhost/wasm_text.kenga examples/selfhost/wasm_report.kenga examples/selfhost/wasm_map.kenga examples/selfhost/wasm_data.kenga examples/agent_json.kenga; do
   name="$(basename "$f" .kenga)"
   "$K" emit-wasm "$f" -o "$TMP/$name.hex" >/dev/null
   node scripts/wasm-run.mjs "$TMP/$name.hex" > "$TMP/$name.wasm.out"
@@ -22,6 +22,12 @@ for f in examples/hello.kenga examples/selfhost/fact_lite.kenga examples/selfhos
   diff -u "$TMP/$name.host.norm" "$TMP/$name.wasm.norm"
   echo "wasm ok: $f"
 done
+
+# Triple parity: the same agent_json.kenga runs on WASM, native lite and more-VM.
+"$K" run examples/agent_json.kenga > "$TMP/agent_json.more.out"
+tr -d '\r' < "$TMP/agent_json.more.out" > "$TMP/agent_json.more.norm"
+diff -u "$TMP/agent_json.host.norm" "$TMP/agent_json.more.norm"
+echo "agent_json triple parity ok (wasm/lite/more)"
 
 # standalone release layout: flat kenga + flat wasm.kenga + flat wasm-run.mjs
 mkdir -p "$TMP/standalone"

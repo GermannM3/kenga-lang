@@ -43,3 +43,23 @@ Lab Dialect. Columns: **SPEC** = portable subset (`docs/SPEC.md`); **lite** = `k
 распаковки в ядре (см. `docs/BENCH.md`).
 
 Closed this pass: bitwise + hex/bin; `+=` / `step`; short-circuit; integer `match` and unit `enum`; string `slice`/`index_of`/`starts_with`/`split`; host I/O; `map_*` / `json_set`; string `match` on more; `lite.kenga` `for i in a..b` + `break`/`continue` + `match` i64; `append_file`; интерполяция строк (`$$` → `$`); деструктуризация `let (a, b) = e`; `\r` и CRLF-исходники; тернарник `c ? a : b` на всех диалектах; строковый `match` на lite/bc/lower_c; f64 в `to_str`; int8-квантизация в `stdlib/quant.kenga`.
+
+## Актуальная матрица WASM / lite / more-VM (2026-12-16)
+
+| Возможность | WASM (`emit-wasm`) | lite (`run --lite` / standalone) | more-VM (`run` в клоне) |
+|---|---|---|---|
+| `i64`/`f64`/`str`, control flow, функции/рекурсия | ✅ | ✅ | ✅ |
+| однородные списки, `for x in xs`, `slice` | ✅ | ✅ | ✅ |
+| Map: `map_new/set/get/has`, `len(map)`, порядок вставок | ✅ | ✅ | ✅ |
+| JSON: `json_parse`/`json_encode`/`json_field`/`json_at`/`json_has`/`json_len`/`json_i64`/`json_f64`/`json_str`, `dyn_*` | ✅ | ✅ | ✅ (см. ограничение `\uXXXX` ниже) |
+| JSON `null`/`bool`: печать, `to_str`, `if`/`assert`, `== true/false/1/0`, отсутствующий ключ/map_get → `null`/`""` | ✅ | ✅ | ✅ |
+| `agent_json.kenga` (один исходник, вложенный JSON → изменения → JSON-снимок → отчёт) | ✅ | ✅ | ✅ (вывод побайтово совпадает) |
+| `to_str(f64)`/JSON-float | ✅ упрощённый `%g` (6 знач. цифр, обычный диапазон) | ✅ C `%g` | ✅ свои 6 знаков после запятой (обычные значения совпадают; edge-формат отличается) |
+| полный UTF-8 в `\uXXXX`, `\b`, `\f` в JSON | ✅ | ✅ | ⚠️ `\uXXXX` — printable ASCII + `\n`/`\r`/`\t`; `\b`/`\f`/не-ASCII → `?` |
+| legacy `json_get`/`json_set`/`json_escape` | ❌ | ✅ (`json_get`/`json_escape`; `json_set` — more) | ✅ (`json_set`/`json_get`/`json_escape`) |
+| `struct`/`enum`/`match`, события, `import`, файлы, сеть | ❌ | ✅ (lite-подмножество; без `json_set`/части more) | ✅ (more-подмножество) |
+| вложенные typed-списки/`list`-параметры, `dyn`-арифметика без скаляра, GC | ❌ | частично (`list` — да; GC нет) | ✅ динамические списки; GC нет |
+| запись состояния агента в файл | ❌ (нет файлов; `agent_json` сохраняет JSON-снимок в памяти/выводе) | ✅ | ✅ |
+
+Подробности и команды: `docs/WASM.md`. Единый контрольный пример:
+`examples/agent_json.kenga` (тройной паритет вывода WASM/lite/more-VM).

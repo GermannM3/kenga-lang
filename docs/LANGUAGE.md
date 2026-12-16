@@ -271,7 +271,7 @@ HTTP/JSON) — берётся `lower_kv`; иначе `lower_c`. Явно: `--kv`
 `to_str` в `lower_kv` диспетчеризуется по KVal-тегу в рантайме (i64/f64/str/…):
 `"x=${xs[0]}"` с f64-значением печатает `0.5`, а не `0`.
 
-## Map + JSON runtime (native `--lite` + WASM)
+## Map + JSON runtime (WASM, lite, more-VM)
 
 ```kenga
 let m = map_new();
@@ -279,29 +279,42 @@ m = map_set(m, "team", "core");
 m = map_set(m, "total", 44);
 println(map_get(m, "team"));       // core (missing key -> "")
 println(map_has(m, "total"));      // 1
-println(len(m));                    // 2
+println(len(m));                    // 2 (map count)
 
-let doc = json_parse("{\"name\":\"ann\",\"pts\":[1,2]}");
+let doc = json_parse("{\"name\":\"ann\",\"active\":true,\"pts\":[1,2]}");
 let name: str = json_str(json_field(doc, "name")); // ann
+let active = json_field(doc, "active");
+if active { println("active"); }                    // bool truthiness
+println(active == true);                            // 1
 let pts = json_field(doc, "pts");
 println(json_i64(json_at(pts, 1)));                 // 2
-println(json_encode(doc));                          // {"name":"ann","pts":[1,2]}
+println(json_encode(doc));                          // {"name":"ann","active":true,"pts":[1,2]}
 ```
 
-- Map: `map_new` `map_set` `map_get` `map_has` + `len`; ключи/значения — скаляры,
-  строки, вложенные map/dyn; порядок вставок сохраняется.
-- JSON: `json_parse` → динамическое значение (объект = map, массив = dyn-список,
-  строки/числа/`true`/`false`/`null` сохраняют тип); `json_encode` — обратно в текст;
+- Map: `map_new` `map_set` `map_get` `map_has` + `len(map)`; ключи/значения —
+  скаляры, строки, вложенные map/dyn; порядок вставок сохраняется; отсутствующий
+  ключ: `map_get` → `""`.
+- JSON: `json_parse` → динамическое значение (объект = map, массив = список/dyn-список,
+  строки/числа/`true`/`false`/`null` сохраняют тип); `json_encode` — обратно в JSON;
   доступ: `json_field` `json_has` `json_at` `json_len` `json_i64` `json_f64`
-  `json_str` (алиасы `dyn_*`).
-- Где работает: WASM-цель (`emit-wasm`) и нативный lite-хост (`kenga-lite run --lite`,
-  а также standalone release без `more.kenga`). В more-VM (default `run` в клоне)
-  исторически есть `map_*`/`json_set`/`json_get`/`json_escape`, но новых
-  `json_parse`/`json_encode`/`dyn_*` пока нет — это честная граница, см. `docs/WASM.md`.
-- Ограничения: `dyn`-арифметика/сравнения требуют скалярного операнда или явного
-  `json_i64`/`json_f64`/`json_str`; `json_encode` не принимает типизированные
-  homogeneous-списки (`[1,2]`), только dyn-списки из `json_parse`; f64-формат —
-  упрощённый `%g` (6 значащих цифр); целые > i64 не поддержаны; нет GC.
+  `json_str` (алиасы `dyn_*`); отсутствующий `json_field` → `null`
+  (`json_encode` → `"null"`, `json_len` → `0`, `if`/`== true/false` работают).
+- **Где работает:** WASM (`emit-wasm`), нативный lite-хост (`kenga-lite run --lite`,
+  standalone-бинарь без `more.kenga` — и default `run`) и more-VM (default `run`
+  в клоне). Один и тот же `examples/agent_json.kenga` (вложенный JSON → изменения →
+  JSON-снимок → восстановление → отчёт) исполняется во всех трёх с побайтово
+  одинаковым выводом (CRLF нормализуется); это проверяет `scripts/wasm-smoke.sh`.
+- **Различия сред (честно):** полного паритета нет. WASM не умеет файлы/сеть/
+  `struct`/`enum`/`match`, legacy `json_get`/`json_set`/`json_escape`, и не принимает
+  типизированные homogeneous-списки в `json_encode`. more-VM: `\uXXXX` — printable
+  ASCII + `\n`/`\r`/`\t`, `\b`/`\f`/не-ASCII → `?`; свой f64-формат (6 знаков
+  после запятой; обычные значения совпадают, edge отличается); `json_set` есть в
+  more, в lite/WASM его нет. Полная матрица — в `docs/WASM.md`.
+- **Ограничения общие:** `dyn`-арифметика/сравнения требуют скалярного операнда
+  или явного `json_i64`/`json_f64`/`json_str`; `dyn`/`dyn` арифметика и `< > <= >=`
+  для `dyn` не поддержаны; `json_encode` не принимает типизированные списки
+  (`[1,2]`), только dyn-списки из `json_parse`; целые > i64 не поддержаны; нет GC;
+  в WASM состояние агента сохраняется JSON-снимком в памяти/выводе, не файлом.
 
 ## emit-wasm (WebAssembly без C)
 
@@ -320,17 +333,18 @@ i64/f64), `str` (литералы/переменные/параметры, `+`, 
 (литералы, `len`, `xs[i]`, `xs[i]=v`, `push`, `slice`, `for x in xs`), Map runtime
 (`map_new`/`map_set`/`map_get`/`map_has`, `len`), JSON runtime (`json_parse`/
 `json_encode`/`json_field`/`json_at`/`json_has`/`json_len`/`json_i64`/`json_f64`/
-`json_str`, алиасы `dyn_*`), `fn`/рекурсия, `let`/присваивание/`+=`,
-`if`/`else if`/`else`, `while`, `for i in a..b [step k]`, `break`/`continue`,
-`return`, `println`/`print`, `assert`, bitwise/сравнения/логика, `0x`/`0b`.
-Демо в WASM: `wasm_nn.kenga` (MLP 2→4→1 XOR 4/4), `wasm_report.kenga` (текстовый
-отчёт), `wasm_map.kenga` (Map + dyn + `to_str(f64)`), `wasm_data.kenga` (JSON
-Data Engine: парсинг/обход/агрегация/encode). `--lite` хост даёт тот же вывод
-побайтово (13 примеров в smoke). Пока нет: вложенные списки, `list`-параметры,
-`xs[i] += v`, `dyn`-арифметика без скалярного операнда, типизированные списки в
-`json_encode`, интерполяция `${...}`, `struct`/`enum`/`match`, события, `import`,
-GC; неподдерживаемое даёт `wasm emit error: ...`. Подробности и JS ABI: `docs/WASM.md`.
-Smoke: `bash scripts/wasm-smoke.sh` / `scripts\wasm-smoke.cmd`.
+`json_str`, алиасы `dyn_*`), bool/null и truthiness, `fn`/рекурсия,
+`let`/присваивание/`+=`, `if`/`else if`/`else`, `while`, `for i in a..b [step k]`,
+`break`/`continue`, `return`, `println`/`print`, `assert`, bitwise/сравнения/логика,
+`0x`/`0b`. Демо: `wasm_nn.kenga`, `wasm_report.kenga`, `wasm_map.kenga`,
+`wasm_data.kenga`, и единый **`examples/agent_json.kenga`** — один исходник для
+WASM, lite и more-VM (вложенный JSON → изменения → JSON-снимок → отчёт; вывод
+трёх сред совпадает). Smoke: 14 примеров WASM↔lite + тройной паритет `agent_json`.
+Пока нет в WASM: вложенные списки, `list`-параметры, `xs[i] += v`, `dyn`-арифметика
+без скалярного операнда, типизированные списки в `json_encode`, legacy
+`json_get/json_set/json_escape`, интерполяция `${...}`, `struct`/`enum`/`match`,
+события, `import`, файлы/сеть, GC; неподдерживаемое даёт `wasm emit error: ...`.
+Таблица различий WASM/lite/more-VM — в `docs/WASM.md`; подробности и JS ABI там же.
 
 ## Примеры по темам
 

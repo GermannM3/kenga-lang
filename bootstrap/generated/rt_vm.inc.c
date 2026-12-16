@@ -1096,7 +1096,7 @@ static int64_t vm_exec(Program *prog) {
     case OP_ASSERT: {
       if (!stack.len) die("stack underflow ASSERT");
       Value v = stack.data[--stack.len];
-      int64_t ok = as_i64(v, "assert expects i64");
+      int ok = k_truthy_c(v);
       if (!ok) die("assert failed");
       vala_push(&stack, V_i64(0));
       continue;
@@ -1128,7 +1128,7 @@ static int64_t vm_exec(Program *prog) {
       int64_t t = code->data[ip++];
       if (!stack.len) die("stack underflow JMPF");
       Value c = stack.data[--stack.len];
-      int64_t cv = as_i64(c, "condition must be i64");
+      int cv = k_truthy_c(c);
       if (cv == 0) ip = (size_t)t;
       continue;
     }

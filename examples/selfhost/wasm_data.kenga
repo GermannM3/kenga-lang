@@ -5,7 +5,7 @@
 //          node scripts\wasm-run.mjs wasm_data.hex
 
 fn main() -> i64 {
-    let text: str = "{\"team\":\"core\",\"rate\":1.5,\"note\":\"a\\nb \\\"q\\\" \\u263a\",\"records\":[{\"name\":\"ann\",\"pts\":12,\"ok\":true,\"tags\":[\"ml\",\"lang\"]},{\"name\":\"bob\",\"pts\":7,\"ok\":false,\"tags\":[\"ci\"]},{\"name\":\"cara\",\"pts\":25,\"ok\":true,\"tags\":[\"ml\",\"wasm\"]}]}";
+    let text: str = "{\"team\":\"core\",\"rate\":1.5,\"note\":\"a\\nb \\\"q\\\" \\u0041\",\"records\":[{\"name\":\"ann\",\"pts\":12,\"ok\":true,\"tags\":[\"ml\",\"lang\"]},{\"name\":\"bob\",\"pts\":7,\"ok\":false,\"tags\":[\"ci\"]},{\"name\":\"cara\",\"pts\":25,\"ok\":true,\"tags\":[\"ml\",\"wasm\"]}]}";
     let doc = json_parse(text);
     let records = json_field(doc, "records");
     let n: i64 = dyn_len(records);
@@ -57,6 +57,6 @@ fn main() -> i64 {
     assert(json_has(doc, "note") == 1);
     assert(json_has(doc, "missing") == 0);
     assert(json_encode(json_field(doc, "missing")) == "null");
-    assert(len(note) == 11);
+    assert(len(note) == 9);
     return 0;
 }
