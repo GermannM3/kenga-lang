@@ -8,6 +8,8 @@ code tasks; pass@1=0 честно). Документ отделён от экс�
 Stage 5.5/5.6 (`docs/GENERAL_AGENT_V2.md`, `docs/GENERAL_AGENT_V3.md`) и не смешивает
 их результаты с языковой моделью.
 
+**M3-A Functional Learning выполнен** на ветке `lm-poc-m3` (`docs/KENGA_LM_M3A.md`, результаты `docs/KENGA_LM_M3A_RESULTS.json`, протокол `docs/KENGA_LM_M3A_PROTOCOL.md`): закрытый Kenga-мини-DSL, собственный словарь 25 токенов, context-window neural LM (3311 параметров, 6000 SGD шагов), чистовая greedy-генерация без grammar-mask, реальное исполнение всех held-out генераций через `kenga-lite`. Held-out `pass@1=0.10` (2/20), exact_match=0.10; новые шаблоны T5/T6 — 0/8; lite/more checkpoint infer согласованы. M3-B repair и M3-C Prophet-память успешных решений не реализованы.
+
 Главная установка: **не гнаться за количеством параметров**. Проверять, сколько
 реальных интеллектуальных возможностей система получает на каждый мегабайт памяти
 и каждую секунду вычислений. Kenga не должна зависеть от того, что вся информация
