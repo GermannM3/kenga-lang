@@ -1,0 +1,157 @@
+{
+  "schema_version": 1,
+  "kind": "kenga_native_lm_poc_m1_results",
+  "machine": {
+    "platform": "nt",
+    "python": "3.14.2"
+  },
+  "checks": {
+    "tokenizer_roundtrip_ok": true,
+    "checkpoint_restore_ok": true,
+    "checkpoint_sample_equal": true,
+    "lite_more_val_loss_equal": true,
+    "lite_more_test_loss_equal": true,
+    "lite_more_sampled_prefix_equal": true,
+    "param_capacity_in_1_to_5m": true,
+    "no_oov_train": true,
+    "closed_test_not_used_for_training": true
+  },
+  "ok": true,
+  "train_lite": {
+    "schema_version": 1,
+    "status": "ok",
+    "kind": "kenga_native_lm_poc_m1",
+    "mode": "train",
+    "architecture": "sparse_hashed_context_softmax_lm",
+    "buckets_capacity": 65536,
+    "dim": 32,
+    "context": 4,
+    "tokenizer": {
+      "type": "byte_char_train_alpha_with_unk",
+      "vocab_size": 95,
+      "unk_id": 94,
+      "oov_train": 0,
+      "oov_val": 0,
+      "oov_test": 0,
+      "train_roundtrip_ok": 1,
+      "vocab_bytes": 94
+    },
+    "corpus": {
+      "train_chars_file": 1925123,
+      "val_chars_file": 359543,
+      "test_chars_file": 319152,
+      "train_chars_used": 800,
+      "val_chars_used": 192,
+      "test_chars_used": 192
+    },
+    "metrics": {
+      "train_loss_last_epoch": 3.65542,
+      "train_ppl_last_epoch": 38.6837,
+      "val_loss": 4.36874,
+      "val_ppl": 78.944,
+      "test_loss": 4.2488,
+      "test_ppl": 70.0217,
+      "steps": 2400
+    },
+    "vocab_size": 95,
+    "steps": 2400,
+    "active_buckets": 642,
+    "active_param_values": 23679,
+    "param_capacity": 2100287,
+    "generation": {
+      "prompt": "fn main",
+      "steps": 24,
+      "sample_ascii": "fn main                        ",
+      "sample_hex": "666e206d61696e202020202020202020202020202020202020202020202020",
+      "sampled_ascii": "fn main4KrentOr t4qt%:ni~giUaih",
+      "sampled_hex": "666e206d61696e344b72656e744f722074347174253a6e697e676955616968",
+      "length": 31
+    },
+    "checkpoint": {
+      "checkpoint_path": "minds/_kenga_lm_corpus/model_ckpt.json",
+      "checkpoint_bytes": 153804,
+      "restore_ok": 1,
+      "restore_loss_delta": 2.38133e-08,
+      "restore_sample_equal": 1,
+      "portable_json_prophet_compatible_checkpoint": 1
+    },
+    "runtime_check": {
+      "delimiter_balanced": 1,
+      "note": "M1 smoke check only: delimiter balance of generated sample; full Agent Runtime execution/repair loop is M3"
+    },
+    "wall_ms": 3406
+  },
+  "infer_lite": {
+    "schema_version": 1,
+    "status": "ok",
+    "kind": "kenga_native_lm_poc_m1",
+    "mode": "infer",
+    "architecture": "sparse_hashed_context_softmax_lm",
+    "buckets_capacity": 65536,
+    "dim": 32,
+    "context": 4,
+    "vocab_size": 95,
+    "val_chars_used": 48,
+    "test_chars_used": 48,
+    "val_loss": 3.99821,
+    "val_ppl": 54.5005,
+    "test_loss": 3.61786,
+    "test_ppl": 37.2578,
+    "steps": 2400,
+    "active_buckets": 642,
+    "active_param_values": 23679,
+    "param_capacity": 2100287,
+    "generation": {
+      "prompt": "fn main",
+      "steps": 12,
+      "sample_ascii": "fn main            ",
+      "sample_hex": "666e206d61696e202020202020202020202020",
+      "sampled_ascii": "fn main4KrentOr t4q",
+      "sampled_hex": "666e206d61696e344b72656e744f7220743471",
+      "length": 19
+    },
+    "wall_ms": 78
+  },
+  "infer_more": {
+    "schema_version": 1,
+    "status": "ok",
+    "kind": "kenga_native_lm_poc_m1",
+    "mode": "infer",
+    "architecture": "sparse_hashed_context_softmax_lm",
+    "buckets_capacity": 65536,
+    "dim": 32,
+    "context": 4,
+    "vocab_size": 95,
+    "val_chars_used": 48,
+    "test_chars_used": 48,
+    "val_loss": 3.99821,
+    "val_ppl": 54.500488,
+    "test_loss": 3.617861,
+    "test_ppl": 37.257806,
+    "steps": 2400,
+    "active_buckets": 642,
+    "active_param_values": 23679,
+    "param_capacity": 2100287,
+    "generation": {
+      "prompt": "fn main",
+      "steps": 12,
+      "sample_ascii": "fn main            ",
+      "sample_hex": "666e206d61696e202020202020202020202020",
+      "sampled_ascii": "fn main4KrentOr t4q",
+      "sampled_hex": "666e206d61696e344b72656e744f7220743471",
+      "length": 19
+    },
+    "wall_ms": 9454
+  },
+  "host_wall_ms": {
+    "train_lite": 3425.231,
+    "infer_lite": 94.272,
+    "infer_more": 10243.33
+  },
+  "artifacts": {
+    "checkpoint_bytes": 153804,
+    "checkpoint_sha256": "5dfb797945a19524831ec47ef37a36ef47c203b6dcfa4c241a72e885bbd769d7",
+    "vocab_bytes": 94
+  },
+  "note": "lite/more execution of Kenga-native tokenizer+model; corpus and checkpoint are ignored working data under minds/_kenga_lm_corpus; docs/KENGA_LM_CORPUS_MANIFEST.json records file-level splits/license."
+}
