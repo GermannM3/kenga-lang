@@ -17,6 +17,8 @@
 | [`examples/general_agent_smoke.kenga`](../examples/general_agent_smoke.kenga) | general_agent_smoke.kenga — compact CI apparatus smoke for Stage 5 General Agent. | 535 |
 | [`examples/general_agent_v2.kenga`](../examples/general_agent_v2.kenga) | general_agent_v2.kenga - Stage 5.5 Kenga General Agent V2 (validation & optimization) | 2456 |
 | [`examples/general_agent_v2_smoke.kenga`](../examples/general_agent_v2_smoke.kenga) | general_agent_v2_smoke.kenga — compact CI apparatus smoke for Stage 5.5 General Agent V2. | 590 |
+| [`examples/general_agent_v3.kenga`](../examples/general_agent_v3.kenga) | general_agent_v3.kenga - Stage 5.6 Kenga Experience Intelligence (Memory Value, | 1211 |
+| [`examples/general_agent_v3_smoke.kenga`](../examples/general_agent_v3_smoke.kenga) | general_agent_v2_smoke.kenga — compact CI apparatus smoke for Stage 5.5 General Agent V2. | 692 |
 | [`examples/general_prophet_bridge.kenga`](../examples/general_prophet_bridge.kenga) | general_prophet_bridge.kenga — native lite/more bridge between Stage 5 general | 51 |
 | [`examples/hello.kenga`](../examples/hello.kenga) | hello | 7 |
 | [`examples/json_tree.kenga`](../examples/json_tree.kenga) | json_tree.kenga — Stage 2 control example for three Kenga runtimes: | 119 |

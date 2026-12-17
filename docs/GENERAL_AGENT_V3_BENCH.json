@@ -1,0 +1,4183 @@
+{
+  "schema_version": 1,
+  "benchmark": "general_agent_v3_stage5_6_host",
+  "example": "examples\\general_agent_v3.kenga",
+  "machine": {
+    "platform": "Windows-11-10.0.26100-SP0",
+    "system": "Windows",
+    "machine": "AMD64",
+    "processor": "Intel64 Family 6 Model 158 Stepping 9, GenuineIntel",
+    "cpu_count": 8,
+    "ram_gib": 31.93,
+    "python": "3.14.2",
+    "node": "v24.18.0",
+    "label": "current_local_host_i7_7700K_GTX1660SUPER_not_old_hardware"
+  },
+  "method": {
+    "timing": "perf_counter around real child process wall-clock",
+    "rss": "OS peak working set (Windows peak_wset) or VmHWM/RSS sampling; WASM includes Node process",
+    "wasm_bump_telemetry": "optional KENGA_WASM_MEM_STATS=1 prints exported kenga_heap global before/after; instrumentation only",
+    "parity": "four independent fields per environment: raw_bytes, normalized_bytes (CRLF->LF only), canonical_json_bytes, canonical_sha256; required equal canonical length/SHA-256/content and normalized content; raw sizes published",
+    "baseline_preserved": "chunked emitter and 512 MiB WASM linear memory unchanged; no optimization before/after in Stage 5.6",
+    "energy": "not measured; only real target-host counters may be reported separately"
+  },
+  "full_experiment": {
+    "wasm_emit": {
+      "emit_ms": 941.999,
+      "chunked_emitter": true
+    },
+    "runtimes": {
+      "wasm": {
+        "wall_ms": 125.444,
+        "peak_rss_mib": 186.926,
+        "rss_method": "peak_wset",
+        "stdout_raw_bytes": 17102,
+        "stdout_normalized_bytes": 17102,
+        "wasm_mem_stats": {
+          "heap_before": 65536,
+          "linear_memory_reserved_bytes": 536870912,
+          "node_memory_before": {
+            "rss": 37228544,
+            "heapTotal": 6791168,
+            "heapUsed": 4976784,
+            "external": 538898123,
+            "arrayBuffers": 164197
+          },
+          "node_memory_before_instantiate": {
+            "rss": 36233216,
+            "heapTotal": 6791168,
+            "heapUsed": 4859200,
+            "external": 2000477,
+            "arrayBuffers": 137503
+          },
+          "heap_after": 152539480,
+          "bump_allocated_bytes": 152473944,
+          "node_memory_after": {
+            "rss": 192163840,
+            "heapTotal": 6791168,
+            "heapUsed": 5045584,
+            "external": 538899273,
+            "arrayBuffers": 164197
+          },
+          "static_region_nonzero_bytes": 3586
+        }
+      },
+      "lite": {
+        "wall_ms": 64.638,
+        "peak_rss_mib": 11.922,
+        "rss_method": "peak_wset",
+        "stdout_raw_bytes": 17104,
+        "stdout_normalized_bytes": 17102
+      },
+      "more": {
+        "wall_ms": 9937.1,
+        "peak_rss_mib": 43.5,
+        "rss_method": "peak_wset",
+        "stdout_raw_bytes": 17104,
+        "stdout_normalized_bytes": 17102
+      }
+    },
+    "parity": {
+      "schema_version": 1,
+      "normalization": "CRLF->LF only; canonical JSON = sorted keys, compact separators, UTF-8",
+      "files": {
+        "wasm": {
+          "raw_bytes": 17102,
+          "normalized_bytes": 17102,
+          "canonical_json_bytes": 17069,
+          "canonical_sha256": "12e83c74213b7edc2f74610ad8975e1cacd3c4e39eeb0634a58d9377fa268df6"
+        },
+        "lite": {
+          "raw_bytes": 17104,
+          "normalized_bytes": 17102,
+          "canonical_json_bytes": 17069,
+          "canonical_sha256": "12e83c74213b7edc2f74610ad8975e1cacd3c4e39eeb0634a58d9377fa268df6"
+        },
+        "more": {
+          "raw_bytes": 17104,
+          "normalized_bytes": 17102,
+          "canonical_json_bytes": 17069,
+          "canonical_sha256": "12e83c74213b7edc2f74610ad8975e1cacd3c4e39eeb0634a58d9377fa268df6"
+        }
+      },
+      "checks": {
+        "canonical_json_lengths_equal": true,
+        "canonical_sha256_equal": true,
+        "canonical_json_content_equal": true,
+        "normalized_content_equal": true,
+        "raw_bytes_preserved_in_report": true
+      },
+      "ok": true
+    }
+  },
+  "memory_breakdown": {
+    "baseline": {
+      "emitter": "chunked box buffers (Stage 5 baseline, unchanged)",
+      "linear_memory_bytes": 536870912,
+      "linear_memory_pages": 8192,
+      "linear_memory_mib": 512.0,
+      "allocator": "bump allocator, no GC; 512 MiB fixed baseline; no memory optimization claimed"
+    },
+    "logical_live_categories_from_report": {
+      "memory_bytes_max": 1773,
+      "memory_budget_bytes": 8192,
+      "snapshot_bytes_max": 1929,
+      "params_by_hidden": {
+        "2": 13,
+        "4": 25,
+        "8": 49
+      }
+    },
+    "wasm_instrumentation": {
+      "heap_before_bytes": 65536,
+      "heap_after_bytes": 152539480,
+      "bump_allocated_bytes": 152473944,
+      "linear_memory_reserved_bytes": 536870912,
+      "node_before_instantiate_rss_bytes": 36233216,
+      "node_after_run_rss_bytes": 192163840,
+      "node_rss_delta_bytes": 155930624,
+      "retained_temporary_and_allocator_overhead_bytes": 152472171,
+      "note": "bump_allocated_bytes exact from exported kenga_heap; includes all 17+ runs for default seed with no freeing; residual over max logical memory is transient JSON/eval/retrieval buffers retained by bump allocation"
+    }
+  },
+  "metrics_from_report": {
+    "schema_version": 3,
+    "status": "ok",
+    "experiment": "kenga_general_agent_stage5_6_experience_intelligence",
+    "mode": "final_closed_split3",
+    "eval_split": 3,
+    "eval_seeds": [
+      501
+    ],
+    "config_flags": {
+      "run_pilot": 0,
+      "run_final": 1
+    },
+    "config": {
+      "ntrain": 8,
+      "nval": 8,
+      "ntest": 8,
+      "phase_budget": 24,
+      "phases": 5,
+      "memory_budget_bytes": 8192,
+      "max_episodes": 40,
+      "memory_k": 8,
+      "lr_q": 100,
+      "mu_q": 512
+    },
+    "protocol": {
+      "task_sequence": [
+        "geom_v",
+        "logic_xor",
+        "tabular_1d",
+        "geom_v_shift",
+        "logic_ctx_or"
+      ],
+      "memory_value_conditions": [
+        "no_memory",
+        "irrelevant_memory",
+        "episodic_memory",
+        "facts_memory",
+        "replay_memory",
+        "procedural_memory",
+        "all_memory",
+        "oracle_memory"
+      ],
+      "selection_policies": [
+        "keep_everything",
+        "similarity_topk",
+        "value_gated",
+        "value_gated_merge_forget",
+        "oracle_selection"
+      ],
+      "capacity_cells": [
+        "h2_with_memory",
+        "h4_with_memory",
+        "h8_no_memory",
+        "h8_with_memory"
+      ],
+      "note": "split3 closed test only when eval_split=3; pilot uses split5 and never reads split3; memory retrieval/gating use train/val only"
+    },
+    "sharding": null,
+    "memory_value": {
+      "runs": 8,
+      "conditions": {
+        "no_memory": {
+          "runs": 1,
+          "mean_old_retention_permille": 500.0,
+          "mean_new_skill_permille": 812.0,
+          "mean_final_seen_permille": 625.0,
+          "mean_memory_bytes": 185.0,
+          "mean_max_memory_bytes": 185.0,
+          "mean_snapshot_bytes": 313.0,
+          "mean_params": 13.0,
+          "mean_steps": 120.0,
+          "mean_storage_precision_permille": 0.0,
+          "mean_storage_recall_permille": 0.0,
+          "mean_retrieval_precision_permille": 0.0,
+          "mean_retrieval_recall_permille": 0.0,
+          "mean_saved_total": 0.0,
+          "mean_saved_useful": 0.0,
+          "mean_useful_generated": 16.0,
+          "mean_retrieved_total": 0.0,
+          "mean_retrieved_useful": 0.0,
+          "mean_available_useful": 0.0,
+          "mean_consolidations": 0.0,
+          "mean_merged_samples": 0.0,
+          "mean_forgotten_items": 0.0,
+          "mean_episodes_items": 0.0,
+          "mean_facts_items": 0.0,
+          "mean_replay_items": 0.0,
+          "mean_procedures_items": 0.0,
+          "all_within_memory_budget": true,
+          "all_restore_ok": true,
+          "mean_phase_permille": {
+            "A_geom_v": 625.0,
+            "B_logic_xor": 375.0,
+            "C_tabular_1d": 500.0,
+            "D_geom_v_shift": 625.0,
+            "E_logic_ctx_or": 1000.0
+          },
+          "mean_phase_val_permille": {
+            "A_geom_v": 750.0,
+            "B_logic_xor": 625.0,
+            "C_tabular_1d": 1000.0,
+            "D_geom_v_shift": 625.0,
+            "E_logic_ctx_or": 1000.0
+          }
+        },
+        "irrelevant_memory": {
+          "runs": 1,
+          "mean_old_retention_permille": 541.0,
+          "mean_new_skill_permille": 687.0,
+          "mean_final_seen_permille": 600.0,
+          "mean_memory_bytes": 1773.0,
+          "mean_max_memory_bytes": 1773.0,
+          "mean_snapshot_bytes": 1907.0,
+          "mean_params": 13.0,
+          "mean_steps": 120.0,
+          "mean_storage_precision_permille": 400.0,
+          "mean_storage_recall_permille": 1000.0,
+          "mean_retrieval_precision_permille": 250.0,
+          "mean_retrieval_recall_permille": 333.0,
+          "mean_saved_total": 40.0,
+          "mean_saved_useful": 16.0,
+          "mean_useful_generated": 16.0,
+          "mean_retrieved_total": 32.0,
+          "mean_retrieved_useful": 8.0,
+          "mean_available_useful": 24.0,
+          "mean_consolidations": 10.0,
+          "mean_merged_samples": 40.0,
+          "mean_forgotten_items": 24.0,
+          "mean_episodes_items": 40.0,
+          "mean_facts_items": 10.0,
+          "mean_replay_items": 16.0,
+          "mean_procedures_items": 10.0,
+          "all_within_memory_budget": true,
+          "all_restore_ok": true,
+          "mean_phase_permille": {
+            "A_geom_v": 500.0,
+            "B_logic_xor": 625.0,
+            "C_tabular_1d": 500.0,
+            "D_geom_v_shift": 625.0,
+            "E_logic_ctx_or": 750.0
+          },
+          "mean_phase_val_permille": {
+            "A_geom_v": 750.0,
+            "B_logic_xor": 500.0,
+            "C_tabular_1d": 875.0,
+            "D_geom_v_shift": 625.0,
+            "E_logic_ctx_or": 875.0
+          }
+        },
+        "episodic_memory": {
+          "runs": 1,
+          "mean_old_retention_permille": 500.0,
+          "mean_new_skill_permille": 750.0,
+          "mean_final_seen_permille": 600.0,
+          "mean_memory_bytes": 1021.0,
+          "mean_max_memory_bytes": 1021.0,
+          "mean_snapshot_bytes": 1152.0,
+          "mean_params": 13.0,
+          "mean_steps": 120.0,
+          "mean_storage_precision_permille": 400.0,
+          "mean_storage_recall_permille": 1000.0,
+          "mean_retrieval_precision_permille": 62.0,
+          "mean_retrieval_recall_permille": 125.0,
+          "mean_saved_total": 40.0,
+          "mean_saved_useful": 16.0,
+          "mean_useful_generated": 16.0,
+          "mean_retrieved_total": 32.0,
+          "mean_retrieved_useful": 2.0,
+          "mean_available_useful": 16.0,
+          "mean_consolidations": 0.0,
+          "mean_merged_samples": 0.0,
+          "mean_forgotten_items": 0.0,
+          "mean_episodes_items": 40.0,
+          "mean_facts_items": 0.0,
+          "mean_replay_items": 0.0,
+          "mean_procedures_items": 0.0,
+          "all_within_memory_budget": true,
+          "all_restore_ok": true,
+          "mean_phase_permille": {
+            "A_geom_v": 625.0,
+            "B_logic_xor": 375.0,
+            "C_tabular_1d": 500.0,
+            "D_geom_v_shift": 750.0,
+            "E_logic_ctx_or": 750.0
+          },
+          "mean_phase_val_permille": {
+            "A_geom_v": 625.0,
+            "B_logic_xor": 750.0,
+            "C_tabular_1d": 500.0,
+            "D_geom_v_shift": 750.0,
+            "E_logic_ctx_or": 1000.0
+          }
+        },
+        "facts_memory": {
+          "runs": 1,
+          "mean_old_retention_permille": 500.0,
+          "mean_new_skill_permille": 875.0,
+          "mean_final_seen_permille": 650.0,
+          "mean_memory_bytes": 378.0,
+          "mean_max_memory_bytes": 378.0,
+          "mean_snapshot_bytes": 509.0,
+          "mean_params": 13.0,
+          "mean_steps": 120.0,
+          "mean_storage_precision_permille": 0.0,
+          "mean_storage_recall_permille": 0.0,
+          "mean_retrieval_precision_permille": 200.0,
+          "mean_retrieval_recall_permille": 1000.0,
+          "mean_saved_total": 0.0,
+          "mean_saved_useful": 0.0,
+          "mean_useful_generated": 16.0,
+          "mean_retrieved_total": 20.0,
+          "mean_retrieved_useful": 4.0,
+          "mean_available_useful": 4.0,
+          "mean_consolidations": 10.0,
+          "mean_merged_samples": 40.0,
+          "mean_forgotten_items": 0.0,
+          "mean_episodes_items": 0.0,
+          "mean_facts_items": 10.0,
+          "mean_replay_items": 0.0,
+          "mean_procedures_items": 0.0,
+          "all_within_memory_budget": true,
+          "all_restore_ok": true,
+          "mean_phase_permille": {
+            "A_geom_v": 625.0,
+            "B_logic_xor": 375.0,
+            "C_tabular_1d": 500.0,
+            "D_geom_v_shift": 750.0,
+            "E_logic_ctx_or": 1000.0
+          },
+          "mean_phase_val_permille": {
+            "A_geom_v": 875.0,
+            "B_logic_xor": 375.0,
+            "C_tabular_1d": 875.0,
+            "D_geom_v_shift": 625.0,
+            "E_logic_ctx_or": 1000.0
+          }
+        },
+        "replay_memory": {
+          "runs": 1,
+          "mean_old_retention_permille": 541.0,
+          "mean_new_skill_permille": 1000.0,
+          "mean_final_seen_permille": 725.0,
+          "mean_memory_bytes": 539.0,
+          "mean_max_memory_bytes": 539.0,
+          "mean_snapshot_bytes": 674.0,
+          "mean_params": 13.0,
+          "mean_steps": 120.0,
+          "mean_storage_precision_permille": 0.0,
+          "mean_storage_recall_permille": 0.0,
+          "mean_retrieval_precision_permille": 0.0,
+          "mean_retrieval_recall_permille": 0.0,
+          "mean_saved_total": 0.0,
+          "mean_saved_useful": 0.0,
+          "mean_useful_generated": 16.0,
+          "mean_retrieved_total": 32.0,
+          "mean_retrieved_useful": 0.0,
+          "mean_available_useful": 0.0,
+          "mean_consolidations": 0.0,
+          "mean_merged_samples": 0.0,
+          "mean_forgotten_items": 24.0,
+          "mean_episodes_items": 0.0,
+          "mean_facts_items": 0.0,
+          "mean_replay_items": 16.0,
+          "mean_procedures_items": 0.0,
+          "all_within_memory_budget": true,
+          "all_restore_ok": true,
+          "mean_phase_permille": {
+            "A_geom_v": 750.0,
+            "B_logic_xor": 375.0,
+            "C_tabular_1d": 500.0,
+            "D_geom_v_shift": 1000.0,
+            "E_logic_ctx_or": 1000.0
+          },
+          "mean_phase_val_permille": {
+            "A_geom_v": 875.0,
+            "B_logic_xor": 625.0,
+            "C_tabular_1d": 875.0,
+            "D_geom_v_shift": 625.0,
+            "E_logic_ctx_or": 1000.0
+          }
+        },
+        "procedural_memory": {
+          "runs": 1,
+          "mean_old_retention_permille": 500.0,
+          "mean_new_skill_permille": 812.0,
+          "mean_final_seen_permille": 625.0,
+          "mean_memory_bytes": 390.0,
+          "mean_max_memory_bytes": 390.0,
+          "mean_snapshot_bytes": 520.0,
+          "mean_params": 13.0,
+          "mean_steps": 120.0,
+          "mean_storage_precision_permille": 0.0,
+          "mean_storage_recall_permille": 0.0,
+          "mean_retrieval_precision_permille": 200.0,
+          "mean_retrieval_recall_permille": 1000.0,
+          "mean_saved_total": 0.0,
+          "mean_saved_useful": 0.0,
+          "mean_useful_generated": 16.0,
+          "mean_retrieved_total": 20.0,
+          "mean_retrieved_useful": 4.0,
+          "mean_available_useful": 4.0,
+          "mean_consolidations": 0.0,
+          "mean_merged_samples": 0.0,
+          "mean_forgotten_items": 0.0,
+          "mean_episodes_items": 0.0,
+          "mean_facts_items": 0.0,
+          "mean_replay_items": 0.0,
+          "mean_procedures_items": 10.0,
+          "all_within_memory_budget": true,
+          "all_restore_ok": true,
+          "mean_phase_permille": {
+            "A_geom_v": 500.0,
+            "B_logic_xor": 500.0,
+            "C_tabular_1d": 500.0,
+            "D_geom_v_shift": 1000.0,
+            "E_logic_ctx_or": 625.0
+          },
+          "mean_phase_val_permille": {
+            "A_geom_v": 750.0,
+            "B_logic_xor": 625.0,
+            "C_tabular_1d": 875.0,
+            "D_geom_v_shift": 500.0,
+            "E_logic_ctx_or": 875.0
+          }
+        },
+        "all_memory": {
+          "runs": 1,
+          "mean_old_retention_permille": 583.0,
+          "mean_new_skill_permille": 875.0,
+          "mean_final_seen_permille": 700.0,
+          "mean_memory_bytes": 1773.0,
+          "mean_max_memory_bytes": 1773.0,
+          "mean_snapshot_bytes": 1905.0,
+          "mean_params": 13.0,
+          "mean_steps": 120.0,
+          "mean_storage_precision_permille": 400.0,
+          "mean_storage_recall_permille": 1000.0,
+          "mean_retrieval_precision_permille": 31.0,
+          "mean_retrieval_recall_permille": 41.0,
+          "mean_saved_total": 40.0,
+          "mean_saved_useful": 16.0,
+          "mean_useful_generated": 16.0,
+          "mean_retrieved_total": 32.0,
+          "mean_retrieved_useful": 1.0,
+          "mean_available_useful": 24.0,
+          "mean_consolidations": 10.0,
+          "mean_merged_samples": 40.0,
+          "mean_forgotten_items": 24.0,
+          "mean_episodes_items": 40.0,
+          "mean_facts_items": 10.0,
+          "mean_replay_items": 16.0,
+          "mean_procedures_items": 10.0,
+          "all_within_memory_budget": true,
+          "all_restore_ok": true,
+          "mean_phase_permille": {
+            "A_geom_v": 625.0,
+            "B_logic_xor": 625.0,
+            "C_tabular_1d": 500.0,
+            "D_geom_v_shift": 1000.0,
+            "E_logic_ctx_or": 750.0
+          },
+          "mean_phase_val_permille": {
+            "A_geom_v": 875.0,
+            "B_logic_xor": 500.0,
+            "C_tabular_1d": 750.0,
+            "D_geom_v_shift": 625.0,
+            "E_logic_ctx_or": 875.0
+          }
+        },
+        "oracle_memory": {
+          "runs": 1,
+          "mean_old_retention_permille": 541.0,
+          "mean_new_skill_permille": 625.0,
+          "mean_final_seen_permille": 575.0,
+          "mean_memory_bytes": 1773.0,
+          "mean_max_memory_bytes": 1773.0,
+          "mean_snapshot_bytes": 1899.0,
+          "mean_params": 13.0,
+          "mean_steps": 120.0,
+          "mean_storage_precision_permille": 400.0,
+          "mean_storage_recall_permille": 1000.0,
+          "mean_retrieval_precision_permille": 1000.0,
+          "mean_retrieval_recall_permille": 666.0,
+          "mean_saved_total": 40.0,
+          "mean_saved_useful": 16.0,
+          "mean_useful_generated": 16.0,
+          "mean_retrieved_total": 16.0,
+          "mean_retrieved_useful": 16.0,
+          "mean_available_useful": 24.0,
+          "mean_consolidations": 10.0,
+          "mean_merged_samples": 40.0,
+          "mean_forgotten_items": 24.0,
+          "mean_episodes_items": 40.0,
+          "mean_facts_items": 10.0,
+          "mean_replay_items": 16.0,
+          "mean_procedures_items": 10.0,
+          "all_within_memory_budget": true,
+          "all_restore_ok": true,
+          "mean_phase_permille": {
+            "A_geom_v": 500.0,
+            "B_logic_xor": 625.0,
+            "C_tabular_1d": 500.0,
+            "D_geom_v_shift": 500.0,
+            "E_logic_ctx_or": 750.0
+          },
+          "mean_phase_val_permille": {
+            "A_geom_v": 500.0,
+            "B_logic_xor": 625.0,
+            "C_tabular_1d": 1000.0,
+            "D_geom_v_shift": 625.0,
+            "E_logic_ctx_or": 875.0
+          }
+        }
+      },
+      "deltas_vs_no_memory": {
+        "irrelevant_memory": {
+          "old_retention_delta_permille": 41.0,
+          "new_skill_delta_permille": -125.0,
+          "final_seen_delta_permille": -25.0
+        },
+        "episodic_memory": {
+          "old_retention_delta_permille": 0.0,
+          "new_skill_delta_permille": -62.0,
+          "final_seen_delta_permille": -25.0
+        },
+        "facts_memory": {
+          "old_retention_delta_permille": 0.0,
+          "new_skill_delta_permille": 63.0,
+          "final_seen_delta_permille": 25.0
+        },
+        "replay_memory": {
+          "old_retention_delta_permille": 41.0,
+          "new_skill_delta_permille": 188.0,
+          "final_seen_delta_permille": 100.0
+        },
+        "procedural_memory": {
+          "old_retention_delta_permille": 0.0,
+          "new_skill_delta_permille": 0.0,
+          "final_seen_delta_permille": 0.0
+        },
+        "all_memory": {
+          "old_retention_delta_permille": 83.0,
+          "new_skill_delta_permille": 63.0,
+          "final_seen_delta_permille": 75.0
+        },
+        "oracle_memory": {
+          "old_retention_delta_permille": 41.0,
+          "new_skill_delta_permille": -187.0,
+          "final_seen_delta_permille": -50.0
+        },
+        "irrelevant_penalty_vs_no_memory": {
+          "old_retention_delta_permille": 41.0,
+          "new_skill_delta_permille": -125.0,
+          "final_seen_delta_permille": -25.0
+        },
+        "oracle_minus_all_memory": {
+          "old_retention_delta_permille": -42.0,
+          "new_skill_delta_permille": -250.0,
+          "final_seen_delta_permille": -125.0
+        }
+      }
+    },
+    "experience_selection": {
+      "runs": 5,
+      "policies": {
+        "keep_everything": {
+          "runs": 1,
+          "mean_old_retention_permille": 666.0,
+          "mean_new_skill_permille": 937.0,
+          "mean_final_seen_permille": 775.0,
+          "mean_memory_bytes": 1773.0,
+          "mean_max_memory_bytes": 1773.0,
+          "mean_snapshot_bytes": 1908.0,
+          "mean_params": 13.0,
+          "mean_steps": 120.0,
+          "mean_storage_precision_permille": 400.0,
+          "mean_storage_recall_permille": 1000.0,
+          "mean_retrieval_precision_permille": 0.0,
+          "mean_retrieval_recall_permille": 0.0,
+          "mean_saved_total": 40.0,
+          "mean_saved_useful": 16.0,
+          "mean_useful_generated": 16.0,
+          "mean_retrieved_total": 32.0,
+          "mean_retrieved_useful": 0.0,
+          "mean_available_useful": 24.0,
+          "mean_consolidations": 10.0,
+          "mean_merged_samples": 40.0,
+          "mean_forgotten_items": 24.0,
+          "mean_episodes_items": 40.0,
+          "mean_facts_items": 10.0,
+          "mean_replay_items": 16.0,
+          "mean_procedures_items": 10.0,
+          "all_within_memory_budget": true,
+          "all_restore_ok": true,
+          "mean_phase_permille": {
+            "A_geom_v": 750.0,
+            "B_logic_xor": 500.0,
+            "C_tabular_1d": 750.0,
+            "D_geom_v_shift": 1000.0,
+            "E_logic_ctx_or": 875.0
+          },
+          "mean_phase_val_permille": {
+            "A_geom_v": 875.0,
+            "B_logic_xor": 625.0,
+            "C_tabular_1d": 875.0,
+            "D_geom_v_shift": 500.0,
+            "E_logic_ctx_or": 875.0
+          }
+        },
+        "similarity_topk": {
+          "runs": 1,
+          "mean_old_retention_permille": 583.0,
+          "mean_new_skill_permille": 937.0,
+          "mean_final_seen_permille": 725.0,
+          "mean_memory_bytes": 1375.0,
+          "mean_max_memory_bytes": 1375.0,
+          "mean_snapshot_bytes": 1504.0,
+          "mean_params": 13.0,
+          "mean_steps": 120.0,
+          "mean_storage_precision_permille": 400.0,
+          "mean_storage_recall_permille": 1000.0,
+          "mean_retrieval_precision_permille": 31.0,
+          "mean_retrieval_recall_permille": 62.0,
+          "mean_saved_total": 40.0,
+          "mean_saved_useful": 16.0,
+          "mean_useful_generated": 16.0,
+          "mean_retrieved_total": 32.0,
+          "mean_retrieved_useful": 1.0,
+          "mean_available_useful": 16.0,
+          "mean_consolidations": 0.0,
+          "mean_merged_samples": 0.0,
+          "mean_forgotten_items": 24.0,
+          "mean_episodes_items": 40.0,
+          "mean_facts_items": 0.0,
+          "mean_replay_items": 16.0,
+          "mean_procedures_items": 0.0,
+          "all_within_memory_budget": true,
+          "all_restore_ok": true,
+          "mean_phase_permille": {
+            "A_geom_v": 750.0,
+            "B_logic_xor": 500.0,
+            "C_tabular_1d": 500.0,
+            "D_geom_v_shift": 1000.0,
+            "E_logic_ctx_or": 875.0
+          },
+          "mean_phase_val_permille": {
+            "A_geom_v": 875.0,
+            "B_logic_xor": 375.0,
+            "C_tabular_1d": 1000.0,
+            "D_geom_v_shift": 625.0,
+            "E_logic_ctx_or": 875.0
+          }
+        },
+        "value_gated": {
+          "runs": 1,
+          "mean_old_retention_permille": 500.0,
+          "mean_new_skill_permille": 625.0,
+          "mean_final_seen_permille": 550.0,
+          "mean_memory_bytes": 1773.0,
+          "mean_max_memory_bytes": 1773.0,
+          "mean_snapshot_bytes": 1904.0,
+          "mean_params": 13.0,
+          "mean_steps": 120.0,
+          "mean_storage_precision_permille": 400.0,
+          "mean_storage_recall_permille": 1000.0,
+          "mean_retrieval_precision_permille": 0.0,
+          "mean_retrieval_recall_permille": 0.0,
+          "mean_saved_total": 40.0,
+          "mean_saved_useful": 16.0,
+          "mean_useful_generated": 16.0,
+          "mean_retrieved_total": 32.0,
+          "mean_retrieved_useful": 0.0,
+          "mean_available_useful": 24.0,
+          "mean_consolidations": 10.0,
+          "mean_merged_samples": 40.0,
+          "mean_forgotten_items": 24.0,
+          "mean_episodes_items": 40.0,
+          "mean_facts_items": 10.0,
+          "mean_replay_items": 16.0,
+          "mean_procedures_items": 10.0,
+          "all_within_memory_budget": true,
+          "all_restore_ok": true,
+          "mean_phase_permille": {
+            "A_geom_v": 625.0,
+            "B_logic_xor": 375.0,
+            "C_tabular_1d": 500.0,
+            "D_geom_v_shift": 500.0,
+            "E_logic_ctx_or": 750.0
+          },
+          "mean_phase_val_permille": {
+            "A_geom_v": 750.0,
+            "B_logic_xor": 500.0,
+            "C_tabular_1d": 500.0,
+            "D_geom_v_shift": 500.0,
+            "E_logic_ctx_or": 1000.0
+          }
+        },
+        "value_gated_merge_forget": {
+          "runs": 1,
+          "mean_old_retention_permille": 500.0,
+          "mean_new_skill_permille": 500.0,
+          "mean_final_seen_permille": 500.0,
+          "mean_memory_bytes": 1620.0,
+          "mean_max_memory_bytes": 1620.0,
+          "mean_snapshot_bytes": 1745.0,
+          "mean_params": 13.0,
+          "mean_steps": 120.0,
+          "mean_storage_precision_permille": 400.0,
+          "mean_storage_recall_permille": 1000.0,
+          "mean_retrieval_precision_permille": 0.0,
+          "mean_retrieval_recall_permille": 0.0,
+          "mean_saved_total": 40.0,
+          "mean_saved_useful": 16.0,
+          "mean_useful_generated": 16.0,
+          "mean_retrieved_total": 32.0,
+          "mean_retrieved_useful": 0.0,
+          "mean_available_useful": 24.0,
+          "mean_consolidations": 10.0,
+          "mean_merged_samples": 40.0,
+          "mean_forgotten_items": 32.0,
+          "mean_episodes_items": 32.0,
+          "mean_facts_items": 10.0,
+          "mean_replay_items": 16.0,
+          "mean_procedures_items": 10.0,
+          "all_within_memory_budget": true,
+          "all_restore_ok": true,
+          "mean_phase_permille": {
+            "A_geom_v": 500.0,
+            "B_logic_xor": 500.0,
+            "C_tabular_1d": 500.0,
+            "D_geom_v_shift": 500.0,
+            "E_logic_ctx_or": 500.0
+          },
+          "mean_phase_val_permille": {
+            "A_geom_v": 500.0,
+            "B_logic_xor": 500.0,
+            "C_tabular_1d": 500.0,
+            "D_geom_v_shift": 500.0,
+            "E_logic_ctx_or": 500.0
+          }
+        },
+        "oracle_selection": {
+          "runs": 1,
+          "mean_old_retention_permille": 541.0,
+          "mean_new_skill_permille": 625.0,
+          "mean_final_seen_permille": 575.0,
+          "mean_memory_bytes": 1773.0,
+          "mean_max_memory_bytes": 1773.0,
+          "mean_snapshot_bytes": 1898.0,
+          "mean_params": 13.0,
+          "mean_steps": 120.0,
+          "mean_storage_precision_permille": 400.0,
+          "mean_storage_recall_permille": 1000.0,
+          "mean_retrieval_precision_permille": 1000.0,
+          "mean_retrieval_recall_permille": 666.0,
+          "mean_saved_total": 40.0,
+          "mean_saved_useful": 16.0,
+          "mean_useful_generated": 16.0,
+          "mean_retrieved_total": 16.0,
+          "mean_retrieved_useful": 16.0,
+          "mean_available_useful": 24.0,
+          "mean_consolidations": 10.0,
+          "mean_merged_samples": 40.0,
+          "mean_forgotten_items": 24.0,
+          "mean_episodes_items": 40.0,
+          "mean_facts_items": 10.0,
+          "mean_replay_items": 16.0,
+          "mean_procedures_items": 10.0,
+          "all_within_memory_budget": true,
+          "all_restore_ok": true,
+          "mean_phase_permille": {
+            "A_geom_v": 500.0,
+            "B_logic_xor": 625.0,
+            "C_tabular_1d": 500.0,
+            "D_geom_v_shift": 500.0,
+            "E_logic_ctx_or": 750.0
+          },
+          "mean_phase_val_permille": {
+            "A_geom_v": 500.0,
+            "B_logic_xor": 625.0,
+            "C_tabular_1d": 1000.0,
+            "D_geom_v_shift": 625.0,
+            "E_logic_ctx_or": 875.0
+          }
+        }
+      },
+      "deltas_vs_keep_everything": {
+        "similarity_topk": {
+          "old_retention_delta_permille": -83.0,
+          "new_skill_delta_permille": 0.0,
+          "final_seen_delta_permille": -50.0
+        },
+        "value_gated": {
+          "old_retention_delta_permille": -166.0,
+          "new_skill_delta_permille": -312.0,
+          "final_seen_delta_permille": -225.0
+        },
+        "value_gated_merge_forget": {
+          "old_retention_delta_permille": -166.0,
+          "new_skill_delta_permille": -437.0,
+          "final_seen_delta_permille": -275.0
+        },
+        "oracle_selection": {
+          "old_retention_delta_permille": -125.0,
+          "new_skill_delta_permille": -312.0,
+          "final_seen_delta_permille": -200.0
+        }
+      }
+    },
+    "capacity_efficiency": {
+      "runs": 4,
+      "cells": {
+        "h2_with_memory": {
+          "runs": 1,
+          "mean_old_retention_permille": 500.0,
+          "mean_new_skill_permille": 500.0,
+          "mean_final_seen_permille": 500.0,
+          "mean_memory_bytes": 1620.0,
+          "mean_max_memory_bytes": 1620.0,
+          "mean_snapshot_bytes": 1745.0,
+          "mean_params": 13.0,
+          "mean_steps": 120.0,
+          "mean_storage_precision_permille": 400.0,
+          "mean_storage_recall_permille": 1000.0,
+          "mean_retrieval_precision_permille": 0.0,
+          "mean_retrieval_recall_permille": 0.0,
+          "mean_saved_total": 40.0,
+          "mean_saved_useful": 16.0,
+          "mean_useful_generated": 16.0,
+          "mean_retrieved_total": 32.0,
+          "mean_retrieved_useful": 0.0,
+          "mean_available_useful": 24.0,
+          "mean_consolidations": 10.0,
+          "mean_merged_samples": 40.0,
+          "mean_forgotten_items": 32.0,
+          "mean_episodes_items": 32.0,
+          "mean_facts_items": 10.0,
+          "mean_replay_items": 16.0,
+          "mean_procedures_items": 10.0,
+          "all_within_memory_budget": true,
+          "all_restore_ok": true,
+          "mean_phase_permille": {
+            "A_geom_v": 500.0,
+            "B_logic_xor": 500.0,
+            "C_tabular_1d": 500.0,
+            "D_geom_v_shift": 500.0,
+            "E_logic_ctx_or": 500.0
+          },
+          "mean_phase_val_permille": {
+            "A_geom_v": 500.0,
+            "B_logic_xor": 500.0,
+            "C_tabular_1d": 500.0,
+            "D_geom_v_shift": 500.0,
+            "E_logic_ctx_or": 500.0
+          }
+        },
+        "h4_with_memory": {
+          "runs": 1,
+          "mean_old_retention_permille": 708.0,
+          "mean_new_skill_permille": 937.0,
+          "mean_final_seen_permille": 800.0,
+          "mean_memory_bytes": 1522.0,
+          "mean_max_memory_bytes": 1522.0,
+          "mean_snapshot_bytes": 1738.0,
+          "mean_params": 25.0,
+          "mean_steps": 120.0,
+          "mean_storage_precision_permille": 432.0,
+          "mean_storage_recall_permille": 1000.0,
+          "mean_retrieval_precision_permille": 0.0,
+          "mean_retrieval_recall_permille": 0.0,
+          "mean_saved_total": 37.0,
+          "mean_saved_useful": 16.0,
+          "mean_useful_generated": 16.0,
+          "mean_retrieved_total": 32.0,
+          "mean_retrieved_useful": 0.0,
+          "mean_available_useful": 25.0,
+          "mean_consolidations": 10.0,
+          "mean_merged_samples": 37.0,
+          "mean_forgotten_items": 29.0,
+          "mean_episodes_items": 29.0,
+          "mean_facts_items": 10.0,
+          "mean_replay_items": 16.0,
+          "mean_procedures_items": 10.0,
+          "all_within_memory_budget": true,
+          "all_restore_ok": true,
+          "mean_phase_permille": {
+            "A_geom_v": 750.0,
+            "B_logic_xor": 500.0,
+            "C_tabular_1d": 875.0,
+            "D_geom_v_shift": 1000.0,
+            "E_logic_ctx_or": 875.0
+          },
+          "mean_phase_val_permille": {
+            "A_geom_v": 750.0,
+            "B_logic_xor": 625.0,
+            "C_tabular_1d": 875.0,
+            "D_geom_v_shift": 500.0,
+            "E_logic_ctx_or": 875.0
+          }
+        },
+        "h8_no_memory": {
+          "runs": 1,
+          "mean_old_retention_permille": 583.0,
+          "mean_new_skill_permille": 937.0,
+          "mean_final_seen_permille": 725.0,
+          "mean_memory_bytes": 185.0,
+          "mean_max_memory_bytes": 185.0,
+          "mean_snapshot_bytes": 567.0,
+          "mean_params": 49.0,
+          "mean_steps": 120.0,
+          "mean_storage_precision_permille": 0.0,
+          "mean_storage_recall_permille": 0.0,
+          "mean_retrieval_precision_permille": 0.0,
+          "mean_retrieval_recall_permille": 0.0,
+          "mean_saved_total": 0.0,
+          "mean_saved_useful": 0.0,
+          "mean_useful_generated": 16.0,
+          "mean_retrieved_total": 0.0,
+          "mean_retrieved_useful": 0.0,
+          "mean_available_useful": 0.0,
+          "mean_consolidations": 0.0,
+          "mean_merged_samples": 0.0,
+          "mean_forgotten_items": 0.0,
+          "mean_episodes_items": 0.0,
+          "mean_facts_items": 0.0,
+          "mean_replay_items": 0.0,
+          "mean_procedures_items": 0.0,
+          "all_within_memory_budget": true,
+          "all_restore_ok": true,
+          "mean_phase_permille": {
+            "A_geom_v": 750.0,
+            "B_logic_xor": 375.0,
+            "C_tabular_1d": 625.0,
+            "D_geom_v_shift": 875.0,
+            "E_logic_ctx_or": 1000.0
+          },
+          "mean_phase_val_permille": {
+            "A_geom_v": 875.0,
+            "B_logic_xor": 875.0,
+            "C_tabular_1d": 1000.0,
+            "D_geom_v_shift": 750.0,
+            "E_logic_ctx_or": 1000.0
+          }
+        },
+        "h8_with_memory": {
+          "runs": 1,
+          "mean_old_retention_permille": 666.0,
+          "mean_new_skill_permille": 1000.0,
+          "mean_final_seen_permille": 800.0,
+          "mean_memory_bytes": 1545.0,
+          "mean_max_memory_bytes": 1545.0,
+          "mean_snapshot_bytes": 1929.0,
+          "mean_params": 49.0,
+          "mean_steps": 120.0,
+          "mean_storage_precision_permille": 432.0,
+          "mean_storage_recall_permille": 1000.0,
+          "mean_retrieval_precision_permille": 0.0,
+          "mean_retrieval_recall_permille": 0.0,
+          "mean_saved_total": 37.0,
+          "mean_saved_useful": 16.0,
+          "mean_useful_generated": 16.0,
+          "mean_retrieved_total": 32.0,
+          "mean_retrieved_useful": 0.0,
+          "mean_available_useful": 25.0,
+          "mean_consolidations": 10.0,
+          "mean_merged_samples": 37.0,
+          "mean_forgotten_items": 29.0,
+          "mean_episodes_items": 29.0,
+          "mean_facts_items": 10.0,
+          "mean_replay_items": 16.0,
+          "mean_procedures_items": 10.0,
+          "all_within_memory_budget": true,
+          "all_restore_ok": true,
+          "mean_phase_permille": {
+            "A_geom_v": 750.0,
+            "B_logic_xor": 375.0,
+            "C_tabular_1d": 875.0,
+            "D_geom_v_shift": 1000.0,
+            "E_logic_ctx_or": 1000.0
+          },
+          "mean_phase_val_permille": {
+            "A_geom_v": 875.0,
+            "B_logic_xor": 625.0,
+            "C_tabular_1d": 875.0,
+            "D_geom_v_shift": 500.0,
+            "E_logic_ctx_or": 1000.0
+          }
+        }
+      },
+      "deltas_vs_h8_no_memory": {
+        "h2_with_memory": {
+          "old_retention_delta_permille": -83.0,
+          "new_skill_delta_permille": -437.0,
+          "final_seen_delta_permille": -225.0
+        },
+        "h4_with_memory": {
+          "old_retention_delta_permille": 125.0,
+          "new_skill_delta_permille": 0.0,
+          "final_seen_delta_permille": 75.0
+        },
+        "h8_with_memory": {
+          "old_retention_delta_permille": 83.0,
+          "new_skill_delta_permille": 63.0,
+          "final_seen_delta_permille": 75.0
+        }
+      }
+    },
+    "hardware_validation": {
+      "status": "separate_host_validation_pending",
+      "note": "Stage 5.6 is separate from hardware validation; no GPU/old-Acer claim; historical Stage 4/4.1/5/5.5 artifacts untouched"
+    }
+  },
+  "extended_research": {
+    "seeds": [
+      501,
+      502,
+      503,
+      504,
+      505,
+      506,
+      507,
+      508,
+      509,
+      510,
+      511,
+      512,
+      513,
+      514,
+      515,
+      516,
+      517,
+      518,
+      519,
+      520
+    ],
+    "runner_wall_ms": 263538.0,
+    "summary": {
+      "schema_version": 3,
+      "status": "ok",
+      "experiment": "kenga_general_agent_stage5_6_experience_intelligence",
+      "mode": "final_closed_split3",
+      "eval_split": 3,
+      "eval_seeds": [
+        501,
+        502,
+        503,
+        504,
+        505,
+        506,
+        507,
+        508,
+        509,
+        510,
+        511,
+        512,
+        513,
+        514,
+        515,
+        516,
+        517,
+        518,
+        519,
+        520
+      ],
+      "config_flags": {
+        "run_pilot": 0,
+        "run_final": 1,
+        "sharded_execution": true,
+        "shards": 10,
+        "seeds_per_shard": 2,
+        "pilot_validation_included": true
+      },
+      "config": {
+        "ntrain": 8,
+        "nval": 8,
+        "ntest": 8,
+        "phase_budget": 24,
+        "phases": 5,
+        "memory_budget_bytes": 8192,
+        "max_episodes": 40,
+        "memory_k": 8,
+        "lr_q": 100,
+        "mu_q": 512
+      },
+      "protocol": {
+        "task_sequence": [
+          "geom_v",
+          "logic_xor",
+          "tabular_1d",
+          "geom_v_shift",
+          "logic_ctx_or"
+        ],
+        "memory_value_conditions": [
+          "no_memory",
+          "irrelevant_memory",
+          "episodic_memory",
+          "facts_memory",
+          "replay_memory",
+          "procedural_memory",
+          "all_memory",
+          "oracle_memory"
+        ],
+        "selection_policies": [
+          "keep_everything",
+          "similarity_topk",
+          "value_gated",
+          "value_gated_merge_forget",
+          "oracle_selection"
+        ],
+        "capacity_cells": [
+          "h2_with_memory",
+          "h4_with_memory",
+          "h8_no_memory",
+          "h8_with_memory"
+        ],
+        "note": "split3 closed test only when eval_split=3; pilot uses split5 and never reads split3; memory retrieval/gating use train/val only"
+      },
+      "sharding": {
+        "reason": "fixed 512 MiB WASM bump heap is not freed between seeds",
+        "shards": 10,
+        "seeds_per_shard": 2,
+        "seed_chunks": [
+          [
+            501,
+            502
+          ],
+          [
+            503,
+            504
+          ],
+          [
+            505,
+            506
+          ],
+          [
+            507,
+            508
+          ],
+          [
+            509,
+            510
+          ],
+          [
+            511,
+            512
+          ],
+          [
+            513,
+            514
+          ],
+          [
+            515,
+            516
+          ],
+          [
+            517,
+            518
+          ],
+          [
+            519,
+            520
+          ]
+        ],
+        "same_algorithm_single_source": true,
+        "only_config_literals_replaced": true
+      },
+      "memory_value": {
+        "runs": 160,
+        "conditions": {
+          "no_memory": {
+            "runs": 20,
+            "mean_old_retention_permille": 599.55,
+            "mean_new_skill_permille": 743.5,
+            "mean_final_seen_permille": 657.5,
+            "mean_memory_bytes": 185.0,
+            "mean_max_memory_bytes": 185.0,
+            "mean_snapshot_bytes": 316.15,
+            "mean_params": 13.0,
+            "mean_steps": 120.0,
+            "mean_storage_precision_permille": 0.0,
+            "mean_storage_recall_permille": 0.0,
+            "mean_retrieval_precision_permille": 0.0,
+            "mean_retrieval_recall_permille": 0.0,
+            "mean_saved_total": 0.0,
+            "mean_saved_useful": 0.0,
+            "mean_useful_generated": 16.0,
+            "mean_retrieved_total": 0.0,
+            "mean_retrieved_useful": 0.0,
+            "mean_available_useful": 0.0,
+            "mean_consolidations": 0.0,
+            "mean_merged_samples": 0.0,
+            "mean_forgotten_items": 0.0,
+            "mean_episodes_items": 0.0,
+            "mean_facts_items": 0.0,
+            "mean_replay_items": 0.0,
+            "mean_procedures_items": 0.0,
+            "all_within_memory_budget": true,
+            "all_restore_ok": true,
+            "mean_phase_permille": {
+              "A_geom_v": 675.0,
+              "B_logic_xor": 487.5,
+              "C_tabular_1d": 637.5,
+              "D_geom_v_shift": 693.75,
+              "E_logic_ctx_or": 793.75
+            },
+            "mean_phase_val_permille": {
+              "A_geom_v": 756.25,
+              "B_logic_xor": 556.25,
+              "C_tabular_1d": 912.5,
+              "D_geom_v_shift": 762.5,
+              "E_logic_ctx_or": 781.25
+            }
+          },
+          "irrelevant_memory": {
+            "runs": 20,
+            "mean_old_retention_permille": 581.0,
+            "mean_new_skill_permille": 659.15,
+            "mean_final_seen_permille": 612.5,
+            "mean_memory_bytes": 1776.75,
+            "mean_max_memory_bytes": 1776.75,
+            "mean_snapshot_bytes": 1909.75,
+            "mean_params": 13.0,
+            "mean_steps": 120.0,
+            "mean_storage_precision_permille": 400.0,
+            "mean_storage_recall_permille": 1000.0,
+            "mean_retrieval_precision_permille": 242.1,
+            "mean_retrieval_recall_permille": 322.55,
+            "mean_saved_total": 40.0,
+            "mean_saved_useful": 16.0,
+            "mean_useful_generated": 16.0,
+            "mean_retrieved_total": 32.0,
+            "mean_retrieved_useful": 7.75,
+            "mean_available_useful": 24.0,
+            "mean_consolidations": 10.0,
+            "mean_merged_samples": 40.0,
+            "mean_forgotten_items": 24.0,
+            "mean_episodes_items": 40.0,
+            "mean_facts_items": 10.0,
+            "mean_replay_items": 16.0,
+            "mean_procedures_items": 10.0,
+            "all_within_memory_budget": true,
+            "all_restore_ok": true,
+            "mean_phase_permille": {
+              "A_geom_v": 612.5,
+              "B_logic_xor": 556.25,
+              "C_tabular_1d": 575.0,
+              "D_geom_v_shift": 612.5,
+              "E_logic_ctx_or": 706.25
+            },
+            "mean_phase_val_permille": {
+              "A_geom_v": 712.5,
+              "B_logic_xor": 550.0,
+              "C_tabular_1d": 781.25,
+              "D_geom_v_shift": 693.75,
+              "E_logic_ctx_or": 700.0
+            }
+          },
+          "episodic_memory": {
+            "runs": 20,
+            "mean_old_retention_permille": 672.7,
+            "mean_new_skill_permille": 796.65,
+            "mean_final_seen_permille": 722.5,
+            "mean_memory_bytes": 1021.75,
+            "mean_max_memory_bytes": 1021.75,
+            "mean_snapshot_bytes": 1151.7,
+            "mean_params": 13.0,
+            "mean_steps": 120.0,
+            "mean_storage_precision_permille": 400.0,
+            "mean_storage_recall_permille": 1000.0,
+            "mean_retrieval_precision_permille": 88.6,
+            "mean_retrieval_recall_permille": 177.9,
+            "mean_saved_total": 40.0,
+            "mean_saved_useful": 16.0,
+            "mean_useful_generated": 16.0,
+            "mean_retrieved_total": 32.0,
+            "mean_retrieved_useful": 2.85,
+            "mean_available_useful": 16.0,
+            "mean_consolidations": 0.0,
+            "mean_merged_samples": 0.0,
+            "mean_forgotten_items": 0.0,
+            "mean_episodes_items": 40.0,
+            "mean_facts_items": 0.0,
+            "mean_replay_items": 0.0,
+            "mean_procedures_items": 0.0,
+            "all_within_memory_budget": true,
+            "all_restore_ok": true,
+            "mean_phase_permille": {
+              "A_geom_v": 762.5,
+              "B_logic_xor": 531.25,
+              "C_tabular_1d": 725.0,
+              "D_geom_v_shift": 750.0,
+              "E_logic_ctx_or": 843.75
+            },
+            "mean_phase_val_permille": {
+              "A_geom_v": 731.25,
+              "B_logic_xor": 537.5,
+              "C_tabular_1d": 818.75,
+              "D_geom_v_shift": 756.25,
+              "E_logic_ctx_or": 793.75
+            }
+          },
+          "facts_memory": {
+            "runs": 20,
+            "mean_old_retention_permille": 603.9,
+            "mean_new_skill_permille": 746.75,
+            "mean_final_seen_permille": 661.25,
+            "mean_memory_bytes": 375.2,
+            "mean_max_memory_bytes": 375.2,
+            "mean_snapshot_bytes": 505.6,
+            "mean_params": 13.0,
+            "mean_steps": 120.0,
+            "mean_storage_precision_permille": 0.0,
+            "mean_storage_recall_permille": 0.0,
+            "mean_retrieval_precision_permille": 200.0,
+            "mean_retrieval_recall_permille": 1000.0,
+            "mean_saved_total": 0.0,
+            "mean_saved_useful": 0.0,
+            "mean_useful_generated": 16.0,
+            "mean_retrieved_total": 20.0,
+            "mean_retrieved_useful": 4.0,
+            "mean_available_useful": 4.0,
+            "mean_consolidations": 10.0,
+            "mean_merged_samples": 40.0,
+            "mean_forgotten_items": 0.0,
+            "mean_episodes_items": 0.0,
+            "mean_facts_items": 10.0,
+            "mean_replay_items": 0.0,
+            "mean_procedures_items": 0.0,
+            "all_within_memory_budget": true,
+            "all_restore_ok": true,
+            "mean_phase_permille": {
+              "A_geom_v": 700.0,
+              "B_logic_xor": 475.0,
+              "C_tabular_1d": 637.5,
+              "D_geom_v_shift": 687.5,
+              "E_logic_ctx_or": 806.25
+            },
+            "mean_phase_val_permille": {
+              "A_geom_v": 718.75,
+              "B_logic_xor": 556.25,
+              "C_tabular_1d": 806.25,
+              "D_geom_v_shift": 706.25,
+              "E_logic_ctx_or": 756.25
+            }
+          },
+          "replay_memory": {
+            "runs": 20,
+            "mean_old_retention_permille": 662.1,
+            "mean_new_skill_permille": 802.95,
+            "mean_final_seen_permille": 718.75,
+            "mean_memory_bytes": 541.45,
+            "mean_max_memory_bytes": 541.45,
+            "mean_snapshot_bytes": 673.6,
+            "mean_params": 13.0,
+            "mean_steps": 120.0,
+            "mean_storage_precision_permille": 0.0,
+            "mean_storage_recall_permille": 0.0,
+            "mean_retrieval_precision_permille": 0.0,
+            "mean_retrieval_recall_permille": 0.0,
+            "mean_saved_total": 0.0,
+            "mean_saved_useful": 0.0,
+            "mean_useful_generated": 16.0,
+            "mean_retrieved_total": 32.0,
+            "mean_retrieved_useful": 0.0,
+            "mean_available_useful": 0.0,
+            "mean_consolidations": 0.0,
+            "mean_merged_samples": 0.0,
+            "mean_forgotten_items": 24.0,
+            "mean_episodes_items": 0.0,
+            "mean_facts_items": 0.0,
+            "mean_replay_items": 16.0,
+            "mean_procedures_items": 0.0,
+            "all_within_memory_budget": true,
+            "all_restore_ok": true,
+            "mean_phase_permille": {
+              "A_geom_v": 731.25,
+              "B_logic_xor": 506.25,
+              "C_tabular_1d": 750.0,
+              "D_geom_v_shift": 756.25,
+              "E_logic_ctx_or": 850.0
+            },
+            "mean_phase_val_permille": {
+              "A_geom_v": 750.0,
+              "B_logic_xor": 543.75,
+              "C_tabular_1d": 843.75,
+              "D_geom_v_shift": 681.25,
+              "E_logic_ctx_or": 818.75
+            }
+          },
+          "procedural_memory": {
+            "runs": 20,
+            "mean_old_retention_permille": 612.25,
+            "mean_new_skill_permille": 721.65,
+            "mean_final_seen_permille": 656.25,
+            "mean_memory_bytes": 393.35,
+            "mean_max_memory_bytes": 393.35,
+            "mean_snapshot_bytes": 526.35,
+            "mean_params": 13.0,
+            "mean_steps": 120.0,
+            "mean_storage_precision_permille": 0.0,
+            "mean_storage_recall_permille": 0.0,
+            "mean_retrieval_precision_permille": 200.0,
+            "mean_retrieval_recall_permille": 1000.0,
+            "mean_saved_total": 0.0,
+            "mean_saved_useful": 0.0,
+            "mean_useful_generated": 16.0,
+            "mean_retrieved_total": 20.0,
+            "mean_retrieved_useful": 4.0,
+            "mean_available_useful": 4.0,
+            "mean_consolidations": 0.0,
+            "mean_merged_samples": 0.0,
+            "mean_forgotten_items": 0.0,
+            "mean_episodes_items": 0.0,
+            "mean_facts_items": 0.0,
+            "mean_replay_items": 0.0,
+            "mean_procedures_items": 10.0,
+            "all_within_memory_budget": true,
+            "all_restore_ok": true,
+            "mean_phase_permille": {
+              "A_geom_v": 681.25,
+              "B_logic_xor": 525.0,
+              "C_tabular_1d": 631.25,
+              "D_geom_v_shift": 725.0,
+              "E_logic_ctx_or": 718.75
+            },
+            "mean_phase_val_permille": {
+              "A_geom_v": 718.75,
+              "B_logic_xor": 575.0,
+              "C_tabular_1d": 806.25,
+              "D_geom_v_shift": 725.0,
+              "E_logic_ctx_or": 700.0
+            }
+          },
+          "all_memory": {
+            "runs": 20,
+            "mean_old_retention_permille": 599.75,
+            "mean_new_skill_permille": 715.45,
+            "mean_final_seen_permille": 646.25,
+            "mean_memory_bytes": 1776.75,
+            "mean_max_memory_bytes": 1776.75,
+            "mean_snapshot_bytes": 1908.95,
+            "mean_params": 13.0,
+            "mean_steps": 120.0,
+            "mean_storage_precision_permille": 400.0,
+            "mean_storage_recall_permille": 1000.0,
+            "mean_retrieval_precision_permille": 62.1,
+            "mean_retrieval_recall_permille": 83.0,
+            "mean_saved_total": 40.0,
+            "mean_saved_useful": 16.0,
+            "mean_useful_generated": 16.0,
+            "mean_retrieved_total": 32.0,
+            "mean_retrieved_useful": 2.0,
+            "mean_available_useful": 24.0,
+            "mean_consolidations": 10.0,
+            "mean_merged_samples": 40.0,
+            "mean_forgotten_items": 24.0,
+            "mean_episodes_items": 40.0,
+            "mean_facts_items": 10.0,
+            "mean_replay_items": 16.0,
+            "mean_procedures_items": 10.0,
+            "all_within_memory_budget": true,
+            "all_restore_ok": true,
+            "mean_phase_permille": {
+              "A_geom_v": 675.0,
+              "B_logic_xor": 512.5,
+              "C_tabular_1d": 612.5,
+              "D_geom_v_shift": 668.75,
+              "E_logic_ctx_or": 762.5
+            },
+            "mean_phase_val_permille": {
+              "A_geom_v": 693.75,
+              "B_logic_xor": 525.0,
+              "C_tabular_1d": 800.0,
+              "D_geom_v_shift": 693.75,
+              "E_logic_ctx_or": 743.75
+            }
+          },
+          "oracle_memory": {
+            "runs": 20,
+            "mean_old_retention_permille": 597.55,
+            "mean_new_skill_permille": 699.8,
+            "mean_final_seen_permille": 638.75,
+            "mean_memory_bytes": 1776.75,
+            "mean_max_memory_bytes": 1776.75,
+            "mean_snapshot_bytes": 1910.0,
+            "mean_params": 13.0,
+            "mean_steps": 120.0,
+            "mean_storage_precision_permille": 400.0,
+            "mean_storage_recall_permille": 1000.0,
+            "mean_retrieval_precision_permille": 1000.0,
+            "mean_retrieval_recall_permille": 666.0,
+            "mean_saved_total": 40.0,
+            "mean_saved_useful": 16.0,
+            "mean_useful_generated": 16.0,
+            "mean_retrieved_total": 16.0,
+            "mean_retrieved_useful": 16.0,
+            "mean_available_useful": 24.0,
+            "mean_consolidations": 10.0,
+            "mean_merged_samples": 40.0,
+            "mean_forgotten_items": 24.0,
+            "mean_episodes_items": 40.0,
+            "mean_facts_items": 10.0,
+            "mean_replay_items": 16.0,
+            "mean_procedures_items": 10.0,
+            "all_within_memory_budget": true,
+            "all_restore_ok": true,
+            "mean_phase_permille": {
+              "A_geom_v": 668.75,
+              "B_logic_xor": 493.75,
+              "C_tabular_1d": 631.25,
+              "D_geom_v_shift": 662.5,
+              "E_logic_ctx_or": 737.5
+            },
+            "mean_phase_val_permille": {
+              "A_geom_v": 700.0,
+              "B_logic_xor": 631.25,
+              "C_tabular_1d": 868.75,
+              "D_geom_v_shift": 750.0,
+              "E_logic_ctx_or": 725.0
+            }
+          }
+        },
+        "deltas_vs_no_memory": {
+          "irrelevant_memory": {
+            "old_retention_delta_permille": -18.55,
+            "new_skill_delta_permille": -84.35,
+            "final_seen_delta_permille": -45.0
+          },
+          "episodic_memory": {
+            "old_retention_delta_permille": 73.15,
+            "new_skill_delta_permille": 53.15,
+            "final_seen_delta_permille": 65.0
+          },
+          "facts_memory": {
+            "old_retention_delta_permille": 4.35,
+            "new_skill_delta_permille": 3.25,
+            "final_seen_delta_permille": 3.75
+          },
+          "replay_memory": {
+            "old_retention_delta_permille": 62.55,
+            "new_skill_delta_permille": 59.45,
+            "final_seen_delta_permille": 61.25
+          },
+          "procedural_memory": {
+            "old_retention_delta_permille": 12.7,
+            "new_skill_delta_permille": -21.85,
+            "final_seen_delta_permille": -1.25
+          },
+          "all_memory": {
+            "old_retention_delta_permille": 0.2,
+            "new_skill_delta_permille": -28.05,
+            "final_seen_delta_permille": -11.25
+          },
+          "oracle_memory": {
+            "old_retention_delta_permille": -2.0,
+            "new_skill_delta_permille": -43.7,
+            "final_seen_delta_permille": -18.75
+          },
+          "irrelevant_penalty_vs_no_memory": {
+            "old_retention_delta_permille": -18.55,
+            "new_skill_delta_permille": -84.35,
+            "final_seen_delta_permille": -45.0
+          },
+          "oracle_minus_all_memory": {
+            "old_retention_delta_permille": -2.2,
+            "new_skill_delta_permille": -15.65,
+            "final_seen_delta_permille": -7.5
+          }
+        }
+      },
+      "experience_selection": {
+        "runs": 100,
+        "policies": {
+          "keep_everything": {
+            "runs": 20,
+            "mean_old_retention_permille": 628.85,
+            "mean_new_skill_permille": 721.75,
+            "mean_final_seen_permille": 666.25,
+            "mean_memory_bytes": 1776.75,
+            "mean_max_memory_bytes": 1776.75,
+            "mean_snapshot_bytes": 1908.5,
+            "mean_params": 13.0,
+            "mean_steps": 120.0,
+            "mean_storage_precision_permille": 400.0,
+            "mean_storage_recall_permille": 1000.0,
+            "mean_retrieval_precision_permille": 69.95,
+            "mean_retrieval_recall_permille": 93.4,
+            "mean_saved_total": 40.0,
+            "mean_saved_useful": 16.0,
+            "mean_useful_generated": 16.0,
+            "mean_retrieved_total": 32.0,
+            "mean_retrieved_useful": 2.25,
+            "mean_available_useful": 24.0,
+            "mean_consolidations": 10.0,
+            "mean_merged_samples": 40.0,
+            "mean_forgotten_items": 24.0,
+            "mean_episodes_items": 40.0,
+            "mean_facts_items": 10.0,
+            "mean_replay_items": 16.0,
+            "mean_procedures_items": 10.0,
+            "all_within_memory_budget": true,
+            "all_restore_ok": true,
+            "mean_phase_permille": {
+              "A_geom_v": 718.75,
+              "B_logic_xor": 500.0,
+              "C_tabular_1d": 668.75,
+              "D_geom_v_shift": 693.75,
+              "E_logic_ctx_or": 750.0
+            },
+            "mean_phase_val_permille": {
+              "A_geom_v": 693.75,
+              "B_logic_xor": 531.25,
+              "C_tabular_1d": 781.25,
+              "D_geom_v_shift": 675.0,
+              "E_logic_ctx_or": 731.25
+            }
+          },
+          "similarity_topk": {
+            "runs": 20,
+            "mean_old_retention_permille": 610.1,
+            "mean_new_skill_permille": 734.2,
+            "mean_final_seen_permille": 660.0,
+            "mean_memory_bytes": 1378.2,
+            "mean_max_memory_bytes": 1378.2,
+            "mean_snapshot_bytes": 1510.1,
+            "mean_params": 13.0,
+            "mean_steps": 120.0,
+            "mean_storage_precision_permille": 400.0,
+            "mean_storage_recall_permille": 1000.0,
+            "mean_retrieval_precision_permille": 59.0,
+            "mean_retrieval_recall_permille": 118.55,
+            "mean_saved_total": 40.0,
+            "mean_saved_useful": 16.0,
+            "mean_useful_generated": 16.0,
+            "mean_retrieved_total": 32.0,
+            "mean_retrieved_useful": 1.9,
+            "mean_available_useful": 16.0,
+            "mean_consolidations": 0.0,
+            "mean_merged_samples": 0.0,
+            "mean_forgotten_items": 24.0,
+            "mean_episodes_items": 40.0,
+            "mean_facts_items": 0.0,
+            "mean_replay_items": 16.0,
+            "mean_procedures_items": 0.0,
+            "all_within_memory_budget": true,
+            "all_restore_ok": true,
+            "mean_phase_permille": {
+              "A_geom_v": 718.75,
+              "B_logic_xor": 500.0,
+              "C_tabular_1d": 612.5,
+              "D_geom_v_shift": 725.0,
+              "E_logic_ctx_or": 743.75
+            },
+            "mean_phase_val_permille": {
+              "A_geom_v": 756.25,
+              "B_logic_xor": 525.0,
+              "C_tabular_1d": 812.5,
+              "D_geom_v_shift": 681.25,
+              "E_logic_ctx_or": 750.0
+            }
+          },
+          "value_gated": {
+            "runs": 20,
+            "mean_old_retention_permille": 595.55,
+            "mean_new_skill_permille": 712.3,
+            "mean_final_seen_permille": 642.5,
+            "mean_memory_bytes": 1655.6,
+            "mean_max_memory_bytes": 1655.6,
+            "mean_snapshot_bytes": 1786.75,
+            "mean_params": 13.0,
+            "mean_steps": 120.0,
+            "mean_storage_precision_permille": 443.85,
+            "mean_storage_recall_permille": 978.05,
+            "mean_retrieval_precision_permille": 85.55,
+            "mean_retrieval_recall_permille": 97.65,
+            "mean_saved_total": 35.5,
+            "mean_saved_useful": 15.65,
+            "mean_useful_generated": 16.0,
+            "mean_retrieved_total": 32.0,
+            "mean_retrieved_useful": 2.75,
+            "mean_available_useful": 27.1,
+            "mean_consolidations": 9.8,
+            "mean_merged_samples": 35.5,
+            "mean_forgotten_items": 19.5,
+            "mean_episodes_items": 35.5,
+            "mean_facts_items": 9.8,
+            "mean_replay_items": 16.0,
+            "mean_procedures_items": 9.8,
+            "all_within_memory_budget": true,
+            "all_restore_ok": true,
+            "mean_phase_permille": {
+              "A_geom_v": 668.75,
+              "B_logic_xor": 481.25,
+              "C_tabular_1d": 637.5,
+              "D_geom_v_shift": 618.75,
+              "E_logic_ctx_or": 806.25
+            },
+            "mean_phase_val_permille": {
+              "A_geom_v": 756.25,
+              "B_logic_xor": 500.0,
+              "C_tabular_1d": 750.0,
+              "D_geom_v_shift": 675.0,
+              "E_logic_ctx_or": 768.75
+            }
+          },
+          "value_gated_merge_forget": {
+            "runs": 20,
+            "mean_old_retention_permille": 610.3,
+            "mean_new_skill_permille": 687.4,
+            "mean_final_seen_permille": 641.25,
+            "mean_memory_bytes": 1515.65,
+            "mean_max_memory_bytes": 1521.75,
+            "mean_snapshot_bytes": 1645.6,
+            "mean_params": 13.0,
+            "mean_steps": 120.0,
+            "mean_storage_precision_permille": 437.1,
+            "mean_storage_recall_permille": 978.05,
+            "mean_retrieval_precision_permille": 79.3,
+            "mean_retrieval_recall_permille": 98.5,
+            "mean_saved_total": 36.1,
+            "mean_saved_useful": 15.65,
+            "mean_useful_generated": 16.0,
+            "mean_retrieved_total": 32.0,
+            "mean_retrieved_useful": 2.55,
+            "mean_available_useful": 26.0,
+            "mean_consolidations": 9.8,
+            "mean_merged_samples": 36.1,
+            "mean_forgotten_items": 28.1,
+            "mean_episodes_items": 28.1,
+            "mean_facts_items": 9.8,
+            "mean_replay_items": 16.0,
+            "mean_procedures_items": 9.8,
+            "all_within_memory_budget": true,
+            "all_restore_ok": true,
+            "mean_phase_permille": {
+              "A_geom_v": 681.25,
+              "B_logic_xor": 512.5,
+              "C_tabular_1d": 637.5,
+              "D_geom_v_shift": 668.75,
+              "E_logic_ctx_or": 706.25
+            },
+            "mean_phase_val_permille": {
+              "A_geom_v": 718.75,
+              "B_logic_xor": 550.0,
+              "C_tabular_1d": 725.0,
+              "D_geom_v_shift": 731.25,
+              "E_logic_ctx_or": 706.25
+            }
+          },
+          "oracle_selection": {
+            "runs": 20,
+            "mean_old_retention_permille": 624.7,
+            "mean_new_skill_permille": 671.75,
+            "mean_final_seen_permille": 643.75,
+            "mean_memory_bytes": 1776.75,
+            "mean_max_memory_bytes": 1776.75,
+            "mean_snapshot_bytes": 1909.35,
+            "mean_params": 13.0,
+            "mean_steps": 120.0,
+            "mean_storage_precision_permille": 400.0,
+            "mean_storage_recall_permille": 1000.0,
+            "mean_retrieval_precision_permille": 1000.0,
+            "mean_retrieval_recall_permille": 666.0,
+            "mean_saved_total": 40.0,
+            "mean_saved_useful": 16.0,
+            "mean_useful_generated": 16.0,
+            "mean_retrieved_total": 16.0,
+            "mean_retrieved_useful": 16.0,
+            "mean_available_useful": 24.0,
+            "mean_consolidations": 10.0,
+            "mean_merged_samples": 40.0,
+            "mean_forgotten_items": 24.0,
+            "mean_episodes_items": 40.0,
+            "mean_facts_items": 10.0,
+            "mean_replay_items": 16.0,
+            "mean_procedures_items": 10.0,
+            "all_within_memory_budget": true,
+            "all_restore_ok": true,
+            "mean_phase_permille": {
+              "A_geom_v": 643.75,
+              "B_logic_xor": 525.0,
+              "C_tabular_1d": 706.25,
+              "D_geom_v_shift": 631.25,
+              "E_logic_ctx_or": 712.5
+            },
+            "mean_phase_val_permille": {
+              "A_geom_v": 693.75,
+              "B_logic_xor": 612.5,
+              "C_tabular_1d": 862.5,
+              "D_geom_v_shift": 712.5,
+              "E_logic_ctx_or": 637.5
+            }
+          }
+        },
+        "deltas_vs_keep_everything": {
+          "similarity_topk": {
+            "old_retention_delta_permille": -18.75,
+            "new_skill_delta_permille": 12.45,
+            "final_seen_delta_permille": -6.25
+          },
+          "value_gated": {
+            "old_retention_delta_permille": -33.3,
+            "new_skill_delta_permille": -9.45,
+            "final_seen_delta_permille": -23.75
+          },
+          "value_gated_merge_forget": {
+            "old_retention_delta_permille": -18.55,
+            "new_skill_delta_permille": -34.35,
+            "final_seen_delta_permille": -25.0
+          },
+          "oracle_selection": {
+            "old_retention_delta_permille": -4.15,
+            "new_skill_delta_permille": -50.0,
+            "final_seen_delta_permille": -22.5
+          }
+        }
+      },
+      "capacity_efficiency": {
+        "runs": 80,
+        "cells": {
+          "h2_with_memory": {
+            "runs": 20,
+            "mean_old_retention_permille": 610.3,
+            "mean_new_skill_permille": 687.4,
+            "mean_final_seen_permille": 641.25,
+            "mean_memory_bytes": 1515.65,
+            "mean_max_memory_bytes": 1521.75,
+            "mean_snapshot_bytes": 1645.6,
+            "mean_params": 13.0,
+            "mean_steps": 120.0,
+            "mean_storage_precision_permille": 437.1,
+            "mean_storage_recall_permille": 978.05,
+            "mean_retrieval_precision_permille": 79.3,
+            "mean_retrieval_recall_permille": 98.5,
+            "mean_saved_total": 36.1,
+            "mean_saved_useful": 15.65,
+            "mean_useful_generated": 16.0,
+            "mean_retrieved_total": 32.0,
+            "mean_retrieved_useful": 2.55,
+            "mean_available_useful": 26.0,
+            "mean_consolidations": 9.8,
+            "mean_merged_samples": 36.1,
+            "mean_forgotten_items": 28.1,
+            "mean_episodes_items": 28.1,
+            "mean_facts_items": 9.8,
+            "mean_replay_items": 16.0,
+            "mean_procedures_items": 9.8,
+            "all_within_memory_budget": true,
+            "all_restore_ok": true,
+            "mean_phase_permille": {
+              "A_geom_v": 681.25,
+              "B_logic_xor": 512.5,
+              "C_tabular_1d": 637.5,
+              "D_geom_v_shift": 668.75,
+              "E_logic_ctx_or": 706.25
+            },
+            "mean_phase_val_permille": {
+              "A_geom_v": 718.75,
+              "B_logic_xor": 550.0,
+              "C_tabular_1d": 725.0,
+              "D_geom_v_shift": 731.25,
+              "E_logic_ctx_or": 706.25
+            }
+          },
+          "h4_with_memory": {
+            "runs": 20,
+            "mean_old_retention_permille": 606.0,
+            "mean_new_skill_permille": 765.4,
+            "mean_final_seen_permille": 670.0,
+            "mean_memory_bytes": 1471.3,
+            "mean_max_memory_bytes": 1474.85,
+            "mean_snapshot_bytes": 1686.05,
+            "mean_params": 25.0,
+            "mean_steps": 120.0,
+            "mean_storage_precision_permille": 440.55,
+            "mean_storage_recall_permille": 946.75,
+            "mean_retrieval_precision_permille": 77.75,
+            "mean_retrieval_recall_permille": 94.5,
+            "mean_saved_total": 34.5,
+            "mean_saved_useful": 15.15,
+            "mean_useful_generated": 16.0,
+            "mean_retrieved_total": 32.0,
+            "mean_retrieved_useful": 2.5,
+            "mean_available_useful": 26.45,
+            "mean_consolidations": 9.8,
+            "mean_merged_samples": 34.5,
+            "mean_forgotten_items": 26.5,
+            "mean_episodes_items": 26.5,
+            "mean_facts_items": 9.8,
+            "mean_replay_items": 16.0,
+            "mean_procedures_items": 9.8,
+            "all_within_memory_budget": true,
+            "all_restore_ok": true,
+            "mean_phase_permille": {
+              "A_geom_v": 712.5,
+              "B_logic_xor": 450.0,
+              "C_tabular_1d": 656.25,
+              "D_geom_v_shift": 681.25,
+              "E_logic_ctx_or": 850.0
+            },
+            "mean_phase_val_permille": {
+              "A_geom_v": 825.0,
+              "B_logic_xor": 581.25,
+              "C_tabular_1d": 856.25,
+              "D_geom_v_shift": 762.5,
+              "E_logic_ctx_or": 793.75
+            }
+          },
+          "h8_no_memory": {
+            "runs": 20,
+            "mean_old_retention_permille": 612.15,
+            "mean_new_skill_permille": 774.8,
+            "mean_final_seen_permille": 677.5,
+            "mean_memory_bytes": 185.0,
+            "mean_max_memory_bytes": 185.0,
+            "mean_snapshot_bytes": 562.25,
+            "mean_params": 49.0,
+            "mean_steps": 120.0,
+            "mean_storage_precision_permille": 0.0,
+            "mean_storage_recall_permille": 0.0,
+            "mean_retrieval_precision_permille": 0.0,
+            "mean_retrieval_recall_permille": 0.0,
+            "mean_saved_total": 0.0,
+            "mean_saved_useful": 0.0,
+            "mean_useful_generated": 16.0,
+            "mean_retrieved_total": 0.0,
+            "mean_retrieved_useful": 0.0,
+            "mean_available_useful": 0.0,
+            "mean_consolidations": 0.0,
+            "mean_merged_samples": 0.0,
+            "mean_forgotten_items": 0.0,
+            "mean_episodes_items": 0.0,
+            "mean_facts_items": 0.0,
+            "mean_replay_items": 0.0,
+            "mean_procedures_items": 0.0,
+            "all_within_memory_budget": true,
+            "all_restore_ok": true,
+            "mean_phase_permille": {
+              "A_geom_v": 731.25,
+              "B_logic_xor": 456.25,
+              "C_tabular_1d": 650.0,
+              "D_geom_v_shift": 681.25,
+              "E_logic_ctx_or": 868.75
+            },
+            "mean_phase_val_permille": {
+              "A_geom_v": 825.0,
+              "B_logic_xor": 706.25,
+              "C_tabular_1d": 937.5,
+              "D_geom_v_shift": 831.25,
+              "E_logic_ctx_or": 875.0
+            }
+          },
+          "h8_with_memory": {
+            "runs": 20,
+            "mean_old_retention_permille": 626.75,
+            "mean_new_skill_permille": 831.0,
+            "mean_final_seen_permille": 708.75,
+            "mean_memory_bytes": 1431.35,
+            "mean_max_memory_bytes": 1431.5,
+            "mean_snapshot_bytes": 1809.8,
+            "mean_params": 49.0,
+            "mean_steps": 120.0,
+            "mean_storage_precision_permille": 417.55,
+            "mean_storage_recall_permille": 849.8,
+            "mean_retrieval_precision_permille": 93.45,
+            "mean_retrieval_recall_permille": 106.05,
+            "mean_saved_total": 32.5,
+            "mean_saved_useful": 13.6,
+            "mean_useful_generated": 16.0,
+            "mean_retrieved_total": 32.0,
+            "mean_retrieved_useful": 3.0,
+            "mean_available_useful": 27.35,
+            "mean_consolidations": 9.8,
+            "mean_merged_samples": 32.5,
+            "mean_forgotten_items": 24.5,
+            "mean_episodes_items": 24.5,
+            "mean_facts_items": 9.8,
+            "mean_replay_items": 16.0,
+            "mean_procedures_items": 9.8,
+            "all_within_memory_budget": true,
+            "all_restore_ok": true,
+            "mean_phase_permille": {
+              "A_geom_v": 750.0,
+              "B_logic_xor": 468.75,
+              "C_tabular_1d": 662.5,
+              "D_geom_v_shift": 750.0,
+              "E_logic_ctx_or": 912.5
+            },
+            "mean_phase_val_permille": {
+              "A_geom_v": 850.0,
+              "B_logic_xor": 625.0,
+              "C_tabular_1d": 868.75,
+              "D_geom_v_shift": 793.75,
+              "E_logic_ctx_or": 856.25
+            }
+          }
+        },
+        "deltas_vs_h8_no_memory": {
+          "h2_with_memory": {
+            "old_retention_delta_permille": -1.85,
+            "new_skill_delta_permille": -87.4,
+            "final_seen_delta_permille": -36.25
+          },
+          "h4_with_memory": {
+            "old_retention_delta_permille": -6.15,
+            "new_skill_delta_permille": -9.4,
+            "final_seen_delta_permille": -7.5
+          },
+          "h8_with_memory": {
+            "old_retention_delta_permille": 14.6,
+            "new_skill_delta_permille": 56.2,
+            "final_seen_delta_permille": 31.25
+          }
+        }
+      },
+      "hardware_validation": {
+        "status": "separate_host_validation_pending",
+        "note": "Stage 5.6 is separate from hardware validation; no GPU/old-Acer claim; historical Stage 4/4.1/5/5.5 artifacts untouched"
+      }
+    },
+    "pilot_validation": {
+      "mode": "pilot_validation_split5",
+      "eval_split": 5,
+      "eval_seeds": [
+        501,
+        502,
+        503
+      ],
+      "note": "pilot uses split5 validation only; closed split3 never read for pilot",
+      "summary": {
+        "memory_value": {
+          "runs": 24,
+          "conditions": {
+            "no_memory": {
+              "runs": 3,
+              "mean_old_retention_permille": 624.333,
+              "mean_new_skill_permille": 833.0,
+              "mean_final_seen_permille": 708.333,
+              "mean_memory_bytes": 185.0,
+              "mean_max_memory_bytes": 185.0,
+              "mean_snapshot_bytes": 316.333,
+              "mean_params": 13.0,
+              "mean_steps": 120.0,
+              "mean_storage_precision_permille": 0.0,
+              "mean_storage_recall_permille": 0.0,
+              "mean_retrieval_precision_permille": 0.0,
+              "mean_retrieval_recall_permille": 0.0,
+              "mean_saved_total": 0.0,
+              "mean_saved_useful": 0.0,
+              "mean_useful_generated": 16.0,
+              "mean_retrieved_total": 0.0,
+              "mean_retrieved_useful": 0.0,
+              "mean_available_useful": 0.0,
+              "mean_consolidations": 0.0,
+              "mean_merged_samples": 0.0,
+              "mean_forgotten_items": 0.0,
+              "mean_episodes_items": 0.0,
+              "mean_facts_items": 0.0,
+              "mean_replay_items": 0.0,
+              "mean_procedures_items": 0.0,
+              "all_within_memory_budget": true,
+              "all_restore_ok": true,
+              "mean_phase_permille": {
+                "A_geom_v": 875.0,
+                "B_logic_xor": 416.667,
+                "C_tabular_1d": 583.333,
+                "D_geom_v_shift": 750.0,
+                "E_logic_ctx_or": 916.667
+              },
+              "mean_phase_val_permille": {
+                "A_geom_v": 708.333,
+                "B_logic_xor": 500.0,
+                "C_tabular_1d": 958.333,
+                "D_geom_v_shift": 791.667,
+                "E_logic_ctx_or": 833.333
+              }
+            },
+            "irrelevant_memory": {
+              "runs": 3,
+              "mean_old_retention_permille": 555.333,
+              "mean_new_skill_permille": 791.667,
+              "mean_final_seen_permille": 650.0,
+              "mean_memory_bytes": 1782.333,
+              "mean_max_memory_bytes": 1782.333,
+              "mean_snapshot_bytes": 1915.667,
+              "mean_params": 13.0,
+              "mean_steps": 120.0,
+              "mean_storage_precision_permille": 400.0,
+              "mean_storage_recall_permille": 1000.0,
+              "mean_retrieval_precision_permille": 250.0,
+              "mean_retrieval_recall_permille": 333.0,
+              "mean_saved_total": 40.0,
+              "mean_saved_useful": 16.0,
+              "mean_useful_generated": 16.0,
+              "mean_retrieved_total": 32.0,
+              "mean_retrieved_useful": 8.0,
+              "mean_available_useful": 24.0,
+              "mean_consolidations": 10.0,
+              "mean_merged_samples": 40.0,
+              "mean_forgotten_items": 24.0,
+              "mean_episodes_items": 40.0,
+              "mean_facts_items": 10.0,
+              "mean_replay_items": 16.0,
+              "mean_procedures_items": 10.0,
+              "all_within_memory_budget": true,
+              "all_restore_ok": true,
+              "mean_phase_permille": {
+                "A_geom_v": 625.0,
+                "B_logic_xor": 416.667,
+                "C_tabular_1d": 625.0,
+                "D_geom_v_shift": 708.333,
+                "E_logic_ctx_or": 875.0
+              },
+              "mean_phase_val_permille": {
+                "A_geom_v": 708.333,
+                "B_logic_xor": 375.0,
+                "C_tabular_1d": 916.667,
+                "D_geom_v_shift": 833.333,
+                "E_logic_ctx_or": 875.0
+              }
+            },
+            "episodic_memory": {
+              "runs": 3,
+              "mean_old_retention_permille": 610.667,
+              "mean_new_skill_permille": 812.333,
+              "mean_final_seen_permille": 691.667,
+              "mean_memory_bytes": 1023.0,
+              "mean_max_memory_bytes": 1023.0,
+              "mean_snapshot_bytes": 1156.0,
+              "mean_params": 13.0,
+              "mean_steps": 120.0,
+              "mean_storage_precision_permille": 400.0,
+              "mean_storage_recall_permille": 1000.0,
+              "mean_retrieval_precision_permille": 72.333,
+              "mean_retrieval_recall_permille": 145.667,
+              "mean_saved_total": 40.0,
+              "mean_saved_useful": 16.0,
+              "mean_useful_generated": 16.0,
+              "mean_retrieved_total": 32.0,
+              "mean_retrieved_useful": 2.333,
+              "mean_available_useful": 16.0,
+              "mean_consolidations": 0.0,
+              "mean_merged_samples": 0.0,
+              "mean_forgotten_items": 0.0,
+              "mean_episodes_items": 40.0,
+              "mean_facts_items": 0.0,
+              "mean_replay_items": 0.0,
+              "mean_procedures_items": 0.0,
+              "all_within_memory_budget": true,
+              "all_restore_ok": true,
+              "mean_phase_permille": {
+                "A_geom_v": 833.333,
+                "B_logic_xor": 291.667,
+                "C_tabular_1d": 708.333,
+                "D_geom_v_shift": 791.667,
+                "E_logic_ctx_or": 833.333
+              },
+              "mean_phase_val_permille": {
+                "A_geom_v": 750.0,
+                "B_logic_xor": 583.333,
+                "C_tabular_1d": 750.0,
+                "D_geom_v_shift": 875.0,
+                "E_logic_ctx_or": 916.667
+              }
+            },
+            "facts_memory": {
+              "runs": 3,
+              "mean_old_retention_permille": 666.0,
+              "mean_new_skill_permille": 875.0,
+              "mean_final_seen_permille": 750.0,
+              "mean_memory_bytes": 381.333,
+              "mean_max_memory_bytes": 381.333,
+              "mean_snapshot_bytes": 509.0,
+              "mean_params": 13.0,
+              "mean_steps": 120.0,
+              "mean_storage_precision_permille": 0.0,
+              "mean_storage_recall_permille": 0.0,
+              "mean_retrieval_precision_permille": 200.0,
+              "mean_retrieval_recall_permille": 1000.0,
+              "mean_saved_total": 0.0,
+              "mean_saved_useful": 0.0,
+              "mean_useful_generated": 16.0,
+              "mean_retrieved_total": 20.0,
+              "mean_retrieved_useful": 4.0,
+              "mean_available_useful": 4.0,
+              "mean_consolidations": 10.0,
+              "mean_merged_samples": 40.0,
+              "mean_forgotten_items": 0.0,
+              "mean_episodes_items": 0.0,
+              "mean_facts_items": 10.0,
+              "mean_replay_items": 0.0,
+              "mean_procedures_items": 0.0,
+              "all_within_memory_budget": true,
+              "all_restore_ok": true,
+              "mean_phase_permille": {
+                "A_geom_v": 916.667,
+                "B_logic_xor": 416.667,
+                "C_tabular_1d": 666.667,
+                "D_geom_v_shift": 833.333,
+                "E_logic_ctx_or": 916.667
+              },
+              "mean_phase_val_permille": {
+                "A_geom_v": 875.0,
+                "B_logic_xor": 375.0,
+                "C_tabular_1d": 625.0,
+                "D_geom_v_shift": 750.0,
+                "E_logic_ctx_or": 833.333
+              }
+            },
+            "replay_memory": {
+              "runs": 3,
+              "mean_old_retention_permille": 694.0,
+              "mean_new_skill_permille": 895.667,
+              "mean_final_seen_permille": 775.0,
+              "mean_memory_bytes": 540.0,
+              "mean_max_memory_bytes": 540.0,
+              "mean_snapshot_bytes": 674.667,
+              "mean_params": 13.0,
+              "mean_steps": 120.0,
+              "mean_storage_precision_permille": 0.0,
+              "mean_storage_recall_permille": 0.0,
+              "mean_retrieval_precision_permille": 0.0,
+              "mean_retrieval_recall_permille": 0.0,
+              "mean_saved_total": 0.0,
+              "mean_saved_useful": 0.0,
+              "mean_useful_generated": 16.0,
+              "mean_retrieved_total": 32.0,
+              "mean_retrieved_useful": 0.0,
+              "mean_available_useful": 0.0,
+              "mean_consolidations": 0.0,
+              "mean_merged_samples": 0.0,
+              "mean_forgotten_items": 24.0,
+              "mean_episodes_items": 0.0,
+              "mean_facts_items": 0.0,
+              "mean_replay_items": 16.0,
+              "mean_procedures_items": 0.0,
+              "all_within_memory_budget": true,
+              "all_restore_ok": true,
+              "mean_phase_permille": {
+                "A_geom_v": 833.333,
+                "B_logic_xor": 416.667,
+                "C_tabular_1d": 833.333,
+                "D_geom_v_shift": 875.0,
+                "E_logic_ctx_or": 916.667
+              },
+              "mean_phase_val_permille": {
+                "A_geom_v": 875.0,
+                "B_logic_xor": 500.0,
+                "C_tabular_1d": 875.0,
+                "D_geom_v_shift": 833.333,
+                "E_logic_ctx_or": 833.333
+              }
+            },
+            "procedural_memory": {
+              "runs": 3,
+              "mean_old_retention_permille": 583.0,
+              "mean_new_skill_permille": 729.0,
+              "mean_final_seen_permille": 641.667,
+              "mean_memory_bytes": 393.0,
+              "mean_max_memory_bytes": 393.0,
+              "mean_snapshot_bytes": 524.0,
+              "mean_params": 13.0,
+              "mean_steps": 120.0,
+              "mean_storage_precision_permille": 0.0,
+              "mean_storage_recall_permille": 0.0,
+              "mean_retrieval_precision_permille": 200.0,
+              "mean_retrieval_recall_permille": 1000.0,
+              "mean_saved_total": 0.0,
+              "mean_saved_useful": 0.0,
+              "mean_useful_generated": 16.0,
+              "mean_retrieved_total": 20.0,
+              "mean_retrieved_useful": 4.0,
+              "mean_available_useful": 4.0,
+              "mean_consolidations": 0.0,
+              "mean_merged_samples": 0.0,
+              "mean_forgotten_items": 0.0,
+              "mean_episodes_items": 0.0,
+              "mean_facts_items": 0.0,
+              "mean_replay_items": 0.0,
+              "mean_procedures_items": 10.0,
+              "all_within_memory_budget": true,
+              "all_restore_ok": true,
+              "mean_phase_permille": {
+                "A_geom_v": 666.667,
+                "B_logic_xor": 416.667,
+                "C_tabular_1d": 666.667,
+                "D_geom_v_shift": 708.333,
+                "E_logic_ctx_or": 750.0
+              },
+              "mean_phase_val_permille": {
+                "A_geom_v": 708.333,
+                "B_logic_xor": 500.0,
+                "C_tabular_1d": 875.0,
+                "D_geom_v_shift": 791.667,
+                "E_logic_ctx_or": 750.0
+              }
+            },
+            "all_memory": {
+              "runs": 3,
+              "mean_old_retention_permille": 513.667,
+              "mean_new_skill_permille": 770.667,
+              "mean_final_seen_permille": 616.667,
+              "mean_memory_bytes": 1782.333,
+              "mean_max_memory_bytes": 1782.333,
+              "mean_snapshot_bytes": 1912.667,
+              "mean_params": 13.0,
+              "mean_steps": 120.0,
+              "mean_storage_precision_permille": 400.0,
+              "mean_storage_recall_permille": 1000.0,
+              "mean_retrieval_precision_permille": 31.0,
+              "mean_retrieval_recall_permille": 41.333,
+              "mean_saved_total": 40.0,
+              "mean_saved_useful": 16.0,
+              "mean_useful_generated": 16.0,
+              "mean_retrieved_total": 32.0,
+              "mean_retrieved_useful": 1.0,
+              "mean_available_useful": 24.0,
+              "mean_consolidations": 10.0,
+              "mean_merged_samples": 40.0,
+              "mean_forgotten_items": 24.0,
+              "mean_episodes_items": 40.0,
+              "mean_facts_items": 10.0,
+              "mean_replay_items": 16.0,
+              "mean_procedures_items": 10.0,
+              "all_within_memory_budget": true,
+              "all_restore_ok": true,
+              "mean_phase_permille": {
+                "A_geom_v": 750.0,
+                "B_logic_xor": 375.0,
+                "C_tabular_1d": 416.667,
+                "D_geom_v_shift": 666.667,
+                "E_logic_ctx_or": 875.0
+              },
+              "mean_phase_val_permille": {
+                "A_geom_v": 750.0,
+                "B_logic_xor": 416.667,
+                "C_tabular_1d": 833.333,
+                "D_geom_v_shift": 833.333,
+                "E_logic_ctx_or": 875.0
+              }
+            },
+            "oracle_memory": {
+              "runs": 3,
+              "mean_old_retention_permille": 569.0,
+              "mean_new_skill_permille": 833.0,
+              "mean_final_seen_permille": 675.0,
+              "mean_memory_bytes": 1782.333,
+              "mean_max_memory_bytes": 1782.333,
+              "mean_snapshot_bytes": 1912.667,
+              "mean_params": 13.0,
+              "mean_steps": 120.0,
+              "mean_storage_precision_permille": 400.0,
+              "mean_storage_recall_permille": 1000.0,
+              "mean_retrieval_precision_permille": 1000.0,
+              "mean_retrieval_recall_permille": 666.0,
+              "mean_saved_total": 40.0,
+              "mean_saved_useful": 16.0,
+              "mean_useful_generated": 16.0,
+              "mean_retrieved_total": 16.0,
+              "mean_retrieved_useful": 16.0,
+              "mean_available_useful": 24.0,
+              "mean_consolidations": 10.0,
+              "mean_merged_samples": 40.0,
+              "mean_forgotten_items": 24.0,
+              "mean_episodes_items": 40.0,
+              "mean_facts_items": 10.0,
+              "mean_replay_items": 16.0,
+              "mean_procedures_items": 10.0,
+              "all_within_memory_budget": true,
+              "all_restore_ok": true,
+              "mean_phase_permille": {
+                "A_geom_v": 791.667,
+                "B_logic_xor": 416.667,
+                "C_tabular_1d": 500.0,
+                "D_geom_v_shift": 791.667,
+                "E_logic_ctx_or": 875.0
+              },
+              "mean_phase_val_permille": {
+                "A_geom_v": 708.333,
+                "B_logic_xor": 583.333,
+                "C_tabular_1d": 958.333,
+                "D_geom_v_shift": 875.0,
+                "E_logic_ctx_or": 875.0
+              }
+            }
+          }
+        },
+        "experience_selection": {
+          "runs": 15,
+          "policies": {
+            "keep_everything": {
+              "runs": 3,
+              "mean_old_retention_permille": 694.0,
+              "mean_new_skill_permille": 812.333,
+              "mean_final_seen_permille": 741.667,
+              "mean_memory_bytes": 1782.333,
+              "mean_max_memory_bytes": 1782.333,
+              "mean_snapshot_bytes": 1914.333,
+              "mean_params": 13.0,
+              "mean_steps": 120.0,
+              "mean_storage_precision_permille": 400.0,
+              "mean_storage_recall_permille": 1000.0,
+              "mean_retrieval_precision_permille": 31.0,
+              "mean_retrieval_recall_permille": 41.333,
+              "mean_saved_total": 40.0,
+              "mean_saved_useful": 16.0,
+              "mean_useful_generated": 16.0,
+              "mean_retrieved_total": 32.0,
+              "mean_retrieved_useful": 1.0,
+              "mean_available_useful": 24.0,
+              "mean_consolidations": 10.0,
+              "mean_merged_samples": 40.0,
+              "mean_forgotten_items": 24.0,
+              "mean_episodes_items": 40.0,
+              "mean_facts_items": 10.0,
+              "mean_replay_items": 16.0,
+              "mean_procedures_items": 10.0,
+              "all_within_memory_budget": true,
+              "all_restore_ok": true,
+              "mean_phase_permille": {
+                "A_geom_v": 791.667,
+                "B_logic_xor": 500.0,
+                "C_tabular_1d": 791.667,
+                "D_geom_v_shift": 791.667,
+                "E_logic_ctx_or": 833.333
+              },
+              "mean_phase_val_permille": {
+                "A_geom_v": 750.0,
+                "B_logic_xor": 500.0,
+                "C_tabular_1d": 875.0,
+                "D_geom_v_shift": 750.0,
+                "E_logic_ctx_or": 791.667
+              }
+            },
+            "similarity_topk": {
+              "runs": 3,
+              "mean_old_retention_permille": 666.667,
+              "mean_new_skill_permille": 833.0,
+              "mean_final_seen_permille": 733.333,
+              "mean_memory_bytes": 1378.0,
+              "mean_max_memory_bytes": 1378.0,
+              "mean_snapshot_bytes": 1510.0,
+              "mean_params": 13.0,
+              "mean_steps": 120.0,
+              "mean_storage_precision_permille": 400.0,
+              "mean_storage_recall_permille": 1000.0,
+              "mean_retrieval_precision_permille": 51.667,
+              "mean_retrieval_recall_permille": 103.667,
+              "mean_saved_total": 40.0,
+              "mean_saved_useful": 16.0,
+              "mean_useful_generated": 16.0,
+              "mean_retrieved_total": 32.0,
+              "mean_retrieved_useful": 1.667,
+              "mean_available_useful": 16.0,
+              "mean_consolidations": 0.0,
+              "mean_merged_samples": 0.0,
+              "mean_forgotten_items": 24.0,
+              "mean_episodes_items": 40.0,
+              "mean_facts_items": 0.0,
+              "mean_replay_items": 16.0,
+              "mean_procedures_items": 0.0,
+              "all_within_memory_budget": true,
+              "all_restore_ok": true,
+              "mean_phase_permille": {
+                "A_geom_v": 791.667,
+                "B_logic_xor": 458.333,
+                "C_tabular_1d": 750.0,
+                "D_geom_v_shift": 833.333,
+                "E_logic_ctx_or": 833.333
+              },
+              "mean_phase_val_permille": {
+                "A_geom_v": 833.333,
+                "B_logic_xor": 458.333,
+                "C_tabular_1d": 875.0,
+                "D_geom_v_shift": 875.0,
+                "E_logic_ctx_or": 875.0
+              }
+            },
+            "value_gated": {
+              "runs": 3,
+              "mean_old_retention_permille": 513.667,
+              "mean_new_skill_permille": 666.333,
+              "mean_final_seen_permille": 575.0,
+              "mean_memory_bytes": 1595.333,
+              "mean_max_memory_bytes": 1595.333,
+              "mean_snapshot_bytes": 1727.667,
+              "mean_params": 13.0,
+              "mean_steps": 120.0,
+              "mean_storage_precision_permille": 477.667,
+              "mean_storage_recall_permille": 1000.0,
+              "mean_retrieval_precision_permille": 31.0,
+              "mean_retrieval_recall_permille": 35.0,
+              "mean_saved_total": 34.0,
+              "mean_saved_useful": 16.0,
+              "mean_useful_generated": 16.0,
+              "mean_retrieved_total": 32.0,
+              "mean_retrieved_useful": 1.0,
+              "mean_available_useful": 26.667,
+              "mean_consolidations": 9.667,
+              "mean_merged_samples": 34.0,
+              "mean_forgotten_items": 18.0,
+              "mean_episodes_items": 34.0,
+              "mean_facts_items": 9.667,
+              "mean_replay_items": 16.0,
+              "mean_procedures_items": 9.667,
+              "all_within_memory_budget": true,
+              "all_restore_ok": true,
+              "mean_phase_permille": {
+                "A_geom_v": 625.0,
+                "B_logic_xor": 333.333,
+                "C_tabular_1d": 583.333,
+                "D_geom_v_shift": 583.333,
+                "E_logic_ctx_or": 750.0
+              },
+              "mean_phase_val_permille": {
+                "A_geom_v": 791.667,
+                "B_logic_xor": 416.667,
+                "C_tabular_1d": 750.0,
+                "D_geom_v_shift": 750.0,
+                "E_logic_ctx_or": 916.667
+              }
+            },
+            "value_gated_merge_forget": {
+              "runs": 3,
+              "mean_old_retention_permille": 666.333,
+              "mean_new_skill_permille": 708.333,
+              "mean_final_seen_permille": 683.333,
+              "mean_memory_bytes": 1463.333,
+              "mean_max_memory_bytes": 1487.0,
+              "mean_snapshot_bytes": 1589.333,
+              "mean_params": 13.0,
+              "mean_steps": 120.0,
+              "mean_storage_precision_permille": 441.667,
+              "mean_storage_recall_permille": 937.333,
+              "mean_retrieval_precision_permille": 31.0,
+              "mean_retrieval_recall_permille": 36.0,
+              "mean_saved_total": 34.333,
+              "mean_saved_useful": 15.0,
+              "mean_useful_generated": 16.0,
+              "mean_retrieved_total": 32.0,
+              "mean_retrieved_useful": 1.0,
+              "mean_available_useful": 26.333,
+              "mean_consolidations": 9.667,
+              "mean_merged_samples": 34.333,
+              "mean_forgotten_items": 26.333,
+              "mean_episodes_items": 26.333,
+              "mean_facts_items": 9.667,
+              "mean_replay_items": 16.0,
+              "mean_procedures_items": 9.667,
+              "all_within_memory_budget": true,
+              "all_restore_ok": true,
+              "mean_phase_permille": {
+                "A_geom_v": 791.667,
+                "B_logic_xor": 500.0,
+                "C_tabular_1d": 708.333,
+                "D_geom_v_shift": 708.333,
+                "E_logic_ctx_or": 708.333
+              },
+              "mean_phase_val_permille": {
+                "A_geom_v": 750.0,
+                "B_logic_xor": 541.667,
+                "C_tabular_1d": 625.0,
+                "D_geom_v_shift": 750.0,
+                "E_logic_ctx_or": 625.0
+              }
+            },
+            "oracle_selection": {
+              "runs": 3,
+              "mean_old_retention_permille": 694.333,
+              "mean_new_skill_permille": 791.333,
+              "mean_final_seen_permille": 733.333,
+              "mean_memory_bytes": 1782.333,
+              "mean_max_memory_bytes": 1782.333,
+              "mean_snapshot_bytes": 1911.0,
+              "mean_params": 13.0,
+              "mean_steps": 120.0,
+              "mean_storage_precision_permille": 400.0,
+              "mean_storage_recall_permille": 1000.0,
+              "mean_retrieval_precision_permille": 1000.0,
+              "mean_retrieval_recall_permille": 666.0,
+              "mean_saved_total": 40.0,
+              "mean_saved_useful": 16.0,
+              "mean_useful_generated": 16.0,
+              "mean_retrieved_total": 16.0,
+              "mean_retrieved_useful": 16.0,
+              "mean_available_useful": 24.0,
+              "mean_consolidations": 10.0,
+              "mean_merged_samples": 40.0,
+              "mean_forgotten_items": 24.0,
+              "mean_episodes_items": 40.0,
+              "mean_facts_items": 10.0,
+              "mean_replay_items": 16.0,
+              "mean_procedures_items": 10.0,
+              "all_within_memory_budget": true,
+              "all_restore_ok": true,
+              "mean_phase_permille": {
+                "A_geom_v": 791.667,
+                "B_logic_xor": 458.333,
+                "C_tabular_1d": 833.333,
+                "D_geom_v_shift": 708.333,
+                "E_logic_ctx_or": 875.0
+              },
+              "mean_phase_val_permille": {
+                "A_geom_v": 625.0,
+                "B_logic_xor": 500.0,
+                "C_tabular_1d": 916.667,
+                "D_geom_v_shift": 875.0,
+                "E_logic_ctx_or": 791.667
+              }
+            }
+          }
+        },
+        "capacity_efficiency": {
+          "runs": 12,
+          "cells": {
+            "h2_with_memory": {
+              "runs": 3,
+              "mean_old_retention_permille": 666.333,
+              "mean_new_skill_permille": 708.333,
+              "mean_final_seen_permille": 683.333,
+              "mean_memory_bytes": 1463.333,
+              "mean_max_memory_bytes": 1487.0,
+              "mean_snapshot_bytes": 1589.333,
+              "mean_params": 13.0,
+              "mean_steps": 120.0,
+              "mean_storage_precision_permille": 441.667,
+              "mean_storage_recall_permille": 937.333,
+              "mean_retrieval_precision_permille": 31.0,
+              "mean_retrieval_recall_permille": 36.0,
+              "mean_saved_total": 34.333,
+              "mean_saved_useful": 15.0,
+              "mean_useful_generated": 16.0,
+              "mean_retrieved_total": 32.0,
+              "mean_retrieved_useful": 1.0,
+              "mean_available_useful": 26.333,
+              "mean_consolidations": 9.667,
+              "mean_merged_samples": 34.333,
+              "mean_forgotten_items": 26.333,
+              "mean_episodes_items": 26.333,
+              "mean_facts_items": 9.667,
+              "mean_replay_items": 16.0,
+              "mean_procedures_items": 9.667,
+              "all_within_memory_budget": true,
+              "all_restore_ok": true,
+              "mean_phase_permille": {
+                "A_geom_v": 791.667,
+                "B_logic_xor": 500.0,
+                "C_tabular_1d": 708.333,
+                "D_geom_v_shift": 708.333,
+                "E_logic_ctx_or": 708.333
+              },
+              "mean_phase_val_permille": {
+                "A_geom_v": 750.0,
+                "B_logic_xor": 541.667,
+                "C_tabular_1d": 625.0,
+                "D_geom_v_shift": 750.0,
+                "E_logic_ctx_or": 625.0
+              }
+            },
+            "h4_with_memory": {
+              "runs": 3,
+              "mean_old_retention_permille": 638.333,
+              "mean_new_skill_permille": 770.667,
+              "mean_final_seen_permille": 691.667,
+              "mean_memory_bytes": 1360.0,
+              "mean_max_memory_bytes": 1383.667,
+              "mean_snapshot_bytes": 1570.667,
+              "mean_params": 25.0,
+              "mean_steps": 120.0,
+              "mean_storage_precision_permille": 447.0,
+              "mean_storage_recall_permille": 854.0,
+              "mean_retrieval_precision_permille": 31.0,
+              "mean_retrieval_recall_permille": 35.0,
+              "mean_saved_total": 30.667,
+              "mean_saved_useful": 13.667,
+              "mean_useful_generated": 16.0,
+              "mean_retrieved_total": 32.0,
+              "mean_retrieved_useful": 1.0,
+              "mean_available_useful": 27.0,
+              "mean_consolidations": 9.667,
+              "mean_merged_samples": 30.667,
+              "mean_forgotten_items": 22.667,
+              "mean_episodes_items": 22.667,
+              "mean_facts_items": 9.667,
+              "mean_replay_items": 16.0,
+              "mean_procedures_items": 9.667,
+              "all_within_memory_budget": true,
+              "all_restore_ok": true,
+              "mean_phase_permille": {
+                "A_geom_v": 750.0,
+                "B_logic_xor": 500.0,
+                "C_tabular_1d": 666.667,
+                "D_geom_v_shift": 750.0,
+                "E_logic_ctx_or": 791.667
+              },
+              "mean_phase_val_permille": {
+                "A_geom_v": 833.333,
+                "B_logic_xor": 333.333,
+                "C_tabular_1d": 916.667,
+                "D_geom_v_shift": 791.667,
+                "E_logic_ctx_or": 750.0
+              }
+            },
+            "h8_no_memory": {
+              "runs": 3,
+              "mean_old_retention_permille": 625.0,
+              "mean_new_skill_permille": 875.0,
+              "mean_final_seen_permille": 725.0,
+              "mean_memory_bytes": 185.0,
+              "mean_max_memory_bytes": 185.0,
+              "mean_snapshot_bytes": 563.0,
+              "mean_params": 49.0,
+              "mean_steps": 120.0,
+              "mean_storage_precision_permille": 0.0,
+              "mean_storage_recall_permille": 0.0,
+              "mean_retrieval_precision_permille": 0.0,
+              "mean_retrieval_recall_permille": 0.0,
+              "mean_saved_total": 0.0,
+              "mean_saved_useful": 0.0,
+              "mean_useful_generated": 16.0,
+              "mean_retrieved_total": 0.0,
+              "mean_retrieved_useful": 0.0,
+              "mean_available_useful": 0.0,
+              "mean_consolidations": 0.0,
+              "mean_merged_samples": 0.0,
+              "mean_forgotten_items": 0.0,
+              "mean_episodes_items": 0.0,
+              "mean_facts_items": 0.0,
+              "mean_replay_items": 0.0,
+              "mean_procedures_items": 0.0,
+              "all_within_memory_budget": true,
+              "all_restore_ok": true,
+              "mean_phase_permille": {
+                "A_geom_v": 875.0,
+                "B_logic_xor": 333.333,
+                "C_tabular_1d": 666.667,
+                "D_geom_v_shift": 791.667,
+                "E_logic_ctx_or": 958.333
+              },
+              "mean_phase_val_permille": {
+                "A_geom_v": 875.0,
+                "B_logic_xor": 625.0,
+                "C_tabular_1d": 958.333,
+                "D_geom_v_shift": 875.0,
+                "E_logic_ctx_or": 958.333
+              }
+            },
+            "h8_with_memory": {
+              "runs": 3,
+              "mean_old_retention_permille": 597.0,
+              "mean_new_skill_permille": 750.0,
+              "mean_final_seen_permille": 658.333,
+              "mean_memory_bytes": 1489.667,
+              "mean_max_memory_bytes": 1489.667,
+              "mean_snapshot_bytes": 1864.333,
+              "mean_params": 49.0,
+              "mean_steps": 120.0,
+              "mean_storage_precision_permille": 395.333,
+              "mean_storage_recall_permille": 854.0,
+              "mean_retrieval_precision_permille": 41.333,
+              "mean_retrieval_recall_permille": 50.0,
+              "mean_saved_total": 34.333,
+              "mean_saved_useful": 13.667,
+              "mean_useful_generated": 16.0,
+              "mean_retrieved_total": 32.0,
+              "mean_retrieved_useful": 1.333,
+              "mean_available_useful": 26.0,
+              "mean_consolidations": 10.0,
+              "mean_merged_samples": 34.333,
+              "mean_forgotten_items": 26.333,
+              "mean_episodes_items": 26.333,
+              "mean_facts_items": 10.0,
+              "mean_replay_items": 16.0,
+              "mean_procedures_items": 10.0,
+              "all_within_memory_budget": true,
+              "all_restore_ok": true,
+              "mean_phase_permille": {
+                "A_geom_v": 708.333,
+                "B_logic_xor": 375.0,
+                "C_tabular_1d": 708.333,
+                "D_geom_v_shift": 583.333,
+                "E_logic_ctx_or": 916.667
+              },
+              "mean_phase_val_permille": {
+                "A_geom_v": 875.0,
+                "B_logic_xor": 333.333,
+                "C_tabular_1d": 916.667,
+                "D_geom_v_shift": 750.0,
+                "E_logic_ctx_or": 916.667
+              }
+            }
+          }
+        }
+      }
+    },
+    "fresh_only_504_520": {
+      "seeds": [
+        504,
+        505,
+        506,
+        507,
+        508,
+        509,
+        510,
+        511,
+        512,
+        513,
+        514,
+        515,
+        516,
+        517,
+        518,
+        519,
+        520
+      ],
+      "summary": {
+        "schema_version": 3,
+        "status": "ok",
+        "experiment": "kenga_general_agent_stage5_6_experience_intelligence",
+        "mode": "final_closed_split3",
+        "eval_split": 3,
+        "eval_seeds": [
+          504,
+          505,
+          506,
+          507,
+          508,
+          509,
+          510,
+          511,
+          512,
+          513,
+          514,
+          515,
+          516,
+          517,
+          518,
+          519,
+          520
+        ],
+        "config_flags": {
+          "run_pilot": 0,
+          "run_final": 1,
+          "sharded_execution": true,
+          "shards": 10,
+          "seeds_per_shard": 2,
+          "pilot_validation_included": true
+        },
+        "config": {
+          "ntrain": 8,
+          "nval": 8,
+          "ntest": 8,
+          "phase_budget": 24,
+          "phases": 5,
+          "memory_budget_bytes": 8192,
+          "max_episodes": 40,
+          "memory_k": 8,
+          "lr_q": 100,
+          "mu_q": 512
+        },
+        "protocol": {
+          "task_sequence": [
+            "geom_v",
+            "logic_xor",
+            "tabular_1d",
+            "geom_v_shift",
+            "logic_ctx_or"
+          ],
+          "memory_value_conditions": [
+            "no_memory",
+            "irrelevant_memory",
+            "episodic_memory",
+            "facts_memory",
+            "replay_memory",
+            "procedural_memory",
+            "all_memory",
+            "oracle_memory"
+          ],
+          "selection_policies": [
+            "keep_everything",
+            "similarity_topk",
+            "value_gated",
+            "value_gated_merge_forget",
+            "oracle_selection"
+          ],
+          "capacity_cells": [
+            "h2_with_memory",
+            "h4_with_memory",
+            "h8_no_memory",
+            "h8_with_memory"
+          ],
+          "note": "split3 closed test only when eval_split=3; pilot uses split5 and never reads split3; memory retrieval/gating use train/val only"
+        },
+        "sharding": {
+          "reason": "fixed 512 MiB WASM bump heap is not freed between seeds",
+          "shards": 10,
+          "seeds_per_shard": 2,
+          "seed_chunks": [
+            [
+              501,
+              502
+            ],
+            [
+              503,
+              504
+            ],
+            [
+              505,
+              506
+            ],
+            [
+              507,
+              508
+            ],
+            [
+              509,
+              510
+            ],
+            [
+              511,
+              512
+            ],
+            [
+              513,
+              514
+            ],
+            [
+              515,
+              516
+            ],
+            [
+              517,
+              518
+            ],
+            [
+              519,
+              520
+            ]
+          ],
+          "same_algorithm_single_source": true,
+          "only_config_literals_replaced": true
+        },
+        "memory_value": {
+          "runs": 136,
+          "conditions": {
+            "no_memory": {
+              "runs": 17,
+              "mean_old_retention_permille": 595.118,
+              "mean_new_skill_permille": 727.706,
+              "mean_final_seen_permille": 648.529,
+              "mean_memory_bytes": 185.0,
+              "mean_max_memory_bytes": 185.0,
+              "mean_snapshot_bytes": 316.118,
+              "mean_params": 13.0,
+              "mean_steps": 120.0,
+              "mean_storage_precision_permille": 0.0,
+              "mean_storage_recall_permille": 0.0,
+              "mean_retrieval_precision_permille": 0.0,
+              "mean_retrieval_recall_permille": 0.0,
+              "mean_saved_total": 0.0,
+              "mean_saved_useful": 0.0,
+              "mean_useful_generated": 16.0,
+              "mean_retrieved_total": 0.0,
+              "mean_retrieved_useful": 0.0,
+              "mean_available_useful": 0.0,
+              "mean_consolidations": 0.0,
+              "mean_merged_samples": 0.0,
+              "mean_forgotten_items": 0.0,
+              "mean_episodes_items": 0.0,
+              "mean_facts_items": 0.0,
+              "mean_replay_items": 0.0,
+              "mean_procedures_items": 0.0,
+              "all_within_memory_budget": true,
+              "all_restore_ok": true,
+              "mean_phase_permille": {
+                "A_geom_v": 654.412,
+                "B_logic_xor": 492.647,
+                "C_tabular_1d": 639.706,
+                "D_geom_v_shift": 676.471,
+                "E_logic_ctx_or": 779.412
+              },
+              "mean_phase_val_permille": {
+                "A_geom_v": 764.706,
+                "B_logic_xor": 566.176,
+                "C_tabular_1d": 904.412,
+                "D_geom_v_shift": 757.353,
+                "E_logic_ctx_or": 772.059
+              }
+            },
+            "irrelevant_memory": {
+              "runs": 17,
+              "mean_old_retention_permille": 578.235,
+              "mean_new_skill_permille": 646.882,
+              "mean_final_seen_permille": 605.882,
+              "mean_memory_bytes": 1775.765,
+              "mean_max_memory_bytes": 1775.765,
+              "mean_snapshot_bytes": 1908.706,
+              "mean_params": 13.0,
+              "mean_steps": 120.0,
+              "mean_storage_precision_permille": 400.0,
+              "mean_storage_recall_permille": 1000.0,
+              "mean_retrieval_precision_permille": 240.706,
+              "mean_retrieval_recall_permille": 320.706,
+              "mean_saved_total": 40.0,
+              "mean_saved_useful": 16.0,
+              "mean_useful_generated": 16.0,
+              "mean_retrieved_total": 32.0,
+              "mean_retrieved_useful": 7.706,
+              "mean_available_useful": 24.0,
+              "mean_consolidations": 10.0,
+              "mean_merged_samples": 40.0,
+              "mean_forgotten_items": 24.0,
+              "mean_episodes_items": 40.0,
+              "mean_facts_items": 10.0,
+              "mean_replay_items": 16.0,
+              "mean_procedures_items": 10.0,
+              "all_within_memory_budget": true,
+              "all_restore_ok": true,
+              "mean_phase_permille": {
+                "A_geom_v": 610.294,
+                "B_logic_xor": 558.824,
+                "C_tabular_1d": 566.176,
+                "D_geom_v_shift": 602.941,
+                "E_logic_ctx_or": 691.176
+              },
+              "mean_phase_val_permille": {
+                "A_geom_v": 713.235,
+                "B_logic_xor": 580.882,
+                "C_tabular_1d": 757.353,
+                "D_geom_v_shift": 669.118,
+                "E_logic_ctx_or": 669.118
+              }
+            },
+            "episodic_memory": {
+              "runs": 17,
+              "mean_old_retention_permille": 683.588,
+              "mean_new_skill_permille": 793.882,
+              "mean_final_seen_permille": 727.941,
+              "mean_memory_bytes": 1021.529,
+              "mean_max_memory_bytes": 1021.529,
+              "mean_snapshot_bytes": 1150.941,
+              "mean_params": 13.0,
+              "mean_steps": 120.0,
+              "mean_storage_precision_permille": 400.0,
+              "mean_storage_recall_permille": 1000.0,
+              "mean_retrieval_precision_permille": 91.471,
+              "mean_retrieval_recall_permille": 183.588,
+              "mean_saved_total": 40.0,
+              "mean_saved_useful": 16.0,
+              "mean_useful_generated": 16.0,
+              "mean_retrieved_total": 32.0,
+              "mean_retrieved_useful": 2.941,
+              "mean_available_useful": 16.0,
+              "mean_consolidations": 0.0,
+              "mean_merged_samples": 0.0,
+              "mean_forgotten_items": 0.0,
+              "mean_episodes_items": 40.0,
+              "mean_facts_items": 0.0,
+              "mean_replay_items": 0.0,
+              "mean_procedures_items": 0.0,
+              "all_within_memory_budget": true,
+              "all_restore_ok": true,
+              "mean_phase_permille": {
+                "A_geom_v": 772.059,
+                "B_logic_xor": 558.824,
+                "C_tabular_1d": 720.588,
+                "D_geom_v_shift": 735.294,
+                "E_logic_ctx_or": 852.941
+              },
+              "mean_phase_val_permille": {
+                "A_geom_v": 727.941,
+                "B_logic_xor": 529.412,
+                "C_tabular_1d": 830.882,
+                "D_geom_v_shift": 735.294,
+                "E_logic_ctx_or": 772.059
+              }
+            },
+            "facts_memory": {
+              "runs": 17,
+              "mean_old_retention_permille": 597.765,
+              "mean_new_skill_permille": 727.824,
+              "mean_final_seen_permille": 650.0,
+              "mean_memory_bytes": 374.118,
+              "mean_max_memory_bytes": 374.118,
+              "mean_snapshot_bytes": 505.0,
+              "mean_params": 13.0,
+              "mean_steps": 120.0,
+              "mean_storage_precision_permille": 0.0,
+              "mean_storage_recall_permille": 0.0,
+              "mean_retrieval_precision_permille": 200.0,
+              "mean_retrieval_recall_permille": 1000.0,
+              "mean_saved_total": 0.0,
+              "mean_saved_useful": 0.0,
+              "mean_useful_generated": 16.0,
+              "mean_retrieved_total": 20.0,
+              "mean_retrieved_useful": 4.0,
+              "mean_available_useful": 4.0,
+              "mean_consolidations": 10.0,
+              "mean_merged_samples": 40.0,
+              "mean_forgotten_items": 0.0,
+              "mean_episodes_items": 0.0,
+              "mean_facts_items": 10.0,
+              "mean_replay_items": 0.0,
+              "mean_procedures_items": 0.0,
+              "all_within_memory_budget": true,
+              "all_restore_ok": true,
+              "mean_phase_permille": {
+                "A_geom_v": 683.824,
+                "B_logic_xor": 477.941,
+                "C_tabular_1d": 632.353,
+                "D_geom_v_shift": 661.765,
+                "E_logic_ctx_or": 794.118
+              },
+              "mean_phase_val_permille": {
+                "A_geom_v": 691.176,
+                "B_logic_xor": 588.235,
+                "C_tabular_1d": 838.235,
+                "D_geom_v_shift": 698.529,
+                "E_logic_ctx_or": 742.647
+              }
+            },
+            "replay_memory": {
+              "runs": 17,
+              "mean_old_retention_permille": 658.941,
+              "mean_new_skill_permille": 786.588,
+              "mean_final_seen_permille": 710.294,
+              "mean_memory_bytes": 541.706,
+              "mean_max_memory_bytes": 541.706,
+              "mean_snapshot_bytes": 673.412,
+              "mean_params": 13.0,
+              "mean_steps": 120.0,
+              "mean_storage_precision_permille": 0.0,
+              "mean_storage_recall_permille": 0.0,
+              "mean_retrieval_precision_permille": 0.0,
+              "mean_retrieval_recall_permille": 0.0,
+              "mean_saved_total": 0.0,
+              "mean_saved_useful": 0.0,
+              "mean_useful_generated": 16.0,
+              "mean_retrieved_total": 32.0,
+              "mean_retrieved_useful": 0.0,
+              "mean_available_useful": 0.0,
+              "mean_consolidations": 0.0,
+              "mean_merged_samples": 0.0,
+              "mean_forgotten_items": 24.0,
+              "mean_episodes_items": 0.0,
+              "mean_facts_items": 0.0,
+              "mean_replay_items": 16.0,
+              "mean_procedures_items": 0.0,
+              "all_within_memory_budget": true,
+              "all_restore_ok": true,
+              "mean_phase_permille": {
+                "A_geom_v": 713.235,
+                "B_logic_xor": 514.706,
+                "C_tabular_1d": 750.0,
+                "D_geom_v_shift": 727.941,
+                "E_logic_ctx_or": 845.588
+              },
+              "mean_phase_val_permille": {
+                "A_geom_v": 727.941,
+                "B_logic_xor": 551.471,
+                "C_tabular_1d": 838.235,
+                "D_geom_v_shift": 654.412,
+                "E_logic_ctx_or": 816.176
+              }
+            },
+            "procedural_memory": {
+              "runs": 17,
+              "mean_old_retention_permille": 617.353,
+              "mean_new_skill_permille": 720.353,
+              "mean_final_seen_permille": 658.824,
+              "mean_memory_bytes": 393.412,
+              "mean_max_memory_bytes": 393.412,
+              "mean_snapshot_bytes": 526.765,
+              "mean_params": 13.0,
+              "mean_steps": 120.0,
+              "mean_storage_precision_permille": 0.0,
+              "mean_storage_recall_permille": 0.0,
+              "mean_retrieval_precision_permille": 200.0,
+              "mean_retrieval_recall_permille": 1000.0,
+              "mean_saved_total": 0.0,
+              "mean_saved_useful": 0.0,
+              "mean_useful_generated": 16.0,
+              "mean_retrieved_total": 20.0,
+              "mean_retrieved_useful": 4.0,
+              "mean_available_useful": 4.0,
+              "mean_consolidations": 0.0,
+              "mean_merged_samples": 0.0,
+              "mean_forgotten_items": 0.0,
+              "mean_episodes_items": 0.0,
+              "mean_facts_items": 0.0,
+              "mean_replay_items": 0.0,
+              "mean_procedures_items": 10.0,
+              "all_within_memory_budget": true,
+              "all_restore_ok": true,
+              "mean_phase_permille": {
+                "A_geom_v": 691.176,
+                "B_logic_xor": 536.765,
+                "C_tabular_1d": 625.0,
+                "D_geom_v_shift": 705.882,
+                "E_logic_ctx_or": 735.294
+              },
+              "mean_phase_val_permille": {
+                "A_geom_v": 720.588,
+                "B_logic_xor": 588.235,
+                "C_tabular_1d": 794.118,
+                "D_geom_v_shift": 713.235,
+                "E_logic_ctx_or": 691.176
+              }
+            },
+            "all_memory": {
+              "runs": 17,
+              "mean_old_retention_permille": 619.882,
+              "mean_new_skill_permille": 709.412,
+              "mean_final_seen_permille": 655.882,
+              "mean_memory_bytes": 1775.765,
+              "mean_max_memory_bytes": 1775.765,
+              "mean_snapshot_bytes": 1908.294,
+              "mean_params": 13.0,
+              "mean_steps": 120.0,
+              "mean_storage_precision_permille": 400.0,
+              "mean_storage_recall_permille": 1000.0,
+              "mean_retrieval_precision_permille": 67.588,
+              "mean_retrieval_recall_permille": 90.353,
+              "mean_saved_total": 40.0,
+              "mean_saved_useful": 16.0,
+              "mean_useful_generated": 16.0,
+              "mean_retrieved_total": 32.0,
+              "mean_retrieved_useful": 2.176,
+              "mean_available_useful": 24.0,
+              "mean_consolidations": 10.0,
+              "mean_merged_samples": 40.0,
+              "mean_forgotten_items": 24.0,
+              "mean_episodes_items": 40.0,
+              "mean_facts_items": 10.0,
+              "mean_replay_items": 16.0,
+              "mean_procedures_items": 10.0,
+              "all_within_memory_budget": true,
+              "all_restore_ok": true,
+              "mean_phase_permille": {
+                "A_geom_v": 676.471,
+                "B_logic_xor": 529.412,
+                "C_tabular_1d": 654.412,
+                "D_geom_v_shift": 661.765,
+                "E_logic_ctx_or": 757.353
+              },
+              "mean_phase_val_permille": {
+                "A_geom_v": 683.824,
+                "B_logic_xor": 544.118,
+                "C_tabular_1d": 794.118,
+                "D_geom_v_shift": 669.118,
+                "E_logic_ctx_or": 720.588
+              }
+            },
+            "oracle_memory": {
+              "runs": 17,
+              "mean_old_retention_permille": 605.059,
+              "mean_new_skill_permille": 687.294,
+              "mean_final_seen_permille": 638.235,
+              "mean_memory_bytes": 1775.765,
+              "mean_max_memory_bytes": 1775.765,
+              "mean_snapshot_bytes": 1909.529,
+              "mean_params": 13.0,
+              "mean_steps": 120.0,
+              "mean_storage_precision_permille": 400.0,
+              "mean_storage_recall_permille": 1000.0,
+              "mean_retrieval_precision_permille": 1000.0,
+              "mean_retrieval_recall_permille": 666.0,
+              "mean_saved_total": 40.0,
+              "mean_saved_useful": 16.0,
+              "mean_useful_generated": 16.0,
+              "mean_retrieved_total": 16.0,
+              "mean_retrieved_useful": 16.0,
+              "mean_available_useful": 24.0,
+              "mean_consolidations": 10.0,
+              "mean_merged_samples": 40.0,
+              "mean_forgotten_items": 24.0,
+              "mean_episodes_items": 40.0,
+              "mean_facts_items": 10.0,
+              "mean_replay_items": 16.0,
+              "mean_procedures_items": 10.0,
+              "all_within_memory_budget": true,
+              "all_restore_ok": true,
+              "mean_phase_permille": {
+                "A_geom_v": 676.471,
+                "B_logic_xor": 485.294,
+                "C_tabular_1d": 654.412,
+                "D_geom_v_shift": 647.059,
+                "E_logic_ctx_or": 727.941
+              },
+              "mean_phase_val_permille": {
+                "A_geom_v": 698.529,
+                "B_logic_xor": 639.706,
+                "C_tabular_1d": 852.941,
+                "D_geom_v_shift": 727.941,
+                "E_logic_ctx_or": 698.529
+              }
+            }
+          },
+          "deltas_vs_no_memory": {
+            "irrelevant_memory": {
+              "old_retention_delta_permille": -16.883,
+              "new_skill_delta_permille": -80.824,
+              "final_seen_delta_permille": -42.647
+            },
+            "episodic_memory": {
+              "old_retention_delta_permille": 88.47,
+              "new_skill_delta_permille": 66.176,
+              "final_seen_delta_permille": 79.412
+            },
+            "facts_memory": {
+              "old_retention_delta_permille": 2.647,
+              "new_skill_delta_permille": 0.118,
+              "final_seen_delta_permille": 1.471
+            },
+            "replay_memory": {
+              "old_retention_delta_permille": 63.823,
+              "new_skill_delta_permille": 58.882,
+              "final_seen_delta_permille": 61.765
+            },
+            "procedural_memory": {
+              "old_retention_delta_permille": 22.235,
+              "new_skill_delta_permille": -7.353,
+              "final_seen_delta_permille": 10.295
+            },
+            "all_memory": {
+              "old_retention_delta_permille": 24.764,
+              "new_skill_delta_permille": -18.294,
+              "final_seen_delta_permille": 7.353
+            },
+            "oracle_memory": {
+              "old_retention_delta_permille": 9.941,
+              "new_skill_delta_permille": -40.412,
+              "final_seen_delta_permille": -10.294
+            },
+            "irrelevant_penalty_vs_no_memory": {
+              "old_retention_delta_permille": -16.883,
+              "new_skill_delta_permille": -80.824,
+              "final_seen_delta_permille": -42.647
+            },
+            "oracle_minus_all_memory": {
+              "old_retention_delta_permille": -14.823,
+              "new_skill_delta_permille": -22.118,
+              "final_seen_delta_permille": -17.647
+            }
+          }
+        },
+        "experience_selection": {
+          "runs": 85,
+          "policies": {
+            "keep_everything": {
+              "runs": 17,
+              "mean_old_retention_permille": 629.588,
+              "mean_new_skill_permille": 702.118,
+              "mean_final_seen_permille": 658.824,
+              "mean_memory_bytes": 1775.765,
+              "mean_max_memory_bytes": 1775.765,
+              "mean_snapshot_bytes": 1907.471,
+              "mean_params": 13.0,
+              "mean_steps": 120.0,
+              "mean_storage_precision_permille": 400.0,
+              "mean_storage_recall_permille": 1000.0,
+              "mean_retrieval_precision_permille": 76.824,
+              "mean_retrieval_recall_permille": 102.588,
+              "mean_saved_total": 40.0,
+              "mean_saved_useful": 16.0,
+              "mean_useful_generated": 16.0,
+              "mean_retrieved_total": 32.0,
+              "mean_retrieved_useful": 2.471,
+              "mean_available_useful": 24.0,
+              "mean_consolidations": 10.0,
+              "mean_merged_samples": 40.0,
+              "mean_forgotten_items": 24.0,
+              "mean_episodes_items": 40.0,
+              "mean_facts_items": 10.0,
+              "mean_replay_items": 16.0,
+              "mean_procedures_items": 10.0,
+              "all_within_memory_budget": true,
+              "all_restore_ok": true,
+              "mean_phase_permille": {
+                "A_geom_v": 705.882,
+                "B_logic_xor": 507.353,
+                "C_tabular_1d": 676.471,
+                "D_geom_v_shift": 661.765,
+                "E_logic_ctx_or": 742.647
+              },
+              "mean_phase_val_permille": {
+                "A_geom_v": 683.824,
+                "B_logic_xor": 536.765,
+                "C_tabular_1d": 764.706,
+                "D_geom_v_shift": 661.765,
+                "E_logic_ctx_or": 720.588
+              }
+            },
+            "similarity_topk": {
+              "runs": 17,
+              "mean_old_retention_permille": 610.0,
+              "mean_new_skill_permille": 713.118,
+              "mean_final_seen_permille": 651.471,
+              "mean_memory_bytes": 1378.235,
+              "mean_max_memory_bytes": 1378.235,
+              "mean_snapshot_bytes": 1510.118,
+              "mean_params": 13.0,
+              "mean_steps": 120.0,
+              "mean_storage_precision_permille": 400.0,
+              "mean_storage_recall_permille": 1000.0,
+              "mean_retrieval_precision_permille": 60.294,
+              "mean_retrieval_recall_permille": 121.176,
+              "mean_saved_total": 40.0,
+              "mean_saved_useful": 16.0,
+              "mean_useful_generated": 16.0,
+              "mean_retrieved_total": 32.0,
+              "mean_retrieved_useful": 1.941,
+              "mean_available_useful": 16.0,
+              "mean_consolidations": 0.0,
+              "mean_merged_samples": 0.0,
+              "mean_forgotten_items": 24.0,
+              "mean_episodes_items": 40.0,
+              "mean_facts_items": 0.0,
+              "mean_replay_items": 16.0,
+              "mean_procedures_items": 0.0,
+              "all_within_memory_budget": true,
+              "all_restore_ok": true,
+              "mean_phase_permille": {
+                "A_geom_v": 705.882,
+                "B_logic_xor": 514.706,
+                "C_tabular_1d": 610.294,
+                "D_geom_v_shift": 698.529,
+                "E_logic_ctx_or": 727.941
+              },
+              "mean_phase_val_permille": {
+                "A_geom_v": 742.647,
+                "B_logic_xor": 536.765,
+                "C_tabular_1d": 801.471,
+                "D_geom_v_shift": 647.059,
+                "E_logic_ctx_or": 727.941
+              }
+            },
+            "value_gated": {
+              "runs": 17,
+              "mean_old_retention_permille": 605.059,
+              "mean_new_skill_permille": 716.706,
+              "mean_final_seen_permille": 650.0,
+              "mean_memory_bytes": 1666.235,
+              "mean_max_memory_bytes": 1666.235,
+              "mean_snapshot_bytes": 1797.176,
+              "mean_params": 13.0,
+              "mean_steps": 120.0,
+              "mean_storage_precision_permille": 437.882,
+              "mean_storage_recall_permille": 974.176,
+              "mean_retrieval_precision_permille": 95.176,
+              "mean_retrieval_recall_permille": 108.706,
+              "mean_saved_total": 35.765,
+              "mean_saved_useful": 15.588,
+              "mean_useful_generated": 16.0,
+              "mean_retrieved_total": 32.0,
+              "mean_retrieved_useful": 3.059,
+              "mean_available_useful": 27.176,
+              "mean_consolidations": 9.824,
+              "mean_merged_samples": 35.765,
+              "mean_forgotten_items": 19.765,
+              "mean_episodes_items": 35.765,
+              "mean_facts_items": 9.824,
+              "mean_replay_items": 16.0,
+              "mean_procedures_items": 9.824,
+              "all_within_memory_budget": true,
+              "all_restore_ok": true,
+              "mean_phase_permille": {
+                "A_geom_v": 669.118,
+                "B_logic_xor": 492.647,
+                "C_tabular_1d": 654.412,
+                "D_geom_v_shift": 617.647,
+                "E_logic_ctx_or": 816.176
+              },
+              "mean_phase_val_permille": {
+                "A_geom_v": 750.0,
+                "B_logic_xor": 514.706,
+                "C_tabular_1d": 750.0,
+                "D_geom_v_shift": 661.765,
+                "E_logic_ctx_or": 742.647
+              }
+            },
+            "value_gated_merge_forget": {
+              "runs": 17,
+              "mean_old_retention_permille": 600.353,
+              "mean_new_skill_permille": 683.765,
+              "mean_final_seen_permille": 633.824,
+              "mean_memory_bytes": 1524.882,
+              "mean_max_memory_bytes": 1527.882,
+              "mean_snapshot_bytes": 1655.529,
+              "mean_params": 13.0,
+              "mean_steps": 120.0,
+              "mean_storage_precision_permille": 436.294,
+              "mean_storage_recall_permille": 985.235,
+              "mean_retrieval_precision_permille": 87.824,
+              "mean_retrieval_recall_permille": 109.529,
+              "mean_saved_total": 36.412,
+              "mean_saved_useful": 15.765,
+              "mean_useful_generated": 16.0,
+              "mean_retrieved_total": 32.0,
+              "mean_retrieved_useful": 2.824,
+              "mean_available_useful": 25.941,
+              "mean_consolidations": 9.824,
+              "mean_merged_samples": 36.412,
+              "mean_forgotten_items": 28.412,
+              "mean_episodes_items": 28.412,
+              "mean_facts_items": 9.824,
+              "mean_replay_items": 16.0,
+              "mean_procedures_items": 9.824,
+              "all_within_memory_budget": true,
+              "all_restore_ok": true,
+              "mean_phase_permille": {
+                "A_geom_v": 669.118,
+                "B_logic_xor": 500.0,
+                "C_tabular_1d": 632.353,
+                "D_geom_v_shift": 654.412,
+                "E_logic_ctx_or": 713.235
+              },
+              "mean_phase_val_permille": {
+                "A_geom_v": 713.235,
+                "B_logic_xor": 551.471,
+                "C_tabular_1d": 742.647,
+                "D_geom_v_shift": 727.941,
+                "E_logic_ctx_or": 720.588
+              }
+            },
+            "oracle_selection": {
+              "runs": 17,
+              "mean_old_retention_permille": 612.471,
+              "mean_new_skill_permille": 654.294,
+              "mean_final_seen_permille": 629.412,
+              "mean_memory_bytes": 1775.765,
+              "mean_max_memory_bytes": 1775.765,
+              "mean_snapshot_bytes": 1909.059,
+              "mean_params": 13.0,
+              "mean_steps": 120.0,
+              "mean_storage_precision_permille": 400.0,
+              "mean_storage_recall_permille": 1000.0,
+              "mean_retrieval_precision_permille": 1000.0,
+              "mean_retrieval_recall_permille": 666.0,
+              "mean_saved_total": 40.0,
+              "mean_saved_useful": 16.0,
+              "mean_useful_generated": 16.0,
+              "mean_retrieved_total": 16.0,
+              "mean_retrieved_useful": 16.0,
+              "mean_available_useful": 24.0,
+              "mean_consolidations": 10.0,
+              "mean_merged_samples": 40.0,
+              "mean_forgotten_items": 24.0,
+              "mean_episodes_items": 40.0,
+              "mean_facts_items": 10.0,
+              "mean_replay_items": 16.0,
+              "mean_procedures_items": 10.0,
+              "all_within_memory_budget": true,
+              "all_restore_ok": true,
+              "mean_phase_permille": {
+                "A_geom_v": 632.353,
+                "B_logic_xor": 522.059,
+                "C_tabular_1d": 683.824,
+                "D_geom_v_shift": 610.294,
+                "E_logic_ctx_or": 698.529
+              },
+              "mean_phase_val_permille": {
+                "A_geom_v": 705.882,
+                "B_logic_xor": 632.353,
+                "C_tabular_1d": 852.941,
+                "D_geom_v_shift": 683.824,
+                "E_logic_ctx_or": 610.294
+              }
+            }
+          },
+          "deltas_vs_keep_everything": {
+            "similarity_topk": {
+              "old_retention_delta_permille": -19.588,
+              "new_skill_delta_permille": 11.0,
+              "final_seen_delta_permille": -7.353
+            },
+            "value_gated": {
+              "old_retention_delta_permille": -24.529,
+              "new_skill_delta_permille": 14.588,
+              "final_seen_delta_permille": -8.824
+            },
+            "value_gated_merge_forget": {
+              "old_retention_delta_permille": -29.235,
+              "new_skill_delta_permille": -18.353,
+              "final_seen_delta_permille": -25.0
+            },
+            "oracle_selection": {
+              "old_retention_delta_permille": -17.117,
+              "new_skill_delta_permille": -47.824,
+              "final_seen_delta_permille": -29.412
+            }
+          }
+        },
+        "capacity_efficiency": {
+          "runs": 68,
+          "cells": {
+            "h2_with_memory": {
+              "runs": 17,
+              "mean_old_retention_permille": 600.353,
+              "mean_new_skill_permille": 683.765,
+              "mean_final_seen_permille": 633.824,
+              "mean_memory_bytes": 1524.882,
+              "mean_max_memory_bytes": 1527.882,
+              "mean_snapshot_bytes": 1655.529,
+              "mean_params": 13.0,
+              "mean_steps": 120.0,
+              "mean_storage_precision_permille": 436.294,
+              "mean_storage_recall_permille": 985.235,
+              "mean_retrieval_precision_permille": 87.824,
+              "mean_retrieval_recall_permille": 109.529,
+              "mean_saved_total": 36.412,
+              "mean_saved_useful": 15.765,
+              "mean_useful_generated": 16.0,
+              "mean_retrieved_total": 32.0,
+              "mean_retrieved_useful": 2.824,
+              "mean_available_useful": 25.941,
+              "mean_consolidations": 9.824,
+              "mean_merged_samples": 36.412,
+              "mean_forgotten_items": 28.412,
+              "mean_episodes_items": 28.412,
+              "mean_facts_items": 9.824,
+              "mean_replay_items": 16.0,
+              "mean_procedures_items": 9.824,
+              "all_within_memory_budget": true,
+              "all_restore_ok": true,
+              "mean_phase_permille": {
+                "A_geom_v": 669.118,
+                "B_logic_xor": 500.0,
+                "C_tabular_1d": 632.353,
+                "D_geom_v_shift": 654.412,
+                "E_logic_ctx_or": 713.235
+              },
+              "mean_phase_val_permille": {
+                "A_geom_v": 713.235,
+                "B_logic_xor": 551.471,
+                "C_tabular_1d": 742.647,
+                "D_geom_v_shift": 727.941,
+                "E_logic_ctx_or": 720.588
+              }
+            },
+            "h4_with_memory": {
+              "runs": 17,
+              "mean_old_retention_permille": 600.235,
+              "mean_new_skill_permille": 757.176,
+              "mean_final_seen_permille": 663.235,
+              "mean_memory_bytes": 1490.941,
+              "mean_max_memory_bytes": 1490.941,
+              "mean_snapshot_bytes": 1706.412,
+              "mean_params": 25.0,
+              "mean_steps": 120.0,
+              "mean_storage_precision_permille": 439.412,
+              "mean_storage_recall_permille": 963.118,
+              "mean_retrieval_precision_permille": 86.0,
+              "mean_retrieval_recall_permille": 105.0,
+              "mean_saved_total": 35.176,
+              "mean_saved_useful": 15.412,
+              "mean_useful_generated": 16.0,
+              "mean_retrieved_total": 32.0,
+              "mean_retrieved_useful": 2.765,
+              "mean_available_useful": 26.353,
+              "mean_consolidations": 9.824,
+              "mean_merged_samples": 35.176,
+              "mean_forgotten_items": 27.176,
+              "mean_episodes_items": 27.176,
+              "mean_facts_items": 9.824,
+              "mean_replay_items": 16.0,
+              "mean_procedures_items": 9.824,
+              "all_within_memory_budget": true,
+              "all_restore_ok": true,
+              "mean_phase_permille": {
+                "A_geom_v": 698.529,
+                "B_logic_xor": 448.529,
+                "C_tabular_1d": 654.412,
+                "D_geom_v_shift": 654.412,
+                "E_logic_ctx_or": 860.294
+              },
+              "mean_phase_val_permille": {
+                "A_geom_v": 823.529,
+                "B_logic_xor": 625.0,
+                "C_tabular_1d": 845.588,
+                "D_geom_v_shift": 757.353,
+                "E_logic_ctx_or": 801.471
+              }
+            },
+            "h8_no_memory": {
+              "runs": 17,
+              "mean_old_retention_permille": 619.765,
+              "mean_new_skill_permille": 753.471,
+              "mean_final_seen_permille": 673.529,
+              "mean_memory_bytes": 185.0,
+              "mean_max_memory_bytes": 185.0,
+              "mean_snapshot_bytes": 562.118,
+              "mean_params": 49.0,
+              "mean_steps": 120.0,
+              "mean_storage_precision_permille": 0.0,
+              "mean_storage_recall_permille": 0.0,
+              "mean_retrieval_precision_permille": 0.0,
+              "mean_retrieval_recall_permille": 0.0,
+              "mean_saved_total": 0.0,
+              "mean_saved_useful": 0.0,
+              "mean_useful_generated": 16.0,
+              "mean_retrieved_total": 0.0,
+              "mean_retrieved_useful": 0.0,
+              "mean_available_useful": 0.0,
+              "mean_consolidations": 0.0,
+              "mean_merged_samples": 0.0,
+              "mean_forgotten_items": 0.0,
+              "mean_episodes_items": 0.0,
+              "mean_facts_items": 0.0,
+              "mean_replay_items": 0.0,
+              "mean_procedures_items": 0.0,
+              "all_within_memory_budget": true,
+              "all_restore_ok": true,
+              "mean_phase_permille": {
+                "A_geom_v": 720.588,
+                "B_logic_xor": 470.588,
+                "C_tabular_1d": 669.118,
+                "D_geom_v_shift": 647.059,
+                "E_logic_ctx_or": 860.294
+              },
+              "mean_phase_val_permille": {
+                "A_geom_v": 816.176,
+                "B_logic_xor": 720.588,
+                "C_tabular_1d": 933.824,
+                "D_geom_v_shift": 823.529,
+                "E_logic_ctx_or": 860.294
+              }
+            },
+            "h8_with_memory": {
+              "runs": 17,
+              "mean_old_retention_permille": 632.0,
+              "mean_new_skill_permille": 830.647,
+              "mean_final_seen_permille": 711.765,
+              "mean_memory_bytes": 1421.059,
+              "mean_max_memory_bytes": 1421.235,
+              "mean_snapshot_bytes": 1800.176,
+              "mean_params": 49.0,
+              "mean_steps": 120.0,
+              "mean_storage_precision_permille": 421.471,
+              "mean_storage_recall_permille": 849.059,
+              "mean_retrieval_precision_permille": 102.647,
+              "mean_retrieval_recall_permille": 115.941,
+              "mean_saved_total": 32.176,
+              "mean_saved_useful": 13.588,
+              "mean_useful_generated": 16.0,
+              "mean_retrieved_total": 32.0,
+              "mean_retrieved_useful": 3.294,
+              "mean_available_useful": 27.588,
+              "mean_consolidations": 9.765,
+              "mean_merged_samples": 32.176,
+              "mean_forgotten_items": 24.176,
+              "mean_episodes_items": 24.176,
+              "mean_facts_items": 9.765,
+              "mean_replay_items": 16.0,
+              "mean_procedures_items": 9.765,
+              "all_within_memory_budget": true,
+              "all_restore_ok": true,
+              "mean_phase_permille": {
+                "A_geom_v": 750.0,
+                "B_logic_xor": 485.294,
+                "C_tabular_1d": 661.765,
+                "D_geom_v_shift": 742.647,
+                "E_logic_ctx_or": 919.118
+              },
+              "mean_phase_val_permille": {
+                "A_geom_v": 845.588,
+                "B_logic_xor": 676.471,
+                "C_tabular_1d": 860.294,
+                "D_geom_v_shift": 801.471,
+                "E_logic_ctx_or": 845.588
+              }
+            }
+          },
+          "deltas_vs_h8_no_memory": {
+            "h2_with_memory": {
+              "old_retention_delta_permille": -19.412,
+              "new_skill_delta_permille": -69.706,
+              "final_seen_delta_permille": -39.705
+            },
+            "h4_with_memory": {
+              "old_retention_delta_permille": -19.53,
+              "new_skill_delta_permille": 3.705,
+              "final_seen_delta_permille": -10.294
+            },
+            "h8_with_memory": {
+              "old_retention_delta_permille": 12.235,
+              "new_skill_delta_permille": 77.176,
+              "final_seen_delta_permille": 38.236
+            }
+          }
+        },
+        "hardware_validation": {
+          "status": "separate_host_validation_pending",
+          "note": "Stage 5.6 is separate from hardware validation; no GPU/old-Acer claim; historical Stage 4/4.1/5/5.5 artifacts untouched"
+        }
+      },
+      "note": "subset excluding pilot-overlap seeds 501-503; full 501-520 aggregate is primary and no seed is hidden/dropped"
+    },
+    "note": "20-seed extended run via transparent shards of the same single source; fixed 512 MiB bump heap cannot run all 20 seeds in one process"
+  },
+  "extended_parity": {
+    "schema_version": 1,
+    "kind": "general_agent_v3_extended",
+    "normalization": "CRLF->LF only; canonical JSON = sorted keys, compact separators, UTF-8",
+    "files": {
+      "wasm": {
+        "raw_bytes": 374341,
+        "normalized_bytes": 374341,
+        "canonical_json_bytes": 359251,
+        "canonical_sha256": "181824aa37334cb33b3baaeaac3713a4f322e0ecb2c3650542f8f55c8099afc9"
+      },
+      "lite": {
+        "raw_bytes": 374363,
+        "normalized_bytes": 374341,
+        "canonical_json_bytes": 359251,
+        "canonical_sha256": "181824aa37334cb33b3baaeaac3713a4f322e0ecb2c3650542f8f55c8099afc9"
+      },
+      "more": {
+        "raw_bytes": 374363,
+        "normalized_bytes": 374341,
+        "canonical_json_bytes": 359251,
+        "canonical_sha256": "181824aa37334cb33b3baaeaac3713a4f322e0ecb2c3650542f8f55c8099afc9"
+      }
+    },
+    "checks": {
+      "canonical_json_lengths_equal": true,
+      "canonical_sha256_equal": true,
+      "canonical_json_content_equal": true,
+      "normalized_content_equal": true,
+      "per_process_parity_equal": true,
+      "raw_bytes_preserved_in_report": true
+    },
+    "process_count": 11,
+    "note": "raw/normalized bytes are totals over pilot+shards in fixed order; canonical JSON is merged report; four fields per environment independent",
+    "ok": true,
+    "shards": [
+      {
+        "tag": "shard_00",
+        "seeds": [
+          501,
+          502
+        ],
+        "files": {
+          "wasm": {
+            "raw_bytes": 32606,
+            "normalized_bytes": 32606,
+            "canonical_json_bytes": 32573,
+            "canonical_sha256": "6d17af6db4a7f0ab1d725c6790c155df119bca71e8ab9d3d836c836b33231d45"
+          },
+          "lite": {
+            "raw_bytes": 32608,
+            "normalized_bytes": 32606,
+            "canonical_json_bytes": 32573,
+            "canonical_sha256": "6d17af6db4a7f0ab1d725c6790c155df119bca71e8ab9d3d836c836b33231d45"
+          },
+          "more": {
+            "raw_bytes": 32608,
+            "normalized_bytes": 32606,
+            "canonical_json_bytes": 32573,
+            "canonical_sha256": "6d17af6db4a7f0ab1d725c6790c155df119bca71e8ab9d3d836c836b33231d45"
+          }
+        },
+        "ok": true
+      },
+      {
+        "tag": "shard_01",
+        "seeds": [
+          503,
+          504
+        ],
+        "files": {
+          "wasm": {
+            "raw_bytes": 32594,
+            "normalized_bytes": 32594,
+            "canonical_json_bytes": 32561,
+            "canonical_sha256": "9d914784049e4d2030326b2c4a2a11ab11fd1e39f884ecd9a8b4f5af2c25ff67"
+          },
+          "lite": {
+            "raw_bytes": 32596,
+            "normalized_bytes": 32594,
+            "canonical_json_bytes": 32561,
+            "canonical_sha256": "9d914784049e4d2030326b2c4a2a11ab11fd1e39f884ecd9a8b4f5af2c25ff67"
+          },
+          "more": {
+            "raw_bytes": 32596,
+            "normalized_bytes": 32594,
+            "canonical_json_bytes": 32561,
+            "canonical_sha256": "9d914784049e4d2030326b2c4a2a11ab11fd1e39f884ecd9a8b4f5af2c25ff67"
+          }
+        },
+        "ok": true
+      },
+      {
+        "tag": "shard_02",
+        "seeds": [
+          505,
+          506
+        ],
+        "files": {
+          "wasm": {
+            "raw_bytes": 32643,
+            "normalized_bytes": 32643,
+            "canonical_json_bytes": 32610,
+            "canonical_sha256": "a01de772335472a7ded7be303f0143184539d73e58631e7a7cdd5db5031e0e96"
+          },
+          "lite": {
+            "raw_bytes": 32645,
+            "normalized_bytes": 32643,
+            "canonical_json_bytes": 32610,
+            "canonical_sha256": "a01de772335472a7ded7be303f0143184539d73e58631e7a7cdd5db5031e0e96"
+          },
+          "more": {
+            "raw_bytes": 32645,
+            "normalized_bytes": 32643,
+            "canonical_json_bytes": 32610,
+            "canonical_sha256": "a01de772335472a7ded7be303f0143184539d73e58631e7a7cdd5db5031e0e96"
+          }
+        },
+        "ok": true
+      },
+      {
+        "tag": "shard_03",
+        "seeds": [
+          507,
+          508
+        ],
+        "files": {
+          "wasm": {
+            "raw_bytes": 32686,
+            "normalized_bytes": 32686,
+            "canonical_json_bytes": 32653,
+            "canonical_sha256": "7b86f306eb3f6e74a2d7b00d7fc19e91bdd915d1e84081fb9ae62272026a7a11"
+          },
+          "lite": {
+            "raw_bytes": 32688,
+            "normalized_bytes": 32686,
+            "canonical_json_bytes": 32653,
+            "canonical_sha256": "7b86f306eb3f6e74a2d7b00d7fc19e91bdd915d1e84081fb9ae62272026a7a11"
+          },
+          "more": {
+            "raw_bytes": 32688,
+            "normalized_bytes": 32686,
+            "canonical_json_bytes": 32653,
+            "canonical_sha256": "7b86f306eb3f6e74a2d7b00d7fc19e91bdd915d1e84081fb9ae62272026a7a11"
+          }
+        },
+        "ok": true
+      },
+      {
+        "tag": "shard_04",
+        "seeds": [
+          509,
+          510
+        ],
+        "files": {
+          "wasm": {
+            "raw_bytes": 32585,
+            "normalized_bytes": 32585,
+            "canonical_json_bytes": 32552,
+            "canonical_sha256": "9079180204c684e0e552929872cf720bfd55aa47b5c06f2a1dd28dcab9026b75"
+          },
+          "lite": {
+            "raw_bytes": 32587,
+            "normalized_bytes": 32585,
+            "canonical_json_bytes": 32552,
+            "canonical_sha256": "9079180204c684e0e552929872cf720bfd55aa47b5c06f2a1dd28dcab9026b75"
+          },
+          "more": {
+            "raw_bytes": 32587,
+            "normalized_bytes": 32585,
+            "canonical_json_bytes": 32552,
+            "canonical_sha256": "9079180204c684e0e552929872cf720bfd55aa47b5c06f2a1dd28dcab9026b75"
+          }
+        },
+        "ok": true
+      },
+      {
+        "tag": "shard_05",
+        "seeds": [
+          511,
+          512
+        ],
+        "files": {
+          "wasm": {
+            "raw_bytes": 32639,
+            "normalized_bytes": 32639,
+            "canonical_json_bytes": 32606,
+            "canonical_sha256": "0136fb362b4e3d0a46eb1fe16975914080c77f79d2ecf3c894e5b3b36899652e"
+          },
+          "lite": {
+            "raw_bytes": 32641,
+            "normalized_bytes": 32639,
+            "canonical_json_bytes": 32606,
+            "canonical_sha256": "0136fb362b4e3d0a46eb1fe16975914080c77f79d2ecf3c894e5b3b36899652e"
+          },
+          "more": {
+            "raw_bytes": 32641,
+            "normalized_bytes": 32639,
+            "canonical_json_bytes": 32606,
+            "canonical_sha256": "0136fb362b4e3d0a46eb1fe16975914080c77f79d2ecf3c894e5b3b36899652e"
+          }
+        },
+        "ok": true
+      },
+      {
+        "tag": "shard_06",
+        "seeds": [
+          513,
+          514
+        ],
+        "files": {
+          "wasm": {
+            "raw_bytes": 32658,
+            "normalized_bytes": 32658,
+            "canonical_json_bytes": 32625,
+            "canonical_sha256": "461da6a5ae86da71108fbc7a2e115f9ed3abcbe4b658e75556d2c2798b4a0c0e"
+          },
+          "lite": {
+            "raw_bytes": 32660,
+            "normalized_bytes": 32658,
+            "canonical_json_bytes": 32625,
+            "canonical_sha256": "461da6a5ae86da71108fbc7a2e115f9ed3abcbe4b658e75556d2c2798b4a0c0e"
+          },
+          "more": {
+            "raw_bytes": 32660,
+            "normalized_bytes": 32658,
+            "canonical_json_bytes": 32625,
+            "canonical_sha256": "461da6a5ae86da71108fbc7a2e115f9ed3abcbe4b658e75556d2c2798b4a0c0e"
+          }
+        },
+        "ok": true
+      },
+      {
+        "tag": "shard_07",
+        "seeds": [
+          515,
+          516
+        ],
+        "files": {
+          "wasm": {
+            "raw_bytes": 32598,
+            "normalized_bytes": 32598,
+            "canonical_json_bytes": 32565,
+            "canonical_sha256": "3d06546361fd0a17129841fbb14b6ad3d6995a6b5d57cb2cc443f7bba5fecea8"
+          },
+          "lite": {
+            "raw_bytes": 32600,
+            "normalized_bytes": 32598,
+            "canonical_json_bytes": 32565,
+            "canonical_sha256": "3d06546361fd0a17129841fbb14b6ad3d6995a6b5d57cb2cc443f7bba5fecea8"
+          },
+          "more": {
+            "raw_bytes": 32600,
+            "normalized_bytes": 32598,
+            "canonical_json_bytes": 32565,
+            "canonical_sha256": "3d06546361fd0a17129841fbb14b6ad3d6995a6b5d57cb2cc443f7bba5fecea8"
+          }
+        },
+        "ok": true
+      },
+      {
+        "tag": "shard_08",
+        "seeds": [
+          517,
+          518
+        ],
+        "files": {
+          "wasm": {
+            "raw_bytes": 32602,
+            "normalized_bytes": 32602,
+            "canonical_json_bytes": 32569,
+            "canonical_sha256": "64fb4d4a89fc1b5776a08e1a99db94fff50250be4e150765d157e578795e2593"
+          },
+          "lite": {
+            "raw_bytes": 32604,
+            "normalized_bytes": 32602,
+            "canonical_json_bytes": 32569,
+            "canonical_sha256": "64fb4d4a89fc1b5776a08e1a99db94fff50250be4e150765d157e578795e2593"
+          },
+          "more": {
+            "raw_bytes": 32604,
+            "normalized_bytes": 32602,
+            "canonical_json_bytes": 32569,
+            "canonical_sha256": "64fb4d4a89fc1b5776a08e1a99db94fff50250be4e150765d157e578795e2593"
+          }
+        },
+        "ok": true
+      },
+      {
+        "tag": "shard_09",
+        "seeds": [
+          519,
+          520
+        ],
+        "files": {
+          "wasm": {
+            "raw_bytes": 32637,
+            "normalized_bytes": 32637,
+            "canonical_json_bytes": 32604,
+            "canonical_sha256": "b974e5eb2b9d5129269921469ac96c3eaff08fbbe5e764d6b6b0b6f36444fc9d"
+          },
+          "lite": {
+            "raw_bytes": 32639,
+            "normalized_bytes": 32637,
+            "canonical_json_bytes": 32604,
+            "canonical_sha256": "b974e5eb2b9d5129269921469ac96c3eaff08fbbe5e764d6b6b0b6f36444fc9d"
+          },
+          "more": {
+            "raw_bytes": 32639,
+            "normalized_bytes": 32637,
+            "canonical_json_bytes": 32604,
+            "canonical_sha256": "b974e5eb2b9d5129269921469ac96c3eaff08fbbe5e764d6b6b0b6f36444fc9d"
+          }
+        },
+        "ok": true
+      }
+    ],
+    "pilot_files": {
+      "wasm": {
+        "raw_bytes": 48093,
+        "normalized_bytes": 48093,
+        "canonical_json_bytes": 48060,
+        "canonical_sha256": "46bc4d91f62165079e74738aca87c3d5d64743423634df2f141b4b1384781d35"
+      },
+      "lite": {
+        "raw_bytes": 48095,
+        "normalized_bytes": 48093,
+        "canonical_json_bytes": 48060,
+        "canonical_sha256": "46bc4d91f62165079e74738aca87c3d5d64743423634df2f141b4b1384781d35"
+      },
+      "more": {
+        "raw_bytes": 48095,
+        "normalized_bytes": 48093,
+        "canonical_json_bytes": 48060,
+        "canonical_sha256": "46bc4d91f62165079e74738aca87c3d5d64743423634df2f141b4b1384781d35"
+      }
+    },
+    "pilot_ok": true
+  }
+}

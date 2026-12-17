@@ -1,0 +1,1211 @@
+// general_agent_v3.kenga - Stage 5.6 Kenga Experience Intelligence (Memory Value,
+// Experience Selection, Capacity Efficiency) - separate artifact; historical v1/v2 untouched.
+// One unchanged source for WASM, native lite and more-VM with four-field parity.
+// Fixed-point i64 Q=1024 MLP (4 inputs -> H ReLU -> 1 output), SGD+momentum, deterministic PRNG,
+// portable JSON memory (episodic/facts/replay/procedural), sequential task phases
+// A=geom_v, B=logic_xor, C=tabular_1d, D=geom_v_shift, E=logic_ctx_or.
+// Equal step budget and memory cap across conditions; closed split3 only in final mode,
+// pilot uses split5 validation only. Config literals in main() are replaced by orchestration
+// scripts for pilot/extended/shards; protocol logic stays identical.
+
+// ---------- deterministic JSON booleans ----------
+fn jtrue() -> dyn { return json_parse("true"); }
+fn jfalse() -> dyn { return json_parse("false"); }
+
+// ---------- fixed-point / PRNG helpers ----------
+fn iabs(v: i64) -> i64 {
+    if v < 0 { return -v; }
+    return v;
+}
+
+fn clamp_i64(v: i64, lo: i64, hi: i64) -> i64 {
+    if v < lo { return lo; }
+    if v > hi { return hi; }
+    return v;
+}
+
+fn permille(cnt: i64, total: i64) -> i64 {
+    if total <= 0 { return 0; }
+    return (cnt * 1000) / total;
+}
+
+fn rng_next(s: i64) -> i64 {
+    return (s * 1103515245 + 12345) % 2147483648;
+}
+
+fn init_param(seed: i64, rev: i64, idx: i64) -> i64 {
+    let s: i64 = (seed * 1009 + rev * 7919 + idx * 37 + 12345) % 2147483648;
+    s = rng_next(s);
+    return ((s / 65536) % 601) - 300;
+}
+
+fn make_zeros(n: i64) -> dyn {
+    let out = [];
+    let i: i64 = 0;
+    while i < n {
+        out = push(out, 0);
+        i = i + 1;
+    }
+    return out;
+}
+
+fn copy_list(src: dyn) -> dyn {
+    let out = [];
+    let n: i64 = json_len(src);
+    let i: i64 = 0;
+    while i < n {
+        out = push(out, json_i64(json_at(src, i)));
+        i = i + 1;
+    }
+    return out;
+}
+
+fn dz_push_dyn(src: dyn, v: dyn) -> dyn {
+    let out = [];
+    let i: i64 = 0;
+    while i < json_len(src) {
+        out = push(out, json_at(src, i));
+        i = i + 1;
+    }
+    out = push(out, v);
+    return out;
+}
+
+// ---------- compact model layout (input dim 4, H hidden) ----------
+// size N = 6*H + 1:
+//   W1: h*4 + k              (0 .. 4H-1)
+//   B1: 4H + h               (4H .. 5H-1)
+//   W2: 5H + h               (5H .. 6H-1)
+//   B2: 6H                   (last)
+fn model_size(hid: i64) -> i64 { return 6 * hid + 1; }
+fn model_param_count(hid: i64) -> i64 { return 6 * hid + 1; }
+
+fn model_init(seed: i64, hid: i64, rev: i64) -> dyn {
+    let n: i64 = 6 * hid + 1;
+    let out = make_zeros(n);
+    let h: i64 = 0;
+    while h < hid {
+        let k: i64 = 0;
+        while k < 4 {
+            json_set_at(out, h * 4 + k, init_param(seed, rev, h * 4 + k));
+            k = k + 1;
+        }
+        json_set_at(out, 4 * hid + h, 0);
+        json_set_at(out, 5 * hid + h, init_param(seed, rev, 5 * hid + h));
+        h = h + 1;
+    }
+    json_set_at(out, 6 * hid, 0);
+    return out;
+}
+
+fn model_memory_bytes(weights: dyn, vel: dyn) -> i64 {
+    return len(json_encode(weights)) + len(json_encode(vel));
+}
+
+fn eval_data(weights: dyn, hid: i64, data: dyn) -> dyn {
+    let n: i64 = json_len(data) / 5;
+    let ok: i64 = 0;
+    let loss: i64 = 0;
+    let i: i64 = 0;
+    let x0: i64 = 0;
+    let x1: i64 = 0;
+    let x2: i64 = 0;
+    let x3: i64 = 0;
+    let lab: i64 = 0;
+    let out: i64 = 0;
+    let h: i64 = 0;
+    let z: i64 = 0;
+    let target: i64 = 0;
+    let res: i64 = 0;
+    while i < n {
+        let base: i64 = i * 5;
+        x0 = json_i64(json_at(data, base));
+        x1 = json_i64(json_at(data, base + 1));
+        x2 = json_i64(json_at(data, base + 2));
+        x3 = json_i64(json_at(data, base + 3));
+        lab = json_i64(json_at(data, base + 4));
+        out = 0;
+        h = 0;
+        while h < hid {
+            z = ((json_i64(json_at(weights, h * 4)) * x0
+                + json_i64(json_at(weights, h * 4 + 1)) * x1
+                + json_i64(json_at(weights, h * 4 + 2)) * x2
+                + json_i64(json_at(weights, h * 4 + 3)) * x3 + 512) >> 10)
+                + json_i64(json_at(weights, 4 * hid + h));
+            z = clamp_i64(z, 0, 12288);
+            out = out + json_i64(json_at(weights, 5 * hid + h)) * z;
+            h = h + 1;
+        }
+        out = ((out + 512) >> 10) + json_i64(json_at(weights, 6 * hid));
+        if lab == 1 {
+            if out > 0 { ok = ok + 1; }
+            target = 1024;
+        } else {
+            if out <= 0 { ok = ok + 1; }
+            target = -1024;
+        }
+        res = target - out;
+        if res < 0 { res = -res; }
+        if res > 2048 { res = 2048; }
+        loss = loss + res;
+        i = i + 1;
+    }
+    let r = [ok, loss];
+    return r;
+}
+
+fn eval_acc(weights: dyn, hid: i64, data: dyn) -> i64 {
+    let r: dyn = eval_data(weights, hid, data);
+    return json_i64(json_at(r, 0));
+}
+
+fn predict_out(weights: dyn, hid: i64, x0: i64, x1: i64, x2: i64, x3: i64) -> i64 {
+    let out: i64 = 0;
+    let h: i64 = 0;
+    let z: i64 = 0;
+    while h < hid {
+        z = ((json_i64(json_at(weights, h * 4)) * x0
+            + json_i64(json_at(weights, h * 4 + 1)) * x1
+            + json_i64(json_at(weights, h * 4 + 2)) * x2
+            + json_i64(json_at(weights, h * 4 + 3)) * x3 + 512) >> 10)
+            + json_i64(json_at(weights, 4 * hid + h));
+        z = clamp_i64(z, 0, 12288);
+        out = out + json_i64(json_at(weights, 5 * hid + h)) * z;
+        h = h + 1;
+    }
+    return ((out + 512) >> 10) + json_i64(json_at(weights, 6 * hid));
+}
+
+fn train_one(weights: dyn, vel: dyn, hid: i64, x0: i64, x1: i64, x2: i64, x3: i64, target: i64, freeze_features: i64, lr: i64, mu: i64) -> i64 {
+    let hvals = make_zeros(hid);
+    let oldw2 = make_zeros(hid);
+    let out: i64 = 0;
+    let h: i64 = 0;
+    let z: i64 = 0;
+    while h < hid {
+        z = ((json_i64(json_at(weights, h * 4)) * x0
+            + json_i64(json_at(weights, h * 4 + 1)) * x1
+            + json_i64(json_at(weights, h * 4 + 2)) * x2
+            + json_i64(json_at(weights, h * 4 + 3)) * x3 + 512) >> 10)
+            + json_i64(json_at(weights, 4 * hid + h));
+        z = clamp_i64(z, 0, 12288);
+        json_set_at(hvals, h, z);
+        let ww: i64 = json_i64(json_at(weights, 5 * hid + h));
+        json_set_at(oldw2, h, ww);
+        out = out + ww * z;
+        h = h + 1;
+    }
+    out = ((out + 512) >> 10) + json_i64(json_at(weights, 6 * hid));
+    if target > 0 {
+        if out >= 1024 { return 0; }
+    } else {
+        if out <= -1024 { return 0; }
+    }
+    let err: i64 = clamp_i64(target - out, -2048, 2048);
+    // output bias
+    let idx: i64 = 6 * hid;
+    let delta: i64 = (lr * err + 512) >> 10;
+    let nv: i64 = ((mu * json_i64(json_at(vel, idx)) + 512) >> 10) + delta;
+    json_set_at(vel, idx, nv);
+    json_set_at(weights, idx, clamp_i64(json_i64(json_at(weights, idx)) + nv, -4096, 4096));
+    h = 0;
+    while h < hid {
+        z = json_i64(json_at(hvals, h));
+        idx = 5 * hid + h;
+        delta = (lr * err * z + 524288) >> 20;
+        nv = ((mu * json_i64(json_at(vel, idx)) + 512) >> 10) + delta;
+        json_set_at(vel, idx, nv);
+        json_set_at(weights, idx, clamp_i64(json_i64(json_at(weights, idx)) + nv, -4096, 4096));
+        if z > 0 {
+            let g: i64 = (err * json_i64(json_at(oldw2, h)) + 512) >> 10;
+            if freeze_features == 0 {
+                let k: i64 = 0;
+                while k < 4 {
+                    let inp: i64 = 0;
+                    if k == 0 { inp = x0; }
+                    if k == 1 { inp = x1; }
+                    if k == 2 { inp = x2; }
+                    if k == 3 { inp = x3; }
+                    let wi: i64 = h * 4 + k;
+                    delta = (lr * g * inp + 524288) >> 20;
+                    nv = ((mu * json_i64(json_at(vel, wi)) + 512) >> 10) + delta;
+                    json_set_at(vel, wi, nv);
+                    json_set_at(weights, wi, clamp_i64(json_i64(json_at(weights, wi)) + nv, -4096, 4096));
+                    k = k + 1;
+                }
+                let bi: i64 = 4 * hid + h;
+                delta = (lr * g + 512) >> 10;
+                nv = ((mu * json_i64(json_at(vel, bi)) + 512) >> 10) + delta;
+                json_set_at(vel, bi, nv);
+                json_set_at(weights, bi, clamp_i64(json_i64(json_at(weights, bi)) + nv, -4096, 4096));
+            }
+            h = h + 1;
+        } else {
+            // still advance when freeze_features != 0 or z == 0
+            h = h + 1;
+        }
+    }
+    return 1;
+}
+
+fn cues() -> dyn { return json_parse("[]"); }
+
+// train exactly epochs over data; if use_replay=1 and replay nonempty, alternate one
+// current sample and one cyclic replay sample. Returns total attempted sample updates.
+fn train_epochs(weights: dyn, vel: dyn, hid: i64, data: dyn, replay: dyn, replay_len: i64, epochs: i64, use_replay: i64, freeze_features: i64, lr: i64, mu: i64) -> i64 {
+    let n: i64 = json_len(data) / 5;
+    let rn: i64 = replay_len / 5;
+    let has_rep: i64 = 0;
+    if use_replay == 1 {
+        if rn > 0 { has_rep = 1; }
+    }
+    let total: i64 = n;
+    if has_rep == 1 { total = n * 2; }
+    let ep: i64 = 0;
+    let u: i64 = 0;
+    let idx: i64 = 0;
+    let x0: i64 = 0;
+    let x1: i64 = 0;
+    let x2: i64 = 0;
+    let x3: i64 = 0;
+    let lab: i64 = 0;
+    let tgt: i64 = 0;
+    while ep < epochs {
+        u = 0;
+        while u < total {
+            if has_rep == 0 {
+                idx = u * 5;
+                x0 = json_i64(json_at(data, idx));
+                x1 = json_i64(json_at(data, idx + 1));
+                x2 = json_i64(json_at(data, idx + 2));
+                x3 = json_i64(json_at(data, idx + 3));
+                lab = json_i64(json_at(data, idx + 4));
+            } else {
+                if u % 2 == 0 {
+                    idx = (u / 2) * 5;
+                    x0 = json_i64(json_at(data, idx));
+                    x1 = json_i64(json_at(data, idx + 1));
+                    x2 = json_i64(json_at(data, idx + 2));
+                    x3 = json_i64(json_at(data, idx + 3));
+                    lab = json_i64(json_at(data, idx + 4));
+                } else {
+                    idx = ((u / 2) % rn) * 5;
+                    x0 = json_i64(json_at(replay, idx));
+                    x1 = json_i64(json_at(replay, idx + 1));
+                    x2 = json_i64(json_at(replay, idx + 2));
+                    x3 = json_i64(json_at(replay, idx + 3));
+                    lab = json_i64(json_at(replay, idx + 4));
+                }
+            }
+            if lab == 1 { tgt = 1024; } else { tgt = -1024; }
+            train_one(weights, vel, hid, x0, x1, x2, x3, tgt, freeze_features, lr, mu);
+            u = u + 1;
+        }
+        ep = ep + 1;
+    }
+    return total * epochs;
+}
+
+// Train epochs, tracking first step (sample update) at which val accuracy reaches
+// target_permille (initial model checked at step 0). Returns [hit_step, val_acc_count].
+fn train_with_track(weights: dyn, vel: dyn, hid: i64, train: dyn, val: dyn, epochs: i64, freeze_features: i64, lr: i64, mu: i64, target_permille: i64) -> dyn {
+    let ntrain: i64 = json_len(train) / 5;
+    let nval: i64 = json_len(val) / 5;
+    let hit: i64 = -1;
+    let vacc: i64 = eval_acc(weights, hid, val);
+    if permille(vacc, nval) >= target_permille { hit = 0; }
+    let ep: i64 = 0;
+    while ep < epochs {
+        train_epochs(weights, vel, hid, train, cues(), 0, 1, 0, freeze_features, lr, mu);
+        vacc = eval_acc(weights, hid, val);
+        if hit < 0 {
+            if permille(vacc, nval) >= target_permille { hit = (ep + 1) * ntrain; }
+        }
+        ep = ep + 1;
+    }
+    let r = [hit, vacc];
+    return r;
+}
+
+// ---------- deterministic task datasets (flat 5 ints per sample) ----------
+// Tasks: 1 geom_v (source), 2 tabular_1d, 3 logic_xor, 4 logic_and (source),
+// 5 logic_composite, 6 geom_combo (new combination of learned features), 7 iris.
+fn b64val(ch: str) -> i64 {
+    let o: i64 = ord(ch);
+    if o >= 48 { if o <= 57 { return o - 48; } }
+    if o >= 65 { if o <= 90 { return o - 55; } }
+    if o >= 97 { if o <= 122 { return o - 61; } }
+    if o == 43 { return 62; }
+    return 63;
+}
+
+// Embedded binary Fisher Iris subset (versicolor=0 / virginica=1, rows 51-150 of UCI),
+// normalized per feature to [-1000,1000], deterministic balanced split order:
+// 60 train / 20 val / 20 test, labels alternate 0,1. Features are packed 2 base64
+// chars per value (offset +1000) to keep source/emitter compact.
+fn iris_all() -> dyn {
+    let enc: str = "DZFeAR6G9OCAGrImFeFeAR6GBT3UG2ARARHN9dARFeCAIRImCWDvDe4BEbOKKrTBJpDvER8LImJ6KrTBGhDvCrARFeKrIRR58LHN9d4BKrJ6JFMx5DHNC1ARP0FeQSGh9OCA7E4BEbDvGrAR258i0025ImMaLfMxEb5DBE6G8L8iG2Kr7JHNC1AREbCAFEGhCWDv816GQ3DvOsIm6G6y6Q25JpHNK2MxBTCAGrCWVGVGRGKr135D2Q00DZOKJFR5HjHNBE8LImMaLfVGImJ6DeARGhKrGrKr13004000ImHNHeR5BT3U8100MxHNNFMx7JCA9d6GGhHNMSP0BTOKC1CWKrKrLfR5KrJ6FEARTBDvTfKr38CA7E8LNzKrO2GhHjFeCr6GDZDvERGh9OCA8q00ARHNGrGhFeKrC1ARFeDvKrP0ImJ6BE8LFeJ6K2Gh7JFe4q6G008iC1EbDZ3UC1AR9ODvGrTBBTFeC1AR9OCAGrImCWFeDe8LBTHNERGh7JHN8q6GCWARKr8L8LAR4000NzHNMSCW8LFe9d6GIm8iMSGh6G8i816GNzRoOsVG6G5D816G7JDvFEKr6GARBE4BFeDvKrMxEb8iFEARS8HNSsMx006y2Q00KrJ6GrR5ImHNG2EbEbFeKrGh8LDvC16GTBVGTfP09OAR814BJpKrNFR5CWHNCr8LGhHNHeKrLuKrDe8LTBHNOsR5ARKrERGhGhHNK2Gh6G6y5d00TBARVGR5EbMaDeCWEb8iG2Im7J8i7E25EbMaO2VG8LDv8q6GCWHNFEGh";
+    let out = [];
+    let i: i64 = 0;
+    let p: i64 = 0;
+    while i < 100 {
+        let k: i64 = 0;
+        while k < 4 {
+            let hi: i64 = b64val(slice(enc, p, p + 1));
+            let lo: i64 = b64val(slice(enc, p + 1, p + 2));
+            p = p + 2;
+            out = push(out, hi * 64 + lo - 1000);
+            k = k + 1;
+        }
+        out = push(out, i % 2);
+        i = i + 1;
+    }
+    return out;
+}
+fn gen_task(task: i64, split: i64, n: i64, seed: i64, iris_dyn: dyn) -> dyn {
+    if task == 7 {
+        let start: i64 = 0;
+        let cap: i64 = 60 / 5;
+        if split == 1 { start = 0; cap = 60; }
+        if split == 2 { start = 300; cap = 20; }
+        if split == 3 { start = 400; cap = 20; }
+        let take: i64 = n;
+        if take > cap { take = cap; }
+        let all: dyn = iris_dyn;
+        let iout = [];
+        let ii: i64 = 0;
+        while ii < take * 5 {
+            iout = push(iout, json_i64(json_at(all, start + ii)));
+            ii = ii + 1;
+        }
+        return iout;
+    }
+    let state: i64 = ((seed * 10007 + split * 101 + task * 37 + 12345) * 7919 + 12345) % 2147483648;
+    state = rng_next(state);
+    let half: i64 = n / 2;
+    let pos = [];
+    let neg = [];
+    let pcnt: i64 = 0;
+    let ncnt: i64 = 0;
+    while pcnt < half || ncnt < half {
+        let x: i64 = 0;
+        let y: i64 = 0;
+        let c0: i64 = 0;
+        let c1: i64 = 0;
+        let lab: i64 = 0;
+        if task == 3 || task == 4 || task == 5 || task == 10 || task == 11 || task == 12 {
+            state = rng_next(state);
+            if (state / 65536) % 2 == 1 { x = 1000; } else { x = -1000; }
+            state = rng_next(state);
+            if (state / 65536) % 2 == 1 { y = 1000; } else { y = -1000; }
+            state = rng_next(state);
+            if (state / 65536) % 2 == 1 { c0 = 1000; } else { c0 = -1000; }
+            let xb: i64 = 0;
+            let yb: i64 = 0;
+            let cb: i64 = 0;
+            if x > 0 { xb = 1; }
+            if y > 0 { yb = 1; }
+            if c0 > 0 { cb = 1; }
+            if task == 3 { if xb != yb { lab = 1; } }
+            if task == 4 { if xb == 1 { if yb == 1 { lab = 1; } } }
+            if task == 5 {
+                let ab: i64 = 0;
+                if xb == 1 { if yb == 1 { ab = 1; } }
+                if ab != cb { lab = 1; }
+            }
+            if task == 10 { if xb == 1 || yb == 1 { lab = 1; } }
+            if task == 11 {
+                if xb == 1 { if yb == 1 { lab = 0; } else { lab = 1; } } else { lab = 1; }
+            }
+            if task == 12 {
+                let ab2: i64 = 0;
+                if xb == 1 { if yb == 1 { ab2 = 1; } }
+                if ab2 == 1 || cb == 1 { lab = 1; }
+            }
+        } else {
+            state = rng_next(state);
+            x = ((state / 65536) % 2001) - 1000;
+            state = rng_next(state);
+            y = ((state / 65536) % 2001) - 1000;
+            if task == 1 {
+                if y > -iabs(x + 300) + 200 { lab = 1; }
+            }
+            if task == 2 {
+                y = 0;
+                if x > 100 { lab = 1; }
+            }
+            if task == 6 {
+                if x > 0 {
+                    if y > -iabs(x + 300) + 200 { lab = 1; }
+                }
+            }
+            if task == 8 {
+                if y > -iabs(x - 300) + 200 { lab = 1; }
+            }
+            if task == 9 {
+                if y > -iabs(x + 300) + 200 - 400 { lab = 1; }
+            }
+        }
+        if lab == 1 {
+            if pcnt < half {
+                pos = push(pos, x); pos = push(pos, y); pos = push(pos, c0); pos = push(pos, c1); pos = push(pos, 1);
+                pcnt = pcnt + 1;
+            }
+        } else {
+            if ncnt < half {
+                neg = push(neg, x); neg = push(neg, y); neg = push(neg, c0); neg = push(neg, c1); neg = push(neg, 0);
+                ncnt = ncnt + 1;
+            }
+        }
+    }
+    let out = [];
+    let i: i64 = 0;
+    while i < half {
+        let b: i64 = i * 5;
+        out = push(out, json_i64(json_at(pos, b)));
+        out = push(out, json_i64(json_at(pos, b + 1)));
+        out = push(out, json_i64(json_at(pos, b + 2)));
+        out = push(out, json_i64(json_at(pos, b + 3)));
+        out = push(out, json_i64(json_at(pos, b + 4)));
+        out = push(out, json_i64(json_at(neg, b)));
+        out = push(out, json_i64(json_at(neg, b + 1)));
+        out = push(out, json_i64(json_at(neg, b + 2)));
+        out = push(out, json_i64(json_at(neg, b + 3)));
+        out = push(out, json_i64(json_at(neg, b + 4)));
+        i = i + 1;
+    }
+    return out;
+}
+
+fn task_name(task: i64) -> str {
+    if task == 1 { return "geom_v"; }
+    if task == 2 { return "tabular_1d"; }
+    if task == 3 { return "logic_xor"; }
+    if task == 4 { return "logic_and"; }
+    if task == 5 { return "logic_composite"; }
+    if task == 6 { return "geom_combo"; }
+    if task == 7 { return "iris_binary"; }
+    if task == 8 { return "geom_v_shift"; }
+    if task == 9 { return "geom_v_down"; }
+    if task == 10 { return "logic_or"; }
+    if task == 11 { return "logic_nand"; }
+    if task == 12 { return "logic_ctx_or"; }
+    return "unknown";
+}
+
+fn task_domain(task: i64) -> str {
+    if task == 1 || task == 6 || task == 8 || task == 9 { return "geometry_2d"; }
+    if task == 2 { return "tabular_1d"; }
+    if task == 3 || task == 4 || task == 5 || task == 10 || task == 11 || task == 12 { return "logic_bits"; }
+    if task == 7 { return "iris_tabular4"; }
+    return "unknown";
+}
+
+
+// ================= Stage 5.6 Experience Intelligence apparatus =================
+
+fn v3_phase_task(phase: i64) -> i64 {
+    if phase == 1 { return 1; }
+    if phase == 2 { return 3; }
+    if phase == 3 { return 2; }
+    if phase == 4 { return 8; }
+    if phase == 5 { return 12; }
+    return 1;
+}
+
+fn v3_phase_name(phase: i64) -> str {
+    if phase == 1 { return "A_geom_v"; }
+    if phase == 2 { return "B_logic_xor"; }
+    if phase == 3 { return "C_tabular_1d"; }
+    if phase == 4 { return "D_geom_v_shift"; }
+    if phase == 5 { return "E_logic_ctx_or"; }
+    return "phase";
+}
+
+fn v3_task_dcode(task: i64) -> i64 {
+    if task == 1 || task == 6 || task == 8 || task == 9 { return 1; }
+    if task == 2 || task == 7 { return 3; }
+    if task == 3 || task == 4 || task == 5 || task == 10 || task == 11 || task == 12 { return 2; }
+    return 0;
+}
+
+fn v3_has_later_domain(phase: i64, task: i64) -> i64 {
+    let dc: i64 = v3_task_dcode(task);
+    let q: i64 = phase + 1;
+    while q <= 5 {
+        if v3_task_dcode(v3_phase_task(q)) == dc { return 1; }
+        q = q + 1;
+    }
+    return 0;
+}
+
+fn v3_mem_new(maxep: i64) -> dyn {
+    let m: dyn = map_new();
+    m = map_set(m, "max_episodes", maxep);
+    m = map_set(m, "episodes", []);
+    m = map_set(m, "facts", []);
+    m = map_set(m, "replay", []);
+    m = map_set(m, "procedures", []);
+    m = map_set(m, "saved_total", 0);
+    m = map_set(m, "saved_useful", 0);
+    m = map_set(m, "useful_generated", 0);
+    m = map_set(m, "consolidations", 0);
+    m = map_set(m, "merged_samples", 0);
+    m = map_set(m, "forgotten_items", 0);
+    return m;
+}
+
+fn v3_append7(dst: dyn, x0: i64, x1: i64, x2: i64, x3: i64, lab: i64, task: i64, phase: i64) -> dyn {
+    let out = [];
+    let i: i64 = 0;
+    while i < json_len(dst) {
+        out = push(out, json_i64(json_at(dst, i)));
+        i = i + 1;
+    }
+    out = push(out, x0);
+    out = push(out, x1);
+    out = push(out, x2);
+    out = push(out, x3);
+    out = push(out, lab);
+    out = push(out, task);
+    out = push(out, phase);
+    return out;
+}
+
+fn v3_store_phase(mem: dyn, phase: i64, task: i64, tr: dyn, weights: dyn, hid: i64, flags: i64) -> dyn {
+    let do_ep: i64 = flags % 2;
+    let do_fa: i64 = (flags / 2) % 2;
+    let do_rp: i64 = (flags / 4) % 2;
+    let do_pr: i64 = (flags / 8) % 2;
+    let do_gate: i64 = (flags / 16) % 2;
+    let do_forget: i64 = (flags / 32) % 2;
+    let n: i64 = json_len(tr) / 5;
+    let eps: dyn = json_field(mem, "episodes");
+    let rp: dyn = json_field(mem, "replay");
+    let pr: dyn = json_field(mem, "procedures");
+    let facts: dyn = json_field(mem, "facts");
+    let saved_total: i64 = json_i64(json_field(mem, "saved_total"));
+    let saved_useful: i64 = json_i64(json_field(mem, "saved_useful"));
+    let useful_gen: i64 = json_i64(json_field(mem, "useful_generated"));
+    let forgotten: i64 = json_i64(json_field(mem, "forgotten_items"));
+    let cons: i64 = json_i64(json_field(mem, "consolidations"));
+    let merged: i64 = json_i64(json_field(mem, "merged_samples"));
+    let maxep: i64 = json_i64(json_field(mem, "max_episodes"));
+    let cap_rp: i64 = 16 * 7;
+    let s0: i64 = 0;
+    let s1: i64 = 0;
+    let s2: i64 = 0;
+    let s3: i64 = 0;
+    let c0: i64 = 0;
+    let c1: i64 = 0;
+    let p0: i64 = 0;
+    let p1: i64 = 0;
+    let si: i64 = 0;
+    while si < n {
+        let b5: i64 = si * 5;
+        let x0: i64 = json_i64(json_at(tr, b5));
+        let x1: i64 = json_i64(json_at(tr, b5 + 1));
+        let x2: i64 = json_i64(json_at(tr, b5 + 2));
+        let x3: i64 = json_i64(json_at(tr, b5 + 3));
+        let lab: i64 = json_i64(json_at(tr, b5 + 4));
+        let later: i64 = v3_has_later_domain(phase, task);
+        if later == 1 { useful_gen = useful_gen + 1; }
+        let pred: i64 = predict_out(weights, hid, x0, x1, x2, x3);
+        let target: i64 = -1024;
+        if lab == 1 { target = 1024; }
+        let sur: i64 = iabs(target - pred);
+        let wrong: i64 = 0;
+        if lab == 1 {
+            if pred <= 0 { wrong = 1; }
+        } else {
+            if pred > 0 { wrong = 1; }
+        }
+        let keep: i64 = 1;
+        if do_gate == 1 {
+            keep = 0;
+            if wrong == 1 { keep = 1; }
+            if sur >= 512 { keep = 1; }
+        }
+        if keep == 1 {
+            if do_ep == 1 {
+                if json_len(eps) / 7 < maxep {
+                    eps = v3_append7(eps, x0, x1, x2, x3, lab, task, phase);
+                    saved_total = saved_total + 1;
+                    if later == 1 { saved_useful = saved_useful + 1; }
+                } else {
+                    forgotten = forgotten + 1;
+                }
+            }
+            if do_rp == 1 {
+                rp = v3_append7(rp, x0, x1, x2, x3, lab, task, phase);
+                while json_len(rp) > cap_rp {
+                    let nrep = [];
+                    let rj: i64 = 7;
+                    while rj < json_len(rp) {
+                        nrep = push(nrep, json_at(rp, rj));
+                        rj = rj + 1;
+                    }
+                    rp = nrep;
+                    forgotten = forgotten + 1;
+                }
+            }
+            if do_pr == 1 {
+                if lab == 0 {
+                    if p0 == 0 {
+                        pr = v3_append7(pr, x0, x1, x2, x3, lab, task, phase);
+                        p0 = 1;
+                    }
+                } else {
+                    if p1 == 0 {
+                        pr = v3_append7(pr, x0, x1, x2, x3, lab, task, phase);
+                        p1 = 1;
+                    }
+                }
+            }
+            if do_fa == 1 {
+                if lab == 0 {
+                    s0 = s0 + x0;
+                    s1 = s1 + x1;
+                    s2 = s2 + x2;
+                    s3 = s3 + x3;
+                    c0 = c0 + 1;
+                } else {
+                    s0 = s0 + x0;
+                    s1 = s1 + x1;
+                    s2 = s2 + x2;
+                    s3 = s3 + x3;
+                    c1 = c1 + 1;
+                }
+            }
+        }
+        si = si + 1;
+    }
+    if do_fa == 1 {
+        if c0 > 0 {
+            facts = v3_append7(facts, s0 / c0, s1 / c0, s2 / c0, s3 / c0, 0, task, phase);
+            cons = cons + 1;
+            merged = merged + c0;
+        }
+        if c1 > 0 {
+            facts = v3_append7(facts, s0 / c1, s1 / c1, s2 / c1, s3 / c1, 1, task, phase);
+            cons = cons + 1;
+            merged = merged + c1;
+        }
+    }
+    if do_forget == 1 {
+        let keep_eps = [];
+        let min_phase: i64 = phase - 3;
+        let fei: i64 = 0;
+        let fen: i64 = json_len(eps) / 7;
+        while fei < fen {
+            let feb: i64 = fei * 7;
+            let feph: i64 = json_i64(json_at(eps, feb + 6));
+            if feph >= min_phase {
+                keep_eps = push(keep_eps, json_at(eps, feb));
+                keep_eps = push(keep_eps, json_at(eps, feb + 1));
+                keep_eps = push(keep_eps, json_at(eps, feb + 2));
+                keep_eps = push(keep_eps, json_at(eps, feb + 3));
+                keep_eps = push(keep_eps, json_at(eps, feb + 4));
+                keep_eps = push(keep_eps, json_at(eps, feb + 5));
+                keep_eps = push(keep_eps, json_at(eps, feb + 6));
+            } else {
+                forgotten = forgotten + 1;
+            }
+            fei = fei + 1;
+        }
+        eps = keep_eps;
+    }
+    mem = map_set(mem, "episodes", eps);
+    mem = map_set(mem, "facts", facts);
+    mem = map_set(mem, "replay", rp);
+    mem = map_set(mem, "procedures", pr);
+    mem = map_set(mem, "saved_total", saved_total);
+    mem = map_set(mem, "saved_useful", saved_useful);
+    mem = map_set(mem, "useful_generated", useful_gen);
+    mem = map_set(mem, "consolidations", cons);
+    mem = map_set(mem, "merged_samples", merged);
+    mem = map_set(mem, "forgotten_items", forgotten);
+    return mem;
+}
+
+fn v3_gather_union(mem: dyn) -> dyn {
+    let out = [];
+    let pools = [json_field(mem, "episodes"), json_field(mem, "facts"), json_field(mem, "replay"), json_field(mem, "procedures")];
+    let pi: i64 = 0;
+    while pi < 4 {
+        let pool: dyn = json_at(pools, pi);
+        let q: i64 = 0;
+        while q < json_len(pool) {
+            out = push(out, json_at(pool, q));
+            q = q + 1;
+        }
+        pi = pi + 1;
+    }
+    return out;
+}
+
+fn v3_select_pool(pool: dyn, q0: i64, q1: i64, q2: i64, q3: i64, far: i64, filter_dcode: i64, k: i64) -> dyn {
+    let n: i64 = json_len(pool) / 7;
+    let chosen: dyn = make_zeros(n);
+    let out = [];
+    let t: i64 = 0;
+    while t < k {
+        let best_i: i64 = -1;
+        let best_s: i64 = -1000000000;
+        let i: i64 = 0;
+        while i < n {
+            if json_i64(json_at(chosen, i)) == 0 {
+                let b7: i64 = i * 7;
+                let itask: i64 = json_i64(json_at(pool, b7 + 5));
+                let ok: i64 = 1;
+                if filter_dcode >= 0 {
+                    if v3_task_dcode(itask) != filter_dcode { ok = 0; }
+                }
+                if ok == 1 {
+                    let d: i64 = iabs(json_i64(json_at(pool, b7)) - q0)
+                        + iabs(json_i64(json_at(pool, b7 + 1)) - q1)
+                        + iabs(json_i64(json_at(pool, b7 + 2)) - q2)
+                        + iabs(json_i64(json_at(pool, b7 + 3)) - q3);
+                    let sc: i64 = 0 - d;
+                    if far == 1 { sc = d; }
+                    if best_i < 0 {
+                        best_i = i;
+                        best_s = sc;
+                    } else {
+                        if sc > best_s {
+                            best_i = i;
+                            best_s = sc;
+                        }
+                    }
+                }
+            }
+            i = i + 1;
+        }
+        if best_i < 0 {
+            t = k;
+        } else {
+            json_set_at(chosen, best_i, 1);
+            let bb: i64 = best_i * 7;
+            out = push(out, json_at(pool, bb));
+            out = push(out, json_at(pool, bb + 1));
+            out = push(out, json_at(pool, bb + 2));
+            out = push(out, json_at(pool, bb + 3));
+            out = push(out, json_at(pool, bb + 4));
+            out = push(out, json_at(pool, bb + 5));
+            out = push(out, json_at(pool, bb + 6));
+            t = t + 1;
+        }
+    }
+    return out;
+}
+
+fn v3_pool_result(pool: dyn, q0: i64, q1: i64, q2: i64, q3: i64, dcode: i64, far: i64, filter_dcode: i64, k: i64) -> dyn {
+    let sel: dyn = v3_select_pool(pool, q0, q1, q2, q3, far, filter_dcode, k);
+    let items = [];
+    let useful: i64 = 0;
+    let sn: i64 = json_len(sel) / 7;
+    let si: i64 = 0;
+    while si < sn {
+        let sb: i64 = si * 7;
+        items = push(items, json_at(sel, sb));
+        items = push(items, json_at(sel, sb + 1));
+        items = push(items, json_at(sel, sb + 2));
+        items = push(items, json_at(sel, sb + 3));
+        items = push(items, json_at(sel, sb + 4));
+        let stask: i64 = json_i64(json_at(sel, sb + 5));
+        if v3_task_dcode(stask) == dcode { useful = useful + 1; }
+        si = si + 1;
+    }
+    let avail: i64 = 0;
+    let pn: i64 = json_len(pool) / 7;
+    let pi: i64 = 0;
+    while pi < pn {
+        let pb: i64 = pi * 7;
+        let ptask: i64 = json_i64(json_at(pool, pb + 5));
+        if v3_task_dcode(ptask) == dcode { avail = avail + 1; }
+        pi = pi + 1;
+    }
+    let r: dyn = map_new();
+    r = map_set(r, "items", items);
+    r = map_set(r, "retrieved", sn);
+    r = map_set(r, "useful", useful);
+    r = map_set(r, "available", avail);
+    return r;
+}
+
+fn v3_empty_result() -> dyn {
+    let r: dyn = map_new();
+    r = map_set(r, "items", []);
+    r = map_set(r, "retrieved", 0);
+    r = map_set(r, "useful", 0);
+    r = map_set(r, "available", 0);
+    return r;
+}
+
+fn v3_concat_samples(a: dyn, b: dyn) -> dyn {
+    let out = [];
+    let i: i64 = 0;
+    while i < json_len(a) {
+        out = push(out, json_i64(json_at(a, i)));
+        i = i + 1;
+    }
+    let j: i64 = 0;
+    while j < json_len(b) {
+        out = push(out, json_i64(json_at(b, j)));
+        j = j + 1;
+    }
+    return out;
+}
+
+fn v3_result_merge(acc: dyn, add: dyn) -> dyn {
+    let out: dyn = map_new();
+    out = map_set(out, "items", v3_concat_samples(json_field(acc, "items"), json_field(add, "items")));
+    out = map_set(out, "retrieved", json_i64(json_field(acc, "retrieved")) + json_i64(json_field(add, "retrieved")));
+    out = map_set(out, "useful", json_i64(json_field(acc, "useful")) + json_i64(json_field(add, "useful")));
+    out = map_set(out, "available", json_i64(json_field(acc, "available")) + json_i64(json_field(add, "available")));
+    return out;
+}
+
+fn v3_retrieve(mem: dyn, tr: dyn, current_task: i64, kind: i64, k: i64) -> dyn {
+    let r: dyn = v3_empty_result();
+    if kind == 0 { return r; }
+    let n: i64 = json_len(tr) / 5;
+    let q0: i64 = 0;
+    let q1: i64 = 0;
+    let q2: i64 = 0;
+    let q3: i64 = 0;
+    let qi: i64 = 0;
+    while qi < n {
+        let qb: i64 = qi * 5;
+        q0 = q0 + json_i64(json_at(tr, qb));
+        q1 = q1 + json_i64(json_at(tr, qb + 1));
+        q2 = q2 + json_i64(json_at(tr, qb + 2));
+        q3 = q3 + json_i64(json_at(tr, qb + 3));
+        qi = qi + 1;
+    }
+    if n > 0 {
+        q0 = q0 / n;
+        q1 = q1 / n;
+        q2 = q2 / n;
+        q3 = q3 / n;
+    }
+    let dcode: i64 = v3_task_dcode(current_task);
+    if kind == 1 { return v3_pool_result(json_field(mem, "episodes"), q0, q1, q2, q3, dcode, 0, -1, k); }
+    if kind == 2 { return v3_pool_result(json_field(mem, "facts"), q0, q1, q2, q3, dcode, 0, -1, k); }
+    if kind == 3 { return v3_pool_result(json_field(mem, "replay"), q0, q1, q2, q3, dcode, 0, -1, k); }
+    if kind == 4 { return v3_pool_result(json_field(mem, "procedures"), q0, q1, q2, q3, dcode, 0, -1, k); }
+    if kind == 5 {
+        let qper: i64 = k / 4;
+        if qper < 1 { qper = 1; }
+        r = v3_result_merge(r, v3_pool_result(json_field(mem, "episodes"), q0, q1, q2, q3, dcode, 0, -1, qper));
+        r = v3_result_merge(r, v3_pool_result(json_field(mem, "facts"), q0, q1, q2, q3, dcode, 0, -1, qper));
+        r = v3_result_merge(r, v3_pool_result(json_field(mem, "replay"), q0, q1, q2, q3, dcode, 0, -1, qper));
+        r = v3_result_merge(r, v3_pool_result(json_field(mem, "procedures"), q0, q1, q2, q3, dcode, 0, -1, qper));
+        return r;
+    }
+    let union: dyn = v3_gather_union(mem);
+    if kind == 6 { return v3_pool_result(union, q0, q1, q2, q3, dcode, 1, -1, k); }
+    if kind == 7 { return v3_pool_result(union, q0, q1, q2, q3, dcode, 0, dcode, k); }
+    if kind == 8 { return v3_pool_result(union, q0, q1, q2, q3, dcode, 0, -1, k); }
+    return r;
+}
+
+fn v3_train_mixed(weights: dyn, vel: dyn, hid: i64, tr: dyn, mem_items: dyn, budget: i64, lr: i64, mu: i64) -> i64 {
+    let ntr: i64 = json_len(tr) / 5;
+    let nm: i64 = json_len(mem_items) / 5;
+    let cur_i: i64 = 0;
+    let u: i64 = 0;
+    while u < budget {
+        let use_mem: i64 = 0;
+        if nm > 0 {
+            if u % 3 == 2 { use_mem = 1; }
+        }
+        if use_mem == 1 {
+            let mi: i64 = ((u / 3) % nm) * 5;
+            let mx0: i64 = json_i64(json_at(mem_items, mi));
+            let mx1: i64 = json_i64(json_at(mem_items, mi + 1));
+            let mx2: i64 = json_i64(json_at(mem_items, mi + 2));
+            let mx3: i64 = json_i64(json_at(mem_items, mi + 3));
+            let mlab: i64 = json_i64(json_at(mem_items, mi + 4));
+            let mtgt: i64 = -1024;
+            if mlab == 1 { mtgt = 1024; }
+            train_one(weights, vel, hid, mx0, mx1, mx2, mx3, mtgt, 0, lr, mu);
+        } else {
+            let ci: i64 = (cur_i % ntr) * 5;
+            let cx0: i64 = json_i64(json_at(tr, ci));
+            let cx1: i64 = json_i64(json_at(tr, ci + 1));
+            let cx2: i64 = json_i64(json_at(tr, ci + 2));
+            let cx3: i64 = json_i64(json_at(tr, ci + 3));
+            let clab: i64 = json_i64(json_at(tr, ci + 4));
+            let ctgt: i64 = -1024;
+            if clab == 1 { ctgt = 1024; }
+            train_one(weights, vel, hid, cx0, cx1, cx2, cx3, ctgt, 0, lr, mu);
+            cur_i = cur_i + 1;
+        }
+        u = u + 1;
+    }
+    return u;
+}
+
+fn v3_policy_name(pid: i64) -> str {
+    if pid == 0 { return "no_memory"; }
+    if pid == 1 { return "irrelevant_memory"; }
+    if pid == 2 { return "episodic_memory"; }
+    if pid == 3 { return "facts_memory"; }
+    if pid == 4 { return "replay_memory"; }
+    if pid == 5 { return "procedural_memory"; }
+    if pid == 6 { return "all_memory"; }
+    if pid == 7 { return "oracle_memory"; }
+    if pid == 8 { return "keep_everything"; }
+    if pid == 9 { return "similarity_topk"; }
+    if pid == 10 { return "value_gated"; }
+    if pid == 11 { return "value_gated_merge_forget"; }
+    if pid == 12 { return "oracle_selection"; }
+    return "unknown";
+}
+
+fn v3_policy_flags(pid: i64) -> i64 {
+    if pid == 0 { return 0; }
+    if pid == 1 { return 15; }
+    if pid == 2 { return 1; }
+    if pid == 3 { return 2; }
+    if pid == 4 { return 4; }
+    if pid == 5 { return 8; }
+    if pid == 6 { return 15; }
+    if pid == 7 { return 15; }
+    if pid == 8 { return 15; }
+    if pid == 9 { return 5; }
+    if pid == 10 { return 31; }
+    if pid == 11 { return 63; }
+    if pid == 12 { return 15; }
+    return 0;
+}
+
+fn v3_policy_kind(pid: i64) -> i64 {
+    if pid == 0 { return 0; }
+    if pid == 1 { return 6; }
+    if pid == 2 { return 1; }
+    if pid == 3 { return 2; }
+    if pid == 4 { return 3; }
+    if pid == 5 { return 4; }
+    if pid == 6 { return 5; }
+    if pid == 7 { return 7; }
+    if pid == 8 { return 8; }
+    if pid == 9 { return 8; }
+    if pid == 10 { return 8; }
+    if pid == 11 { return 8; }
+    if pid == 12 { return 7; }
+    return 0;
+}
+
+fn v3_run_policy(seed: i64, hid: i64, policy_id: i64, ntrain: i64, nval: i64, ntest: i64, budget: i64, lr: i64, mu: i64, eval_split: i64, maxep: i64, mem_budget: i64, mem_k: i64, iris_dyn: dyn) -> dyn {
+    let weights: dyn = model_init(seed, hid, 307 + policy_id);
+    let vel: dyn = make_zeros(model_size(hid));
+    let mem: dyn = v3_mem_new(maxep);
+    let flags: i64 = v3_policy_flags(policy_id);
+    let kind: i64 = v3_policy_kind(policy_id);
+    let phase_permilles = [];
+    let phase_corrects = [];
+    let phase_val = [];
+    let steps: i64 = 0;
+    let ret_total: i64 = 0;
+    let ret_useful: i64 = 0;
+    let avail_useful: i64 = 0;
+    let max_mem: i64 = 0;
+    let phase: i64 = 1;
+    while phase <= 5 {
+        let task: i64 = v3_phase_task(phase);
+        let ps: i64 = seed + phase * 1009;
+        let tr: dyn = gen_task(task, 1, ntrain, ps, iris_dyn);
+        let va: dyn = gen_task(task, 2, nval, ps, iris_dyn);
+        let res: dyn = v3_retrieve(mem, tr, task, kind, mem_k);
+        let items: dyn = json_field(res, "items");
+        ret_total = ret_total + json_i64(json_field(res, "retrieved"));
+        ret_useful = ret_useful + json_i64(json_field(res, "useful"));
+        avail_useful = avail_useful + json_i64(json_field(res, "available"));
+        mem = v3_store_phase(mem, phase, task, tr, weights, hid, flags);
+        let mb: i64 = len(json_encode(mem));
+        if mb > max_mem { max_mem = mb; }
+        let used: i64 = v3_train_mixed(weights, vel, hid, tr, items, budget, lr, mu);
+        steps = steps + used;
+        let vaacc: i64 = eval_acc(weights, hid, va);
+        phase_val = push(phase_val, permille(vaacc, nval));
+        phase = phase + 1;
+    }
+    let phase2: i64 = 1;
+    let sum_pm: i64 = 0;
+    while phase2 <= 5 {
+        let te: dyn = gen_task(v3_phase_task(phase2), eval_split, ntest, seed + phase2 * 1009, iris_dyn);
+        let corr: i64 = eval_acc(weights, hid, te);
+        let pm: i64 = permille(corr, ntest);
+        phase_corrects = push(phase_corrects, corr);
+        phase_permilles = push(phase_permilles, pm);
+        sum_pm = sum_pm + pm;
+        phase2 = phase2 + 1;
+    }
+    let old_pm: i64 = (json_i64(json_at(phase_permilles, 0)) + json_i64(json_at(phase_permilles, 1)) + json_i64(json_at(phase_permilles, 2))) / 3;
+    let new_pm: i64 = (json_i64(json_at(phase_permilles, 3)) + json_i64(json_at(phase_permilles, 4))) / 2;
+    let final_pm: i64 = sum_pm / 5;
+    let saved_t: i64 = json_i64(json_field(mem, "saved_total"));
+    let saved_u: i64 = json_i64(json_field(mem, "saved_useful"));
+    let useful_gen: i64 = json_i64(json_field(mem, "useful_generated"));
+    let store_p: i64 = 0;
+    if saved_t > 0 { store_p = saved_u * 1000 / saved_t; }
+    let store_r: i64 = 0;
+    if useful_gen > 0 { store_r = saved_u * 1000 / useful_gen; }
+    let ret_p: i64 = 0;
+    if ret_total > 0 { ret_p = ret_useful * 1000 / ret_total; }
+    let ret_r: i64 = 0;
+    if avail_useful > 0 {
+        ret_r = ret_useful * 1000 / avail_useful;
+        if ret_r > 1000 { ret_r = 1000; }
+    }
+    let mem_bytes: i64 = len(json_encode(mem));
+    let within: i64 = 0;
+    if max_mem <= mem_budget { within = 1; }
+    let st: dyn = map_new();
+    st = map_set(st, "hid", hid);
+    st = map_set(st, "weights", weights);
+    st = map_set(st, "vel", vel);
+    st = map_set(st, "mem", mem);
+    let snap_s: str = json_encode(st);
+    let snap_ok: i64 = 0;
+    let back: dyn = json_parse(snap_s);
+    if json_encode(back) == snap_s { snap_ok = 1; }
+    let out: dyn = map_new();
+    out = map_set(out, "policy_id", policy_id);
+    out = map_set(out, "policy", v3_policy_name(policy_id));
+    out = map_set(out, "seed", seed);
+    out = map_set(out, "hidden", hid);
+    out = map_set(out, "params", model_param_count(hid));
+    out = map_set(out, "steps", steps);
+    out = map_set(out, "phase_budget", budget);
+    out = map_set(out, "ntrain", ntrain);
+    out = map_set(out, "nval", nval);
+    out = map_set(out, "ntest", ntest);
+    out = map_set(out, "eval_split", eval_split);
+    out = map_set(out, "memory_budget_bytes", mem_budget);
+    out = map_set(out, "memory_k", mem_k);
+    out = map_set(out, "max_memory_bytes", max_mem);
+    out = map_set(out, "memory_bytes", mem_bytes);
+    out = map_set(out, "snapshot_bytes", len(snap_s));
+    out = map_set(out, "within_memory_budget", within);
+    out = map_set(out, "restore_ok", snap_ok);
+    out = map_set(out, "phase_corrects", phase_corrects);
+    out = map_set(out, "phase_permille", phase_permilles);
+    out = map_set(out, "phase_val_permille", phase_val);
+    out = map_set(out, "old_retention_permille", old_pm);
+    out = map_set(out, "new_skill_permille", new_pm);
+    out = map_set(out, "final_seen_permille", final_pm);
+    out = map_set(out, "episodes_items", json_len(json_field(mem, "episodes")) / 7);
+    out = map_set(out, "facts_items", json_len(json_field(mem, "facts")) / 7);
+    out = map_set(out, "replay_items", json_len(json_field(mem, "replay")) / 7);
+    out = map_set(out, "procedures_items", json_len(json_field(mem, "procedures")) / 7);
+    out = map_set(out, "saved_total", saved_t);
+    out = map_set(out, "saved_useful", saved_u);
+    out = map_set(out, "useful_generated", useful_gen);
+    out = map_set(out, "storage_precision_permille", store_p);
+    out = map_set(out, "storage_recall_permille", store_r);
+    out = map_set(out, "retrieved_total", ret_total);
+    out = map_set(out, "retrieved_useful", ret_useful);
+    out = map_set(out, "available_useful", avail_useful);
+    out = map_set(out, "retrieval_precision_permille", ret_p);
+    out = map_set(out, "retrieval_recall_permille", ret_r);
+    out = map_set(out, "consolidations", json_i64(json_field(mem, "consolidations")));
+    out = map_set(out, "merged_samples", json_i64(json_field(mem, "merged_samples")));
+    out = map_set(out, "forgotten_items", json_i64(json_field(mem, "forgotten_items")));
+    return out;
+}
+
+fn main() -> i64 {
+    // Config literals replaced by orchestration scripts for pilot/extended/sharding;
+    // protocol logic stays identical for all runtimes.
+    let cfg_run_pilot: i64 = 0;
+    let cfg_run_final: i64 = 1;
+    let cfg_eval_split: i64 = 3;
+    let cfg_eval_seeds: str = "[501]";
+    let ntrain: i64 = 8;
+    let nval: i64 = 8;
+    let ntest: i64 = 8;
+    let phase_budget: i64 = 24;
+    let lr: i64 = 100;
+    let mu: i64 = 512;
+    let memory_budget: i64 = 8192;
+    let maxep: i64 = 40;
+    let mem_k: i64 = 8;
+    let iris_dyn: dyn = iris_all();
+    let seeds = json_parse(cfg_eval_seeds);
+    let mv_runs = [];
+    let sel_runs = [];
+    let cap_runs = [];
+    let run_enabled: i64 = 0;
+    if cfg_run_final == 1 { run_enabled = 1; }
+    if cfg_run_pilot == 1 { run_enabled = 1; }
+    if run_enabled == 1 {
+        let si: i64 = 0;
+        while si < json_len(seeds) {
+            let sd: i64 = json_i64(json_at(seeds, si));
+            let pi: i64 = 0;
+            while pi < 8 {
+                let r: dyn = v3_run_policy(sd, 2, pi, ntrain, nval, ntest, phase_budget, lr, mu, cfg_eval_split, maxep, memory_budget, mem_k, iris_dyn);
+                r = map_set(r, "experiment", "memory_value");
+                mv_runs = push(mv_runs, r);
+                pi = pi + 1;
+            }
+            let qi: i64 = 8;
+            while qi < 13 {
+                let r2: dyn = v3_run_policy(sd, 2, qi, ntrain, nval, ntest, phase_budget, lr, mu, cfg_eval_split, maxep, memory_budget, mem_k, iris_dyn);
+                r2 = map_set(r2, "experiment", "experience_selection");
+                sel_runs = push(sel_runs, r2);
+                qi = qi + 1;
+            }
+            let cap_names = ["h2_with_memory", "h4_with_memory", "h8_no_memory", "h8_with_memory"];
+            let cap_hids = [2, 4, 8, 8];
+            let cap_pols = [11, 11, 0, 11];
+            let ci: i64 = 0;
+            while ci < 4 {
+                let ch: i64 = json_i64(json_at(cap_hids, ci));
+                let cp: i64 = json_i64(json_at(cap_pols, ci));
+                let r3: dyn = v3_run_policy(sd, ch, cp, ntrain, nval, ntest, phase_budget, lr, mu, cfg_eval_split, maxep, memory_budget, mem_k, iris_dyn);
+                r3 = map_set(r3, "experiment", "capacity_efficiency");
+                r3 = map_set(r3, "cell", json_str(json_at(cap_names, ci)));
+                cap_runs = push(cap_runs, r3);
+                ci = ci + 1;
+            }
+            si = si + 1;
+        }
+    }
+    let mode_tag: str = "final_closed_split3";
+    if cfg_run_pilot == 1 { mode_tag = "pilot_validation_split5"; }
+    let report: dyn = map_new();
+    report = map_set(report, "schema_version", 3);
+    report = map_set(report, "status", "ok");
+    report = map_set(report, "experiment", "kenga_general_agent_stage5_6_experience_intelligence");
+    report = map_set(report, "mode", mode_tag);
+    report = map_set(report, "eval_split", cfg_eval_split);
+    report = map_set(report, "eval_seeds", seeds);
+    report = map_set(report, "config_flags", json_parse("{\"run_pilot\":" + to_str(cfg_run_pilot) + ",\"run_final\":" + to_str(cfg_run_final) + "}"));
+    report = map_set(report, "config", json_parse("{\"ntrain\":" + to_str(ntrain) + ",\"nval\":" + to_str(nval) + ",\"ntest\":" + to_str(ntest) + ",\"phase_budget\":" + to_str(phase_budget) + ",\"phases\":5,\"memory_budget_bytes\":" + to_str(memory_budget) + ",\"max_episodes\":" + to_str(maxep) + ",\"memory_k\":" + to_str(mem_k) + ",\"lr_q\":" + to_str(lr) + ",\"mu_q\":" + to_str(mu) + "}"));
+    report = map_set(report, "protocol", json_parse("{\"task_sequence\":[\"geom_v\",\"logic_xor\",\"tabular_1d\",\"geom_v_shift\",\"logic_ctx_or\"],\"memory_value_conditions\":[\"no_memory\",\"irrelevant_memory\",\"episodic_memory\",\"facts_memory\",\"replay_memory\",\"procedural_memory\",\"all_memory\",\"oracle_memory\"],\"selection_policies\":[\"keep_everything\",\"similarity_topk\",\"value_gated\",\"value_gated_merge_forget\",\"oracle_selection\"],\"capacity_cells\":[\"h2_with_memory\",\"h4_with_memory\",\"h8_no_memory\",\"h8_with_memory\"],\"note\":\"split3 closed test only when eval_split=3; pilot uses split5 and never reads split3; memory retrieval/gating use train/val only\"}"));
+    let mv: dyn = map_new();
+    mv = map_set(mv, "runs", mv_runs);
+    mv = map_set(mv, "conditions", json_parse("[\"no_memory\",\"irrelevant_memory\",\"episodic_memory\",\"facts_memory\",\"replay_memory\",\"procedural_memory\",\"all_memory\",\"oracle_memory\"]"));
+    report = map_set(report, "memory_value", mv);
+    let se: dyn = map_new();
+    se = map_set(se, "runs", sel_runs);
+    se = map_set(se, "policies", json_parse("[\"keep_everything\",\"similarity_topk\",\"value_gated\",\"value_gated_merge_forget\",\"oracle_selection\"]"));
+    report = map_set(report, "experience_selection", se);
+    let ce: dyn = map_new();
+    ce = map_set(ce, "runs", cap_runs);
+    ce = map_set(ce, "cells", json_parse("[\"h2_with_memory\",\"h4_with_memory\",\"h8_no_memory\",\"h8_with_memory\"]"));
+    report = map_set(report, "capacity_efficiency", ce);
+    let hw: dyn = map_new();
+    hw = map_set(hw, "status", "separate_host_validation_pending");
+    hw = map_set(hw, "note", "Stage 5.6 is separate from hardware validation; no GPU/old-Acer claim; historical Stage 4/4.1/5/5.5 artifacts untouched");
+    report = map_set(report, "hardware_validation", hw);
+    print("report_json=");
+    print(json_encode(report));
+    println("");
+    println("OK general_agent_v3");
+    return 0;
+}

@@ -322,13 +322,15 @@ json_set_at(rows, 0, 9);                            // изменить элем
   `examples/agent_runtime.kenga`, `examples/living_agent.kenga`, `examples/living_agent_smoke.kenga`,
   `examples/living_agent_v2.kenga`, `examples/living_agent_v2_smoke.kenga`,
   `examples/general_agent.kenga` и `examples/general_agent_smoke.kenga`, а также Stage 5.5
-  `examples/general_agent_v2.kenga` и `examples/general_agent_v2_smoke.kenga` исполняются
+  `examples/general_agent_v2.kenga`, `examples/general_agent_v2_smoke.kenga`, `examples/general_agent_v3.kenga`
+  и `examples/general_agent_v3_smoke.kenga` исполняются
   во всех трёх с одинаковым canonical JSON-выводом (raw-байты могут отличаться только
   CRLF/LF); проверяется `scripts/wasm-smoke.sh`, `scripts/living-smoke.sh`,
-  `scripts/living-v2-smoke.sh`, `scripts/general-smoke.sh` и `scripts/general-v2-smoke.sh`
+  `scripts/living-v2-smoke.sh`, `scripts/general-smoke.sh` и `scripts/general-v2-smoke.sh` и `scripts/general-v3-smoke.sh`
   (быстрый CI smoke < 5 c/среда), а также `scripts/living-research.sh` /
   `scripts/living-v2-research.sh` / `scripts/general-research.sh` /
-  `scripts/general-v2-pilot.sh` + `scripts/general-v2-research.sh`. Native Prophet-мосты `living_prophet_bridge.kenga` и
+  `scripts/general-v2-pilot.sh` + `scripts/general-v2-research.sh` /
+  `scripts/general-v3-pilot.sh` + `scripts/general-v3-research.sh`. Native Prophet-мосты `living_prophet_bridge.kenga` и
   `general_prophet_bridge.kenga` — lite/more отдельно, не в parity-отчёте.
 - **Различия сред (честно):** полного паритета нет. WASM не умеет файлы/сеть/
   `enum`/`match`/события/`import`, legacy `json_get`/`json_set`/`json_escape`,
@@ -378,14 +380,19 @@ Interface, лимиты, перезапуск по JSON-снимку; см. `doc
 `examples/general_agent_smoke.kenga` (Transfer, Continual A→B→C→A', Self-Improvement
 V-политика и ablations, портируемый Prophet-совместимый слой; см.
 `docs/GENERAL_AGENT.md`), а также Stage 5.5 `examples/general_agent_v2.kenga` /
-`examples/general_agent_v2_smoke.kenga` (расширенный Transfer/detector, отдельный
+`examples/general_agent_v2_smoke.kenga`, а также Stage 5.6
+`examples/general_agent_v3.kenga` / `examples/general_agent_v3_smoke.kenga`
+(Experience Intelligence: Memory Value, Selection, Capacity Efficiency;
+см. `docs/GENERAL_AGENT_V3.md`, протокол `docs/EXPERIENCE_INTELLIGENCE_PROTOCOL.md`) (расширенный Transfer/detector, отдельный
 Iris-3 softmax, 5 continual-вариантов, 36-сетка Self-Improvement и две стратегии;
 raw/normalized/canonical/SHA-256; см. `docs/GENERAL_AGENT_V2.md`; проект LM без кода —
 `docs/KENGA_LANGUAGE_MODEL.md`). Smoke: 16 примеров WASM↔lite + тройной паритет
 `agent_json`/`json_tree`/`agent_runtime`; Stage 4 smoke —
 `scripts/living-smoke.sh/.cmd`, Stage 4.1 — `scripts/living-v2-smoke.sh/.cmd`,
 Stage 5 — `scripts/general-smoke.sh/.cmd`, Stage 5.5 — `scripts/general-v2-smoke.sh/.cmd` /
-`general-v2-pilot.sh/.cmd` / `general-v2-research.sh/.cmd`; Prophet-мосты `examples/living_prophet_bridge.kenga`
+`general-v2-pilot.sh/.cmd` / `general-v2-research.sh/.cmd`, Stage 5.6 —
+`scripts/general-v3-smoke.sh/.cmd` / `general-v3-pilot.sh/.cmd` /
+`general-v3-research.sh/.cmd`; Prophet-мосты `examples/living_prophet_bridge.kenga`
 и `examples/general_prophet_bridge.kenga`
 — lite/more (в WASM нет `Memory`/Prophet builtins). Пока нет в WASM: `list`-параметры, `xs[i] += v`,
 прямая вложенная индексация `xs[i][j]` для dyn-списков, `dyn`-арифметика без
