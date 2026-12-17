@@ -1,0 +1,766 @@
+// kenga_lm_poc.kenga - Stage M0/M1 Kenga-native language-model PoC (CPU-first, lite/more).
+// Own byte/char tokenizer + sparse hashed-context softmax neural LM (~2.1M parameter capacity),
+// trained online with SGD on own Kenga corpus splits; portable JSON checkpoint; generation;
+// simple delimiter check only (full Agent Runtime loop is M3). No external ML frameworks.
+// Corpus: run scripts/prepare_kenga_lm_corpus.py first (writes minds/_kenga_lm_corpus + manifest).
+// Usage:
+//   kenga-lite run --lite examples/ml/kenga_lm_poc.kenga            # full train/eval/gen/save
+//   kenga-lite run   examples/ml/kenga_lm_poc.kenga infer          # load ckpt, eval/generate (more-VM)
+
+fn lm_dir() -> str { return "minds/_kenga_lm_corpus/"; }
+fn lm_buckets() -> i64 { return 65536; }
+fn lm_dim() -> i64 { return 32; }
+fn lm_ctx() -> i64 { return 4; }
+fn lm_train_chars() -> i64 { return 800; }
+fn lm_epochs() -> i64 { return 3; }
+fn lm_eval_chars() -> i64 { return 192; }
+fn lm_infer_chars() -> i64 { return 48; }
+fn lm_gen_steps() -> i64 { return 24; }
+fn lm_infer_gen_steps() -> i64 { return 12; }
+
+fn lm_zeros_f(n: i64) -> list {
+    let a = [];
+    let i: i64 = 0;
+    while i < n {
+        a = push(a, 0.0);
+        i = i + 1;
+    }
+    return a;
+}
+
+fn lm_init_vec(n: i64, seed: i64) -> list {
+    let a = [];
+    let s: i64 = seed;
+    let i: i64 = 0;
+    while i < n {
+        s = (s * 1103515245 + 12345) % 2147483648;
+        let r: i64 = (s % 2001) - 1000;
+        a = push(a, ((r + 0.0) / 1000.0) * 0.05);
+        i = i + 1;
+    }
+    return a;
+}
+
+fn lm_key_hash(key: str) -> i64 {
+    let h: i64 = 7;
+    let i: i64 = 0;
+    while i < len(key) {
+        let o: i64 = ord(slice(key, i, i + 1));
+        h = (h * 31 + o + 1) % 1000003;
+        i = i + 1;
+    }
+    return h;
+}
+
+fn lm_exp_f(x: f64) -> f64 {
+    if x < -12.0 { return 0.0; }
+    if x > 12.0 { x = 12.0; }
+    let term: f64 = 1.0;
+    let sum: f64 = 1.0;
+    let k: i64 = 1;
+    while k < 30 {
+        term = term * x / (k + 0.0);
+        sum = sum + term;
+        k = k + 1;
+    }
+    return sum;
+}
+
+fn lm_log_f(x: f64) -> f64 {
+    if x <= 0.0000000001 { return -25.0; }
+    let y: f64 = x;
+    let n: i64 = 0;
+    while y > 2.0 {
+        y = y * 0.5;
+        n = n + 1;
+    }
+    while y < 0.5 {
+        y = y * 2.0;
+        n = n - 1;
+    }
+    let z: f64 = (y - 1.0) / (y + 1.0);
+    let z2: f64 = z * z;
+    let term: f64 = z;
+    let sum: f64 = 0.0;
+    let k: i64 = 0;
+    while k < 14 {
+        sum = sum + term / (2 * k + 1 + 0.0);
+        term = term * z2;
+        k = k + 1;
+    }
+    return 2.0 * sum + (n + 0.0) * 0.6931471805599453;
+}
+
+fn lm_build_alpha(src: str) -> str {
+    let seen = [];
+    let i: i64 = 0;
+    while i < 256 {
+        seen = push(seen, 0);
+        i = i + 1;
+    }
+    let out: str = "";
+    let p: i64 = 0;
+    let n: i64 = len(src);
+    while p < n {
+        let o: i64 = ord(slice(src, p, p + 1));
+        if o >= 0 {
+            if o < 256 {
+                if seen[o] == 0 {
+                    seen[o] = 1;
+                    out = out + slice(src, p, p + 1);
+                }
+            }
+        }
+        p = p + 1;
+    }
+    return out;
+}
+
+fn lm_lut(alpha: str) -> list {
+    let lut = [];
+    let i: i64 = 0;
+    while i < 256 {
+        lut = push(lut, -1);
+        i = i + 1;
+    }
+    let p: i64 = 0;
+    let n: i64 = len(alpha);
+    while p < n {
+        let o: i64 = ord(slice(alpha, p, p + 1));
+        if o >= 0 {
+            if o < 256 { lut[o] = p; }
+        }
+        p = p + 1;
+    }
+    return lut;
+}
+
+fn lm_encode_prefix(src: str, lut: list, unk: i64, max_chars: i64) -> list {
+    let ids = [];
+    let n: i64 = len(src);
+    if max_chars >= 0 {
+        if n > max_chars { n = max_chars; }
+    }
+    let i: i64 = 0;
+    while i < n {
+        let o: i64 = ord(slice(src, i, i + 1));
+        let id: i64 = -1;
+        if o >= 0 {
+            if o < 256 { id = lut[o]; }
+        }
+        if id < 0 { id = unk; }
+        ids = push(ids, id);
+        i = i + 1;
+    }
+    return ids;
+}
+
+fn lm_count_id(ids: list, target: i64) -> i64 {
+    let c: i64 = 0;
+    let i: i64 = 0;
+    while i < len(ids) {
+        if ids[i] == target { c = c + 1; }
+        i = i + 1;
+    }
+    return c;
+}
+
+fn lm_decode(ids: list, alpha: str) -> str {
+    let out: str = "";
+    let i: i64 = 0;
+    let n: i64 = len(alpha);
+    while i < len(ids) {
+        let id: i64 = ids[i];
+        if id < n {
+            out = out + slice(alpha, id, id + 1);
+        } else {
+            out = out + "?";
+        }
+        i = i + 1;
+    }
+    return out;
+}
+
+fn lm_hex(s: str) -> str {
+    let digits: str = "0123456789abcdef";
+    let out: str = "";
+    let i: i64 = 0;
+    while i < len(s) {
+        let o: i64 = ord(slice(s, i, i + 1));
+        if o < 0 { o = 0; }
+        if o > 255 { o = 255; }
+        out = out + slice(digits, o / 16, o / 16 + 1) + slice(digits, o % 16, o % 16 + 1);
+        i = i + 1;
+    }
+    return out;
+}
+
+fn lm_ascii(s: str) -> str {
+    let out: str = "";
+    let i: i64 = 0;
+    while i < len(s) {
+        let o: i64 = ord(slice(s, i, i + 1));
+        if o >= 32 && o <= 126 {
+            out = out + slice(s, i, i + 1);
+        } else {
+            out = out + ".";
+        }
+        i = i + 1;
+    }
+    return out;
+}
+
+fn lm_delims_balanced(s: str) -> i64 {
+    let cbr: i64 = 0;
+    let cpa: i64 = 0;
+    let cbk: i64 = 0;
+    let i: i64 = 0;
+    while i < len(s) {
+        let ch: str = slice(s, i, i + 1);
+        if ch == "{" { cbr = cbr + 1; }
+        if ch == "}" { cbr = cbr - 1; }
+        if ch == "(" { cpa = cpa + 1; }
+        if ch == ")" { cpa = cpa - 1; }
+        if ch == "[" { cbk = cbk + 1; }
+        if ch == "]" { cbk = cbk - 1; }
+        if cbr < 0 || cpa < 0 || cbk < 0 { return 0; }
+        i = i + 1;
+    }
+    if cbr == 0 && cpa == 0 && cbk == 0 { return 1; }
+    return 0;
+}
+
+fn lm_ctx_hash(ctx: list, buckets_n: i64) -> i64 {
+    let h: i64 = 17;
+    let i: i64 = 0;
+    while i < len(ctx) {
+        h = (h * 131 + ctx[i] + 2) % buckets_n;
+        i = i + 1;
+    }
+    return h;
+}
+
+fn lm_ctx_for(ids: list, pos: i64, ctx_n: i64) -> list {
+    let ctx = [];
+    let j: i64 = 0;
+    while j < ctx_n {
+        let idx: i64 = pos - ctx_n + j;
+        let v: i64 = -1;
+        if idx >= 0 { v = ids[idx]; }
+        ctx = push(ctx, v);
+        j = j + 1;
+    }
+    return ctx;
+}
+
+fn lm_model_new(vv: i64, d: i64, b: i64, c: i64) -> dyn {
+    let w_out = [];
+    let s: i64 = 2463534242;
+    let n: i64 = vv * d;
+    let i: i64 = 0;
+    while i < n {
+        s = (s * 1103515245 + 12345) % 2147483648;
+        let r: i64 = (s % 2001) - 1000;
+        w_out = push(w_out, ((r + 0.0) / 1000.0) * 0.03);
+        i = i + 1;
+    }
+    let b_out = lm_zeros_f(vv);
+    let buckets = map_new();
+    let m = map_new();
+    m = map_set(m, "vv", vv);
+    m = map_set(m, "d", d);
+    m = map_set(m, "b", b);
+    m = map_set(m, "c", c);
+    m = map_set(m, "w_out", w_out);
+    m = map_set(m, "b_out", b_out);
+    m = map_set(m, "buckets", buckets);
+    m = map_set(m, "bucket_keys", []);
+    m = map_set(m, "steps", 0);
+    m = map_set(m, "active_buckets", 0);
+    m = map_set(m, "param_capacity", b * d + vv * d + vv);
+    m = map_set(m, "last_loss", 0.0);
+    return m;
+}
+
+fn lm_forward(model: dyn, ctx: list, vv: i64, d: i64) -> dyn {
+    let b: i64 = json_i64(json_field(model, "b"));
+    let key: str = to_str(lm_ctx_hash(ctx, b));
+    let buckets: dyn = json_field(model, "buckets");
+    let hvec: list = [];
+    if map_has(buckets, key) == 1 {
+        hvec = map_get(buckets, key);
+    } else {
+        hvec = lm_init_vec(d, lm_key_hash(key));
+    }
+    let w_out: list = json_field(model, "w_out");
+    let b_out: list = json_field(model, "b_out");
+    let logits: list = [];
+    let maxl: f64 = -1000000.0;
+    let v: i64 = 0;
+    while v < vv {
+        let base: i64 = v * d;
+        let dot: f64 = 0.0;
+        let j: i64 = 0;
+        while j < d {
+            dot = dot + hvec[j] * w_out[base + j];
+            j = j + 1;
+        }
+        let z: f64 = dot + b_out[v];
+        logits = push(logits, z);
+        if z > maxl { maxl = z; }
+        v = v + 1;
+    }
+    let exps = [];
+    let sum: f64 = 0.0;
+    v = 0;
+    while v < vv {
+        let e: f64 = lm_exp_f(logits[v] - maxl);
+        exps = push(exps, e);
+        sum = sum + e;
+        v = v + 1;
+    }
+    let probs = [];
+    v = 0;
+    while v < vv {
+        probs = push(probs, exps[v] / sum);
+        v = v + 1;
+    }
+    let r = map_new();
+    r = map_set(r, "key", key);
+    r = map_set(r, "hvec", hvec);
+    r = map_set(r, "probs", probs);
+    return r;
+}
+
+fn lm_step(model: dyn, ctx: list, target: i64, lr: f64, vv: i64, d: i64) -> f64 {
+    let fwd: dyn = lm_forward(model, ctx, vv, d);
+    let key: str = json_str(json_field(fwd, "key"));
+    let hvec: list = json_field(fwd, "hvec");
+    let probs: list = json_field(fwd, "probs");
+    let pt: f64 = probs[target];
+    let loss: f64 = 0.0 - lm_log_f(pt);
+    let w_out: list = json_field(model, "w_out");
+    let b_out: list = json_field(model, "b_out");
+    let gh: list = lm_zeros_f(d);
+    let v: i64 = 0;
+    while v < vv {
+        let dl: f64 = probs[v];
+        if v == target { dl = dl - 1.0; }
+        let base: i64 = v * d;
+        let j: i64 = 0;
+        while j < d {
+            let wv: f64 = w_out[base + j];
+            gh[j] = gh[j] + dl * wv;
+            w_out[base + j] = wv - lr * dl * hvec[j];
+            j = j + 1;
+        }
+        b_out[v] = b_out[v] - lr * dl;
+        v = v + 1;
+    }
+    let j2: i64 = 0;
+    while j2 < d {
+        hvec[j2] = hvec[j2] - lr * gh[j2];
+        j2 = j2 + 1;
+    }
+    let buckets: dyn = json_field(model, "buckets");
+    if map_has(buckets, key) == 0 {
+        model = map_set(model, "active_buckets", json_i64(json_field(model, "active_buckets")) + 1);
+        let keys: list = json_field(model, "bucket_keys");
+        keys = push(keys, key);
+        model = map_set(model, "bucket_keys", keys);
+    }
+    buckets = map_set(buckets, key, hvec);
+    model = map_set(model, "buckets", buckets);
+    model = map_set(model, "w_out", w_out);
+    model = map_set(model, "b_out", b_out);
+    model = map_set(model, "steps", json_i64(json_field(model, "steps")) + 1);
+    model = map_set(model, "last_loss", loss);
+    return loss;
+}
+
+fn lm_eval_loss(model: dyn, ids: list, vv: i64, d: i64, c: i64, max_pos: i64) -> f64 {
+    let n: i64 = len(ids);
+    if max_pos >= 0 {
+        if n > max_pos { n = max_pos; }
+    }
+    if n <= 0 { return 0.0; }
+    let total: f64 = 0.0;
+    let pos: i64 = 0;
+    while pos < n {
+        let ctx: list = lm_ctx_for(ids, pos, c);
+        let fwd: dyn = lm_forward(model, ctx, vv, d);
+        let probs: list = json_field(fwd, "probs");
+        let p: f64 = probs[ids[pos]];
+        if p < 0.0000000001 { p = 0.0000000001; }
+        total = total - lm_log_f(p);
+        pos = pos + 1;
+    }
+    return total / (n + 0.0);
+}
+
+fn lm_argmax(probs: list, vv: i64) -> i64 {
+    let best: i64 = 0;
+    let bv: f64 = probs[0];
+    let i: i64 = 1;
+    while i < vv {
+        if probs[i] > bv {
+            bv = probs[i];
+            best = i;
+        }
+        i = i + 1;
+    }
+    return best;
+}
+
+fn lm_generate(model: dyn, prompt_ids: list, steps: i64, vv: i64, d: i64, c: i64) -> list {
+    let ids = [];
+    let i: i64 = 0;
+    while i < len(prompt_ids) {
+        ids = push(ids, prompt_ids[i]);
+        i = i + 1;
+    }
+    let st: i64 = 0;
+    while st < steps {
+        let pos: i64 = len(ids);
+        let ctx: list = lm_ctx_for(ids, pos, c);
+        let fwd: dyn = lm_forward(model, ctx, vv, d);
+        let probs: list = json_field(fwd, "probs");
+        let nxt: i64 = lm_argmax(probs, vv);
+        ids = push(ids, nxt);
+        st = st + 1;
+    }
+    return ids;
+}
+
+fn lm_ckpt_path() -> str { return lm_dir() + "model_ckpt.json"; }
+
+fn lm_generate_sample(model: dyn, prompt_ids: list, steps: i64, vv: i64, d: i64, c: i64, seed: i64) -> list {
+    let ids = [];
+    let i: i64 = 0;
+    while i < len(prompt_ids) {
+        ids = push(ids, prompt_ids[i]);
+        i = i + 1;
+    }
+    let state: i64 = seed;
+    let st: i64 = 0;
+    while st < steps {
+        let pos: i64 = len(ids);
+        let ctx: list = lm_ctx_for(ids, pos, c);
+        let fwd: dyn = lm_forward(model, ctx, vv, d);
+        let probs: list = json_field(fwd, "probs");
+        state = (state * 1103515245 + 12345) % 2147483648;
+        let r: f64 = ((state % 1000000) + 0.0) / 1000000.0;
+        let cum: f64 = 0.0;
+        let pick: i64 = vv - 1;
+        let found: i64 = 0;
+        let v: i64 = 0;
+        while v < vv {
+            cum = cum + probs[v];
+            if found == 0 {
+                if cum >= r {
+                    pick = v;
+                    found = 1;
+                }
+            }
+            v = v + 1;
+        }
+        ids = push(ids, pick);
+        st = st + 1;
+    }
+    return ids;
+}
+
+fn lm_ckpt_save(model: dyn) -> str {
+    let keys: list = json_field(model, "bucket_keys");
+    let buckets: dyn = json_field(model, "buckets");
+    let w_out: list = json_field(model, "w_out");
+    let b_out: list = json_field(model, "b_out");
+    let wq = [];
+    let bq = [];
+    let flatq = [];
+    let ci: i64 = 0;
+    while ci < len(w_out) {
+        wq = push(wq, round(w_out[ci] * 1000000.0));
+        ci = ci + 1;
+    }
+    ci = 0;
+    while ci < len(b_out) {
+        bq = push(bq, round(b_out[ci] * 1000000.0));
+        ci = ci + 1;
+    }
+    let ki: i64 = 0;
+    let d: i64 = json_i64(json_field(model, "d"));
+    while ki < len(keys) {
+        let key: str = keys[ki];
+        let vec: list = map_get(buckets, key);
+        let j: i64 = 0;
+        while j < d {
+            flatq = push(flatq, round(vec[j] * 1000000.0));
+            j = j + 1;
+        }
+        ki = ki + 1;
+    }
+    let ck: dyn = map_new();
+    ck = map_set(ck, "vv", json_i64(json_field(model, "vv")));
+    ck = map_set(ck, "d", d);
+    ck = map_set(ck, "b", json_i64(json_field(model, "b")));
+    ck = map_set(ck, "c", json_i64(json_field(model, "c")));
+    ck = map_set(ck, "w_scale", 1000000);
+    ck = map_set(ck, "w_out_q", wq);
+    ck = map_set(ck, "b_out_q", bq);
+    ck = map_set(ck, "bucket_keys", keys);
+    ck = map_set(ck, "bucket_flat_q", flatq);
+    ck = map_set(ck, "steps", json_i64(json_field(model, "steps")));
+    ck = map_set(ck, "active_buckets", json_i64(json_field(model, "active_buckets")));
+    ck = map_set(ck, "param_capacity", json_i64(json_field(model, "param_capacity")));
+    return json_encode(ck);
+}
+
+fn lm_ckpt_load(text: str) -> dyn {
+    let ck: dyn = json_parse(text);
+    let vv: i64 = json_i64(json_field(ck, "vv"));
+    let d: i64 = json_i64(json_field(ck, "d"));
+    let b: i64 = json_i64(json_field(ck, "b"));
+    let c: i64 = json_i64(json_field(ck, "c"));
+    let wsrc: dyn = json_field(ck, "w_out_q");
+    let w: list = [];
+    let i: i64 = 0;
+    while i < json_len(wsrc) {
+        w = push(w, (json_i64(json_at(wsrc, i)) + 0.0) / 1000000.0);
+        i = i + 1;
+    }
+    let bsrc: dyn = json_field(ck, "b_out_q");
+    let bo: list = [];
+    i = 0;
+    while i < json_len(bsrc) {
+        bo = push(bo, (json_i64(json_at(bsrc, i)) + 0.0) / 1000000.0);
+        i = i + 1;
+    }
+    let keys_dyn: dyn = json_field(ck, "bucket_keys");
+    let flat_dyn: dyn = json_field(ck, "bucket_flat_q");
+    let flat: list = [];
+    i = 0;
+    while i < json_len(flat_dyn) {
+        flat = push(flat, (json_i64(json_at(flat_dyn, i)) + 0.0) / 1000000.0);
+        i = i + 1;
+    }
+    let buckets: dyn = map_new();
+    let tkeys: list = [];
+    let ki: i64 = 0;
+    let base: i64 = 0;
+    while ki < json_len(keys_dyn) {
+        let key: str = json_str(json_at(keys_dyn, ki));
+        let vec: list = [];
+        let j: i64 = 0;
+        while j < d {
+            vec = push(vec, flat[base + j]);
+            j = j + 1;
+        }
+        base = base + d;
+        tkeys = push(tkeys, key);
+        buckets = map_set(buckets, key, vec);
+        ki = ki + 1;
+    }
+    let m: dyn = map_new();
+    m = map_set(m, "vv", vv);
+    m = map_set(m, "d", d);
+    m = map_set(m, "b", b);
+    m = map_set(m, "c", c);
+    m = map_set(m, "w_out", w);
+    m = map_set(m, "b_out", bo);
+    m = map_set(m, "buckets", buckets);
+    m = map_set(m, "bucket_keys", tkeys);
+    m = map_set(m, "steps", json_i64(json_field(ck, "steps")));
+    m = map_set(m, "active_buckets", json_i64(json_field(ck, "active_buckets")));
+    m = map_set(m, "param_capacity", json_i64(json_field(ck, "param_capacity")));
+    m = map_set(m, "last_loss", 0.0);
+    return m;
+}
+
+fn main() -> i64 {
+    let t0: i64 = now_ms();
+    let mode: str = "train";
+    if argc() >= 2 { mode = arg(1); }
+    let dir: str = lm_dir();
+    if file_exists(dir + "train.txt") == 0 {
+        println("LM_CORPUS_MISSING: run python scripts/prepare_kenga_lm_corpus.py first");
+        return 2;
+    }
+    let d: i64 = lm_dim();
+    let b: i64 = lm_buckets();
+    let c: i64 = lm_ctx();
+    let report: dyn = map_new();
+    report = map_set(report, "schema_version", 1);
+    report = map_set(report, "status", "ok");
+    report = map_set(report, "kind", "kenga_native_lm_poc_m1");
+    report = map_set(report, "mode", mode);
+    report = map_set(report, "architecture", "sparse_hashed_context_softmax_lm");
+    report = map_set(report, "buckets_capacity", b);
+    report = map_set(report, "dim", d);
+    report = map_set(report, "context", c);
+    if mode == "infer" {
+        let alpha: str = read_file(dir + "vocab.txt");
+        let lut: list = lm_lut(alpha);
+        let unk: i64 = len(alpha);
+        let vv: i64 = len(alpha) + 1;
+        let model: dyn = lm_ckpt_load(read_file(lm_ckpt_path()));
+        let val_src: str = read_file(dir + "val.txt");
+        let test_src: str = read_file(dir + "closed_test.txt");
+        let val_ids: list = lm_encode_prefix(val_src, lut, unk, lm_infer_chars());
+        let test_ids: list = lm_encode_prefix(test_src, lut, unk, lm_infer_chars());
+        let val_loss: f64 = lm_eval_loss(model, val_ids, vv, d, c, lm_infer_chars());
+        let test_loss: f64 = lm_eval_loss(model, test_ids, vv, d, c, lm_infer_chars());
+        let prompt: str = "fn main";
+        let pids: list = lm_encode_prefix(prompt, lut, unk, len(prompt));
+        let gids: list = lm_generate(model, pids, lm_infer_gen_steps(), vv, d, c);
+        let gtext: str = lm_decode(gids, alpha);
+        report = map_set(report, "vocab_size", vv);
+        report = map_set(report, "val_chars_used", len(val_ids));
+        report = map_set(report, "test_chars_used", len(test_ids));
+        report = map_set(report, "val_loss", val_loss);
+        report = map_set(report, "val_ppl", lm_exp_f(val_loss));
+        report = map_set(report, "test_loss", test_loss);
+        report = map_set(report, "test_ppl", lm_exp_f(test_loss));
+        report = map_set(report, "steps", json_i64(json_field(model, "steps")));
+        report = map_set(report, "active_buckets", json_i64(json_field(model, "active_buckets")));
+        report = map_set(report, "active_param_values", vv * d + vv + json_i64(json_field(model, "active_buckets")) * d);
+        report = map_set(report, "param_capacity", json_i64(json_field(model, "param_capacity")));
+        let gids_s: list = lm_generate_sample(model, pids, lm_infer_gen_steps(), vv, d, c, 12345);
+        let gtext_s: str = lm_decode(gids_s, alpha);
+        let gmap: dyn = map_new();
+        gmap = map_set(gmap, "prompt", prompt);
+        gmap = map_set(gmap, "steps", lm_infer_gen_steps());
+        gmap = map_set(gmap, "sample_ascii", lm_ascii(gtext));
+        gmap = map_set(gmap, "sample_hex", lm_hex(gtext));
+        gmap = map_set(gmap, "sampled_ascii", lm_ascii(gtext_s));
+        gmap = map_set(gmap, "sampled_hex", lm_hex(gtext_s));
+        gmap = map_set(gmap, "length", len(gtext));
+        report = map_set(report, "generation", gmap);
+        report = map_set(report, "wall_ms", now_ms() - t0);
+        print("lm_report_json=");
+        print(json_encode(report));
+        println("");
+        println("OK kenga_lm_poc");
+        return 0;
+    }
+    // ---------- full train / eval / checkpoint / generate (CPU-first lite) ----------
+    let train_src: str = read_file(dir + "train.txt");
+    let val_src: str = read_file(dir + "val.txt");
+    let test_src: str = read_file(dir + "closed_test.txt");
+    let alpha: str = lm_build_alpha(slice(train_src, 0, 32768));
+    let lut: list = lm_lut(alpha);
+    let unk: i64 = len(alpha);
+    let vv: i64 = len(alpha) + 1;
+    let train_ids: list = lm_encode_prefix(train_src, lut, unk, lm_train_chars());
+    let val_ids: list = lm_encode_prefix(val_src, lut, unk, lm_eval_chars());
+    let test_ids: list = lm_encode_prefix(test_src, lut, unk, lm_eval_chars());
+    let oov_train: i64 = lm_count_id(train_ids, unk);
+    let oov_val: i64 = lm_count_id(val_ids, unk);
+    let oov_test: i64 = lm_count_id(test_ids, unk);
+    let vocab_rt: str = lm_decode(train_ids, alpha);
+    let vocab_rt_ok: i64 = 0;
+    if len(vocab_rt) == len(train_ids) {
+        if vocab_rt == slice(train_src, 0, len(train_ids)) { vocab_rt_ok = 1; }
+    }
+    write_file(dir + "vocab.txt", alpha);
+    let lr: f64 = 0.05;
+    let model: dyn = lm_model_new(vv, d, b, c);
+    let ep: i64 = 0;
+    let last_epoch_loss: f64 = 0.0;
+    let total_steps: i64 = 0;
+    let ntrain: i64 = len(train_ids);
+    while ep < lm_epochs() {
+        let ep_loss: f64 = 0.0;
+        let pos: i64 = 0;
+        while pos < ntrain {
+            let ctx: list = lm_ctx_for(train_ids, pos, c);
+            let loss: f64 = lm_step(model, ctx, train_ids[pos], lr, vv, d);
+            ep_loss = ep_loss + loss;
+            total_steps = total_steps + 1;
+            pos = pos + 1;
+        }
+        last_epoch_loss = ep_loss / (ntrain + 0.0);
+        ep = ep + 1;
+    }
+    let val_loss: f64 = lm_eval_loss(model, val_ids, vv, d, c, lm_eval_chars());
+    let test_loss: f64 = lm_eval_loss(model, test_ids, vv, d, c, lm_eval_chars());
+    let prompt: str = "fn main";
+    let pids: list = lm_encode_prefix(prompt, lut, unk, len(prompt));
+    let gids: list = lm_generate(model, pids, lm_gen_steps(), vv, d, c);
+    let gtext: str = lm_decode(gids, alpha);
+    let ckpt: str = lm_ckpt_save(model);
+    write_file(lm_ckpt_path(), ckpt);
+    let reloaded: dyn = lm_ckpt_load(read_file(lm_ckpt_path()));
+    let val_loss_reload: f64 = lm_eval_loss(reloaded, val_ids, vv, d, c, lm_eval_chars());
+    let restore_delta: f64 = val_loss_reload - val_loss;
+    if restore_delta < 0.0 { restore_delta = 0.0 - restore_delta; }
+    let gids2: list = lm_generate(reloaded, pids, lm_gen_steps(), vv, d, c);
+    let gtext2: str = lm_decode(gids2, alpha);
+    let restore_sample_equal: i64 = 0;
+    if gtext == gtext2 { restore_sample_equal = 1; }
+    let restore_ok: i64 = 0;
+    if restore_delta <= 0.05 { restore_ok = 1; }
+    let active_buckets: i64 = json_i64(json_field(model, "active_buckets"));
+    let param_capacity: i64 = json_i64(json_field(model, "param_capacity"));
+    let tok_map: dyn = map_new();
+    tok_map = map_set(tok_map, "type", "byte_char_train_alpha_with_unk");
+    tok_map = map_set(tok_map, "vocab_size", vv);
+    tok_map = map_set(tok_map, "unk_id", unk);
+    tok_map = map_set(tok_map, "oov_train", oov_train);
+    tok_map = map_set(tok_map, "oov_val", oov_val);
+    tok_map = map_set(tok_map, "oov_test", oov_test);
+    tok_map = map_set(tok_map, "train_roundtrip_ok", vocab_rt_ok);
+    tok_map = map_set(tok_map, "vocab_bytes", len(alpha));
+    report = map_set(report, "tokenizer", tok_map);
+    let corpus_map: dyn = map_new();
+    corpus_map = map_set(corpus_map, "train_chars_file", len(train_src));
+    corpus_map = map_set(corpus_map, "val_chars_file", len(val_src));
+    corpus_map = map_set(corpus_map, "test_chars_file", len(test_src));
+    corpus_map = map_set(corpus_map, "train_chars_used", len(train_ids));
+    corpus_map = map_set(corpus_map, "val_chars_used", len(val_ids));
+    corpus_map = map_set(corpus_map, "test_chars_used", len(test_ids));
+    report = map_set(report, "corpus", corpus_map);
+    let metrics: dyn = map_new();
+    metrics = map_set(metrics, "train_loss_last_epoch", last_epoch_loss);
+    metrics = map_set(metrics, "train_ppl_last_epoch", lm_exp_f(last_epoch_loss));
+    metrics = map_set(metrics, "val_loss", val_loss);
+    metrics = map_set(metrics, "val_ppl", lm_exp_f(val_loss));
+    metrics = map_set(metrics, "test_loss", test_loss);
+    metrics = map_set(metrics, "test_ppl", lm_exp_f(test_loss));
+    metrics = map_set(metrics, "steps", total_steps);
+    report = map_set(report, "metrics", metrics);
+    report = map_set(report, "vocab_size", vv);
+    report = map_set(report, "steps", total_steps);
+    report = map_set(report, "active_buckets", active_buckets);
+    report = map_set(report, "active_param_values", vv * d + vv + active_buckets * d);
+    report = map_set(report, "param_capacity", param_capacity);
+    let gids_s: list = lm_generate_sample(model, pids, lm_gen_steps(), vv, d, c, 12345);
+    let gtext_s: str = lm_decode(gids_s, alpha);
+    let gmap: dyn = map_new();
+    gmap = map_set(gmap, "prompt", prompt);
+    gmap = map_set(gmap, "steps", lm_gen_steps());
+    gmap = map_set(gmap, "sample_ascii", lm_ascii(gtext));
+    gmap = map_set(gmap, "sample_hex", lm_hex(gtext));
+    gmap = map_set(gmap, "sampled_ascii", lm_ascii(gtext_s));
+    gmap = map_set(gmap, "sampled_hex", lm_hex(gtext_s));
+    gmap = map_set(gmap, "length", len(gtext));
+    report = map_set(report, "generation", gmap);
+    let ckm: dyn = map_new();
+    ckm = map_set(ckm, "checkpoint_path", lm_ckpt_path());
+    ckm = map_set(ckm, "checkpoint_bytes", len(ckpt));
+    ckm = map_set(ckm, "restore_ok", restore_ok);
+    ckm = map_set(ckm, "restore_loss_delta", restore_delta);
+    ckm = map_set(ckm, "restore_sample_equal", restore_sample_equal);
+    ckm = map_set(ckm, "portable_json_prophet_compatible_checkpoint", 1);
+    report = map_set(report, "checkpoint", ckm);
+    let rtm: dyn = map_new();
+    rtm = map_set(rtm, "delimiter_balanced", lm_delims_balanced(gtext));
+    rtm = map_set(rtm, "note", "M1 smoke check only: delimiter balance of generated sample; full Agent Runtime execution/repair loop is M3");
+    report = map_set(report, "runtime_check", rtm);
+    report = map_set(report, "wall_ms", now_ms() - t0);
+    print("lm_report_json=");
+    print(json_encode(report));
+    println("");
+    println("OK kenga_lm_poc");
+    return 0;
+}
