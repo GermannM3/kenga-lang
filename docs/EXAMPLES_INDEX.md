@@ -19,6 +19,8 @@
 | [`examples/general_agent_v2_smoke.kenga`](../examples/general_agent_v2_smoke.kenga) | general_agent_v2_smoke.kenga — compact CI apparatus smoke for Stage 5.5 General Agent V2. | 590 |
 | [`examples/general_agent_v3.kenga`](../examples/general_agent_v3.kenga) | general_agent_v3.kenga - Stage 5.6 Kenga Experience Intelligence (Memory Value, | 1211 |
 | [`examples/general_agent_v3_smoke.kenga`](../examples/general_agent_v3_smoke.kenga) | general_agent_v2_smoke.kenga — compact CI apparatus smoke for Stage 5.5 General Agent V2. | 692 |
+| [`examples/general_agent_v6.kenga`](../examples/general_agent_v6.kenga) | general_agent_v6.kenga - Stage 5.9 Kenga Memory Economics (equal state 600/1200/2400, equal params, retrieval caps, raw/proto/skill, honest extended gate false) | 1220 |
+| [`examples/general_agent_v6_smoke.kenga`](../examples/general_agent_v6_smoke.kenga) | general_agent_v6_smoke.kenga - compact CI smoke for Stage 5.9 | 692 |
 | [`examples/general_agent_v5.kenga`](../examples/general_agent_v5.kenga) | general_agent_v5.kenga - Stage 5.8 Kenga Experience Transfer (Prophet-compatible memory, useful/irrelevant/conflicting, H4+memory vs H8 no-memory, modified-surface transfer, cost, cold restart) | 1124 |
 | [`examples/general_agent_v5_smoke.kenga`](../examples/general_agent_v5_smoke.kenga) | general_agent_v5_smoke.kenga - compact CI smoke for Stage 5.8 | 692 |
 | [`examples/general_agent_v4.kenga`](../examples/general_agent_v4.kenga) | general_agent_v4.kenga - Stage 5.7 Kenga Memory-Driven Learning (2x2 storage x retrieval | 1036 |

@@ -117,6 +117,8 @@ jobs:
 
       - name: "General Agent V5 smoke (Stage 5.8 Experience Transfer compact, WASM/lite/more four-field parity, memory probes, native bridge separate, <5s/env)"
         run: bash scripts/general-v5-smoke.sh
+      - name: "General Agent V6 smoke (Stage 5.9 Memory Economics compact, WASM/lite/more four-field parity, memory probes, native bridge separate, <5s/env)"
+        run: bash scripts/general-v6-smoke.sh
 
       - name: "Killer demo (release binary, empty dir, no repo files)"
         run: |
@@ -250,3 +252,19 @@ jobs:
 
       - name: "Stage 5.8 cold-restart lite/more JSON snapshot test"
         run: bash scripts/general-v5-cold-restart.sh
+
+
+  general-v6-research:
+    name: general-v6-research
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: "Build kenga-lite"
+        run: |
+          mkdir -p bootstrap/bin
+          cc -O2 -std=c99 bootstrap/kenga_lite.c -lm -o bootstrap/bin/kenga-lite
+
+      - name: "Stage 5.9 Memory Economics extended research (pilot 801-803 validation-only + sharded 801-820 final, WASM/lite/more four-field parity)"
+        run: bash scripts/general-v6-research.sh
