@@ -1,0 +1,1123 @@
+// kenga_lm_m2.kenga - Stage M2 Kenga-native LM PoC: own byte-level BPE (UTF-8 corpus v2),
+// three compact architectures on equal corpus/splits/token budget (small_transformer,
+// state_space_recurrent, kenga_structured_retrieval), real executed Kenga/Python code prompts.
+// No external ML frameworks. CPU-first lite training; lite/more checkpoint inference/generation.
+// Corpus: run scripts/prepare_kenga_lm_corpus_v2.py first.
+// Usage: kenga-lite run --lite examples/ml/kenga_lm_m2.kenga          (full lite)
+//        kenga-lite run       examples/ml/kenga_lm_m2.kenga infer    (more/lite checkpoint infer)
+
+fn m2_dir() -> str { return "minds/_kenga_lm_corpus_v2/"; }
+fn m2_merges() -> i64 { return 64; }
+fn m2_bpe_bytes() -> i64 { return 2048; }
+fn m2_train_bytes() -> i64 { return 1200; }
+fn m2_train_tokens() -> i64 { return 480; }
+fn m2_epochs() -> i64 { return 3; }
+fn m2_eval_tokens() -> i64 { return 64; }
+fn m2_infer_eval_tokens() -> i64 { return 32; }
+fn m2_context() -> i64 { return 4; }
+fn m2_dim() -> i64 { return 16; }
+fn m2_buckets() -> i64 { return 1024; }
+fn m2_gen_steps() -> i64 { return 12; }
+fn m2_infer_gen_steps() -> i64 { return 8; }
+fn m2_lr() -> f64 { return 0.05; }
+
+fn m2_zeros_f(n: i64) -> list {
+    let a = [];
+    let i: i64 = 101;
+    while i < n + 101 {
+        a = push(a, 0.0);
+        i = i + 1;
+    }
+    return a;
+}
+
+fn m2_init_flat(n: i64, seed: i64, scale: f64) -> list {
+    let a = [];
+    let s: i64 = seed;
+    let i: i64 = 0;
+    while i < n {
+        s = (s * 1103515245 + 12345) % 2147483648;
+        let r: i64 = (s % 2001) - 1000;
+        a = push(a, ((r + 0.0) / 1000.0) * scale);
+        i = i + 1;
+    }
+    return a;
+}
+
+fn m2_exp_f(x: f64) -> f64 {
+    if x < -12.0 { return 0.0; }
+    if x > 12.0 { x = 12.0; }
+    let term: f64 = 1.0;
+    let sum: f64 = 1.0;
+    let k: i64 = 1;
+    while k < 30 {
+        term = term * x / (k + 0.0);
+        sum = sum + term;
+        k = k + 1;
+    }
+    return sum;
+}
+
+fn m2_log_f(x: f64) -> f64 {
+    if x <= 0.0000000001 { return -25.0; }
+    let y: f64 = x;
+    let n: i64 = 0;
+    while y > 2.0 { y = y * 0.5; n = n + 1; }
+    while y < 0.5 { y = y * 2.0; n = n - 1; }
+    let z: f64 = (y - 1.0) / (y + 1.0);
+    let z2: f64 = z * z;
+    let term: f64 = z;
+    let sum: f64 = 0.0;
+    let k: i64 = 0;
+    while k < 14 {
+        sum = sum + term / (2 * k + 1 + 0.0);
+        term = term * z2;
+        k = k + 1;
+    }
+    return 2.0 * sum + (n + 0.0) * 0.6931471805599453;
+}
+
+// ---------- byte-level BPE ----------
+fn m2_bytes_prefix(src: str, max_bytes: i64) -> list {
+    let ids = [];
+    let n: i64 = len(src);
+    if max_bytes >= 0 {
+        if n > max_bytes { n = max_bytes; }
+    }
+    let i: i64 = 0;
+    while i < n {
+        let o: i64 = ord(slice(src, i, i + 1));
+        if o < 0 { o = 0; }
+        if o > 255 { o = 255; }
+        ids = push(ids, o);
+        i = i + 1;
+    }
+    return ids;
+}
+
+fn m2_take(ids: list, max_n: i64) -> list {
+    let out = [];
+    let n: i64 = len(ids);
+    if n > max_n { n = max_n; }
+    let i: i64 = 0;
+    while i < n {
+        out = push(out, ids[i]);
+        i = i + 1;
+    }
+    return out;
+}
+
+fn m2_bpe_train(src: str, nbytes: i64, nmerges: i64) -> dyn {
+    let seq: list = m2_bytes_prefix(src, nbytes);
+    let merges = [];
+    let next_id: i64 = 256;
+    let mi: i64 = 0;
+    while mi < nmerges {
+        let counts = map_new();
+        let seen_ids = [];
+        let i: i64 = 0;
+        while i + 1 < len(seq) {
+            let a: i64 = seq[i];
+            let b: i64 = seq[i + 1];
+            let pid: i64 = a * 1000 + b;
+            let key: str = to_str(pid);
+            if map_has(counts, key) == 0 {
+                seen_ids = push(seen_ids, pid);
+                counts = map_set(counts, key, 1);
+            } else {
+                let c0: i64 = json_i64(map_get(counts, key));
+                counts = map_set(counts, key, c0 + 1);
+            }
+            i = i + 1;
+        }
+        let best_pid: i64 = -1;
+        let best_c: i64 = 0;
+        let si: i64 = 0;
+        while si < len(seen_ids) {
+            let pid2: i64 = seen_ids[si];
+            let c2: i64 = json_i64(map_get(counts, to_str(pid2)));
+            if c2 > best_c {
+                best_c = c2;
+                best_pid = pid2;
+            } else {
+                if c2 == best_c {
+                    if best_pid < 0 { best_pid = pid2; }
+                    else {
+                        if pid2 < best_pid { best_pid = pid2; }
+                    }
+                }
+            }
+            si = si + 1;
+        }
+        if best_pid < 0 {
+            mi = nmerges;
+        } else {
+            let a2: i64 = best_pid / 1000;
+            let b2: i64 = best_pid % 1000;
+            let newseq = [];
+            let j: i64 = 0;
+            while j < len(seq) {
+                let merged: i64 = 0;
+                if j + 1 < len(seq) {
+                    if seq[j] == a2 {
+                        if seq[j + 1] == b2 {
+                            newseq = push(newseq, next_id);
+                            j = j + 2;
+                            merged = 1;
+                        }
+                    }
+                }
+                if merged == 0 {
+                    newseq = push(newseq, seq[j]);
+                    j = j + 1;
+                }
+            }
+            merges = push(merges, a2);
+            merges = push(merges, b2);
+            merges = push(merges, next_id);
+            seq = newseq;
+            next_id = next_id + 1;
+            mi = mi + 1;
+        }
+    }
+    let r: dyn = map_new();
+    r = map_set(r, "merges", merges);
+    r = map_set(r, "vocab_size", next_id);
+    r = map_set(r, "train_bpe_tokens", len(seq));
+    return r;
+}
+
+fn m2_apply_merge(ids: list, a: i64, b: i64, nid: i64) -> list {
+    let out = [];
+    let i: i64 = 0;
+    while i < len(ids) {
+        let done: i64 = 0;
+        if i + 1 < len(ids) {
+            if ids[i] == a {
+                if ids[i + 1] == b {
+                    out = push(out, nid);
+                    i = i + 2;
+                    done = 1;
+                }
+            }
+        }
+        if done == 0 {
+            out = push(out, ids[i]);
+            i = i + 1;
+        }
+    }
+    return out;
+}
+
+fn m2_encode(src: str, max_bytes: i64, merges: dyn) -> list {
+    let ids: list = m2_bytes_prefix(src, max_bytes);
+    let nm: i64 = json_len(merges) / 3;
+    let mi: i64 = 0;
+    while mi < nm {
+        let b0: i64 = mi * 3;
+        let a: i64 = json_i64(json_at(merges, b0));
+        let b: i64 = json_i64(json_at(merges, b0 + 1));
+        let nid: i64 = json_i64(json_at(merges, b0 + 2));
+        ids = m2_apply_merge(ids, a, b, nid);
+        mi = mi + 1;
+    }
+    return ids;
+}
+
+fn m2_expansions(byte_table: str, merges: dyn) -> list {
+    let exp = [];
+    let i: i64 = 0;
+    while i < 256 {
+        if i == 0 { exp = push(exp, "?"); }
+        else { exp = push(exp, slice(byte_table, i - 1, i)); }
+        i = i + 1;
+    }
+    let nm: i64 = json_len(merges) / 3;
+    let mi: i64 = 0;
+    while mi < nm {
+        let b0: i64 = mi * 3;
+        let a: i64 = json_i64(json_at(merges, b0));
+        let b: i64 = json_i64(json_at(merges, b0 + 1));
+        let ea: str = exp[a];
+        let eb: str = exp[b];
+        exp = push(exp, ea + eb);
+        mi = mi + 1;
+    }
+    return exp;
+}
+
+fn m2_decode(ids: list, exp: list) -> str {
+    let out: str = "";
+    let i: i64 = 0;
+    while i < len(ids) {
+        let id: i64 = ids[i];
+        if id >= 0 {
+            if id < len(exp) { out = out + exp[id]; }
+        }
+        i = i + 1;
+    }
+    return out;
+}
+
+fn m2_ascii(s: str) -> str {
+    let out: str = "";
+    let i: i64 = 0;
+    while i < len(s) {
+        let o: i64 = ord(slice(s, i, i + 1));
+        if o >= 32 && o <= 126 { out = out + slice(s, i, i + 1); }
+        else { out = out + "."; }
+        i = i + 1;
+    }
+    return out;
+}
+
+fn m2_hex(s: str) -> str {
+    let digits: str = "0123456789abcdef";
+    let out: str = "";
+    let i: i64 = 0;
+    while i < len(s) {
+        let o: i64 = ord(slice(s, i, i + 1));
+        if o < 0 { o = 0; }
+        if o > 255 { o = 255; }
+        out = out + slice(digits, o / 16, o / 16 + 1) + slice(digits, o % 16, o % 16 + 1);
+        i = i + 1;
+    }
+    return out;
+}
+
+// ---------- shared head and three architecture states ----------
+fn m2_head_probs(model: dyn, h: list, V: i64, D: i64) -> list {
+    let w: list = json_field(model, "w_out");
+    let b: list = json_field(model, "b_out");
+    let logits = [];
+    let mx: f64 = -1000000.0;
+    let v: i64 = 0;
+    while v < V {
+        let base: i64 = v * D;
+        let dot: f64 = 0.0;
+        let j: i64 = 0;
+        while j < D {
+            dot = dot + w[base + j] * h[j];
+            j = j + 1;
+        }
+        let z: f64 = dot + b[v];
+        logits = push(logits, z);
+        if z > mx { mx = z; }
+        v = v + 1;
+    }
+    let ex = [];
+    let sum: f64 = 0.0;
+    v = 0;
+    while v < V {
+        let e: f64 = m2_exp_f(logits[v] - mx);
+        ex = push(ex, e);
+        sum = sum + e;
+        v = v + 1;
+    }
+    let pr = [];
+    v = 0;
+    while v < V {
+        pr = push(pr, ex[v] / sum);
+        v = v + 1;
+    }
+    return pr;
+}
+
+fn m2_ctx_for(ids: list, pos: i64, C: i64) -> list {
+    let ctx = [];
+    let j: i64 = 0;
+    while j < C {
+        let idx: i64 = pos - C + j;
+        let v: i64 = -1;
+        if idx >= 0 { v = ids[idx]; }
+        ctx = push(ctx, v);
+        j = j + 1;
+    }
+    return ctx;
+}
+
+fn m2_key_hash(key: str) -> i64 {
+    let h: i64 = 7;
+    let i: i64 = 0;
+    while i < len(key) {
+        h = (h * 31 + ord(slice(key, i, i + 1)) + 1) % 1000003;
+        i = i + 1;
+    }
+    return h;
+}
+
+fn m2_ctx_hash(ctx: list, B: i64) -> i64 {
+    let h: i64 = 19;
+    let i: i64 = 0;
+    while i < len(ctx) {
+        let t: i64 = ctx[i];
+        if t < 0 { t = 0; }
+        h = (h * 131 + t + 1) % B;
+        i = i + 1;
+    }
+    return h;
+}
+
+fn m2_arch_h(model: dyn, arch: i64, ctx: list, V: i64, D: i64, C: i64, B: i64) -> list {
+    if arch == 0 {
+        let E: list = json_field(model, "E");
+        let Q: list = json_field(model, "Q");
+        let K: list = json_field(model, "K");
+        let xs = [];
+        let j: i64 = 0;
+        while j < C {
+            let id: i64 = ctx[j];
+            let k: i64 = 0;
+            while k < D {
+                if id < 0 { xs = push(xs, 0.0); }
+                else { xs = push(xs, E[id * D + k]); }
+                k = k + 1;
+            }
+            j = j + 1;
+        }
+        let q = [];
+        let kq: i64 = 0;
+        while kq < D {
+            let s: f64 = 0.0;
+            let a: i64 = 0;
+            while a < D {
+                s = s + Q[kq * D + a] * xs[(C - 1) * D + a];
+                a = a + 1;
+            }
+            q = push(q, s);
+            kq = kq + 1;
+        }
+        let ks = [];
+        j = 0;
+        while j < C {
+            let kb: i64 = 0;
+            while kb < D {
+                let s2: f64 = 0.0;
+                let a2: i64 = 0;
+                while a2 < D {
+                    s2 = s2 + K[kb * D + a2] * xs[j * D + a2];
+                    a2 = a2 + 1;
+                }
+                ks = push(ks, s2);
+                kb = kb + 1;
+            }
+            j = j + 1;
+        }
+        let scores = [];
+        let mx: f64 = -1000000.0;
+        j = 0;
+        while j < C {
+            let dot: f64 = 0.0;
+            let b: i64 = 0;
+            while b < D {
+                dot = dot + q[b] * ks[j * D + b];
+                b = b + 1;
+            }
+            let sc: f64 = dot / 4.0;
+            scores = push(scores, sc);
+            if sc > mx { mx = sc; }
+            j = j + 1;
+        }
+        let ex = [];
+        let sum: f64 = 0.0;
+        j = 0;
+        while j < C {
+            let e: f64 = m2_exp_f(scores[j] - mx);
+            ex = push(ex, e);
+            sum = sum + e;
+            j = j + 1;
+        }
+        let h = [];
+        let kh: i64 = 0;
+        while kh < D { h = push(h, 0.0); kh = kh + 1; }
+        j = 0;
+        while j < C {
+            let aj: f64 = ex[j] / sum;
+            let k2: i64 = 0;
+            while k2 < D {
+                h[k2] = h[k2] + aj * xs[j * D + k2];
+                k2 = k2 + 1;
+            }
+            j = j + 1;
+        }
+        return h;
+    }
+    if arch == 1 {
+        let E2: list = json_field(model, "E");
+        let h2: list = [];
+        let k3: i64 = 0;
+        while k3 < D { h2 = push(h2, 0.0); k3 = k3 + 1; }
+        let j2: i64 = 0;
+        while j2 < C {
+            let id2: i64 = ctx[j2];
+            let k4: i64 = 0;
+            while k4 < D {
+                let v2: f64 = h2[k4] * 0.75;
+                if id2 >= 0 { v2 = v2 + E2[id2 * D + k4]; }
+                h2[k4] = v2;
+                k4 = k4 + 1;
+            }
+            j2 = j2 + 1;
+        }
+        return h2;
+    }
+    let key: str = to_str(m2_ctx_hash(ctx, B));
+    let buckets: dyn = json_field(model, "buckets");
+    if map_has(buckets, key) == 1 {
+        return map_get(buckets, key);
+    }
+    return m2_init_flat(D, m2_key_hash(key), 0.05);
+}
+
+fn m2_model_new(arch: i64, V: i64, D: i64, B: i64) -> dyn {
+    let m: dyn = map_new();
+    m = map_set(m, "arch", arch);
+    m = map_set(m, "V", V);
+    m = map_set(m, "D", D);
+    m = map_set(m, "B", B);
+    m = map_set(m, "w_out", m2_init_flat(V * D, 12345, 0.03));
+    m = map_set(m, "b_out", m2_zeros_f(V));
+    if arch != 2 {
+        m = map_set(m, "E", m2_init_flat(V * D, 22222, 0.05));
+    } else {
+        m = map_set(m, "buckets", map_new());
+        m = map_set(m, "bucket_keys", []);
+        m = map_set(m, "bucket_flat", []);
+    }
+    if arch == 0 {
+        m = map_set(m, "Q", m2_init_flat(D * D, 777, 0.12));
+        m = map_set(m, "K", m2_init_flat(D * D, 888, 0.12));
+    }
+    m = map_set(m, "steps", 0);
+    m = map_set(m, "active_buckets", 0);
+    m = map_set(m, "last_loss", 0.0);
+    return m;
+}
+
+fn m2_train_step(model: dyn, arch: i64, ctx: list, target: i64, V: i64, D: i64, C: i64, B: i64) -> f64 {
+    let lr: f64 = m2_lr();
+    let h: list = m2_arch_h(model, arch, ctx, V, D, C, B);
+    let probs: list = m2_head_probs(model, h, V, D);
+    let pt: f64 = probs[target];
+    let loss: f64 = 0.0 - m2_log_f(pt);
+    let w: list = json_field(model, "w_out");
+    let bo: list = json_field(model, "b_out");
+    let dh: list = m2_zeros_f(D);
+    let v: i64 = 0;
+    while v < V {
+        let dl: f64 = probs[v];
+        if v == target { dl = dl - 1.0; }
+        let base: i64 = v * D;
+        let j: i64 = 0;
+        while j < D {
+            let wv: f64 = w[base + j];
+            dh[j] = dh[j] + dl * wv;
+            w[base + j] = wv - lr * dl * h[j];
+            j = j + 1;
+        }
+        bo[v] = bo[v] - lr * dl;
+        v = v + 1;
+    }
+    model = map_set(model, "w_out", w);
+    model = map_set(model, "b_out", bo);
+    if arch == 0 {
+        let E: list = json_field(model, "E");
+        let Q: list = json_field(model, "Q");
+        let K: list = json_field(model, "K");
+        let xs = [];
+        let j0: i64 = 0;
+        while j0 < C {
+            let id: i64 = ctx[j0];
+            let k: i64 = 0;
+            while k < D {
+                if id < 0 { xs = push(xs, 0.0); }
+                else { xs = push(xs, E[id * D + k]); }
+                k = k + 1;
+            }
+            j0 = j0 + 1;
+        }
+        let q = [];
+        let kq: i64 = 0;
+        while kq < D {
+            let s: f64 = 0.0;
+            let a: i64 = 0;
+            while a < D {
+                s = s + Q[kq * D + a] * xs[(C - 1) * D + a];
+                a = a + 1;
+            }
+            q = push(q, s);
+            kq = kq + 1;
+        }
+        let ks = [];
+        j0 = 0;
+        while j0 < C {
+            let kb: i64 = 0;
+            while kb < D {
+                let s2: f64 = 0.0;
+                let a2: i64 = 0;
+                while a2 < D {
+                    s2 = s2 + K[kb * D + a2] * xs[j0 * D + a2];
+                    a2 = a2 + 1;
+                }
+                ks = push(ks, s2);
+                kb = kb + 1;
+            }
+            j0 = j0 + 1;
+        }
+        let scores = [];
+        let mx: f64 = -1000000.0;
+        j0 = 0;
+        while j0 < C {
+            let dot: f64 = 0.0;
+            let b0: i64 = 0;
+            while b0 < D {
+                dot = dot + q[b0] * ks[j0 * D + b0];
+                b0 = b0 + 1;
+            }
+            let sc: f64 = dot / 4.0;
+            scores = push(scores, sc);
+            if sc > mx { mx = sc; }
+            j0 = j0 + 1;
+        }
+        let att = [];
+        let sum: f64 = 0.0;
+        j0 = 0;
+        while j0 < C {
+            let e: f64 = m2_exp_f(scores[j0] - mx);
+            att = push(att, e);
+            sum = sum + e;
+            j0 = j0 + 1;
+        }
+        j0 = 0;
+        while j0 < C {
+            att[j0] = att[j0] / sum;
+            j0 = j0 + 1;
+        }
+        let dx = [];
+        let z: i64 = 0;
+        while z < C * D { dx = push(dx, 0.0); z = z + 1; }
+        let da = [];
+        j0 = 0;
+        while j0 < C {
+            let s3: f64 = 0.0;
+            let k3: i64 = 0;
+            while k3 < D {
+                s3 = s3 + dh[k3] * xs[j0 * D + k3];
+                k3 = k3 + 1;
+            }
+            da = push(da, s3);
+            let k4: i64 = 0;
+            while k4 < D {
+                dx[j0 * D + k4] = dx[j0 * D + k4] + att[j0] * dh[k4];
+                k4 = k4 + 1;
+            }
+            j0 = j0 + 1;
+        }
+        let dot_a: f64 = 0.0;
+        j0 = 0;
+        while j0 < C {
+            dot_a = dot_a + att[j0] * da[j0];
+            j0 = j0 + 1;
+        }
+        let dq = [];
+        let kd: i64 = 0;
+        while kd < D { dq = push(dq, 0.0); kd = kd + 1; }
+        j0 = 0;
+        while j0 < C {
+            let ds: f64 = att[j0] * (da[j0] - dot_a);
+            let k5: i64 = 0;
+            while k5 < D {
+                dq[k5] = dq[k5] + ds * ks[j0 * D + k5] / 4.0;
+                k5 = k5 + 1;
+            }
+            j0 = j0 + 1;
+        }
+        let ai: i64 = 0;
+        while ai < D {
+            let s4: f64 = 0.0;
+            let b1: i64 = 0;
+            while b1 < D {
+                s4 = s4 + Q[b1 * D + ai] * dq[b1];
+                b1 = b1 + 1;
+            }
+            dx[(C - 1) * D + ai] = dx[(C - 1) * D + ai] + s4;
+            ai = ai + 1;
+        }
+        // Simpler exact K^T * (dk scalar along component kb): dx_j[a] += sum_kb K[kb,a] * (ds * q[kb]/4)
+        j0 = 0;
+        while j0 < C {
+            let ds4: f64 = att[j0] * (da[j0] - dot_a);
+            let ai4: i64 = 0;
+            while ai4 < D {
+                let s7: f64 = 0.0;
+                let kb4: i64 = 0;
+                while kb4 < D {
+                    let dk4: f64 = ds4 * q[kb4] / 4.0;
+                    s7 = s7 + K[kb4 * D + ai4] * dk4;
+                    kb4 = kb4 + 1;
+                }
+                dx[j0 * D + ai4] = dx[j0 * D + ai4] + s7;
+                ai4 = ai4 + 1;
+            }
+            j0 = j0 + 1;
+        }
+        j0 = 0;
+        while j0 < C {
+            let id2: i64 = ctx[j0];
+            if id2 >= 0 {
+                let k6: i64 = 0;
+                while k6 < D {
+                    E[id2 * D + k6] = E[id2 * D + k6] - lr * dx[j0 * D + k6];
+                    k6 = k6 + 1;
+                }
+            }
+            j0 = j0 + 1;
+        }
+        model = map_set(model, "E", E);
+    } else {
+        if arch == 1 {
+            let E2: list = json_field(model, "E");
+            let j1: i64 = 0;
+            while j1 < C {
+                let id3: i64 = ctx[j1];
+                if id3 >= 0 {
+                    let fac: f64 = 1.0;
+                    let qn: i64 = C - 1 - j1;
+                    let qq: i64 = 0;
+                    while qq < qn { fac = fac * 0.75; qq = qq + 1; }
+                    let k7: i64 = 0;
+                    while k7 < D {
+                        E2[id3 * D + k7] = E2[id3 * D + k7] - lr * fac * dh[k7];
+                        k7 = k7 + 1;
+                    }
+                }
+                j1 = j1 + 1;
+            }
+            model = map_set(model, "E", E2);
+        } else {
+            let key: str = to_str(m2_ctx_hash(ctx, B));
+            let buckets: dyn = json_field(model, "buckets");
+            let hvec: list = [];
+            if map_has(buckets, key) == 1 {
+                hvec = map_get(buckets, key);
+            } else {
+                hvec = m2_init_flat(D, m2_key_hash(key), 0.05);
+                let keys: list = json_field(model, "bucket_keys");
+                keys = push(keys, key);
+                model = map_set(model, "bucket_keys", keys);
+                model = map_set(model, "active_buckets", json_i64(json_field(model, "active_buckets")) + 1);
+            }
+            let k8: i64 = 0;
+            while k8 < D {
+                hvec[k8] = hvec[k8] - lr * dh[k8];
+                k8 = k8 + 1;
+            }
+            buckets = map_set(buckets, key, hvec);
+            model = map_set(model, "buckets", buckets);
+        }
+    }
+    model = map_set(model, "steps", json_i64(json_field(model, "steps")) + 1);
+    model = map_set(model, "last_loss", loss);
+    return loss;
+}
+
+fn m2_eval_loss(model: dyn, arch: i64, ids: list, V: i64, D: i64, C: i64, B: i64, max_pos: i64) -> f64 {
+    let n: i64 = len(ids);
+    if max_pos >= 0 {
+        if n > max_pos { n = max_pos; }
+    }
+    if n <= 0 { return 0.0; }
+    let total: f64 = 0.0;
+    let pos: i64 = 0;
+    while pos < n {
+        let ctx: list = m2_ctx_for(ids, pos, C);
+        let h: list = m2_arch_h(model, arch, ctx, V, D, C, B);
+        let probs: list = m2_head_probs(model, h, V, D);
+        let p: f64 = probs[ids[pos]];
+        if p < 0.0000000001 { p = 0.0000000001; }
+        total = total - m2_log_f(p);
+        pos = pos + 1;
+    }
+    return total / (n + 0.0);
+}
+
+fn m2_generate(model: dyn, arch: i64, prompt_ids: list, steps: i64, V: i64, D: i64, C: i64, B: i64, seed: i64) -> list {
+    let ids = [];
+    let i: i64 = 0;
+    while i < len(prompt_ids) {
+        ids = push(ids, prompt_ids[i]);
+        i = i + 1;
+    }
+    let state: i64 = seed;
+    let st: i64 = 0;
+    while st < steps {
+        let pos: i64 = len(ids);
+        let ctx: list = m2_ctx_for(ids, pos, C);
+        let h: list = m2_arch_h(model, arch, ctx, V, D, C, B);
+        let probs: list = m2_head_probs(model, h, V, D);
+        state = (state * 1103515245 + 12345) % 2147483648;
+        let r: f64 = ((state % 1000000) + 0.0) / 1000000.0;
+        let cum: f64 = 0.0;
+        let pick: i64 = V - 1;
+        let found: i64 = 0;
+        let v: i64 = 0;
+        while v < V {
+            cum = cum + probs[v];
+            if found == 0 {
+                if cum >= r { pick = v; found = 1; }
+            }
+            v = v + 1;
+        }
+        ids = push(ids, pick);
+        st = st + 1;
+    }
+    let out = [];
+    let i2: i64 = len(prompt_ids);
+    while i2 < len(ids) {
+        out = push(out, ids[i2]);
+        i2 = i2 + 1;
+    }
+    return out;
+}
+
+fn m2_ckpt_save(model: dyn, arch: i64) -> str {
+    let ck: dyn = map_new();
+    let D: i64 = json_i64(json_field(model, "D"));
+    let V: i64 = json_i64(json_field(model, "V"));
+    ck = map_set(ck, "arch", arch);
+    ck = map_set(ck, "V", V);
+    ck = map_set(ck, "D", D);
+    ck = map_set(ck, "B", json_i64(json_field(model, "B")));
+    ck = map_set(ck, "steps", json_i64(json_field(model, "steps")));
+    ck = map_set(ck, "active_buckets", json_i64(json_field(model, "active_buckets")));
+    let w: list = json_field(model, "w_out");
+    let bo: list = json_field(model, "b_out");
+    let wq = [];
+    let bq = [];
+    let i: i64 = 0;
+    while i < len(w) { wq = push(wq, round(w[i] * 1000000.0)); i = i + 1; }
+    i = 0;
+    while i < len(bo) { bq = push(bq, round(bo[i] * 1000000.0)); i = i + 1; }
+    ck = map_set(ck, "w_out_q", wq);
+    ck = map_set(ck, "b_out_q", bq);
+    if arch != 2 {
+        let E: list = json_field(model, "E");
+        let Eq = [];
+        i = 0;
+        while i < len(E) { Eq = push(Eq, round(E[i] * 1000000.0)); i = i + 1; }
+        ck = map_set(ck, "E_q", Eq);
+    } else {
+        let keys: list = json_field(model, "bucket_keys");
+        let buckets: dyn = json_field(model, "buckets");
+        let flatq = [];
+        let ki: i64 = 0;
+        while ki < len(keys) {
+            let vec: list = map_get(buckets, keys[ki]);
+            let j: i64 = 0;
+            while j < D { flatq = push(flatq, round(vec[j] * 1000000.0)); j = j + 1; }
+            ki = ki + 1;
+        }
+        ck = map_set(ck, "bucket_keys", keys);
+        ck = map_set(ck, "bucket_flat_q", flatq);
+    }
+    return json_encode(ck);
+}
+
+fn m2_ckpt_load(text: str) -> dyn {
+    let ck: dyn = json_parse(text);
+    let arch: i64 = json_i64(json_field(ck, "arch"));
+    let V: i64 = json_i64(json_field(ck, "V"));
+    let D: i64 = json_i64(json_field(ck, "D"));
+    let B: i64 = json_i64(json_field(ck, "B"));
+    let m: dyn = map_new();
+    m = map_set(m, "arch", arch);
+    m = map_set(m, "V", V);
+    m = map_set(m, "D", D);
+    m = map_set(m, "B", B);
+    let wsrc: dyn = json_field(ck, "w_out_q");
+    let bsrc: dyn = json_field(ck, "b_out_q");
+    let w = [];
+    let bo = [];
+    let i: i64 = 0;
+    while i < json_len(wsrc) { w = push(w, (json_i64(json_at(wsrc, i)) + 0.0) / 1000000.0); i = i + 1; }
+    i = 0;
+    while i < json_len(bsrc) { bo = push(bo, (json_i64(json_at(bsrc, i)) + 0.0) / 1000000.0); i = i + 1; }
+    m = map_set(m, "w_out", w);
+    m = map_set(m, "b_out", bo);
+    if arch != 2 {
+        let Esrc: dyn = json_field(ck, "E_q");
+        let E = [];
+        i = 0;
+        while i < json_len(Esrc) { E = push(E, (json_i64(json_at(Esrc, i)) + 0.0) / 1000000.0); i = i + 1; }
+        m = map_set(m, "E", E);
+    } else {
+        let keys_dyn: dyn = json_field(ck, "bucket_keys");
+        let flat_dyn: dyn = json_field(ck, "bucket_flat_q");
+        let flat = [];
+        i = 0;
+        while i < json_len(flat_dyn) { flat = push(flat, (json_i64(json_at(flat_dyn, i)) + 0.0) / 1000000.0); i = i + 1; }
+        let buckets: dyn = map_new();
+        let tkeys = [];
+        let ki: i64 = 0;
+        let base: i64 = 0;
+        while ki < json_len(keys_dyn) {
+            let key: str = json_str(json_at(keys_dyn, ki));
+            let vec = [];
+            let j: i64 = 0;
+            while j < D { vec = push(vec, flat[base + j]); j = j + 1; }
+            base = base + D;
+            tkeys = push(tkeys, key);
+            buckets = map_set(buckets, key, vec);
+            ki = ki + 1;
+        }
+        m = map_set(m, "buckets", buckets);
+        m = map_set(m, "bucket_keys", tkeys);
+        m = map_set(m, "bucket_flat", []);
+    }
+    if arch == 0 {
+        m = map_set(m, "Q", m2_init_flat(D * D, 777, 0.12));
+        m = map_set(m, "K", m2_init_flat(D * D, 888, 0.12));
+    }
+    m = map_set(m, "steps", json_i64(json_field(ck, "steps")));
+    m = map_set(m, "active_buckets", json_i64(json_field(ck, "active_buckets")));
+    m = map_set(m, "last_loss", 0.0);
+    return m;
+}
+
+fn m2_arch_name(arch: i64) -> str {
+    if arch == 0 { return "small_transformer"; }
+    if arch == 1 { return "state_space_recurrent"; }
+    if arch == 2 { return "kenga_structured_retrieval"; }
+    return "unknown";
+}
+
+fn m2_ckpt_path(arch: i64) -> str {
+    return m2_dir() + "m2_ckpt_" + to_str(arch) + ".json";
+}
+
+fn main() -> i64 {
+    let t0: i64 = now_ms();
+    let mode: str = "train";
+    if argc() >= 2 { mode = arg(1); }
+    let dir: str = m2_dir();
+    if file_exists(dir + "train.txt") == 0 {
+        println("LM_M2_CORPUS_MISSING: run python scripts/prepare_kenga_lm_corpus_v2.py first");
+        return 2;
+    }
+    let D: i64 = m2_dim();
+    let C: i64 = m2_context();
+    let B: i64 = m2_buckets();
+    let byte_table: str = read_file(dir + "bytes255.bin");
+    let report: dyn = map_new();
+    report = map_set(report, "schema_version", 2);
+    report = map_set(report, "status", "ok");
+    report = map_set(report, "kind", "kenga_native_lm_m2");
+    report = map_set(report, "mode", mode);
+    let prompts = ["def add(a, b): return ", "def square(x): return ", "def is_even(x): return ", "fn add(a: i64, b: i64) -> i64 { return ", "fn square(x: i64) -> i64 { return "];
+    let task_names = ["py_add", "py_square", "py_is_even", "kenga_add", "kenga_square"];
+    if mode == "infer" {
+        let merges: dyn = json_parse(read_file(dir + "bpe_merges.json"));
+        let exp: list = m2_expansions(byte_table, merges);
+        let vinfo: dyn = json_parse(read_file(dir + "bpe_info.json"));
+        let V: i64 = json_i64(json_field(vinfo, "vocab_size"));
+        let val_ids: list = m2_take(m2_encode(read_file(dir + "val.txt"), 256, merges), m2_infer_eval_tokens());
+        let test_ids: list = m2_take(m2_encode(read_file(dir + "closed_test.txt"), 256, merges), m2_infer_eval_tokens());
+        let runs = [];
+        let arch: i64 = 0;
+        while arch < 3 {
+            let model: dyn = m2_ckpt_load(read_file(m2_ckpt_path(arch)));
+            let val_loss: f64 = m2_eval_loss(model, arch, val_ids, V, D, C, B, m2_infer_eval_tokens());
+            let test_loss: f64 = m2_eval_loss(model, arch, test_ids, V, D, C, B, m2_infer_eval_tokens());
+            let gen_list = [];
+            let ti: i64 = 0;
+            while ti < 5 {
+                let pids: list = m2_encode(prompts[ti], -1, merges);
+                let gids: list = m2_generate(model, arch, pids, m2_infer_gen_steps(), V, D, C, B, 9001 + ti * 17 + arch * 101);
+                let gt: str = m2_decode(gids, exp);
+                let gm: dyn = map_new();
+                gm = map_set(gm, "task", task_names[ti]);
+                gm = map_set(gm, "prompt", prompts[ti]);
+                gm = map_set(gm, "ascii", m2_ascii(gt));
+                gm = map_set(gm, "hex", m2_hex(gt));
+                gen_list = push(gen_list, gm);
+                ti = ti + 1;
+            }
+            let r: dyn = map_new();
+            r = map_set(r, "arch", arch);
+            r = map_set(r, "name", m2_arch_name(arch));
+            r = map_set(r, "val_loss", val_loss);
+            r = map_set(r, "val_ppl", m2_exp_f(val_loss));
+            r = map_set(r, "test_loss", test_loss);
+            r = map_set(r, "test_ppl", m2_exp_f(test_loss));
+            r = map_set(r, "code_generations", gen_list);
+            runs = push(runs, r);
+            arch = arch + 1;
+        }
+        report = map_set(report, "architectures", runs);
+        report = map_set(report, "vocab_size", V);
+        report = map_set(report, "wall_ms", now_ms() - t0);
+        print("lm2_report_json=");
+        print(json_encode(report));
+        println("");
+        println("OK kenga_lm_m2");
+        return 0;
+    }
+    let train_src: str = read_file(dir + "train.txt");
+    let val_src: str = read_file(dir + "val.txt");
+    let test_src: str = read_file(dir + "closed_test.txt");
+    // BPE merged on bounded train prefix only
+    let bpe: dyn = m2_bpe_train(train_src, m2_bpe_bytes(), m2_merges());
+    let merges: dyn = json_field(bpe, "merges");
+    let V: i64 = json_i64(json_field(bpe, "vocab_size"));
+    let exp: list = m2_expansions(byte_table, merges);
+    write_file(dir + "bpe_merges.json", json_encode(merges));
+    let binfo: dyn = map_new();
+    binfo = map_set(binfo, "vocab_size", V);
+    binfo = map_set(binfo, "merges", json_len(merges) / 3);
+    binfo = map_set(binfo, "train_bpe_tokens", json_i64(json_field(bpe, "train_bpe_tokens")));
+    write_file(dir + "bpe_info.json", json_encode(binfo));
+    let tr_prefix: str = slice(train_src, 0, m2_train_bytes());
+    let val_prefix: str = slice(val_src, 0, 256);
+    let test_prefix: str = slice(test_src, 0, 256);
+    let tr_full: list = m2_encode(tr_prefix, m2_train_bytes(), merges);
+    let val_full: list = m2_encode(val_prefix, 256, merges);
+    let test_full: list = m2_encode(test_prefix, 256, merges);
+    let train_ids: list = m2_take(tr_full, m2_train_tokens());
+    let val_ids: list = m2_take(val_full, m2_eval_tokens());
+    let test_ids: list = m2_take(test_full, m2_eval_tokens());
+    let rt_tr: i64 = 0;
+    if m2_decode(tr_full, exp) == tr_prefix { rt_tr = 1; }
+    let rt_val: i64 = 0;
+    if m2_decode(val_full, exp) == val_prefix { rt_val = 1; }
+    let rt_test: i64 = 0;
+    if m2_decode(test_full, exp) == test_prefix { rt_test = 1; }
+    let tok: dyn = map_new();
+    tok = map_set(tok, "type", "byte_level_bpe_train_prefix_utf8");
+    tok = map_set(tok, "vocab_size", V);
+    tok = map_set(tok, "merges", json_len(merges) / 3);
+    tok = map_set(tok, "train_bpe_bytes", m2_bpe_bytes());
+    tok = map_set(tok, "train_tokens_used", len(train_ids));
+    tok = map_set(tok, "val_tokens_used", len(val_ids));
+    tok = map_set(tok, "test_tokens_used", len(test_ids));
+    tok = map_set(tok, "roundtrip_train_utf8", rt_tr);
+    tok = map_set(tok, "roundtrip_val_utf8", rt_val);
+    tok = map_set(tok, "roundtrip_test_utf8", rt_test);
+    let comp: f64 = (m2_train_bytes() + 0.0) / (len(train_ids) + 0.0);
+    tok = map_set(tok, "train_bytes_per_token", comp);
+    report = map_set(report, "tokenizer", tok);
+    let corp: dyn = map_new();
+    corp = map_set(corp, "train_bytes", len(train_src));
+    corp = map_set(corp, "val_bytes", len(val_src));
+    corp = map_set(corp, "test_bytes", len(test_src));
+    corp = map_set(corp, "train_tokens", len(train_ids));
+    corp = map_set(corp, "epochs", m2_epochs());
+    corp = map_set(corp, "steps_per_arch", len(train_ids) * m2_epochs());
+    report = map_set(report, "corpus", corp);
+    report = map_set(report, "config", json_parse("{\"dim\":" + to_str(D) + ",\"context\":" + to_str(C) + ",\"buckets\":" + to_str(B) + ",\"lr\":0.05,\"epochs\":" + to_str(m2_epochs()) + ",\"train_tokens\":" + to_str(len(train_ids)) + ",\"vocab_size\":" + to_str(V) + "}"));
+    let runs = [];
+    let arch: i64 = 0;
+    while arch < 3 {
+        let model: dyn = m2_model_new(arch, V, D, B);
+        let ep: i64 = 0;
+        let last_loss: f64 = 0.0;
+        let steps: i64 = 0;
+        while ep < m2_epochs() {
+            let ep_loss: f64 = 0.0;
+            let pos: i64 = 0;
+            while pos < len(train_ids) {
+                let ctx: list = m2_ctx_for(train_ids, pos, C);
+                let l: f64 = m2_train_step(model, arch, ctx, train_ids[pos], V, D, C, B);
+                ep_loss = ep_loss + l;
+                steps = steps + 1;
+                pos = pos + 1;
+            }
+            last_loss = ep_loss / (len(train_ids) + 0.0);
+            ep = ep + 1;
+        }
+        let val_loss: f64 = m2_eval_loss(model, arch, val_ids, V, D, C, B, m2_eval_tokens());
+        let test_loss: f64 = m2_eval_loss(model, arch, test_ids, V, D, C, B, m2_eval_tokens());
+        let ckpt: str = m2_ckpt_save(model, arch);
+        write_file(m2_ckpt_path(arch), ckpt);
+        let reloaded: dyn = m2_ckpt_load(read_file(m2_ckpt_path(arch)));
+        let val_rel: f64 = m2_eval_loss(reloaded, arch, val_ids, V, D, C, B, m2_eval_tokens());
+        let rdelta: f64 = val_rel - val_loss;
+        if rdelta < 0.0 { rdelta = 0.0 - rdelta; }
+        let rok: i64 = 0;
+        if rdelta <= 0.05 { rok = 1; }
+        let pids_text: list = m2_encode("fn main", -1, merges);
+        let gids_text: list = m2_generate(model, arch, pids_text, 24, V, D, C, B, 12345 + arch * 7);
+        let gt_text: str = m2_decode(gids_text, exp);
+        let gids_text2: list = m2_generate(reloaded, arch, pids_text, 24, V, D, C, B, 12345 + arch * 7);
+        let gt_text2: str = m2_decode(gids_text2, exp);
+        let req: i64 = 0;
+        if gt_text == gt_text2 { req = 1; }
+        let gen_list = [];
+        let ti: i64 = 0;
+        while ti < 5 {
+            let pids: list = m2_encode(prompts[ti], -1, merges);
+            let gids: list = m2_generate(model, arch, pids, m2_gen_steps(), V, D, C, B, 9001 + ti * 17 + arch * 101);
+            let gt: str = m2_decode(gids, exp);
+            let gm: dyn = map_new();
+            gm = map_set(gm, "task", task_names[ti]);
+            gm = map_set(gm, "prompt", prompts[ti]);
+            gm = map_set(gm, "ascii", m2_ascii(gt));
+            gm = map_set(gm, "hex", m2_hex(gt));
+            gen_list = push(gen_list, gm);
+            ti = ti + 1;
+        }
+        let r: dyn = map_new();
+        r = map_set(r, "arch", arch);
+        r = map_set(r, "name", m2_arch_name(arch));
+        r = map_set(r, "steps", steps);
+        r = map_set(r, "train_loss", last_loss);
+        r = map_set(r, "train_ppl", m2_exp_f(last_loss));
+        r = map_set(r, "val_loss", val_loss);
+        r = map_set(r, "val_ppl", m2_exp_f(val_loss));
+        r = map_set(r, "test_loss", test_loss);
+        r = map_set(r, "test_ppl", m2_exp_f(test_loss));
+        if arch == 0 {
+            r = map_set(r, "trainable_params", V * D + V + V * D);
+            r = map_set(r, "total_params", V * D + V + V * D + 2 * D * D);
+            r = map_set(r, "capacity", V * D + V + V * D + 2 * D * D);
+            r = map_set(r, "active_param_values", V * D + V + V * D + 2 * D * D);
+            r = map_set(r, "active_buckets", 0);
+        } else {
+            if arch == 1 {
+                r = map_set(r, "trainable_params", V * D + V + V * D);
+                r = map_set(r, "total_params", V * D + V + V * D);
+                r = map_set(r, "capacity", V * D + V + V * D);
+                r = map_set(r, "active_param_values", V * D + V + V * D);
+                r = map_set(r, "active_buckets", 0);
+            } else {
+                r = map_set(r, "trainable_params", V * D + V);
+                r = map_set(r, "total_params", V * D + V + B * D);
+                r = map_set(r, "capacity", B * D + V * D + V);
+                r = map_set(r, "active_param_values", json_i64(json_field(model, "active_buckets")) * D + V * D + V);
+                r = map_set(r, "active_buckets", json_i64(json_field(model, "active_buckets")));
+            }
+        }
+        let ckm: dyn = map_new();
+        ckm = map_set(ckm, "path", m2_ckpt_path(arch));
+        ckm = map_set(ckm, "bytes", len(ckpt));
+        ckm = map_set(ckm, "restore_ok", rok);
+        ckm = map_set(ckm, "restore_val_delta", rdelta);
+        ckm = map_set(ckm, "restore_sample_equal", req);
+        r = map_set(r, "checkpoint", ckm);
+        let gtm: dyn = map_new();
+        gtm = map_set(gtm, "prompt", "fn main");
+        gtm = map_set(gtm, "steps", 24);
+        gtm = map_set(gtm, "sample_ascii", m2_ascii(gt_text));
+        gtm = map_set(gtm, "sample_hex", m2_hex(gt_text));
+        r = map_set(r, "text_generation", gtm);
+        r = map_set(r, "code_generations", gen_list);
+        runs = push(runs, r);
+        arch = arch + 1;
+    }
+    report = map_set(report, "architectures", runs);
+    report = map_set(report, "wall_ms", now_ms() - t0);
+    print("lm2_report_json=");
+    print(json_encode(report));
+    println("");
+    println("OK kenga_lm_m2");
+    return 0;
+}
