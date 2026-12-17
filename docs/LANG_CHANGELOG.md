@@ -1,5 +1,9 @@
 # Kenga Language Changelog
 
+## 2026-12-18 (docs)
+
+Добавлен `docs/KENGA_LANGUAGE_ROADMAP.md`: Language-трек отделён от Agent/Experience и Native Model; As-is только с подтверждёнными ссылками (`DIALECT_GAP`, `WASM`, `SELFHOST`, `BENCH`, `SPEC`, `LANGUAGE`, `ci.yml`), явный backlog отсутствующих возможностей (generics/типы, память/GC, потоки/atomics, FFI, полный WASM-паритет, package manager/fmt/lint/LSP/debugger/REPL, БД/крипто/графика, процессы), этапы Core → Runtime → Systems → Stdlib → Toolchain → Ecosystem и первый измеримый gate L0 (parity-матрица native↔WASM + не-ML CLI/файловый артефакт в CI). Код компилятора/runtime не менялся.
+
 ## 3.15 (2026-12-14)
 
 **Rust удалён из дерева.** `src/`, `tests/`, `Cargo.toml`, `Cargo.lock` и CI-job `test` убраны;
