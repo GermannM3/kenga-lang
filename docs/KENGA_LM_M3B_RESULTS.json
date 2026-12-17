@@ -1,0 +1,6774 @@
+{
+  "schema_version": 1,
+  "kind": "kenga_native_model_m3b_repair_loop",
+  "branch": "lm-poc-m3b",
+  "based_on": "lm-poc-m3",
+  "separate_from_stage_5": true,
+  "config": {
+    "vocab": 31,
+    "context": 24,
+    "embedding_dim": 6,
+    "hidden_dim": 32,
+    "param_count": 5849,
+    "train_steps": 9000,
+    "learning_rate": 0.02,
+    "traces": 144,
+    "trace_kinds": {
+      "compile": 24,
+      "neutral": 24,
+      "wrong_k": 72,
+      "wrong_template": 24
+    },
+    "k_max_attempts": 3,
+    "sampling": "seeded LCG, temperature=1.0; same seeds A/B; greedy attempt 1",
+    "tasks": 20,
+    "cases": [
+      [
+        3,
+        4
+      ],
+      [
+        -2,
+        5
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        7,
+        -3
+      ]
+    ]
+  },
+  "train": {
+    "wall_ms": 14104.222,
+    "report": {
+      "schema_version": 1,
+      "status": "ok",
+      "experiment": "kenga_native_model_m3b_repair_loop",
+      "mode": "train",
+      "vocab": 31,
+      "context": 24,
+      "embedding_dim": 6,
+      "hidden_dim": 32,
+      "train_steps": 9000,
+      "learning_rate": 0.02,
+      "param_count": 5849,
+      "traces": 144,
+      "initial_100_step_mean_loss": 3.31206,
+      "checkpoint_bytes": 39621
+    },
+    "traces_split": {
+      "train": 24,
+      "val": 4,
+      "test": 20
+    }
+  },
+  "initial_greedy": {
+    "pass_at_1": 0.0,
+    "solved": 0,
+    "tasks": 20,
+    "results": [
+      {
+        "tokens": [
+          17,
+          19,
+          18,
+          19,
+          9,
+          22,
+          23
+        ],
+        "expr": "a + b + 2 ; }",
+        "exit_code": 0,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [
+          "9",
+          "5",
+          "2",
+          "6"
+        ],
+        "expected_stdout": [
+          "12",
+          "8",
+          "5",
+          "9"
+        ],
+        "compile_error": false,
+        "diag_tokens": [
+          25,
+          29,
+          7,
+          30,
+          8,
+          9,
+          30,
+          16,
+          26
+        ],
+        "stderr_tail": "",
+        "source_bytes": 228,
+        "template": 1,
+        "k": 5,
+        "attempt": 1,
+        "seed": 0,
+        "context": "neutral_greedy"
+      },
+      {
+        "tokens": [
+          17,
+          19,
+          18,
+          19,
+          11,
+          22,
+          23
+        ],
+        "expr": "a + b + 4 ; }",
+        "exit_code": 0,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [
+          "11",
+          "7",
+          "4",
+          "8"
+        ],
+        "expected_stdout": [
+          "14",
+          "10",
+          "7",
+          "11"
+        ],
+        "compile_error": false,
+        "diag_tokens": [
+          25,
+          29,
+          7,
+          30,
+          8,
+          11,
+          30,
+          8,
+          8,
+          26
+        ],
+        "stderr_tail": "",
+        "source_bytes": 228,
+        "template": 1,
+        "k": 7,
+        "attempt": 1,
+        "seed": 0,
+        "context": "neutral_greedy"
+      },
+      {
+        "tokens": [
+          17,
+          19,
+          18,
+          19,
+          9,
+          22,
+          23
+        ],
+        "expr": "a + b + 2 ; }",
+        "exit_code": 0,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [
+          "9",
+          "5",
+          "2",
+          "6"
+        ],
+        "expected_stdout": [
+          "16",
+          "12",
+          "9",
+          "13"
+        ],
+        "compile_error": false,
+        "diag_tokens": [
+          25,
+          29,
+          7,
+          30,
+          8,
+          13,
+          30,
+          16,
+          26
+        ],
+        "stderr_tail": "",
+        "source_bytes": 228,
+        "template": 1,
+        "k": 9,
+        "attempt": 1,
+        "seed": 0,
+        "context": "neutral_greedy"
+      },
+      {
+        "tokens": [
+          17,
+          20,
+          18,
+          19,
+          8,
+          22,
+          23
+        ],
+        "expr": "a - b + 1 ; }",
+        "exit_code": 0,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [
+          "0",
+          "-6",
+          "1",
+          "11"
+        ],
+        "expected_stdout": [
+          "3",
+          "-3",
+          "4",
+          "14"
+        ],
+        "compile_error": false,
+        "diag_tokens": [
+          25,
+          29,
+          7,
+          30,
+          10,
+          30,
+          7,
+          26
+        ],
+        "stderr_tail": "",
+        "source_bytes": 228,
+        "template": 2,
+        "k": 4,
+        "attempt": 1,
+        "seed": 0,
+        "context": "neutral_greedy"
+      },
+      {
+        "tokens": [
+          17,
+          20,
+          18,
+          19,
+          7,
+          22,
+          23
+        ],
+        "expr": "a - b + 0 ; }",
+        "exit_code": 0,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [
+          "-1",
+          "-7",
+          "0",
+          "10"
+        ],
+        "expected_stdout": [
+          "5",
+          "-1",
+          "6",
+          "16"
+        ],
+        "compile_error": false,
+        "diag_tokens": [
+          25,
+          29,
+          7,
+          30,
+          12,
+          30,
+          27,
+          8,
+          26
+        ],
+        "stderr_tail": "",
+        "source_bytes": 228,
+        "template": 2,
+        "k": 6,
+        "attempt": 1,
+        "seed": 0,
+        "context": "neutral_greedy"
+      },
+      {
+        "tokens": [
+          17,
+          20,
+          18,
+          19,
+          7,
+          22,
+          23
+        ],
+        "expr": "a - b + 0 ; }",
+        "exit_code": 0,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [
+          "-1",
+          "-7",
+          "0",
+          "10"
+        ],
+        "expected_stdout": [
+          "7",
+          "1",
+          "8",
+          "18"
+        ],
+        "compile_error": false,
+        "diag_tokens": [
+          25,
+          29,
+          7,
+          30,
+          14,
+          30,
+          27,
+          8,
+          26
+        ],
+        "stderr_tail": "",
+        "source_bytes": 228,
+        "template": 2,
+        "k": 8,
+        "attempt": 1,
+        "seed": 0,
+        "context": "neutral_greedy"
+      },
+      {
+        "tokens": [
+          17,
+          21,
+          18,
+          19,
+          9,
+          22,
+          23
+        ],
+        "expr": "a * b + 2 ; }",
+        "exit_code": 0,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [
+          "14",
+          "-8",
+          "2",
+          "-19"
+        ],
+        "expected_stdout": [
+          "15",
+          "-7",
+          "3",
+          "-18"
+        ],
+        "compile_error": false,
+        "diag_tokens": [
+          25,
+          29,
+          7,
+          30,
+          8,
+          12,
+          30,
+          8,
+          11,
+          26
+        ],
+        "stderr_tail": "",
+        "source_bytes": 228,
+        "template": 3,
+        "k": 3,
+        "attempt": 1,
+        "seed": 0,
+        "context": "neutral_greedy"
+      },
+      {
+        "tokens": [
+          17,
+          21,
+          18,
+          19,
+          9,
+          22,
+          23
+        ],
+        "expr": "a * b + 2 ; }",
+        "exit_code": 0,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [
+          "14",
+          "-8",
+          "2",
+          "-19"
+        ],
+        "expected_stdout": [
+          "17",
+          "-5",
+          "5",
+          "-16"
+        ],
+        "compile_error": false,
+        "diag_tokens": [
+          25,
+          29,
+          7,
+          30,
+          8,
+          14,
+          30,
+          8,
+          11,
+          26
+        ],
+        "stderr_tail": "",
+        "source_bytes": 228,
+        "template": 3,
+        "k": 5,
+        "attempt": 1,
+        "seed": 0,
+        "context": "neutral_greedy"
+      },
+      {
+        "tokens": [
+          17,
+          21,
+          18,
+          19,
+          9,
+          22,
+          23
+        ],
+        "expr": "a * b + 2 ; }",
+        "exit_code": 0,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [
+          "14",
+          "-8",
+          "2",
+          "-19"
+        ],
+        "expected_stdout": [
+          "21",
+          "-1",
+          "9",
+          "-12"
+        ],
+        "compile_error": false,
+        "diag_tokens": [
+          25,
+          29,
+          7,
+          30,
+          9,
+          8,
+          30,
+          8,
+          11,
+          26
+        ],
+        "stderr_tail": "",
+        "source_bytes": 228,
+        "template": 3,
+        "k": 9,
+        "attempt": 1,
+        "seed": 0,
+        "context": "neutral_greedy"
+      },
+      {
+        "tokens": [
+          17,
+          19,
+          16,
+          21,
+          18,
+          22,
+          23
+        ],
+        "expr": "a + 9 * b ; }",
+        "exit_code": 0,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [
+          "39",
+          "43",
+          "0",
+          "-20"
+        ],
+        "expected_stdout": [
+          "11",
+          "8",
+          "0",
+          "1"
+        ],
+        "compile_error": false,
+        "diag_tokens": [
+          25,
+          29,
+          7,
+          30,
+          8,
+          8,
+          30,
+          10,
+          16,
+          26
+        ],
+        "stderr_tail": "",
+        "source_bytes": 228,
+        "template": 4,
+        "k": 2,
+        "attempt": 1,
+        "seed": 0,
+        "context": "neutral_greedy"
+      },
+      {
+        "tokens": [
+          17,
+          19,
+          11,
+          21,
+          18,
+          22,
+          23
+        ],
+        "expr": "a + 4 * b ; }",
+        "exit_code": 0,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [
+          "19",
+          "18",
+          "0",
+          "-5"
+        ],
+        "expected_stdout": [
+          "27",
+          "28",
+          "0",
+          "-11"
+        ],
+        "compile_error": false,
+        "diag_tokens": [
+          25,
+          29,
+          7,
+          30,
+          9,
+          14,
+          30,
+          8,
+          16,
+          26
+        ],
+        "stderr_tail": "",
+        "source_bytes": 228,
+        "template": 4,
+        "k": 6,
+        "attempt": 1,
+        "seed": 0,
+        "context": "neutral_greedy"
+      },
+      {
+        "tokens": [
+          17,
+          19,
+          16,
+          21,
+          18,
+          22,
+          23
+        ],
+        "expr": "a + 9 * b ; }",
+        "exit_code": 0,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [
+          "39",
+          "43",
+          "0",
+          "-20"
+        ],
+        "expected_stdout": [
+          "35",
+          "38",
+          "0",
+          "-17"
+        ],
+        "compile_error": false,
+        "diag_tokens": [
+          25,
+          29,
+          7,
+          30,
+          10,
+          12,
+          30,
+          10,
+          16,
+          26
+        ],
+        "stderr_tail": "",
+        "source_bytes": 228,
+        "template": 4,
+        "k": 8,
+        "attempt": 1,
+        "seed": 0,
+        "context": "neutral_greedy"
+      },
+      {
+        "tokens": [
+          17,
+          19,
+          18,
+          19,
+          8,
+          22,
+          23
+        ],
+        "expr": "a + b + 1 ; }",
+        "exit_code": 0,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [
+          "8",
+          "4",
+          "1",
+          "5"
+        ],
+        "expected_stdout": [
+          "7",
+          "3",
+          "0",
+          "4"
+        ],
+        "compile_error": false,
+        "diag_tokens": [
+          25,
+          29,
+          7,
+          30,
+          14,
+          30,
+          15,
+          26
+        ],
+        "stderr_tail": "",
+        "source_bytes": 228,
+        "template": 5,
+        "k": 1,
+        "attempt": 1,
+        "seed": 0,
+        "context": "neutral_greedy"
+      },
+      {
+        "tokens": [
+          17,
+          19,
+          18,
+          19,
+          8,
+          22,
+          23
+        ],
+        "expr": "a + b + 1 ; }",
+        "exit_code": 0,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [
+          "8",
+          "4",
+          "1",
+          "5"
+        ],
+        "expected_stdout": [
+          "19",
+          "18",
+          "0",
+          "-5"
+        ],
+        "compile_error": false,
+        "diag_tokens": [
+          25,
+          29,
+          7,
+          30,
+          8,
+          16,
+          30,
+          15,
+          26
+        ],
+        "stderr_tail": "",
+        "source_bytes": 228,
+        "template": 5,
+        "k": 4,
+        "attempt": 1,
+        "seed": 0,
+        "context": "neutral_greedy"
+      },
+      {
+        "tokens": [
+          17,
+          19,
+          18,
+          19,
+          8,
+          22,
+          23
+        ],
+        "expr": "a + b + 1 ; }",
+        "exit_code": 0,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [
+          "8",
+          "4",
+          "1",
+          "5"
+        ],
+        "expected_stdout": [
+          "31",
+          "33",
+          "0",
+          "-14"
+        ],
+        "compile_error": false,
+        "diag_tokens": [
+          25,
+          29,
+          7,
+          30,
+          10,
+          8,
+          30,
+          15,
+          26
+        ],
+        "stderr_tail": "",
+        "source_bytes": 228,
+        "template": 5,
+        "k": 7,
+        "attempt": 1,
+        "seed": 0,
+        "context": "neutral_greedy"
+      },
+      {
+        "tokens": [
+          17,
+          19,
+          18,
+          19,
+          9,
+          22,
+          23
+        ],
+        "expr": "a + b + 2 ; }",
+        "exit_code": 0,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [
+          "9",
+          "5",
+          "2",
+          "6"
+        ],
+        "expected_stdout": [
+          "39",
+          "43",
+          "0",
+          "-20"
+        ],
+        "compile_error": false,
+        "diag_tokens": [
+          25,
+          29,
+          7,
+          30,
+          10,
+          16,
+          30,
+          16,
+          26
+        ],
+        "stderr_tail": "",
+        "source_bytes": 228,
+        "template": 5,
+        "k": 9,
+        "attempt": 1,
+        "seed": 0,
+        "context": "neutral_greedy"
+      },
+      {
+        "tokens": [
+          17,
+          19,
+          18,
+          19,
+          8,
+          22,
+          23
+        ],
+        "expr": "a + b + 1 ; }",
+        "exit_code": 0,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [
+          "8",
+          "4",
+          "1",
+          "5"
+        ],
+        "expected_stdout": [
+          "-1",
+          "-7",
+          "0",
+          "10"
+        ],
+        "compile_error": false,
+        "diag_tokens": [
+          25,
+          29,
+          7,
+          30,
+          27,
+          8,
+          30,
+          15,
+          26
+        ],
+        "stderr_tail": "",
+        "source_bytes": 228,
+        "template": 6,
+        "k": 1,
+        "attempt": 1,
+        "seed": 0,
+        "context": "neutral_greedy"
+      },
+      {
+        "tokens": [
+          17,
+          19,
+          18,
+          19,
+          8,
+          22,
+          23
+        ],
+        "expr": "a + b + 1 ; }",
+        "exit_code": 0,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [
+          "8",
+          "4",
+          "1",
+          "5"
+        ],
+        "expected_stdout": [
+          "-13",
+          "-22",
+          "0",
+          "19"
+        ],
+        "compile_error": false,
+        "diag_tokens": [
+          25,
+          29,
+          7,
+          30,
+          27,
+          8,
+          10,
+          30,
+          15,
+          26
+        ],
+        "stderr_tail": "",
+        "source_bytes": 228,
+        "template": 6,
+        "k": 4,
+        "attempt": 1,
+        "seed": 0,
+        "context": "neutral_greedy"
+      },
+      {
+        "tokens": [
+          17,
+          19,
+          18,
+          19,
+          8,
+          22,
+          23
+        ],
+        "expr": "a + b + 1 ; }",
+        "exit_code": 0,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [
+          "8",
+          "4",
+          "1",
+          "5"
+        ],
+        "expected_stdout": [
+          "-25",
+          "-37",
+          "0",
+          "28"
+        ],
+        "compile_error": false,
+        "diag_tokens": [
+          25,
+          29,
+          7,
+          30,
+          27,
+          9,
+          12,
+          30,
+          15,
+          26
+        ],
+        "stderr_tail": "",
+        "source_bytes": 228,
+        "template": 6,
+        "k": 7,
+        "attempt": 1,
+        "seed": 0,
+        "context": "neutral_greedy"
+      },
+      {
+        "tokens": [
+          17,
+          19,
+          18,
+          19,
+          7,
+          22,
+          23
+        ],
+        "expr": "a + b + 0 ; }",
+        "exit_code": 0,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [
+          "7",
+          "3",
+          "0",
+          "4"
+        ],
+        "expected_stdout": [
+          "-33",
+          "-47",
+          "0",
+          "34"
+        ],
+        "compile_error": false,
+        "diag_tokens": [
+          25,
+          29,
+          7,
+          30,
+          27,
+          10,
+          10,
+          30,
+          14,
+          26
+        ],
+        "stderr_tail": "",
+        "source_bytes": 228,
+        "template": 6,
+        "k": 9,
+        "attempt": 1,
+        "seed": 0,
+        "context": "neutral_greedy"
+      }
+    ]
+  },
+  "metrics": {
+    "A": {
+      "pass_at_1": 0.0,
+      "solved_at_1": 0,
+      "pass_at_most_2": 0.0,
+      "solved_at_most_2": 0,
+      "pass_at_most_3": 0.0,
+      "solved_at_most_3": 0,
+      "exact_match_per_task": 0.0,
+      "per_template": {
+        "1": {
+          "tasks": 3,
+          "pass1": 0,
+          "pass_at_most_2": 0,
+          "pass_at_most_3": 0
+        },
+        "2": {
+          "tasks": 3,
+          "pass1": 0,
+          "pass_at_most_2": 0,
+          "pass_at_most_3": 0
+        },
+        "3": {
+          "tasks": 3,
+          "pass1": 0,
+          "pass_at_most_2": 0,
+          "pass_at_most_3": 0
+        },
+        "4": {
+          "tasks": 3,
+          "pass1": 0,
+          "pass_at_most_2": 0,
+          "pass_at_most_3": 0
+        },
+        "5": {
+          "tasks": 4,
+          "pass1": 0,
+          "pass_at_most_2": 0,
+          "pass_at_most_3": 0
+        },
+        "6": {
+          "tasks": 4,
+          "pass1": 0,
+          "pass_at_most_2": 0,
+          "pass_at_most_3": 0
+        }
+      },
+      "new_template_t5_t6": {
+        "tasks": 8,
+        "solved_at_most_3": 0
+      },
+      "attempts_executed": 60,
+      "tokens_generated": 420,
+      "infer_wall_ms": 559.076
+    },
+    "B": {
+      "pass_at_1": 0.0,
+      "solved_at_1": 0,
+      "pass_at_most_2": 0.05,
+      "solved_at_most_2": 1,
+      "pass_at_most_3": 0.05,
+      "solved_at_most_3": 1,
+      "exact_match_per_task": 0.0,
+      "per_template": {
+        "1": {
+          "tasks": 3,
+          "pass1": 0,
+          "pass_at_most_2": 0,
+          "pass_at_most_3": 0
+        },
+        "2": {
+          "tasks": 3,
+          "pass1": 0,
+          "pass_at_most_2": 0,
+          "pass_at_most_3": 0
+        },
+        "3": {
+          "tasks": 3,
+          "pass1": 0,
+          "pass_at_most_2": 0,
+          "pass_at_most_3": 0
+        },
+        "4": {
+          "tasks": 3,
+          "pass1": 0,
+          "pass_at_most_2": 0,
+          "pass_at_most_3": 0
+        },
+        "5": {
+          "tasks": 4,
+          "pass1": 0,
+          "pass_at_most_2": 1,
+          "pass_at_most_3": 1
+        },
+        "6": {
+          "tasks": 4,
+          "pass1": 0,
+          "pass_at_most_2": 0,
+          "pass_at_most_3": 0
+        }
+      },
+      "new_template_t5_t6": {
+        "tasks": 8,
+        "solved_at_most_3": 1
+      },
+      "attempts_executed": 59,
+      "tokens_generated": 413,
+      "infer_wall_ms": 440.412
+    }
+  },
+  "delta_feedback_minus_resample_pass_at_most_3": -0.05,
+  "fairness": {
+    "same_k": true,
+    "same_seeds_per_task_attempt": true,
+    "control_B_context": "neutral [FB FE] only; same model/checkpoint"
+  },
+  "lite_more_consistency": {
+    "tasks": 4,
+    "lite_wall_ms": 30.453,
+    "more_wall_ms": 2574.099,
+    "equal_tokens": true
+  },
+  "checks": {
+    "train_ok": true,
+    "train_only_traces": true,
+    "no_test_tasks_in_traces": true,
+    "checkpoint_written": true,
+    "all_initial_generations_executed": true,
+    "pass_at_1_matches": true,
+    "all_attempts_real_executed": true,
+    "feedback_gt_resample": false,
+    "m3b_initial_pass1_ge_m3a_baseline_0_10": false,
+    "new_templates_reported": true,
+    "lite_more_greedy_consistency": true
+  },
+  "structural_checks": [
+    "train_ok",
+    "train_only_traces",
+    "no_test_tasks_in_traces",
+    "checkpoint_written",
+    "all_initial_generations_executed",
+    "pass_at_1_matches",
+    "all_attempts_real_executed",
+    "new_templates_reported",
+    "lite_more_greedy_consistency"
+  ],
+  "gate_m3b_feedback_gt_resample": false,
+  "baseline_m3a_comparison_ok": false,
+  "ok": true,
+  "records": {
+    "A": [
+      {
+        "tokens": [
+          17,
+          19,
+          18,
+          19,
+          9,
+          22,
+          23
+        ],
+        "expr": "a + b + 2 ; }",
+        "exit_code": 0,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [
+          "9",
+          "5",
+          "2",
+          "6"
+        ],
+        "expected_stdout": [
+          "12",
+          "8",
+          "5",
+          "9"
+        ],
+        "compile_error": false,
+        "diag_tokens": [
+          25,
+          29,
+          7,
+          30,
+          8,
+          9,
+          30,
+          16,
+          26
+        ],
+        "stderr_tail": "",
+        "source_bytes": 228,
+        "template": 1,
+        "k": 5,
+        "attempt": 1,
+        "seed": 0,
+        "context": "neutral_greedy",
+        "condition_attempt": 1
+      },
+      {
+        "tokens": [
+          17,
+          19,
+          18,
+          19,
+          11,
+          22,
+          23
+        ],
+        "expr": "a + b + 4 ; }",
+        "exit_code": 0,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [
+          "11",
+          "7",
+          "4",
+          "8"
+        ],
+        "expected_stdout": [
+          "14",
+          "10",
+          "7",
+          "11"
+        ],
+        "compile_error": false,
+        "diag_tokens": [
+          25,
+          29,
+          7,
+          30,
+          8,
+          11,
+          30,
+          8,
+          8,
+          26
+        ],
+        "stderr_tail": "",
+        "source_bytes": 228,
+        "template": 1,
+        "k": 7,
+        "attempt": 1,
+        "seed": 0,
+        "context": "neutral_greedy",
+        "condition_attempt": 1
+      },
+      {
+        "tokens": [
+          17,
+          19,
+          18,
+          19,
+          9,
+          22,
+          23
+        ],
+        "expr": "a + b + 2 ; }",
+        "exit_code": 0,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [
+          "9",
+          "5",
+          "2",
+          "6"
+        ],
+        "expected_stdout": [
+          "16",
+          "12",
+          "9",
+          "13"
+        ],
+        "compile_error": false,
+        "diag_tokens": [
+          25,
+          29,
+          7,
+          30,
+          8,
+          13,
+          30,
+          16,
+          26
+        ],
+        "stderr_tail": "",
+        "source_bytes": 228,
+        "template": 1,
+        "k": 9,
+        "attempt": 1,
+        "seed": 0,
+        "context": "neutral_greedy",
+        "condition_attempt": 1
+      },
+      {
+        "tokens": [
+          17,
+          20,
+          18,
+          19,
+          8,
+          22,
+          23
+        ],
+        "expr": "a - b + 1 ; }",
+        "exit_code": 0,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [
+          "0",
+          "-6",
+          "1",
+          "11"
+        ],
+        "expected_stdout": [
+          "3",
+          "-3",
+          "4",
+          "14"
+        ],
+        "compile_error": false,
+        "diag_tokens": [
+          25,
+          29,
+          7,
+          30,
+          10,
+          30,
+          7,
+          26
+        ],
+        "stderr_tail": "",
+        "source_bytes": 228,
+        "template": 2,
+        "k": 4,
+        "attempt": 1,
+        "seed": 0,
+        "context": "neutral_greedy",
+        "condition_attempt": 1
+      },
+      {
+        "tokens": [
+          17,
+          20,
+          18,
+          19,
+          7,
+          22,
+          23
+        ],
+        "expr": "a - b + 0 ; }",
+        "exit_code": 0,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [
+          "-1",
+          "-7",
+          "0",
+          "10"
+        ],
+        "expected_stdout": [
+          "5",
+          "-1",
+          "6",
+          "16"
+        ],
+        "compile_error": false,
+        "diag_tokens": [
+          25,
+          29,
+          7,
+          30,
+          12,
+          30,
+          27,
+          8,
+          26
+        ],
+        "stderr_tail": "",
+        "source_bytes": 228,
+        "template": 2,
+        "k": 6,
+        "attempt": 1,
+        "seed": 0,
+        "context": "neutral_greedy",
+        "condition_attempt": 1
+      },
+      {
+        "tokens": [
+          17,
+          20,
+          18,
+          19,
+          7,
+          22,
+          23
+        ],
+        "expr": "a - b + 0 ; }",
+        "exit_code": 0,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [
+          "-1",
+          "-7",
+          "0",
+          "10"
+        ],
+        "expected_stdout": [
+          "7",
+          "1",
+          "8",
+          "18"
+        ],
+        "compile_error": false,
+        "diag_tokens": [
+          25,
+          29,
+          7,
+          30,
+          14,
+          30,
+          27,
+          8,
+          26
+        ],
+        "stderr_tail": "",
+        "source_bytes": 228,
+        "template": 2,
+        "k": 8,
+        "attempt": 1,
+        "seed": 0,
+        "context": "neutral_greedy",
+        "condition_attempt": 1
+      },
+      {
+        "tokens": [
+          17,
+          21,
+          18,
+          19,
+          9,
+          22,
+          23
+        ],
+        "expr": "a * b + 2 ; }",
+        "exit_code": 0,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [
+          "14",
+          "-8",
+          "2",
+          "-19"
+        ],
+        "expected_stdout": [
+          "15",
+          "-7",
+          "3",
+          "-18"
+        ],
+        "compile_error": false,
+        "diag_tokens": [
+          25,
+          29,
+          7,
+          30,
+          8,
+          12,
+          30,
+          8,
+          11,
+          26
+        ],
+        "stderr_tail": "",
+        "source_bytes": 228,
+        "template": 3,
+        "k": 3,
+        "attempt": 1,
+        "seed": 0,
+        "context": "neutral_greedy",
+        "condition_attempt": 1
+      },
+      {
+        "tokens": [
+          17,
+          21,
+          18,
+          19,
+          9,
+          22,
+          23
+        ],
+        "expr": "a * b + 2 ; }",
+        "exit_code": 0,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [
+          "14",
+          "-8",
+          "2",
+          "-19"
+        ],
+        "expected_stdout": [
+          "17",
+          "-5",
+          "5",
+          "-16"
+        ],
+        "compile_error": false,
+        "diag_tokens": [
+          25,
+          29,
+          7,
+          30,
+          8,
+          14,
+          30,
+          8,
+          11,
+          26
+        ],
+        "stderr_tail": "",
+        "source_bytes": 228,
+        "template": 3,
+        "k": 5,
+        "attempt": 1,
+        "seed": 0,
+        "context": "neutral_greedy",
+        "condition_attempt": 1
+      },
+      {
+        "tokens": [
+          17,
+          21,
+          18,
+          19,
+          9,
+          22,
+          23
+        ],
+        "expr": "a * b + 2 ; }",
+        "exit_code": 0,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [
+          "14",
+          "-8",
+          "2",
+          "-19"
+        ],
+        "expected_stdout": [
+          "21",
+          "-1",
+          "9",
+          "-12"
+        ],
+        "compile_error": false,
+        "diag_tokens": [
+          25,
+          29,
+          7,
+          30,
+          9,
+          8,
+          30,
+          8,
+          11,
+          26
+        ],
+        "stderr_tail": "",
+        "source_bytes": 228,
+        "template": 3,
+        "k": 9,
+        "attempt": 1,
+        "seed": 0,
+        "context": "neutral_greedy",
+        "condition_attempt": 1
+      },
+      {
+        "tokens": [
+          17,
+          19,
+          16,
+          21,
+          18,
+          22,
+          23
+        ],
+        "expr": "a + 9 * b ; }",
+        "exit_code": 0,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [
+          "39",
+          "43",
+          "0",
+          "-20"
+        ],
+        "expected_stdout": [
+          "11",
+          "8",
+          "0",
+          "1"
+        ],
+        "compile_error": false,
+        "diag_tokens": [
+          25,
+          29,
+          7,
+          30,
+          8,
+          8,
+          30,
+          10,
+          16,
+          26
+        ],
+        "stderr_tail": "",
+        "source_bytes": 228,
+        "template": 4,
+        "k": 2,
+        "attempt": 1,
+        "seed": 0,
+        "context": "neutral_greedy",
+        "condition_attempt": 1
+      },
+      {
+        "tokens": [
+          17,
+          19,
+          11,
+          21,
+          18,
+          22,
+          23
+        ],
+        "expr": "a + 4 * b ; }",
+        "exit_code": 0,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [
+          "19",
+          "18",
+          "0",
+          "-5"
+        ],
+        "expected_stdout": [
+          "27",
+          "28",
+          "0",
+          "-11"
+        ],
+        "compile_error": false,
+        "diag_tokens": [
+          25,
+          29,
+          7,
+          30,
+          9,
+          14,
+          30,
+          8,
+          16,
+          26
+        ],
+        "stderr_tail": "",
+        "source_bytes": 228,
+        "template": 4,
+        "k": 6,
+        "attempt": 1,
+        "seed": 0,
+        "context": "neutral_greedy",
+        "condition_attempt": 1
+      },
+      {
+        "tokens": [
+          17,
+          19,
+          16,
+          21,
+          18,
+          22,
+          23
+        ],
+        "expr": "a + 9 * b ; }",
+        "exit_code": 0,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [
+          "39",
+          "43",
+          "0",
+          "-20"
+        ],
+        "expected_stdout": [
+          "35",
+          "38",
+          "0",
+          "-17"
+        ],
+        "compile_error": false,
+        "diag_tokens": [
+          25,
+          29,
+          7,
+          30,
+          10,
+          12,
+          30,
+          10,
+          16,
+          26
+        ],
+        "stderr_tail": "",
+        "source_bytes": 228,
+        "template": 4,
+        "k": 8,
+        "attempt": 1,
+        "seed": 0,
+        "context": "neutral_greedy",
+        "condition_attempt": 1
+      },
+      {
+        "tokens": [
+          17,
+          19,
+          18,
+          19,
+          8,
+          22,
+          23
+        ],
+        "expr": "a + b + 1 ; }",
+        "exit_code": 0,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [
+          "8",
+          "4",
+          "1",
+          "5"
+        ],
+        "expected_stdout": [
+          "7",
+          "3",
+          "0",
+          "4"
+        ],
+        "compile_error": false,
+        "diag_tokens": [
+          25,
+          29,
+          7,
+          30,
+          14,
+          30,
+          15,
+          26
+        ],
+        "stderr_tail": "",
+        "source_bytes": 228,
+        "template": 5,
+        "k": 1,
+        "attempt": 1,
+        "seed": 0,
+        "context": "neutral_greedy",
+        "condition_attempt": 1
+      },
+      {
+        "tokens": [
+          17,
+          19,
+          18,
+          19,
+          8,
+          22,
+          23
+        ],
+        "expr": "a + b + 1 ; }",
+        "exit_code": 0,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [
+          "8",
+          "4",
+          "1",
+          "5"
+        ],
+        "expected_stdout": [
+          "19",
+          "18",
+          "0",
+          "-5"
+        ],
+        "compile_error": false,
+        "diag_tokens": [
+          25,
+          29,
+          7,
+          30,
+          8,
+          16,
+          30,
+          15,
+          26
+        ],
+        "stderr_tail": "",
+        "source_bytes": 228,
+        "template": 5,
+        "k": 4,
+        "attempt": 1,
+        "seed": 0,
+        "context": "neutral_greedy",
+        "condition_attempt": 1
+      },
+      {
+        "tokens": [
+          17,
+          19,
+          18,
+          19,
+          8,
+          22,
+          23
+        ],
+        "expr": "a + b + 1 ; }",
+        "exit_code": 0,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [
+          "8",
+          "4",
+          "1",
+          "5"
+        ],
+        "expected_stdout": [
+          "31",
+          "33",
+          "0",
+          "-14"
+        ],
+        "compile_error": false,
+        "diag_tokens": [
+          25,
+          29,
+          7,
+          30,
+          10,
+          8,
+          30,
+          15,
+          26
+        ],
+        "stderr_tail": "",
+        "source_bytes": 228,
+        "template": 5,
+        "k": 7,
+        "attempt": 1,
+        "seed": 0,
+        "context": "neutral_greedy",
+        "condition_attempt": 1
+      },
+      {
+        "tokens": [
+          17,
+          19,
+          18,
+          19,
+          9,
+          22,
+          23
+        ],
+        "expr": "a + b + 2 ; }",
+        "exit_code": 0,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [
+          "9",
+          "5",
+          "2",
+          "6"
+        ],
+        "expected_stdout": [
+          "39",
+          "43",
+          "0",
+          "-20"
+        ],
+        "compile_error": false,
+        "diag_tokens": [
+          25,
+          29,
+          7,
+          30,
+          10,
+          16,
+          30,
+          16,
+          26
+        ],
+        "stderr_tail": "",
+        "source_bytes": 228,
+        "template": 5,
+        "k": 9,
+        "attempt": 1,
+        "seed": 0,
+        "context": "neutral_greedy",
+        "condition_attempt": 1
+      },
+      {
+        "tokens": [
+          17,
+          19,
+          18,
+          19,
+          8,
+          22,
+          23
+        ],
+        "expr": "a + b + 1 ; }",
+        "exit_code": 0,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [
+          "8",
+          "4",
+          "1",
+          "5"
+        ],
+        "expected_stdout": [
+          "-1",
+          "-7",
+          "0",
+          "10"
+        ],
+        "compile_error": false,
+        "diag_tokens": [
+          25,
+          29,
+          7,
+          30,
+          27,
+          8,
+          30,
+          15,
+          26
+        ],
+        "stderr_tail": "",
+        "source_bytes": 228,
+        "template": 6,
+        "k": 1,
+        "attempt": 1,
+        "seed": 0,
+        "context": "neutral_greedy",
+        "condition_attempt": 1
+      },
+      {
+        "tokens": [
+          17,
+          19,
+          18,
+          19,
+          8,
+          22,
+          23
+        ],
+        "expr": "a + b + 1 ; }",
+        "exit_code": 0,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [
+          "8",
+          "4",
+          "1",
+          "5"
+        ],
+        "expected_stdout": [
+          "-13",
+          "-22",
+          "0",
+          "19"
+        ],
+        "compile_error": false,
+        "diag_tokens": [
+          25,
+          29,
+          7,
+          30,
+          27,
+          8,
+          10,
+          30,
+          15,
+          26
+        ],
+        "stderr_tail": "",
+        "source_bytes": 228,
+        "template": 6,
+        "k": 4,
+        "attempt": 1,
+        "seed": 0,
+        "context": "neutral_greedy",
+        "condition_attempt": 1
+      },
+      {
+        "tokens": [
+          17,
+          19,
+          18,
+          19,
+          8,
+          22,
+          23
+        ],
+        "expr": "a + b + 1 ; }",
+        "exit_code": 0,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [
+          "8",
+          "4",
+          "1",
+          "5"
+        ],
+        "expected_stdout": [
+          "-25",
+          "-37",
+          "0",
+          "28"
+        ],
+        "compile_error": false,
+        "diag_tokens": [
+          25,
+          29,
+          7,
+          30,
+          27,
+          9,
+          12,
+          30,
+          15,
+          26
+        ],
+        "stderr_tail": "",
+        "source_bytes": 228,
+        "template": 6,
+        "k": 7,
+        "attempt": 1,
+        "seed": 0,
+        "context": "neutral_greedy",
+        "condition_attempt": 1
+      },
+      {
+        "tokens": [
+          17,
+          19,
+          18,
+          19,
+          7,
+          22,
+          23
+        ],
+        "expr": "a + b + 0 ; }",
+        "exit_code": 0,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [
+          "7",
+          "3",
+          "0",
+          "4"
+        ],
+        "expected_stdout": [
+          "-33",
+          "-47",
+          "0",
+          "34"
+        ],
+        "compile_error": false,
+        "diag_tokens": [
+          25,
+          29,
+          7,
+          30,
+          27,
+          10,
+          10,
+          30,
+          14,
+          26
+        ],
+        "stderr_tail": "",
+        "source_bytes": 228,
+        "template": 6,
+        "k": 9,
+        "attempt": 1,
+        "seed": 0,
+        "context": "neutral_greedy",
+        "condition_attempt": 1
+      },
+      {
+        "tokens": [
+          17,
+          19,
+          18,
+          19,
+          11,
+          22,
+          23
+        ],
+        "expr": "a + b + 4 ; }",
+        "exit_code": 0,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [
+          "11",
+          "7",
+          "4",
+          "8"
+        ],
+        "expected_stdout": [
+          "12",
+          "8",
+          "5",
+          "9"
+        ],
+        "compile_error": false,
+        "diag_tokens": [
+          25,
+          29,
+          7,
+          30,
+          8,
+          9,
+          30,
+          8,
+          8,
+          26
+        ],
+        "stderr_tail": "",
+        "source_bytes": 228,
+        "template": 1,
+        "k": 5,
+        "attempt": 2,
+        "seed": 5202,
+        "condition_attempt": 2,
+        "context": "structured_diag"
+      },
+      {
+        "tokens": [
+          17,
+          19,
+          18,
+          19,
+          11,
+          22,
+          23
+        ],
+        "expr": "a + b + 4 ; }",
+        "exit_code": 0,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [
+          "11",
+          "7",
+          "4",
+          "8"
+        ],
+        "expected_stdout": [
+          "14",
+          "10",
+          "7",
+          "11"
+        ],
+        "compile_error": false,
+        "diag_tokens": [
+          25,
+          29,
+          7,
+          30,
+          8,
+          11,
+          30,
+          8,
+          8,
+          26
+        ],
+        "stderr_tail": "",
+        "source_bytes": 228,
+        "template": 1,
+        "k": 7,
+        "attempt": 2,
+        "seed": 5219,
+        "condition_attempt": 2,
+        "context": "structured_diag"
+      },
+      {
+        "tokens": [
+          17,
+          19,
+          18,
+          19,
+          15,
+          22,
+          23
+        ],
+        "expr": "a + b + 8 ; }",
+        "exit_code": 0,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [
+          "15",
+          "11",
+          "8",
+          "12"
+        ],
+        "expected_stdout": [
+          "16",
+          "12",
+          "9",
+          "13"
+        ],
+        "compile_error": false,
+        "diag_tokens": [
+          25,
+          29,
+          7,
+          30,
+          8,
+          13,
+          30,
+          8,
+          12,
+          26
+        ],
+        "stderr_tail": "",
+        "source_bytes": 228,
+        "template": 1,
+        "k": 9,
+        "attempt": 2,
+        "seed": 5236,
+        "condition_attempt": 2,
+        "context": "structured_diag"
+      },
+      {
+        "tokens": [
+          17,
+          20,
+          18,
+          19,
+          8,
+          22,
+          23
+        ],
+        "expr": "a - b + 1 ; }",
+        "exit_code": 0,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [
+          "0",
+          "-6",
+          "1",
+          "11"
+        ],
+        "expected_stdout": [
+          "3",
+          "-3",
+          "4",
+          "14"
+        ],
+        "compile_error": false,
+        "diag_tokens": [
+          25,
+          29,
+          7,
+          30,
+          10,
+          30,
+          7,
+          26
+        ],
+        "stderr_tail": "",
+        "source_bytes": 228,
+        "template": 2,
+        "k": 4,
+        "attempt": 2,
+        "seed": 5253,
+        "condition_attempt": 2,
+        "context": "structured_diag"
+      },
+      {
+        "tokens": [
+          17,
+          20,
+          18,
+          19,
+          7,
+          22,
+          23
+        ],
+        "expr": "a - b + 0 ; }",
+        "exit_code": 0,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [
+          "-1",
+          "-7",
+          "0",
+          "10"
+        ],
+        "expected_stdout": [
+          "5",
+          "-1",
+          "6",
+          "16"
+        ],
+        "compile_error": false,
+        "diag_tokens": [
+          25,
+          29,
+          7,
+          30,
+          12,
+          30,
+          27,
+          8,
+          26
+        ],
+        "stderr_tail": "",
+        "source_bytes": 228,
+        "template": 2,
+        "k": 6,
+        "attempt": 2,
+        "seed": 5270,
+        "condition_attempt": 2,
+        "context": "structured_diag"
+      },
+      {
+        "tokens": [
+          29,
+          20,
+          18,
+          19,
+          7,
+          22,
+          23
+        ],
+        "expr": "? - b + 0 ; }",
+        "exit_code": 1,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [],
+        "expected_stdout": [
+          "7",
+          "1",
+          "8",
+          "18"
+        ],
+        "compile_error": true,
+        "diag_tokens": [
+          25,
+          28,
+          26
+        ],
+        "stderr_tail": "kenga-lite: expected number\r\n",
+        "source_bytes": 228,
+        "template": 2,
+        "k": 8,
+        "attempt": 2,
+        "seed": 5287,
+        "condition_attempt": 2,
+        "context": "structured_diag"
+      },
+      {
+        "tokens": [
+          17,
+          21,
+          18,
+          19,
+          9,
+          22,
+          23
+        ],
+        "expr": "a * b + 2 ; }",
+        "exit_code": 0,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [
+          "14",
+          "-8",
+          "2",
+          "-19"
+        ],
+        "expected_stdout": [
+          "15",
+          "-7",
+          "3",
+          "-18"
+        ],
+        "compile_error": false,
+        "diag_tokens": [
+          25,
+          29,
+          7,
+          30,
+          8,
+          12,
+          30,
+          8,
+          11,
+          26
+        ],
+        "stderr_tail": "",
+        "source_bytes": 228,
+        "template": 3,
+        "k": 3,
+        "attempt": 2,
+        "seed": 5304,
+        "condition_attempt": 2,
+        "context": "structured_diag"
+      },
+      {
+        "tokens": [
+          17,
+          21,
+          18,
+          19,
+          9,
+          22,
+          23
+        ],
+        "expr": "a * b + 2 ; }",
+        "exit_code": 0,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [
+          "14",
+          "-8",
+          "2",
+          "-19"
+        ],
+        "expected_stdout": [
+          "17",
+          "-5",
+          "5",
+          "-16"
+        ],
+        "compile_error": false,
+        "diag_tokens": [
+          25,
+          29,
+          7,
+          30,
+          8,
+          14,
+          30,
+          8,
+          11,
+          26
+        ],
+        "stderr_tail": "",
+        "source_bytes": 228,
+        "template": 3,
+        "k": 5,
+        "attempt": 2,
+        "seed": 5321,
+        "condition_attempt": 2,
+        "context": "structured_diag"
+      },
+      {
+        "tokens": [
+          17,
+          21,
+          18,
+          19,
+          13,
+          22,
+          23
+        ],
+        "expr": "a * b + 6 ; }",
+        "exit_code": 0,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [
+          "18",
+          "-4",
+          "6",
+          "-15"
+        ],
+        "expected_stdout": [
+          "21",
+          "-1",
+          "9",
+          "-12"
+        ],
+        "compile_error": false,
+        "diag_tokens": [
+          25,
+          29,
+          7,
+          30,
+          9,
+          8,
+          30,
+          8,
+          15,
+          26
+        ],
+        "stderr_tail": "",
+        "source_bytes": 228,
+        "template": 3,
+        "k": 9,
+        "attempt": 2,
+        "seed": 5338,
+        "condition_attempt": 2,
+        "context": "structured_diag"
+      },
+      {
+        "tokens": [
+          17,
+          19,
+          14,
+          21,
+          18,
+          22,
+          23
+        ],
+        "expr": "a + 7 * b ; }",
+        "exit_code": 0,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [
+          "31",
+          "33",
+          "0",
+          "-14"
+        ],
+        "expected_stdout": [
+          "11",
+          "8",
+          "0",
+          "1"
+        ],
+        "compile_error": false,
+        "diag_tokens": [
+          25,
+          29,
+          7,
+          30,
+          8,
+          8,
+          30,
+          10,
+          8,
+          26
+        ],
+        "stderr_tail": "",
+        "source_bytes": 228,
+        "template": 4,
+        "k": 2,
+        "attempt": 2,
+        "seed": 5355,
+        "condition_attempt": 2,
+        "context": "structured_diag"
+      },
+      {
+        "tokens": [
+          17,
+          19,
+          11,
+          21,
+          18,
+          22,
+          23
+        ],
+        "expr": "a + 4 * b ; }",
+        "exit_code": 0,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [
+          "19",
+          "18",
+          "0",
+          "-5"
+        ],
+        "expected_stdout": [
+          "27",
+          "28",
+          "0",
+          "-11"
+        ],
+        "compile_error": false,
+        "diag_tokens": [
+          25,
+          29,
+          7,
+          30,
+          9,
+          14,
+          30,
+          8,
+          16,
+          26
+        ],
+        "stderr_tail": "",
+        "source_bytes": 228,
+        "template": 4,
+        "k": 6,
+        "attempt": 2,
+        "seed": 5372,
+        "condition_attempt": 2,
+        "context": "structured_diag"
+      },
+      {
+        "tokens": [
+          17,
+          19,
+          18,
+          21,
+          18,
+          9,
+          23
+        ],
+        "expr": "a + b * b 2 }",
+        "exit_code": 0,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [
+          "19",
+          "23",
+          "0",
+          "16"
+        ],
+        "expected_stdout": [
+          "35",
+          "38",
+          "0",
+          "-17"
+        ],
+        "compile_error": false,
+        "diag_tokens": [
+          25,
+          29,
+          7,
+          30,
+          10,
+          12,
+          30,
+          8,
+          16,
+          26
+        ],
+        "stderr_tail": "",
+        "source_bytes": 228,
+        "template": 4,
+        "k": 8,
+        "attempt": 2,
+        "seed": 5389,
+        "condition_attempt": 2,
+        "context": "structured_diag"
+      },
+      {
+        "tokens": [
+          17,
+          19,
+          18,
+          19,
+          9,
+          22,
+          23
+        ],
+        "expr": "a + b + 2 ; }",
+        "exit_code": 0,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [
+          "9",
+          "5",
+          "2",
+          "6"
+        ],
+        "expected_stdout": [
+          "7",
+          "3",
+          "0",
+          "4"
+        ],
+        "compile_error": false,
+        "diag_tokens": [
+          25,
+          29,
+          7,
+          30,
+          14,
+          30,
+          16,
+          26
+        ],
+        "stderr_tail": "",
+        "source_bytes": 228,
+        "template": 5,
+        "k": 1,
+        "attempt": 2,
+        "seed": 5406,
+        "condition_attempt": 2,
+        "context": "structured_diag"
+      },
+      {
+        "tokens": [
+          17,
+          19,
+          8,
+          19,
+          10,
+          22,
+          23
+        ],
+        "expr": "a + 1 + 3 ; }",
+        "exit_code": 0,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [
+          "7",
+          "2",
+          "4",
+          "11"
+        ],
+        "expected_stdout": [
+          "19",
+          "18",
+          "0",
+          "-5"
+        ],
+        "compile_error": false,
+        "diag_tokens": [
+          25,
+          29,
+          7,
+          30,
+          8,
+          16,
+          30,
+          14,
+          26
+        ],
+        "stderr_tail": "",
+        "source_bytes": 228,
+        "template": 5,
+        "k": 4,
+        "attempt": 2,
+        "seed": 5423,
+        "condition_attempt": 2,
+        "context": "structured_diag"
+      },
+      {
+        "tokens": [
+          17,
+          19,
+          18,
+          19,
+          11,
+          22,
+          23
+        ],
+        "expr": "a + b + 4 ; }",
+        "exit_code": 0,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [
+          "11",
+          "7",
+          "4",
+          "8"
+        ],
+        "expected_stdout": [
+          "31",
+          "33",
+          "0",
+          "-14"
+        ],
+        "compile_error": false,
+        "diag_tokens": [
+          25,
+          29,
+          7,
+          30,
+          10,
+          8,
+          30,
+          8,
+          8,
+          26
+        ],
+        "stderr_tail": "",
+        "source_bytes": 228,
+        "template": 5,
+        "k": 7,
+        "attempt": 2,
+        "seed": 5440,
+        "condition_attempt": 2,
+        "context": "structured_diag"
+      },
+      {
+        "tokens": [
+          17,
+          19,
+          18,
+          19,
+          11,
+          22,
+          23
+        ],
+        "expr": "a + b + 4 ; }",
+        "exit_code": 0,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [
+          "11",
+          "7",
+          "4",
+          "8"
+        ],
+        "expected_stdout": [
+          "39",
+          "43",
+          "0",
+          "-20"
+        ],
+        "compile_error": false,
+        "diag_tokens": [
+          25,
+          29,
+          7,
+          30,
+          10,
+          16,
+          30,
+          8,
+          8,
+          26
+        ],
+        "stderr_tail": "",
+        "source_bytes": 228,
+        "template": 5,
+        "k": 9,
+        "attempt": 2,
+        "seed": 5457,
+        "condition_attempt": 2,
+        "context": "structured_diag"
+      },
+      {
+        "tokens": [
+          17,
+          19,
+          18,
+          21,
+          18,
+          22,
+          23
+        ],
+        "expr": "a + b * b ; }",
+        "exit_code": 0,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [
+          "19",
+          "23",
+          "0",
+          "16"
+        ],
+        "expected_stdout": [
+          "-1",
+          "-7",
+          "0",
+          "10"
+        ],
+        "compile_error": false,
+        "diag_tokens": [
+          25,
+          29,
+          7,
+          30,
+          27,
+          8,
+          30,
+          8,
+          16,
+          26
+        ],
+        "stderr_tail": "",
+        "source_bytes": 228,
+        "template": 6,
+        "k": 1,
+        "attempt": 2,
+        "seed": 5474,
+        "condition_attempt": 2,
+        "context": "structured_diag"
+      },
+      {
+        "tokens": [
+          17,
+          19,
+          18,
+          19,
+          7,
+          22,
+          23
+        ],
+        "expr": "a + b + 0 ; }",
+        "exit_code": 0,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [
+          "7",
+          "3",
+          "0",
+          "4"
+        ],
+        "expected_stdout": [
+          "-13",
+          "-22",
+          "0",
+          "19"
+        ],
+        "compile_error": false,
+        "diag_tokens": [
+          25,
+          29,
+          7,
+          30,
+          27,
+          8,
+          10,
+          30,
+          14,
+          26
+        ],
+        "stderr_tail": "",
+        "source_bytes": 228,
+        "template": 6,
+        "k": 4,
+        "attempt": 2,
+        "seed": 5491,
+        "condition_attempt": 2,
+        "context": "structured_diag"
+      },
+      {
+        "tokens": [
+          17,
+          19,
+          11,
+          19,
+          8,
+          22,
+          23
+        ],
+        "expr": "a + 4 + 1 ; }",
+        "exit_code": 0,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [
+          "8",
+          "3",
+          "5",
+          "12"
+        ],
+        "expected_stdout": [
+          "-25",
+          "-37",
+          "0",
+          "28"
+        ],
+        "compile_error": false,
+        "diag_tokens": [
+          25,
+          29,
+          7,
+          30,
+          27,
+          9,
+          12,
+          30,
+          15,
+          26
+        ],
+        "stderr_tail": "",
+        "source_bytes": 228,
+        "template": 6,
+        "k": 7,
+        "attempt": 2,
+        "seed": 5508,
+        "condition_attempt": 2,
+        "context": "structured_diag"
+      },
+      {
+        "tokens": [
+          17,
+          19,
+          18,
+          21,
+          18,
+          22,
+          23
+        ],
+        "expr": "a + b * b ; }",
+        "exit_code": 0,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [
+          "19",
+          "23",
+          "0",
+          "16"
+        ],
+        "expected_stdout": [
+          "-33",
+          "-47",
+          "0",
+          "34"
+        ],
+        "compile_error": false,
+        "diag_tokens": [
+          25,
+          29,
+          7,
+          30,
+          27,
+          10,
+          10,
+          30,
+          8,
+          16,
+          26
+        ],
+        "stderr_tail": "",
+        "source_bytes": 228,
+        "template": 6,
+        "k": 9,
+        "attempt": 2,
+        "seed": 5525,
+        "condition_attempt": 2,
+        "context": "structured_diag"
+      },
+      {
+        "tokens": [
+          17,
+          19,
+          18,
+          19,
+          13,
+          22,
+          23
+        ],
+        "expr": "a + b + 6 ; }",
+        "exit_code": 0,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [
+          "13",
+          "9",
+          "6",
+          "10"
+        ],
+        "expected_stdout": [
+          "12",
+          "8",
+          "5",
+          "9"
+        ],
+        "compile_error": false,
+        "diag_tokens": [
+          25,
+          29,
+          7,
+          30,
+          8,
+          9,
+          30,
+          8,
+          10,
+          26
+        ],
+        "stderr_tail": "",
+        "source_bytes": 228,
+        "template": 1,
+        "k": 5,
+        "attempt": 3,
+        "seed": 5303,
+        "condition_attempt": 3,
+        "context": "structured_diag"
+      },
+      {
+        "tokens": [
+          17,
+          19,
+          18,
+          19,
+          18,
+          22,
+          23
+        ],
+        "expr": "a + b + b ; }",
+        "exit_code": 0,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [
+          "11",
+          "8",
+          "0",
+          "1"
+        ],
+        "expected_stdout": [
+          "14",
+          "10",
+          "7",
+          "11"
+        ],
+        "compile_error": false,
+        "diag_tokens": [
+          25,
+          29,
+          7,
+          30,
+          8,
+          11,
+          30,
+          8,
+          8,
+          26
+        ],
+        "stderr_tail": "",
+        "source_bytes": 228,
+        "template": 1,
+        "k": 7,
+        "attempt": 3,
+        "seed": 5320,
+        "condition_attempt": 3,
+        "context": "structured_diag"
+      },
+      {
+        "tokens": [
+          17,
+          19,
+          18,
+          19,
+          8,
+          22,
+          23
+        ],
+        "expr": "a + b + 1 ; }",
+        "exit_code": 0,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [
+          "8",
+          "4",
+          "1",
+          "5"
+        ],
+        "expected_stdout": [
+          "16",
+          "12",
+          "9",
+          "13"
+        ],
+        "compile_error": false,
+        "diag_tokens": [
+          25,
+          29,
+          7,
+          30,
+          8,
+          13,
+          30,
+          15,
+          26
+        ],
+        "stderr_tail": "",
+        "source_bytes": 228,
+        "template": 1,
+        "k": 9,
+        "attempt": 3,
+        "seed": 5337,
+        "condition_attempt": 3,
+        "context": "structured_diag"
+      },
+      {
+        "tokens": [
+          17,
+          20,
+          18,
+          19,
+          8,
+          22,
+          23
+        ],
+        "expr": "a - b + 1 ; }",
+        "exit_code": 0,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [
+          "0",
+          "-6",
+          "1",
+          "11"
+        ],
+        "expected_stdout": [
+          "3",
+          "-3",
+          "4",
+          "14"
+        ],
+        "compile_error": false,
+        "diag_tokens": [
+          25,
+          29,
+          7,
+          30,
+          10,
+          30,
+          7,
+          26
+        ],
+        "stderr_tail": "",
+        "source_bytes": 228,
+        "template": 2,
+        "k": 4,
+        "attempt": 3,
+        "seed": 5354,
+        "condition_attempt": 3,
+        "context": "structured_diag"
+      },
+      {
+        "tokens": [
+          17,
+          20,
+          18,
+          19,
+          7,
+          22,
+          23
+        ],
+        "expr": "a - b + 0 ; }",
+        "exit_code": 0,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [
+          "-1",
+          "-7",
+          "0",
+          "10"
+        ],
+        "expected_stdout": [
+          "5",
+          "-1",
+          "6",
+          "16"
+        ],
+        "compile_error": false,
+        "diag_tokens": [
+          25,
+          29,
+          7,
+          30,
+          12,
+          30,
+          27,
+          8,
+          26
+        ],
+        "stderr_tail": "",
+        "source_bytes": 228,
+        "template": 2,
+        "k": 6,
+        "attempt": 3,
+        "seed": 5371,
+        "condition_attempt": 3,
+        "context": "structured_diag"
+      },
+      {
+        "tokens": [
+          17,
+          20,
+          18,
+          19,
+          7,
+          22,
+          23
+        ],
+        "expr": "a - b + 0 ; }",
+        "exit_code": 0,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [
+          "-1",
+          "-7",
+          "0",
+          "10"
+        ],
+        "expected_stdout": [
+          "7",
+          "1",
+          "8",
+          "18"
+        ],
+        "compile_error": false,
+        "diag_tokens": [
+          25,
+          29,
+          7,
+          30,
+          14,
+          30,
+          27,
+          8,
+          26
+        ],
+        "stderr_tail": "",
+        "source_bytes": 228,
+        "template": 2,
+        "k": 8,
+        "attempt": 3,
+        "seed": 5388,
+        "condition_attempt": 3,
+        "context": "structured_diag"
+      },
+      {
+        "tokens": [
+          17,
+          21,
+          18,
+          19,
+          9,
+          22,
+          23
+        ],
+        "expr": "a * b + 2 ; }",
+        "exit_code": 0,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [
+          "14",
+          "-8",
+          "2",
+          "-19"
+        ],
+        "expected_stdout": [
+          "15",
+          "-7",
+          "3",
+          "-18"
+        ],
+        "compile_error": false,
+        "diag_tokens": [
+          25,
+          29,
+          7,
+          30,
+          8,
+          12,
+          30,
+          8,
+          11,
+          26
+        ],
+        "stderr_tail": "",
+        "source_bytes": 228,
+        "template": 3,
+        "k": 3,
+        "attempt": 3,
+        "seed": 5405,
+        "condition_attempt": 3,
+        "context": "structured_diag"
+      },
+      {
+        "tokens": [
+          17,
+          21,
+          18,
+          19,
+          13,
+          22,
+          23
+        ],
+        "expr": "a * b + 6 ; }",
+        "exit_code": 0,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [
+          "18",
+          "-4",
+          "6",
+          "-15"
+        ],
+        "expected_stdout": [
+          "17",
+          "-5",
+          "5",
+          "-16"
+        ],
+        "compile_error": false,
+        "diag_tokens": [
+          25,
+          29,
+          7,
+          30,
+          8,
+          14,
+          30,
+          8,
+          15,
+          26
+        ],
+        "stderr_tail": "",
+        "source_bytes": 228,
+        "template": 3,
+        "k": 5,
+        "attempt": 3,
+        "seed": 5422,
+        "condition_attempt": 3,
+        "context": "structured_diag"
+      },
+      {
+        "tokens": [
+          17,
+          19,
+          18,
+          19,
+          15,
+          22,
+          23
+        ],
+        "expr": "a + b + 8 ; }",
+        "exit_code": 0,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [
+          "15",
+          "11",
+          "8",
+          "12"
+        ],
+        "expected_stdout": [
+          "21",
+          "-1",
+          "9",
+          "-12"
+        ],
+        "compile_error": false,
+        "diag_tokens": [
+          25,
+          29,
+          7,
+          30,
+          9,
+          8,
+          30,
+          8,
+          12,
+          26
+        ],
+        "stderr_tail": "",
+        "source_bytes": 228,
+        "template": 3,
+        "k": 9,
+        "attempt": 3,
+        "seed": 5439,
+        "condition_attempt": 3,
+        "context": "structured_diag"
+      },
+      {
+        "tokens": [
+          17,
+          19,
+          12,
+          21,
+          18,
+          22,
+          23
+        ],
+        "expr": "a + 5 * b ; }",
+        "exit_code": 0,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [
+          "23",
+          "23",
+          "0",
+          "-8"
+        ],
+        "expected_stdout": [
+          "11",
+          "8",
+          "0",
+          "1"
+        ],
+        "compile_error": false,
+        "diag_tokens": [
+          25,
+          29,
+          7,
+          30,
+          8,
+          8,
+          30,
+          9,
+          10,
+          26
+        ],
+        "stderr_tail": "",
+        "source_bytes": 228,
+        "template": 4,
+        "k": 2,
+        "attempt": 3,
+        "seed": 5456,
+        "condition_attempt": 3,
+        "context": "structured_diag"
+      },
+      {
+        "tokens": [
+          17,
+          19,
+          8,
+          21,
+          18,
+          22,
+          23
+        ],
+        "expr": "a + 1 * b ; }",
+        "exit_code": 0,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [
+          "7",
+          "3",
+          "0",
+          "4"
+        ],
+        "expected_stdout": [
+          "27",
+          "28",
+          "0",
+          "-11"
+        ],
+        "compile_error": false,
+        "diag_tokens": [
+          25,
+          29,
+          7,
+          30,
+          9,
+          14,
+          30,
+          14,
+          26
+        ],
+        "stderr_tail": "",
+        "source_bytes": 228,
+        "template": 4,
+        "k": 6,
+        "attempt": 3,
+        "seed": 5473,
+        "condition_attempt": 3,
+        "context": "structured_diag"
+      },
+      {
+        "tokens": [
+          17,
+          19,
+          16,
+          21,
+          18,
+          22,
+          23
+        ],
+        "expr": "a + 9 * b ; }",
+        "exit_code": 0,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [
+          "39",
+          "43",
+          "0",
+          "-20"
+        ],
+        "expected_stdout": [
+          "35",
+          "38",
+          "0",
+          "-17"
+        ],
+        "compile_error": false,
+        "diag_tokens": [
+          25,
+          29,
+          7,
+          30,
+          10,
+          12,
+          30,
+          10,
+          16,
+          26
+        ],
+        "stderr_tail": "",
+        "source_bytes": 228,
+        "template": 4,
+        "k": 8,
+        "attempt": 3,
+        "seed": 5490,
+        "condition_attempt": 3,
+        "context": "structured_diag"
+      },
+      {
+        "tokens": [
+          17,
+          20,
+          18,
+          19,
+          10,
+          22,
+          23
+        ],
+        "expr": "a - b + 3 ; }",
+        "exit_code": 0,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [
+          "2",
+          "-4",
+          "3",
+          "13"
+        ],
+        "expected_stdout": [
+          "7",
+          "3",
+          "0",
+          "4"
+        ],
+        "compile_error": false,
+        "diag_tokens": [
+          25,
+          29,
+          7,
+          30,
+          14,
+          30,
+          9,
+          26
+        ],
+        "stderr_tail": "",
+        "source_bytes": 228,
+        "template": 5,
+        "k": 1,
+        "attempt": 3,
+        "seed": 5507,
+        "condition_attempt": 3,
+        "context": "structured_diag"
+      },
+      {
+        "tokens": [
+          17,
+          19,
+          18,
+          19,
+          11,
+          22,
+          23
+        ],
+        "expr": "a + b + 4 ; }",
+        "exit_code": 0,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [
+          "11",
+          "7",
+          "4",
+          "8"
+        ],
+        "expected_stdout": [
+          "19",
+          "18",
+          "0",
+          "-5"
+        ],
+        "compile_error": false,
+        "diag_tokens": [
+          25,
+          29,
+          7,
+          30,
+          8,
+          16,
+          30,
+          8,
+          8,
+          26
+        ],
+        "stderr_tail": "",
+        "source_bytes": 228,
+        "template": 5,
+        "k": 4,
+        "attempt": 3,
+        "seed": 5524,
+        "condition_attempt": 3,
+        "context": "structured_diag"
+      },
+      {
+        "tokens": [
+          17,
+          20,
+          18,
+          19,
+          14,
+          22,
+          23
+        ],
+        "expr": "a - b + 7 ; }",
+        "exit_code": 0,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [
+          "6",
+          "0",
+          "7",
+          "17"
+        ],
+        "expected_stdout": [
+          "31",
+          "33",
+          "0",
+          "-14"
+        ],
+        "compile_error": false,
+        "diag_tokens": [
+          25,
+          29,
+          7,
+          30,
+          10,
+          8,
+          30,
+          13,
+          26
+        ],
+        "stderr_tail": "",
+        "source_bytes": 228,
+        "template": 5,
+        "k": 7,
+        "attempt": 3,
+        "seed": 5541,
+        "condition_attempt": 3,
+        "context": "structured_diag"
+      },
+      {
+        "tokens": [
+          17,
+          19,
+          11,
+          21,
+          18,
+          22,
+          23
+        ],
+        "expr": "a + 4 * b ; }",
+        "exit_code": 0,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [
+          "19",
+          "18",
+          "0",
+          "-5"
+        ],
+        "expected_stdout": [
+          "39",
+          "43",
+          "0",
+          "-20"
+        ],
+        "compile_error": false,
+        "diag_tokens": [
+          25,
+          29,
+          7,
+          30,
+          10,
+          16,
+          30,
+          8,
+          16,
+          26
+        ],
+        "stderr_tail": "",
+        "source_bytes": 228,
+        "template": 5,
+        "k": 9,
+        "attempt": 3,
+        "seed": 5558,
+        "condition_attempt": 3,
+        "context": "structured_diag"
+      },
+      {
+        "tokens": [
+          17,
+          19,
+          18,
+          21,
+          11,
+          22,
+          23
+        ],
+        "expr": "a + b * 4 ; }",
+        "exit_code": 0,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [
+          "19",
+          "18",
+          "0",
+          "-5"
+        ],
+        "expected_stdout": [
+          "-1",
+          "-7",
+          "0",
+          "10"
+        ],
+        "compile_error": false,
+        "diag_tokens": [
+          25,
+          29,
+          7,
+          30,
+          27,
+          8,
+          30,
+          8,
+          16,
+          26
+        ],
+        "stderr_tail": "",
+        "source_bytes": 228,
+        "template": 6,
+        "k": 1,
+        "attempt": 3,
+        "seed": 5575,
+        "condition_attempt": 3,
+        "context": "structured_diag"
+      },
+      {
+        "tokens": [
+          17,
+          20,
+          18,
+          19,
+          8,
+          22,
+          23
+        ],
+        "expr": "a - b + 1 ; }",
+        "exit_code": 0,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [
+          "0",
+          "-6",
+          "1",
+          "11"
+        ],
+        "expected_stdout": [
+          "-13",
+          "-22",
+          "0",
+          "19"
+        ],
+        "compile_error": false,
+        "diag_tokens": [
+          25,
+          29,
+          7,
+          30,
+          27,
+          8,
+          10,
+          30,
+          7,
+          26
+        ],
+        "stderr_tail": "",
+        "source_bytes": 228,
+        "template": 6,
+        "k": 4,
+        "attempt": 3,
+        "seed": 5592,
+        "condition_attempt": 3,
+        "context": "structured_diag"
+      },
+      {
+        "tokens": [
+          17,
+          19,
+          8,
+          19,
+          9,
+          22,
+          23
+        ],
+        "expr": "a + 1 + 2 ; }",
+        "exit_code": 0,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [
+          "6",
+          "1",
+          "3",
+          "10"
+        ],
+        "expected_stdout": [
+          "-25",
+          "-37",
+          "0",
+          "28"
+        ],
+        "compile_error": false,
+        "diag_tokens": [
+          25,
+          29,
+          7,
+          30,
+          27,
+          9,
+          12,
+          30,
+          13,
+          26
+        ],
+        "stderr_tail": "",
+        "source_bytes": 228,
+        "template": 6,
+        "k": 7,
+        "attempt": 3,
+        "seed": 5609,
+        "condition_attempt": 3,
+        "context": "structured_diag"
+      },
+      {
+        "tokens": [
+          17,
+          20,
+          18,
+          19,
+          9,
+          22,
+          23
+        ],
+        "expr": "a - b + 2 ; }",
+        "exit_code": 0,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [
+          "1",
+          "-5",
+          "2",
+          "12"
+        ],
+        "expected_stdout": [
+          "-33",
+          "-47",
+          "0",
+          "34"
+        ],
+        "compile_error": false,
+        "diag_tokens": [
+          25,
+          29,
+          7,
+          30,
+          27,
+          10,
+          10,
+          30,
+          8,
+          26
+        ],
+        "stderr_tail": "",
+        "source_bytes": 228,
+        "template": 6,
+        "k": 9,
+        "attempt": 3,
+        "seed": 5626,
+        "condition_attempt": 3,
+        "context": "structured_diag"
+      }
+    ],
+    "B": [
+      {
+        "tokens": [
+          17,
+          19,
+          18,
+          19,
+          9,
+          22,
+          23
+        ],
+        "expr": "a + b + 2 ; }",
+        "exit_code": 0,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [
+          "9",
+          "5",
+          "2",
+          "6"
+        ],
+        "expected_stdout": [
+          "12",
+          "8",
+          "5",
+          "9"
+        ],
+        "compile_error": false,
+        "diag_tokens": [
+          25,
+          29,
+          7,
+          30,
+          8,
+          9,
+          30,
+          16,
+          26
+        ],
+        "stderr_tail": "",
+        "source_bytes": 228,
+        "template": 1,
+        "k": 5,
+        "attempt": 1,
+        "seed": 0,
+        "context": "neutral_greedy",
+        "condition_attempt": 1
+      },
+      {
+        "tokens": [
+          17,
+          19,
+          18,
+          19,
+          11,
+          22,
+          23
+        ],
+        "expr": "a + b + 4 ; }",
+        "exit_code": 0,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [
+          "11",
+          "7",
+          "4",
+          "8"
+        ],
+        "expected_stdout": [
+          "14",
+          "10",
+          "7",
+          "11"
+        ],
+        "compile_error": false,
+        "diag_tokens": [
+          25,
+          29,
+          7,
+          30,
+          8,
+          11,
+          30,
+          8,
+          8,
+          26
+        ],
+        "stderr_tail": "",
+        "source_bytes": 228,
+        "template": 1,
+        "k": 7,
+        "attempt": 1,
+        "seed": 0,
+        "context": "neutral_greedy",
+        "condition_attempt": 1
+      },
+      {
+        "tokens": [
+          17,
+          19,
+          18,
+          19,
+          9,
+          22,
+          23
+        ],
+        "expr": "a + b + 2 ; }",
+        "exit_code": 0,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [
+          "9",
+          "5",
+          "2",
+          "6"
+        ],
+        "expected_stdout": [
+          "16",
+          "12",
+          "9",
+          "13"
+        ],
+        "compile_error": false,
+        "diag_tokens": [
+          25,
+          29,
+          7,
+          30,
+          8,
+          13,
+          30,
+          16,
+          26
+        ],
+        "stderr_tail": "",
+        "source_bytes": 228,
+        "template": 1,
+        "k": 9,
+        "attempt": 1,
+        "seed": 0,
+        "context": "neutral_greedy",
+        "condition_attempt": 1
+      },
+      {
+        "tokens": [
+          17,
+          20,
+          18,
+          19,
+          8,
+          22,
+          23
+        ],
+        "expr": "a - b + 1 ; }",
+        "exit_code": 0,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [
+          "0",
+          "-6",
+          "1",
+          "11"
+        ],
+        "expected_stdout": [
+          "3",
+          "-3",
+          "4",
+          "14"
+        ],
+        "compile_error": false,
+        "diag_tokens": [
+          25,
+          29,
+          7,
+          30,
+          10,
+          30,
+          7,
+          26
+        ],
+        "stderr_tail": "",
+        "source_bytes": 228,
+        "template": 2,
+        "k": 4,
+        "attempt": 1,
+        "seed": 0,
+        "context": "neutral_greedy",
+        "condition_attempt": 1
+      },
+      {
+        "tokens": [
+          17,
+          20,
+          18,
+          19,
+          7,
+          22,
+          23
+        ],
+        "expr": "a - b + 0 ; }",
+        "exit_code": 0,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [
+          "-1",
+          "-7",
+          "0",
+          "10"
+        ],
+        "expected_stdout": [
+          "5",
+          "-1",
+          "6",
+          "16"
+        ],
+        "compile_error": false,
+        "diag_tokens": [
+          25,
+          29,
+          7,
+          30,
+          12,
+          30,
+          27,
+          8,
+          26
+        ],
+        "stderr_tail": "",
+        "source_bytes": 228,
+        "template": 2,
+        "k": 6,
+        "attempt": 1,
+        "seed": 0,
+        "context": "neutral_greedy",
+        "condition_attempt": 1
+      },
+      {
+        "tokens": [
+          17,
+          20,
+          18,
+          19,
+          7,
+          22,
+          23
+        ],
+        "expr": "a - b + 0 ; }",
+        "exit_code": 0,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [
+          "-1",
+          "-7",
+          "0",
+          "10"
+        ],
+        "expected_stdout": [
+          "7",
+          "1",
+          "8",
+          "18"
+        ],
+        "compile_error": false,
+        "diag_tokens": [
+          25,
+          29,
+          7,
+          30,
+          14,
+          30,
+          27,
+          8,
+          26
+        ],
+        "stderr_tail": "",
+        "source_bytes": 228,
+        "template": 2,
+        "k": 8,
+        "attempt": 1,
+        "seed": 0,
+        "context": "neutral_greedy",
+        "condition_attempt": 1
+      },
+      {
+        "tokens": [
+          17,
+          21,
+          18,
+          19,
+          9,
+          22,
+          23
+        ],
+        "expr": "a * b + 2 ; }",
+        "exit_code": 0,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [
+          "14",
+          "-8",
+          "2",
+          "-19"
+        ],
+        "expected_stdout": [
+          "15",
+          "-7",
+          "3",
+          "-18"
+        ],
+        "compile_error": false,
+        "diag_tokens": [
+          25,
+          29,
+          7,
+          30,
+          8,
+          12,
+          30,
+          8,
+          11,
+          26
+        ],
+        "stderr_tail": "",
+        "source_bytes": 228,
+        "template": 3,
+        "k": 3,
+        "attempt": 1,
+        "seed": 0,
+        "context": "neutral_greedy",
+        "condition_attempt": 1
+      },
+      {
+        "tokens": [
+          17,
+          21,
+          18,
+          19,
+          9,
+          22,
+          23
+        ],
+        "expr": "a * b + 2 ; }",
+        "exit_code": 0,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [
+          "14",
+          "-8",
+          "2",
+          "-19"
+        ],
+        "expected_stdout": [
+          "17",
+          "-5",
+          "5",
+          "-16"
+        ],
+        "compile_error": false,
+        "diag_tokens": [
+          25,
+          29,
+          7,
+          30,
+          8,
+          14,
+          30,
+          8,
+          11,
+          26
+        ],
+        "stderr_tail": "",
+        "source_bytes": 228,
+        "template": 3,
+        "k": 5,
+        "attempt": 1,
+        "seed": 0,
+        "context": "neutral_greedy",
+        "condition_attempt": 1
+      },
+      {
+        "tokens": [
+          17,
+          21,
+          18,
+          19,
+          9,
+          22,
+          23
+        ],
+        "expr": "a * b + 2 ; }",
+        "exit_code": 0,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [
+          "14",
+          "-8",
+          "2",
+          "-19"
+        ],
+        "expected_stdout": [
+          "21",
+          "-1",
+          "9",
+          "-12"
+        ],
+        "compile_error": false,
+        "diag_tokens": [
+          25,
+          29,
+          7,
+          30,
+          9,
+          8,
+          30,
+          8,
+          11,
+          26
+        ],
+        "stderr_tail": "",
+        "source_bytes": 228,
+        "template": 3,
+        "k": 9,
+        "attempt": 1,
+        "seed": 0,
+        "context": "neutral_greedy",
+        "condition_attempt": 1
+      },
+      {
+        "tokens": [
+          17,
+          19,
+          16,
+          21,
+          18,
+          22,
+          23
+        ],
+        "expr": "a + 9 * b ; }",
+        "exit_code": 0,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [
+          "39",
+          "43",
+          "0",
+          "-20"
+        ],
+        "expected_stdout": [
+          "11",
+          "8",
+          "0",
+          "1"
+        ],
+        "compile_error": false,
+        "diag_tokens": [
+          25,
+          29,
+          7,
+          30,
+          8,
+          8,
+          30,
+          10,
+          16,
+          26
+        ],
+        "stderr_tail": "",
+        "source_bytes": 228,
+        "template": 4,
+        "k": 2,
+        "attempt": 1,
+        "seed": 0,
+        "context": "neutral_greedy",
+        "condition_attempt": 1
+      },
+      {
+        "tokens": [
+          17,
+          19,
+          11,
+          21,
+          18,
+          22,
+          23
+        ],
+        "expr": "a + 4 * b ; }",
+        "exit_code": 0,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [
+          "19",
+          "18",
+          "0",
+          "-5"
+        ],
+        "expected_stdout": [
+          "27",
+          "28",
+          "0",
+          "-11"
+        ],
+        "compile_error": false,
+        "diag_tokens": [
+          25,
+          29,
+          7,
+          30,
+          9,
+          14,
+          30,
+          8,
+          16,
+          26
+        ],
+        "stderr_tail": "",
+        "source_bytes": 228,
+        "template": 4,
+        "k": 6,
+        "attempt": 1,
+        "seed": 0,
+        "context": "neutral_greedy",
+        "condition_attempt": 1
+      },
+      {
+        "tokens": [
+          17,
+          19,
+          16,
+          21,
+          18,
+          22,
+          23
+        ],
+        "expr": "a + 9 * b ; }",
+        "exit_code": 0,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [
+          "39",
+          "43",
+          "0",
+          "-20"
+        ],
+        "expected_stdout": [
+          "35",
+          "38",
+          "0",
+          "-17"
+        ],
+        "compile_error": false,
+        "diag_tokens": [
+          25,
+          29,
+          7,
+          30,
+          10,
+          12,
+          30,
+          10,
+          16,
+          26
+        ],
+        "stderr_tail": "",
+        "source_bytes": 228,
+        "template": 4,
+        "k": 8,
+        "attempt": 1,
+        "seed": 0,
+        "context": "neutral_greedy",
+        "condition_attempt": 1
+      },
+      {
+        "tokens": [
+          17,
+          19,
+          18,
+          19,
+          8,
+          22,
+          23
+        ],
+        "expr": "a + b + 1 ; }",
+        "exit_code": 0,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [
+          "8",
+          "4",
+          "1",
+          "5"
+        ],
+        "expected_stdout": [
+          "7",
+          "3",
+          "0",
+          "4"
+        ],
+        "compile_error": false,
+        "diag_tokens": [
+          25,
+          29,
+          7,
+          30,
+          14,
+          30,
+          15,
+          26
+        ],
+        "stderr_tail": "",
+        "source_bytes": 228,
+        "template": 5,
+        "k": 1,
+        "attempt": 1,
+        "seed": 0,
+        "context": "neutral_greedy",
+        "condition_attempt": 1
+      },
+      {
+        "tokens": [
+          17,
+          19,
+          18,
+          19,
+          8,
+          22,
+          23
+        ],
+        "expr": "a + b + 1 ; }",
+        "exit_code": 0,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [
+          "8",
+          "4",
+          "1",
+          "5"
+        ],
+        "expected_stdout": [
+          "19",
+          "18",
+          "0",
+          "-5"
+        ],
+        "compile_error": false,
+        "diag_tokens": [
+          25,
+          29,
+          7,
+          30,
+          8,
+          16,
+          30,
+          15,
+          26
+        ],
+        "stderr_tail": "",
+        "source_bytes": 228,
+        "template": 5,
+        "k": 4,
+        "attempt": 1,
+        "seed": 0,
+        "context": "neutral_greedy",
+        "condition_attempt": 1
+      },
+      {
+        "tokens": [
+          17,
+          19,
+          18,
+          19,
+          8,
+          22,
+          23
+        ],
+        "expr": "a + b + 1 ; }",
+        "exit_code": 0,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [
+          "8",
+          "4",
+          "1",
+          "5"
+        ],
+        "expected_stdout": [
+          "31",
+          "33",
+          "0",
+          "-14"
+        ],
+        "compile_error": false,
+        "diag_tokens": [
+          25,
+          29,
+          7,
+          30,
+          10,
+          8,
+          30,
+          15,
+          26
+        ],
+        "stderr_tail": "",
+        "source_bytes": 228,
+        "template": 5,
+        "k": 7,
+        "attempt": 1,
+        "seed": 0,
+        "context": "neutral_greedy",
+        "condition_attempt": 1
+      },
+      {
+        "tokens": [
+          17,
+          19,
+          18,
+          19,
+          9,
+          22,
+          23
+        ],
+        "expr": "a + b + 2 ; }",
+        "exit_code": 0,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [
+          "9",
+          "5",
+          "2",
+          "6"
+        ],
+        "expected_stdout": [
+          "39",
+          "43",
+          "0",
+          "-20"
+        ],
+        "compile_error": false,
+        "diag_tokens": [
+          25,
+          29,
+          7,
+          30,
+          10,
+          16,
+          30,
+          16,
+          26
+        ],
+        "stderr_tail": "",
+        "source_bytes": 228,
+        "template": 5,
+        "k": 9,
+        "attempt": 1,
+        "seed": 0,
+        "context": "neutral_greedy",
+        "condition_attempt": 1
+      },
+      {
+        "tokens": [
+          17,
+          19,
+          18,
+          19,
+          8,
+          22,
+          23
+        ],
+        "expr": "a + b + 1 ; }",
+        "exit_code": 0,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [
+          "8",
+          "4",
+          "1",
+          "5"
+        ],
+        "expected_stdout": [
+          "-1",
+          "-7",
+          "0",
+          "10"
+        ],
+        "compile_error": false,
+        "diag_tokens": [
+          25,
+          29,
+          7,
+          30,
+          27,
+          8,
+          30,
+          15,
+          26
+        ],
+        "stderr_tail": "",
+        "source_bytes": 228,
+        "template": 6,
+        "k": 1,
+        "attempt": 1,
+        "seed": 0,
+        "context": "neutral_greedy",
+        "condition_attempt": 1
+      },
+      {
+        "tokens": [
+          17,
+          19,
+          18,
+          19,
+          8,
+          22,
+          23
+        ],
+        "expr": "a + b + 1 ; }",
+        "exit_code": 0,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [
+          "8",
+          "4",
+          "1",
+          "5"
+        ],
+        "expected_stdout": [
+          "-13",
+          "-22",
+          "0",
+          "19"
+        ],
+        "compile_error": false,
+        "diag_tokens": [
+          25,
+          29,
+          7,
+          30,
+          27,
+          8,
+          10,
+          30,
+          15,
+          26
+        ],
+        "stderr_tail": "",
+        "source_bytes": 228,
+        "template": 6,
+        "k": 4,
+        "attempt": 1,
+        "seed": 0,
+        "context": "neutral_greedy",
+        "condition_attempt": 1
+      },
+      {
+        "tokens": [
+          17,
+          19,
+          18,
+          19,
+          8,
+          22,
+          23
+        ],
+        "expr": "a + b + 1 ; }",
+        "exit_code": 0,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [
+          "8",
+          "4",
+          "1",
+          "5"
+        ],
+        "expected_stdout": [
+          "-25",
+          "-37",
+          "0",
+          "28"
+        ],
+        "compile_error": false,
+        "diag_tokens": [
+          25,
+          29,
+          7,
+          30,
+          27,
+          9,
+          12,
+          30,
+          15,
+          26
+        ],
+        "stderr_tail": "",
+        "source_bytes": 228,
+        "template": 6,
+        "k": 7,
+        "attempt": 1,
+        "seed": 0,
+        "context": "neutral_greedy",
+        "condition_attempt": 1
+      },
+      {
+        "tokens": [
+          17,
+          19,
+          18,
+          19,
+          7,
+          22,
+          23
+        ],
+        "expr": "a + b + 0 ; }",
+        "exit_code": 0,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [
+          "7",
+          "3",
+          "0",
+          "4"
+        ],
+        "expected_stdout": [
+          "-33",
+          "-47",
+          "0",
+          "34"
+        ],
+        "compile_error": false,
+        "diag_tokens": [
+          25,
+          29,
+          7,
+          30,
+          27,
+          10,
+          10,
+          30,
+          14,
+          26
+        ],
+        "stderr_tail": "",
+        "source_bytes": 228,
+        "template": 6,
+        "k": 9,
+        "attempt": 1,
+        "seed": 0,
+        "context": "neutral_greedy",
+        "condition_attempt": 1
+      },
+      {
+        "tokens": [
+          17,
+          19,
+          18,
+          19,
+          10,
+          22,
+          23
+        ],
+        "expr": "a + b + 3 ; }",
+        "exit_code": 0,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [
+          "10",
+          "6",
+          "3",
+          "7"
+        ],
+        "expected_stdout": [
+          "12",
+          "8",
+          "5",
+          "9"
+        ],
+        "compile_error": false,
+        "diag_tokens": [
+          25,
+          29,
+          7,
+          30,
+          8,
+          9,
+          30,
+          8,
+          7,
+          26
+        ],
+        "stderr_tail": "",
+        "source_bytes": 228,
+        "template": 1,
+        "k": 5,
+        "attempt": 2,
+        "seed": 5202,
+        "condition_attempt": 2,
+        "context": "neutral_resample_control"
+      },
+      {
+        "tokens": [
+          17,
+          19,
+          18,
+          19,
+          11,
+          22,
+          23
+        ],
+        "expr": "a + b + 4 ; }",
+        "exit_code": 0,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [
+          "11",
+          "7",
+          "4",
+          "8"
+        ],
+        "expected_stdout": [
+          "14",
+          "10",
+          "7",
+          "11"
+        ],
+        "compile_error": false,
+        "diag_tokens": [
+          25,
+          29,
+          7,
+          30,
+          8,
+          11,
+          30,
+          8,
+          8,
+          26
+        ],
+        "stderr_tail": "",
+        "source_bytes": 228,
+        "template": 1,
+        "k": 7,
+        "attempt": 2,
+        "seed": 5219,
+        "condition_attempt": 2,
+        "context": "neutral_resample_control"
+      },
+      {
+        "tokens": [
+          17,
+          19,
+          18,
+          19,
+          15,
+          22,
+          23
+        ],
+        "expr": "a + b + 8 ; }",
+        "exit_code": 0,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [
+          "15",
+          "11",
+          "8",
+          "12"
+        ],
+        "expected_stdout": [
+          "16",
+          "12",
+          "9",
+          "13"
+        ],
+        "compile_error": false,
+        "diag_tokens": [
+          25,
+          29,
+          7,
+          30,
+          8,
+          13,
+          30,
+          8,
+          12,
+          26
+        ],
+        "stderr_tail": "",
+        "source_bytes": 228,
+        "template": 1,
+        "k": 9,
+        "attempt": 2,
+        "seed": 5236,
+        "condition_attempt": 2,
+        "context": "neutral_resample_control"
+      },
+      {
+        "tokens": [
+          17,
+          20,
+          18,
+          19,
+          7,
+          22,
+          23
+        ],
+        "expr": "a - b + 0 ; }",
+        "exit_code": 0,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [
+          "-1",
+          "-7",
+          "0",
+          "10"
+        ],
+        "expected_stdout": [
+          "3",
+          "-3",
+          "4",
+          "14"
+        ],
+        "compile_error": false,
+        "diag_tokens": [
+          25,
+          29,
+          7,
+          30,
+          10,
+          30,
+          27,
+          8,
+          26
+        ],
+        "stderr_tail": "",
+        "source_bytes": 228,
+        "template": 2,
+        "k": 4,
+        "attempt": 2,
+        "seed": 5253,
+        "condition_attempt": 2,
+        "context": "neutral_resample_control"
+      },
+      {
+        "tokens": [
+          17,
+          20,
+          18,
+          19,
+          7,
+          22,
+          23
+        ],
+        "expr": "a - b + 0 ; }",
+        "exit_code": 0,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [
+          "-1",
+          "-7",
+          "0",
+          "10"
+        ],
+        "expected_stdout": [
+          "5",
+          "-1",
+          "6",
+          "16"
+        ],
+        "compile_error": false,
+        "diag_tokens": [
+          25,
+          29,
+          7,
+          30,
+          12,
+          30,
+          27,
+          8,
+          26
+        ],
+        "stderr_tail": "",
+        "source_bytes": 228,
+        "template": 2,
+        "k": 6,
+        "attempt": 2,
+        "seed": 5270,
+        "condition_attempt": 2,
+        "context": "neutral_resample_control"
+      },
+      {
+        "tokens": [
+          28,
+          20,
+          18,
+          19,
+          7,
+          22,
+          23
+        ],
+        "expr": "? - b + 0 ; }",
+        "exit_code": 1,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [],
+        "expected_stdout": [
+          "7",
+          "1",
+          "8",
+          "18"
+        ],
+        "compile_error": true,
+        "diag_tokens": [
+          25,
+          28,
+          26
+        ],
+        "stderr_tail": "kenga-lite: expected number\r\n",
+        "source_bytes": 228,
+        "template": 2,
+        "k": 8,
+        "attempt": 2,
+        "seed": 5287,
+        "condition_attempt": 2,
+        "context": "neutral_resample_control"
+      },
+      {
+        "tokens": [
+          17,
+          21,
+          18,
+          19,
+          9,
+          22,
+          23
+        ],
+        "expr": "a * b + 2 ; }",
+        "exit_code": 0,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [
+          "14",
+          "-8",
+          "2",
+          "-19"
+        ],
+        "expected_stdout": [
+          "15",
+          "-7",
+          "3",
+          "-18"
+        ],
+        "compile_error": false,
+        "diag_tokens": [
+          25,
+          29,
+          7,
+          30,
+          8,
+          12,
+          30,
+          8,
+          11,
+          26
+        ],
+        "stderr_tail": "",
+        "source_bytes": 228,
+        "template": 3,
+        "k": 3,
+        "attempt": 2,
+        "seed": 5304,
+        "condition_attempt": 2,
+        "context": "neutral_resample_control"
+      },
+      {
+        "tokens": [
+          17,
+          21,
+          18,
+          19,
+          9,
+          22,
+          23
+        ],
+        "expr": "a * b + 2 ; }",
+        "exit_code": 0,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [
+          "14",
+          "-8",
+          "2",
+          "-19"
+        ],
+        "expected_stdout": [
+          "17",
+          "-5",
+          "5",
+          "-16"
+        ],
+        "compile_error": false,
+        "diag_tokens": [
+          25,
+          29,
+          7,
+          30,
+          8,
+          14,
+          30,
+          8,
+          11,
+          26
+        ],
+        "stderr_tail": "",
+        "source_bytes": 228,
+        "template": 3,
+        "k": 5,
+        "attempt": 2,
+        "seed": 5321,
+        "condition_attempt": 2,
+        "context": "neutral_resample_control"
+      },
+      {
+        "tokens": [
+          17,
+          21,
+          18,
+          19,
+          11,
+          22,
+          23
+        ],
+        "expr": "a * b + 4 ; }",
+        "exit_code": 0,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [
+          "16",
+          "-6",
+          "4",
+          "-17"
+        ],
+        "expected_stdout": [
+          "21",
+          "-1",
+          "9",
+          "-12"
+        ],
+        "compile_error": false,
+        "diag_tokens": [
+          25,
+          29,
+          7,
+          30,
+          9,
+          8,
+          30,
+          8,
+          13,
+          26
+        ],
+        "stderr_tail": "",
+        "source_bytes": 228,
+        "template": 3,
+        "k": 9,
+        "attempt": 2,
+        "seed": 5338,
+        "condition_attempt": 2,
+        "context": "neutral_resample_control"
+      },
+      {
+        "tokens": [
+          17,
+          19,
+          14,
+          21,
+          18,
+          22,
+          23
+        ],
+        "expr": "a + 7 * b ; }",
+        "exit_code": 0,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [
+          "31",
+          "33",
+          "0",
+          "-14"
+        ],
+        "expected_stdout": [
+          "11",
+          "8",
+          "0",
+          "1"
+        ],
+        "compile_error": false,
+        "diag_tokens": [
+          25,
+          29,
+          7,
+          30,
+          8,
+          8,
+          30,
+          10,
+          8,
+          26
+        ],
+        "stderr_tail": "",
+        "source_bytes": 228,
+        "template": 4,
+        "k": 2,
+        "attempt": 2,
+        "seed": 5355,
+        "condition_attempt": 2,
+        "context": "neutral_resample_control"
+      },
+      {
+        "tokens": [
+          17,
+          19,
+          11,
+          21,
+          18,
+          22,
+          23
+        ],
+        "expr": "a + 4 * b ; }",
+        "exit_code": 0,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [
+          "19",
+          "18",
+          "0",
+          "-5"
+        ],
+        "expected_stdout": [
+          "27",
+          "28",
+          "0",
+          "-11"
+        ],
+        "compile_error": false,
+        "diag_tokens": [
+          25,
+          29,
+          7,
+          30,
+          9,
+          14,
+          30,
+          8,
+          16,
+          26
+        ],
+        "stderr_tail": "",
+        "source_bytes": 228,
+        "template": 4,
+        "k": 6,
+        "attempt": 2,
+        "seed": 5372,
+        "condition_attempt": 2,
+        "context": "neutral_resample_control"
+      },
+      {
+        "tokens": [
+          17,
+          19,
+          19,
+          21,
+          18,
+          7,
+          23
+        ],
+        "expr": "a + + * b 0 }",
+        "exit_code": 1,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [],
+        "expected_stdout": [
+          "35",
+          "38",
+          "0",
+          "-17"
+        ],
+        "compile_error": true,
+        "diag_tokens": [
+          25,
+          28,
+          26
+        ],
+        "stderr_tail": "kenga-lite: expected number\r\n",
+        "source_bytes": 228,
+        "template": 4,
+        "k": 8,
+        "attempt": 2,
+        "seed": 5389,
+        "condition_attempt": 2,
+        "context": "neutral_resample_control"
+      },
+      {
+        "tokens": [
+          17,
+          19,
+          18,
+          19,
+          8,
+          22,
+          23
+        ],
+        "expr": "a + b + 1 ; }",
+        "exit_code": 0,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [
+          "8",
+          "4",
+          "1",
+          "5"
+        ],
+        "expected_stdout": [
+          "7",
+          "3",
+          "0",
+          "4"
+        ],
+        "compile_error": false,
+        "diag_tokens": [
+          25,
+          29,
+          7,
+          30,
+          14,
+          30,
+          15,
+          26
+        ],
+        "stderr_tail": "",
+        "source_bytes": 228,
+        "template": 5,
+        "k": 1,
+        "attempt": 2,
+        "seed": 5406,
+        "condition_attempt": 2,
+        "context": "neutral_resample_control"
+      },
+      {
+        "tokens": [
+          17,
+          19,
+          8,
+          19,
+          10,
+          22,
+          23
+        ],
+        "expr": "a + 1 + 3 ; }",
+        "exit_code": 0,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [
+          "7",
+          "2",
+          "4",
+          "11"
+        ],
+        "expected_stdout": [
+          "19",
+          "18",
+          "0",
+          "-5"
+        ],
+        "compile_error": false,
+        "diag_tokens": [
+          25,
+          29,
+          7,
+          30,
+          8,
+          16,
+          30,
+          14,
+          26
+        ],
+        "stderr_tail": "",
+        "source_bytes": 228,
+        "template": 5,
+        "k": 4,
+        "attempt": 2,
+        "seed": 5423,
+        "condition_attempt": 2,
+        "context": "neutral_resample_control"
+      },
+      {
+        "tokens": [
+          17,
+          19,
+          18,
+          19,
+          11,
+          22,
+          23
+        ],
+        "expr": "a + b + 4 ; }",
+        "exit_code": 0,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [
+          "11",
+          "7",
+          "4",
+          "8"
+        ],
+        "expected_stdout": [
+          "31",
+          "33",
+          "0",
+          "-14"
+        ],
+        "compile_error": false,
+        "diag_tokens": [
+          25,
+          29,
+          7,
+          30,
+          10,
+          8,
+          30,
+          8,
+          8,
+          26
+        ],
+        "stderr_tail": "",
+        "source_bytes": 228,
+        "template": 5,
+        "k": 7,
+        "attempt": 2,
+        "seed": 5440,
+        "condition_attempt": 2,
+        "context": "neutral_resample_control"
+      },
+      {
+        "tokens": [
+          17,
+          19,
+          16,
+          21,
+          18,
+          22,
+          23
+        ],
+        "expr": "a + 9 * b ; }",
+        "exit_code": 0,
+        "passed": true,
+        "exact_tokens": false,
+        "stdout": [
+          "39",
+          "43",
+          "0",
+          "-20"
+        ],
+        "expected_stdout": [
+          "39",
+          "43",
+          "0",
+          "-20"
+        ],
+        "compile_error": false,
+        "diag_tokens": null,
+        "stderr_tail": "",
+        "source_bytes": 228,
+        "template": 5,
+        "k": 9,
+        "attempt": 2,
+        "seed": 5457,
+        "condition_attempt": 2,
+        "context": "neutral_resample_control"
+      },
+      {
+        "tokens": [
+          17,
+          19,
+          18,
+          21,
+          18,
+          22,
+          23
+        ],
+        "expr": "a + b * b ; }",
+        "exit_code": 0,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [
+          "19",
+          "23",
+          "0",
+          "16"
+        ],
+        "expected_stdout": [
+          "-1",
+          "-7",
+          "0",
+          "10"
+        ],
+        "compile_error": false,
+        "diag_tokens": [
+          25,
+          29,
+          7,
+          30,
+          27,
+          8,
+          30,
+          8,
+          16,
+          26
+        ],
+        "stderr_tail": "",
+        "source_bytes": 228,
+        "template": 6,
+        "k": 1,
+        "attempt": 2,
+        "seed": 5474,
+        "condition_attempt": 2,
+        "context": "neutral_resample_control"
+      },
+      {
+        "tokens": [
+          17,
+          19,
+          18,
+          19,
+          7,
+          22,
+          23
+        ],
+        "expr": "a + b + 0 ; }",
+        "exit_code": 0,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [
+          "7",
+          "3",
+          "0",
+          "4"
+        ],
+        "expected_stdout": [
+          "-13",
+          "-22",
+          "0",
+          "19"
+        ],
+        "compile_error": false,
+        "diag_tokens": [
+          25,
+          29,
+          7,
+          30,
+          27,
+          8,
+          10,
+          30,
+          14,
+          26
+        ],
+        "stderr_tail": "",
+        "source_bytes": 228,
+        "template": 6,
+        "k": 4,
+        "attempt": 2,
+        "seed": 5491,
+        "condition_attempt": 2,
+        "context": "neutral_resample_control"
+      },
+      {
+        "tokens": [
+          17,
+          19,
+          11,
+          19,
+          8,
+          22,
+          23
+        ],
+        "expr": "a + 4 + 1 ; }",
+        "exit_code": 0,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [
+          "8",
+          "3",
+          "5",
+          "12"
+        ],
+        "expected_stdout": [
+          "-25",
+          "-37",
+          "0",
+          "28"
+        ],
+        "compile_error": false,
+        "diag_tokens": [
+          25,
+          29,
+          7,
+          30,
+          27,
+          9,
+          12,
+          30,
+          15,
+          26
+        ],
+        "stderr_tail": "",
+        "source_bytes": 228,
+        "template": 6,
+        "k": 7,
+        "attempt": 2,
+        "seed": 5508,
+        "condition_attempt": 2,
+        "context": "neutral_resample_control"
+      },
+      {
+        "tokens": [
+          17,
+          19,
+          18,
+          19,
+          8,
+          22,
+          23
+        ],
+        "expr": "a + b + 1 ; }",
+        "exit_code": 0,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [
+          "8",
+          "4",
+          "1",
+          "5"
+        ],
+        "expected_stdout": [
+          "-33",
+          "-47",
+          "0",
+          "34"
+        ],
+        "compile_error": false,
+        "diag_tokens": [
+          25,
+          29,
+          7,
+          30,
+          27,
+          10,
+          10,
+          30,
+          15,
+          26
+        ],
+        "stderr_tail": "",
+        "source_bytes": 228,
+        "template": 6,
+        "k": 9,
+        "attempt": 2,
+        "seed": 5525,
+        "condition_attempt": 2,
+        "context": "neutral_resample_control"
+      },
+      {
+        "tokens": [
+          17,
+          19,
+          18,
+          19,
+          13,
+          22,
+          23
+        ],
+        "expr": "a + b + 6 ; }",
+        "exit_code": 0,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [
+          "13",
+          "9",
+          "6",
+          "10"
+        ],
+        "expected_stdout": [
+          "12",
+          "8",
+          "5",
+          "9"
+        ],
+        "compile_error": false,
+        "diag_tokens": [
+          25,
+          29,
+          7,
+          30,
+          8,
+          9,
+          30,
+          8,
+          10,
+          26
+        ],
+        "stderr_tail": "",
+        "source_bytes": 228,
+        "template": 1,
+        "k": 5,
+        "attempt": 3,
+        "seed": 5303,
+        "condition_attempt": 3,
+        "context": "neutral_resample_control"
+      },
+      {
+        "tokens": [
+          17,
+          19,
+          18,
+          19,
+          18,
+          22,
+          23
+        ],
+        "expr": "a + b + b ; }",
+        "exit_code": 0,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [
+          "11",
+          "8",
+          "0",
+          "1"
+        ],
+        "expected_stdout": [
+          "14",
+          "10",
+          "7",
+          "11"
+        ],
+        "compile_error": false,
+        "diag_tokens": [
+          25,
+          29,
+          7,
+          30,
+          8,
+          11,
+          30,
+          8,
+          8,
+          26
+        ],
+        "stderr_tail": "",
+        "source_bytes": 228,
+        "template": 1,
+        "k": 7,
+        "attempt": 3,
+        "seed": 5320,
+        "condition_attempt": 3,
+        "context": "neutral_resample_control"
+      },
+      {
+        "tokens": [
+          17,
+          19,
+          18,
+          19,
+          7,
+          22,
+          23
+        ],
+        "expr": "a + b + 0 ; }",
+        "exit_code": 0,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [
+          "7",
+          "3",
+          "0",
+          "4"
+        ],
+        "expected_stdout": [
+          "16",
+          "12",
+          "9",
+          "13"
+        ],
+        "compile_error": false,
+        "diag_tokens": [
+          25,
+          29,
+          7,
+          30,
+          8,
+          13,
+          30,
+          14,
+          26
+        ],
+        "stderr_tail": "",
+        "source_bytes": 228,
+        "template": 1,
+        "k": 9,
+        "attempt": 3,
+        "seed": 5337,
+        "condition_attempt": 3,
+        "context": "neutral_resample_control"
+      },
+      {
+        "tokens": [
+          17,
+          20,
+          18,
+          19,
+          8,
+          22,
+          23
+        ],
+        "expr": "a - b + 1 ; }",
+        "exit_code": 0,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [
+          "0",
+          "-6",
+          "1",
+          "11"
+        ],
+        "expected_stdout": [
+          "3",
+          "-3",
+          "4",
+          "14"
+        ],
+        "compile_error": false,
+        "diag_tokens": [
+          25,
+          29,
+          7,
+          30,
+          10,
+          30,
+          7,
+          26
+        ],
+        "stderr_tail": "",
+        "source_bytes": 228,
+        "template": 2,
+        "k": 4,
+        "attempt": 3,
+        "seed": 5354,
+        "condition_attempt": 3,
+        "context": "neutral_resample_control"
+      },
+      {
+        "tokens": [
+          17,
+          20,
+          18,
+          19,
+          7,
+          22,
+          23
+        ],
+        "expr": "a - b + 0 ; }",
+        "exit_code": 0,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [
+          "-1",
+          "-7",
+          "0",
+          "10"
+        ],
+        "expected_stdout": [
+          "5",
+          "-1",
+          "6",
+          "16"
+        ],
+        "compile_error": false,
+        "diag_tokens": [
+          25,
+          29,
+          7,
+          30,
+          12,
+          30,
+          27,
+          8,
+          26
+        ],
+        "stderr_tail": "",
+        "source_bytes": 228,
+        "template": 2,
+        "k": 6,
+        "attempt": 3,
+        "seed": 5371,
+        "condition_attempt": 3,
+        "context": "neutral_resample_control"
+      },
+      {
+        "tokens": [
+          17,
+          20,
+          18,
+          19,
+          7,
+          22,
+          23
+        ],
+        "expr": "a - b + 0 ; }",
+        "exit_code": 0,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [
+          "-1",
+          "-7",
+          "0",
+          "10"
+        ],
+        "expected_stdout": [
+          "7",
+          "1",
+          "8",
+          "18"
+        ],
+        "compile_error": false,
+        "diag_tokens": [
+          25,
+          29,
+          7,
+          30,
+          14,
+          30,
+          27,
+          8,
+          26
+        ],
+        "stderr_tail": "",
+        "source_bytes": 228,
+        "template": 2,
+        "k": 8,
+        "attempt": 3,
+        "seed": 5388,
+        "condition_attempt": 3,
+        "context": "neutral_resample_control"
+      },
+      {
+        "tokens": [
+          17,
+          21,
+          18,
+          19,
+          9,
+          22,
+          23
+        ],
+        "expr": "a * b + 2 ; }",
+        "exit_code": 0,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [
+          "14",
+          "-8",
+          "2",
+          "-19"
+        ],
+        "expected_stdout": [
+          "15",
+          "-7",
+          "3",
+          "-18"
+        ],
+        "compile_error": false,
+        "diag_tokens": [
+          25,
+          29,
+          7,
+          30,
+          8,
+          12,
+          30,
+          8,
+          11,
+          26
+        ],
+        "stderr_tail": "",
+        "source_bytes": 228,
+        "template": 3,
+        "k": 3,
+        "attempt": 3,
+        "seed": 5405,
+        "condition_attempt": 3,
+        "context": "neutral_resample_control"
+      },
+      {
+        "tokens": [
+          17,
+          21,
+          18,
+          19,
+          13,
+          22,
+          23
+        ],
+        "expr": "a * b + 6 ; }",
+        "exit_code": 0,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [
+          "18",
+          "-4",
+          "6",
+          "-15"
+        ],
+        "expected_stdout": [
+          "17",
+          "-5",
+          "5",
+          "-16"
+        ],
+        "compile_error": false,
+        "diag_tokens": [
+          25,
+          29,
+          7,
+          30,
+          8,
+          14,
+          30,
+          8,
+          15,
+          26
+        ],
+        "stderr_tail": "",
+        "source_bytes": 228,
+        "template": 3,
+        "k": 5,
+        "attempt": 3,
+        "seed": 5422,
+        "condition_attempt": 3,
+        "context": "neutral_resample_control"
+      },
+      {
+        "tokens": [
+          17,
+          21,
+          18,
+          19,
+          15,
+          22,
+          23
+        ],
+        "expr": "a * b + 8 ; }",
+        "exit_code": 0,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [
+          "20",
+          "-2",
+          "8",
+          "-13"
+        ],
+        "expected_stdout": [
+          "21",
+          "-1",
+          "9",
+          "-12"
+        ],
+        "compile_error": false,
+        "diag_tokens": [
+          25,
+          29,
+          7,
+          30,
+          9,
+          8,
+          30,
+          9,
+          7,
+          26
+        ],
+        "stderr_tail": "",
+        "source_bytes": 228,
+        "template": 3,
+        "k": 9,
+        "attempt": 3,
+        "seed": 5439,
+        "condition_attempt": 3,
+        "context": "neutral_resample_control"
+      },
+      {
+        "tokens": [
+          17,
+          19,
+          12,
+          21,
+          18,
+          22,
+          23
+        ],
+        "expr": "a + 5 * b ; }",
+        "exit_code": 0,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [
+          "23",
+          "23",
+          "0",
+          "-8"
+        ],
+        "expected_stdout": [
+          "11",
+          "8",
+          "0",
+          "1"
+        ],
+        "compile_error": false,
+        "diag_tokens": [
+          25,
+          29,
+          7,
+          30,
+          8,
+          8,
+          30,
+          9,
+          10,
+          26
+        ],
+        "stderr_tail": "",
+        "source_bytes": 228,
+        "template": 4,
+        "k": 2,
+        "attempt": 3,
+        "seed": 5456,
+        "condition_attempt": 3,
+        "context": "neutral_resample_control"
+      },
+      {
+        "tokens": [
+          17,
+          19,
+          8,
+          21,
+          18,
+          22,
+          23
+        ],
+        "expr": "a + 1 * b ; }",
+        "exit_code": 0,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [
+          "7",
+          "3",
+          "0",
+          "4"
+        ],
+        "expected_stdout": [
+          "27",
+          "28",
+          "0",
+          "-11"
+        ],
+        "compile_error": false,
+        "diag_tokens": [
+          25,
+          29,
+          7,
+          30,
+          9,
+          14,
+          30,
+          14,
+          26
+        ],
+        "stderr_tail": "",
+        "source_bytes": 228,
+        "template": 4,
+        "k": 6,
+        "attempt": 3,
+        "seed": 5473,
+        "condition_attempt": 3,
+        "context": "neutral_resample_control"
+      },
+      {
+        "tokens": [
+          17,
+          19,
+          16,
+          21,
+          18,
+          22,
+          23
+        ],
+        "expr": "a + 9 * b ; }",
+        "exit_code": 0,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [
+          "39",
+          "43",
+          "0",
+          "-20"
+        ],
+        "expected_stdout": [
+          "35",
+          "38",
+          "0",
+          "-17"
+        ],
+        "compile_error": false,
+        "diag_tokens": [
+          25,
+          29,
+          7,
+          30,
+          10,
+          12,
+          30,
+          10,
+          16,
+          26
+        ],
+        "stderr_tail": "",
+        "source_bytes": 228,
+        "template": 4,
+        "k": 8,
+        "attempt": 3,
+        "seed": 5490,
+        "condition_attempt": 3,
+        "context": "neutral_resample_control"
+      },
+      {
+        "tokens": [
+          17,
+          19,
+          11,
+          21,
+          18,
+          22,
+          23
+        ],
+        "expr": "a + 4 * b ; }",
+        "exit_code": 0,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [
+          "19",
+          "18",
+          "0",
+          "-5"
+        ],
+        "expected_stdout": [
+          "7",
+          "3",
+          "0",
+          "4"
+        ],
+        "compile_error": false,
+        "diag_tokens": [
+          25,
+          29,
+          7,
+          30,
+          14,
+          30,
+          8,
+          16,
+          26
+        ],
+        "stderr_tail": "",
+        "source_bytes": 228,
+        "template": 5,
+        "k": 1,
+        "attempt": 3,
+        "seed": 5507,
+        "condition_attempt": 3,
+        "context": "neutral_resample_control"
+      },
+      {
+        "tokens": [
+          17,
+          19,
+          18,
+          19,
+          11,
+          22,
+          23
+        ],
+        "expr": "a + b + 4 ; }",
+        "exit_code": 0,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [
+          "11",
+          "7",
+          "4",
+          "8"
+        ],
+        "expected_stdout": [
+          "19",
+          "18",
+          "0",
+          "-5"
+        ],
+        "compile_error": false,
+        "diag_tokens": [
+          25,
+          29,
+          7,
+          30,
+          8,
+          16,
+          30,
+          8,
+          8,
+          26
+        ],
+        "stderr_tail": "",
+        "source_bytes": 228,
+        "template": 5,
+        "k": 4,
+        "attempt": 3,
+        "seed": 5524,
+        "condition_attempt": 3,
+        "context": "neutral_resample_control"
+      },
+      {
+        "tokens": [
+          17,
+          19,
+          18,
+          19,
+          13,
+          22,
+          23
+        ],
+        "expr": "a + b + 6 ; }",
+        "exit_code": 0,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [
+          "13",
+          "9",
+          "6",
+          "10"
+        ],
+        "expected_stdout": [
+          "31",
+          "33",
+          "0",
+          "-14"
+        ],
+        "compile_error": false,
+        "diag_tokens": [
+          25,
+          29,
+          7,
+          30,
+          10,
+          8,
+          30,
+          8,
+          10,
+          26
+        ],
+        "stderr_tail": "",
+        "source_bytes": 228,
+        "template": 5,
+        "k": 7,
+        "attempt": 3,
+        "seed": 5541,
+        "condition_attempt": 3,
+        "context": "neutral_resample_control"
+      },
+      {
+        "tokens": [
+          17,
+          19,
+          18,
+          19,
+          7,
+          22,
+          23
+        ],
+        "expr": "a + b + 0 ; }",
+        "exit_code": 0,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [
+          "7",
+          "3",
+          "0",
+          "4"
+        ],
+        "expected_stdout": [
+          "-1",
+          "-7",
+          "0",
+          "10"
+        ],
+        "compile_error": false,
+        "diag_tokens": [
+          25,
+          29,
+          7,
+          30,
+          27,
+          8,
+          30,
+          14,
+          26
+        ],
+        "stderr_tail": "",
+        "source_bytes": 228,
+        "template": 6,
+        "k": 1,
+        "attempt": 3,
+        "seed": 5575,
+        "condition_attempt": 3,
+        "context": "neutral_resample_control"
+      },
+      {
+        "tokens": [
+          17,
+          19,
+          18,
+          19,
+          8,
+          22,
+          23
+        ],
+        "expr": "a + b + 1 ; }",
+        "exit_code": 0,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [
+          "8",
+          "4",
+          "1",
+          "5"
+        ],
+        "expected_stdout": [
+          "-13",
+          "-22",
+          "0",
+          "19"
+        ],
+        "compile_error": false,
+        "diag_tokens": [
+          25,
+          29,
+          7,
+          30,
+          27,
+          8,
+          10,
+          30,
+          15,
+          26
+        ],
+        "stderr_tail": "",
+        "source_bytes": 228,
+        "template": 6,
+        "k": 4,
+        "attempt": 3,
+        "seed": 5592,
+        "condition_attempt": 3,
+        "context": "neutral_resample_control"
+      },
+      {
+        "tokens": [
+          17,
+          20,
+          14,
+          19,
+          8,
+          22,
+          23
+        ],
+        "expr": "a - 7 + 1 ; }",
+        "exit_code": 0,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [
+          "-3",
+          "-8",
+          "-6",
+          "1"
+        ],
+        "expected_stdout": [
+          "-25",
+          "-37",
+          "0",
+          "28"
+        ],
+        "compile_error": false,
+        "diag_tokens": [
+          25,
+          29,
+          7,
+          30,
+          27,
+          9,
+          12,
+          30,
+          27,
+          10,
+          26
+        ],
+        "stderr_tail": "",
+        "source_bytes": 228,
+        "template": 6,
+        "k": 7,
+        "attempt": 3,
+        "seed": 5609,
+        "condition_attempt": 3,
+        "context": "neutral_resample_control"
+      },
+      {
+        "tokens": [
+          17,
+          20,
+          18,
+          19,
+          8,
+          22,
+          23
+        ],
+        "expr": "a - b + 1 ; }",
+        "exit_code": 0,
+        "passed": false,
+        "exact_tokens": false,
+        "stdout": [
+          "0",
+          "-6",
+          "1",
+          "11"
+        ],
+        "expected_stdout": [
+          "-33",
+          "-47",
+          "0",
+          "34"
+        ],
+        "compile_error": false,
+        "diag_tokens": [
+          25,
+          29,
+          7,
+          30,
+          27,
+          10,
+          10,
+          30,
+          7,
+          26
+        ],
+        "stderr_tail": "",
+        "source_bytes": 228,
+        "template": 6,
+        "k": 9,
+        "attempt": 3,
+        "seed": 5626,
+        "condition_attempt": 3,
+        "context": "neutral_resample_control"
+      }
+    ]
+  },
+  "note": "All generated programs really compiled/executed; diagnostics derived only from compiler exit and test stdout. Train traces use only 24 train tasks; no held-out test source/labels in training. pass@1 is greedy; attempts 2-3 use identical seeded sampling in A and B."
+}

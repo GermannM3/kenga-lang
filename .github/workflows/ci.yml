@@ -226,3 +226,18 @@ jobs:
 
       - name: "Kenga Native Model M3-A Functional Learning (closed Kenga mini-DSL, token LM, clean generation, real executed held-out programs)"
         run: bash scripts/kenga-lm-m3a.sh
+
+  kenga-lm-m3b:
+    name: kenga-lm-m3b
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: "Build kenga-lite"
+        run: |
+          mkdir -p bootstrap/bin
+          cc -O2 -std=c99 bootstrap/kenga_lite.c -lm -o bootstrap/bin/kenga-lite
+
+      - name: "Kenga Native Model M3-B Repair Loop (synthetic train repair traces, real execution, feedback vs resample control, honest results)"
+        run: bash scripts/kenga-lm-m3b.sh

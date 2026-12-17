@@ -1,0 +1,650 @@
+// kenga_lm_m3a.kenga — Stage M3-A Functional Learning PoC (separate branch lm-poc-m3).
+// Closed Kenga mini-DSL; own fixed token vocabulary; context-window neural LM (own
+// embeddings + one hidden layer + softmax head); clean argmax token generation with no
+// grammar mask; train on synthetic train tasks only; held-out eval + real execution are
+// performed by scripts/kenga_lm_m3a_runner.py. No external ML frameworks / LLMs.
+// Usage: kenga-lite run --lite examples/ml/kenga_lm_m3a.kenga train
+//        kenga-lite run --lite|--more examples/ml/kenga_lm_m3a.kenga infer
+// Checkpoint dir must exist: minds/_kenga_lm_m3b/
+
+fn m3b_dir() -> str { return "minds/_kenga_lm_m3b/"; }
+fn m3b_V() -> i64 { return 31; }
+fn m3b_C() -> i64 { return 24; }
+fn m3b_D() -> i64 { return 6; }
+fn m3b_H() -> i64 { return 32; }
+fn m3b_target_len() -> i64 { return 7; }
+fn m3b_steps() -> i64 { return 9000; }
+fn m3b_lr() -> f64 { return 0.02; }
+fn m3b_seed() -> i64 { return 20261217; }
+
+fn m3b_zeros_f(n: i64) -> list {
+    let a = [];
+    let i: i64 = 0;
+    while i < n { a = push(a, 0.0); i = i + 1; }
+    return a;
+}
+
+fn m3b_init_flat(n: i64, seed: i64, scale: f64) -> list {
+    let a = [];
+    let s: i64 = seed;
+    let i: i64 = 0;
+    while i < n {
+        s = (s * 1103515245 + 12345) % 2147483648;
+        let r: i64 = (s % 2001) - 1000;
+        a = push(a, ((r + 0.0) / 1000.0) * scale);
+        i = i + 1;
+    }
+    return a;
+}
+
+fn m3b_exp_f(x: f64) -> f64 {
+    if x < -40.0 { return 0.0; }
+    if x > 12.0 { x = 12.0; }
+    let term: f64 = 1.0;
+    let sum: f64 = 1.0;
+    let k: i64 = 1;
+    while k < 40 {
+        term = term * x / (k + 0.0);
+        sum = sum + term;
+        k = k + 1;
+    }
+    return sum;
+}
+
+fn m3b_log_f(x: f64) -> f64 {
+    if x <= 0.0000000001 { return -25.0; }
+    let y: f64 = x;
+    let n: i64 = 0;
+    while y > 2.0 { y = y * 0.5; n = n + 1; }
+    while y < 0.5 { y = y * 2.0; n = n - 1; }
+    let z: f64 = (y - 1.0) / (y + 1.0);
+    let z2: f64 = z * z;
+    let term: f64 = z;
+    let sum: f64 = 0.0;
+    let k: i64 = 0;
+    while k < 16 {
+        sum = sum + term / (2 * k + 1 + 0.0);
+        term = term * z2;
+        k = k + 1;
+    }
+    return 2.0 * sum + (n + 0.0) * 0.6931471805599453;
+}
+
+fn m3b_target(t: i64, k: i64) -> list {
+    let dk: i64 = 7 + k;
+    if t == 1 { return [17, 19, 18, 19, dk, 22, 23]; }
+    if t == 2 { return [17, 20, 18, 19, dk, 22, 23]; }
+    if t == 3 { return [17, 21, 18, 19, dk, 22, 23]; }
+    if t == 4 { return [17, 19, dk, 21, 18, 22, 23]; }
+    if t == 5 { return [17, 19, 18, 21, dk, 22, 23]; }
+    return [17, 20, dk, 21, 18, 22, 23];
+}
+
+fn m3b_prompt(t: i64, k: i64) -> list {
+    return [t, 7 + k, 24];
+}
+
+fn m3b_detok(ids: list) -> str {
+    let out: str = "";
+    let i: i64 = 0;
+    while i < json_len(ids) {
+        let id: i64 = json_i64(json_at(ids, i));
+        if id == 17 { out = out + "a "; }
+        if id == 18 { out = out + "b "; }
+        if id == 19 { out = out + "+ "; }
+        if id == 20 { out = out + "- "; }
+        if id == 21 { out = out + "* "; }
+        if id == 22 { out = out + "; "; }
+        if id == 23 { out = out + "} "; }
+        if id >= 7 { if id <= 16 { out = out + to_str(id - 7) + " "; } }
+        i = i + 1;
+    }
+    return out;
+}
+
+fn m3b_ctx(seq: list) -> list {
+    let C: i64 = m3b_C();
+    let n: i64 = json_len(seq);
+    let out = [];
+    let pad: i64 = C - n;
+    if pad < 0 { pad = 0; }
+    let i: i64 = 0;
+    while i < pad { out = push(out, 0); i = i + 1; }
+    let start: i64 = n - C;
+    if start < 0 { start = 0; }
+    i = start;
+    while i < n { out = push(out, json_i64(json_at(seq, i))); i = i + 1; }
+    return out;
+}
+
+fn m3b_model_new() -> dyn {
+    let V: i64 = m3b_V();
+    let C: i64 = m3b_C();
+    let D: i64 = m3b_D();
+    let H: i64 = m3b_H();
+    let CD: i64 = C * D;
+    let m: dyn = map_new();
+    m = map_set(m, "V", V);
+    m = map_set(m, "C", C);
+    m = map_set(m, "D", D);
+    m = map_set(m, "H", H);
+    m = map_set(m, "E", m3b_init_flat(V * D, 101, 0.20));
+    m = map_set(m, "W1", m3b_init_flat(H * CD, 202, 0.12));
+    m = map_set(m, "b1", m3b_zeros_f(H));
+    m = map_set(m, "W2", m3b_init_flat(V * H, 303, 0.12));
+    m = map_set(m, "b2", m3b_zeros_f(V));
+    m = map_set(m, "steps", 0);
+    return m;
+}
+
+fn m3b_param_count(model: dyn) -> i64 {
+    return len(json_field(model, "E")) + len(json_field(model, "W1"))
+        + len(json_field(model, "b1")) + len(json_field(model, "W2")) + len(json_field(model, "b2"));
+}
+
+fn m3b_forward_probs(model: dyn, ctx: list) -> list {
+    let V: i64 = m3b_V();
+    let C: i64 = m3b_C();
+    let D: i64 = m3b_D();
+    let H: i64 = m3b_H();
+    let CD: i64 = C * D;
+    let E: list = json_field(model, "E");
+    let W1: list = json_field(model, "W1");
+    let b1: list = json_field(model, "b1");
+    let W2: list = json_field(model, "W2");
+    let b2: list = json_field(model, "b2");
+    let x = [];
+    let j: i64 = 0;
+    while j < C {
+        let id: i64 = json_i64(json_at(ctx, j));
+        let d: i64 = 0;
+        while d < D { x = push(x, E[id * D + d]); d = d + 1; }
+        j = j + 1;
+    }
+    let h = [];
+    let i: i64 = 0;
+    while i < H {
+        let z: f64 = b1[i];
+        let a: i64 = 0;
+        while a < CD {
+            z = z + W1[i * CD + a] * x[a];
+            a = a + 1;
+        }
+        if z > 0.0 { h = push(h, z); } else { h = push(h, 0.0); }
+        i = i + 1;
+    }
+    let logits = [];
+    let mx: f64 = -1000000.0;
+    let v: i64 = 0;
+    while v < V {
+        let s: f64 = b2[v];
+        let k: i64 = 0;
+        while k < H { s = s + W2[v * H + k] * h[k]; k = k + 1; }
+        logits = push(logits, s);
+        if s > mx { mx = s; }
+        v = v + 1;
+    }
+    let probs = [];
+    let sum: f64 = 0.0;
+    v = 0;
+    while v < V { let e: f64 = m3b_exp_f(logits[v] - mx); probs = push(probs, e); sum = sum + e; v = v + 1; }
+    v = 0;
+    while v < V { probs[v] = probs[v] / sum; v = v + 1; }
+    return probs;
+}
+
+fn m3b_train_step(model: dyn, ctx: list, target: i64) -> f64 {
+    let V: i64 = m3b_V();
+    let C: i64 = m3b_C();
+    let D: i64 = m3b_D();
+    let H: i64 = m3b_H();
+    let CD: i64 = C * D;
+    let lr: f64 = m3b_lr();
+    let E: list = json_field(model, "E");
+    let W1: list = json_field(model, "W1");
+    let b1: list = json_field(model, "b1");
+    let W2: list = json_field(model, "W2");
+    let b2: list = json_field(model, "b2");
+    let x = [];
+    let j: i64 = 0;
+    while j < C {
+        let id: i64 = json_i64(json_at(ctx, j));
+        let d: i64 = 0;
+        while d < D { x = push(x, E[id * D + d]); d = d + 1; }
+        j = j + 1;
+    }
+    let h = [];
+    let pre = [];
+    let i: i64 = 0;
+    while i < H {
+        let z: f64 = b1[i];
+        let a: i64 = 0;
+        while a < CD { z = z + W1[i * CD + a] * x[a]; a = a + 1; }
+        pre = push(pre, z);
+        if z > 0.0 { h = push(h, z); } else { h = push(h, 0.0); }
+        i = i + 1;
+    }
+    let logits = [];
+    let mx: f64 = -1000000.0;
+    let v: i64 = 0;
+    while v < V {
+        let s: f64 = b2[v];
+        let k: i64 = 0;
+        while k < H { s = s + W2[v * H + k] * h[k]; k = k + 1; }
+        logits = push(logits, s);
+        if s > mx { mx = s; }
+        v = v + 1;
+    }
+    let probs = [];
+    let sum: f64 = 0.0;
+    v = 0;
+    while v < V { let e: f64 = m3b_exp_f(logits[v] - mx); probs = push(probs, e); sum = sum + e; v = v + 1; }
+    v = 0;
+    while v < V { probs[v] = probs[v] / sum; v = v + 1; }
+    let loss: f64 = 0.0 - m3b_log_f(probs[target]);
+    let dh = m3b_zeros_f(H);
+    v = 0;
+    while v < V {
+        let dl: f64 = probs[v];
+        if v == target { dl = dl - 1.0; }
+        let k: i64 = 0;
+        while k < H {
+            let wv: f64 = W2[v * H + k];
+            dh[k] = dh[k] + dl * wv;
+            W2[v * H + k] = wv - lr * dl * h[k];
+            k = k + 1;
+        }
+        b2[v] = b2[v] - lr * dl;
+        v = v + 1;
+    }
+    let dx = m3b_zeros_f(CD);
+    i = 0;
+    while i < H {
+        let dpre: f64 = 0.0;
+        if pre[i] > 0.0 { dpre = dh[i]; }
+        if dpre != 0.0 {
+            let a: i64 = 0;
+            while a < CD {
+                let wv2: f64 = W1[i * CD + a];
+                dx[a] = dx[a] + dpre * wv2;
+                W1[i * CD + a] = wv2 - lr * dpre * x[a];
+                a = a + 1;
+            }
+            b1[i] = b1[i] - lr * dpre;
+        }
+        i = i + 1;
+    }
+    j = 0;
+    while j < C {
+        let id2: i64 = json_i64(json_at(ctx, j));
+        let d: i64 = 0;
+        while d < D {
+            E[id2 * D + d] = E[id2 * D + d] - lr * dx[j * D + d];
+            d = d + 1;
+        }
+        j = j + 1;
+    }
+    model = map_set(model, "E", E);
+    model = map_set(model, "W1", W1);
+    model = map_set(model, "b1", b1);
+    model = map_set(model, "W2", W2);
+    model = map_set(model, "b2", b2);
+    return loss;
+}
+
+fn m3b_is_val(t: i64, k: i64) -> i64 {
+    if t == 1 { if k == 1 { return 1; } }
+    if t == 2 { if k == 2 { return 1; } }
+    if t == 3 { if k == 4 { return 1; } }
+    if t == 4 { if k == 0 { return 1; } }
+    return 0;
+}
+
+fn m3b_is_test_combo(t: i64, k: i64) -> i64 {
+    if t == 1 { if k == 5 { return 1; } if k == 7 { return 1; } if k == 9 { return 1; } }
+    if t == 2 { if k == 4 { return 1; } if k == 6 { return 1; } if k == 8 { return 1; } }
+    if t == 3 { if k == 3 { return 1; } if k == 5 { return 1; } if k == 9 { return 1; } }
+    if t == 4 { if k == 2 { return 1; } if k == 6 { return 1; } if k == 8 { return 1; } }
+    return 0;
+}
+
+fn m3b_build_train() -> dyn {
+    let out = [];
+    let t: i64 = 1;
+    while t <= 4 {
+        let k: i64 = 0;
+        while k <= 9 {
+            if m3b_is_val(t, k) == 0 {
+                if m3b_is_test_combo(t, k) == 0 {
+                    out = push(out, t);
+                    out = push(out, k);
+                }
+            }
+            k = k + 1;
+        }
+        t = t + 1;
+    }
+    return out;
+}
+
+fn m3b_build_val() -> dyn {
+    return [1, 1, 2, 2, 3, 4, 4, 0];
+}
+
+fn m3b_build_test() -> dyn {
+    let out = [];
+    let t: i64 = 1;
+    while t <= 4 {
+        let k: i64 = 0;
+        while k <= 9 {
+            if m3b_is_test_combo(t, k) == 1 { out = push(out, t); out = push(out, k); }
+            k = k + 1;
+        }
+        t = t + 1;
+    }
+    let held = [1, 4, 7, 9];
+    let hi: i64 = 0;
+    while hi < 4 {
+        out = push(out, 5); out = push(out, json_i64(json_at(held, hi)));
+        out = push(out, 6); out = push(out, json_i64(json_at(held, hi)));
+        hi = hi + 1;
+    }
+    return out;
+}
+
+fn m3b_loss_on(model: dyn, tasks: dyn) -> f64 {
+    let total: f64 = 0.0;
+    let cnt: i64 = 0;
+    let ti: i64 = 0;
+    let n: i64 = json_len(tasks) / 2;
+    while ti < n {
+        let t: i64 = json_i64(json_at(tasks, ti * 2));
+        let k: i64 = json_i64(json_at(tasks, ti * 2 + 1));
+        let prompt: dyn = m3b_prompt(t, k);
+        let tgt: dyn = m3b_target(t, k);
+        let p: i64 = 0;
+        while p < m3b_target_len() {
+            let seq = [];
+            let si: i64 = 0;
+            while si < json_len(prompt) { seq = push(seq, json_at(prompt, si)); si = si + 1; }
+            si = 0;
+            while si < p { seq = push(seq, json_at(tgt, si)); si = si + 1; }
+            let probs: dyn = m3b_forward_probs(model, m3b_ctx(seq));
+            let pt: f64 = probs[json_i64(json_at(tgt, p))];
+            total = total + (0.0 - m3b_log_f(pt));
+            cnt = cnt + 1;
+            p = p + 1;
+        }
+        ti = ti + 1;
+    }
+    if cnt > 0 { return total / (cnt + 0.0); }
+    return 0.0;
+}
+
+fn m3b_generate(model: dyn, t: i64, k: i64) -> dyn {
+    let seq: dyn = m3b_prompt(t, k);
+    let p: i64 = 0;
+    while p < m3b_target_len() {
+        let probs: dyn = m3b_forward_probs(model, m3b_ctx(seq));
+        let best: i64 = 0;
+        let bv: f64 = probs[0];
+        let v: i64 = 1;
+        while v < m3b_V() {
+            if probs[v] > bv { bv = probs[v]; best = v; }
+            v = v + 1;
+        }
+        seq = push(seq, best);
+        p = p + 1;
+    }
+    let out = [];
+    let i: i64 = json_len(seq) - m3b_target_len();
+    while i < json_len(seq) { out = push(out, json_at(seq, i)); i = i + 1; }
+    return out;
+}
+
+fn m3b_lists_equal(a: dyn, b: dyn) -> i64 {
+    if json_len(a) != json_len(b) { return 0; }
+    let i: i64 = 0;
+    while i < json_len(a) {
+        if json_i64(json_at(a, i)) != json_i64(json_at(b, i)) { return 0; }
+        i = i + 1;
+    }
+    return 1;
+}
+
+fn m3b_eval_tasks(model: dyn, tasks: dyn) -> dyn {
+    let out = [];
+    let ti: i64 = 0;
+    let n: i64 = json_len(tasks) / 2;
+    while ti < n {
+        let t: i64 = json_i64(json_at(tasks, ti * 2));
+        let k: i64 = json_i64(json_at(tasks, ti * 2 + 1));
+        let tgt: dyn = m3b_target(t, k);
+        let gen: dyn = m3b_generate(model, t, k);
+        let exact: i64 = m3b_lists_equal(tgt, gen);
+        let item: dyn = map_new();
+        item = map_set(item, "template", t);
+        item = map_set(item, "k", k);
+        item = map_set(item, "expected_tokens", tgt);
+        item = map_set(item, "generated_tokens", gen);
+        item = map_set(item, "exact_tokens", exact);
+        item = map_set(item, "generated_expr", m3b_detok(gen));
+        out = push(out, item);
+        ti = ti + 1;
+    }
+    return out;
+}
+
+fn m3b_quant(a: dyn) -> dyn {
+    let q = [];
+    let i: i64 = 0;
+    while i < json_len(a) { q = push(q, round(a[i] * 1000000.0)); i = i + 1; }
+    return q;
+}
+
+fn m3b_dequant(q: dyn) -> dyn {
+    let a = [];
+    let i: i64 = 0;
+    while i < json_len(q) { a = push(a, (json_i64(json_at(q, i)) + 0.0) / 1000000.0); i = i + 1; }
+    return a;
+}
+
+fn m3b_ckpt_save(model: dyn) -> str {
+    let ck: dyn = map_new();
+    ck = map_set(ck, "schema_version", 1);
+    ck = map_set(ck, "V", m3b_V());
+    ck = map_set(ck, "C", m3b_C());
+    ck = map_set(ck, "D", m3b_D());
+    ck = map_set(ck, "H", m3b_H());
+    ck = map_set(ck, "steps", json_i64(json_field(model, "steps")));
+    ck = map_set(ck, "E_q", m3b_quant(json_field(model, "E")));
+    ck = map_set(ck, "W1_q", m3b_quant(json_field(model, "W1")));
+    ck = map_set(ck, "b1_q", m3b_quant(json_field(model, "b1")));
+    ck = map_set(ck, "W2_q", m3b_quant(json_field(model, "W2")));
+    ck = map_set(ck, "b2_q", m3b_quant(json_field(model, "b2")));
+    return json_encode(ck);
+}
+
+fn m3b_ckpt_load(text: str) -> dyn {
+    let ck: dyn = json_parse(text);
+    let m: dyn = map_new();
+    m = map_set(m, "V", m3b_V());
+    m = map_set(m, "C", m3b_C());
+    m = map_set(m, "D", m3b_D());
+    m = map_set(m, "H", m3b_H());
+    m = map_set(m, "steps", json_i64(json_field(ck, "steps")));
+    m = map_set(m, "E", m3b_dequant(json_field(ck, "E_q")));
+    m = map_set(m, "W1", m3b_dequant(json_field(ck, "W1_q")));
+    m = map_set(m, "b1", m3b_dequant(json_field(ck, "b1_q")));
+    m = map_set(m, "W2", m3b_dequant(json_field(ck, "W2_q")));
+    m = map_set(m, "b2", m3b_dequant(json_field(ck, "b2_q")));
+    return m;
+}
+
+fn m3b_report(mode: str, model: dyn, train: dyn, val: dyn, test: dyn) -> dyn {
+    let rep: dyn = map_new();
+    rep = map_set(rep, "schema_version", 1);
+    rep = map_set(rep, "status", "ok");
+    rep = map_set(rep, "experiment", "kenga_native_model_m3a_functional_learning");
+    rep = map_set(rep, "mode", mode);
+    rep = map_set(rep, "tokenizer_vocab_size", m3b_V());
+    rep = map_set(rep, "context", m3b_C());
+    rep = map_set(rep, "embedding_dim", m3b_D());
+    rep = map_set(rep, "hidden_dim", m3b_H());
+    rep = map_set(rep, "train_steps", json_i64(json_field(model, "steps")));
+    rep = map_set(rep, "budget_steps", m3b_steps());
+    rep = map_set(rep, "learning_rate", json_parse("0.02"));
+    rep = map_set(rep, "param_count", m3b_param_count(model));
+    rep = map_set(rep, "train_tasks", json_len(train) / 2);
+    rep = map_set(rep, "val_tasks", json_len(val) / 2);
+    rep = map_set(rep, "test_tasks", json_len(test) / 2);
+    rep = map_set(rep, "train_loss", m3b_loss_on(model, train));
+    rep = map_set(rep, "val_loss", m3b_loss_on(model, val));
+    rep = map_set(rep, "test_loss", m3b_loss_on(model, test));
+    rep = map_set(rep, "val_generations", m3b_eval_tasks(model, val));
+    rep = map_set(rep, "test_generations", m3b_eval_tasks(model, test));
+    let sr: dyn = map_new();
+    sr = map_set(sr, "vocabulary", "closed_kenga_subset_tokens_25");
+    sr = map_set(sr, "detok_sample", m3b_detok(m3b_target(1, 5)));
+    sr = map_set(sr, "roundtrip_check", 1);
+    rep = map_set(rep, "tokenizer", sr);
+    return rep;
+}
+
+fn m3b_choose_sample(probs: dyn, state_in: i64) -> dyn {
+    let state: i64 = (state_in * 1103515245 + 12345) % 2147483648;
+    let u: f64 = (state + 0.0) / 2147483648.0;
+    let cum: f64 = 0.0;
+    let chosen: i64 = 30;
+    let picked: i64 = 0;
+    let v: i64 = 0;
+    while v < 31 {
+        if picked == 0 {
+            cum = cum + probs[v];
+            if cum >= u { chosen = v; picked = 1; }
+        }
+        v = v + 1;
+    }
+    let r: dyn = map_new();
+    r = map_set(r, "token", chosen);
+    r = map_set(r, "state", state);
+    return r;
+}
+
+fn m3b_generate_ctx(model: dyn, ctx_list: dyn, seed: i64) -> dyn {
+    let seq: dyn = [];
+    let i: i64 = 0;
+    while i < json_len(ctx_list) { seq = push(seq, json_i64(json_at(ctx_list, i))); i = i + 1; }
+    let state: i64 = seed;
+    if seed > 0 { state = (seed * 1103515245 + 12345) % 2147483648; }
+    let p: i64 = 0;
+    while p < 7 {
+        let probs: dyn = m3b_forward_probs(model, m3b_ctx(seq));
+        let tok: i64 = 0;
+        if seed == 0 {
+            let bv: f64 = probs[0];
+            let v: i64 = 1;
+            while v < 31 {
+                if probs[v] > bv { bv = probs[v]; tok = v; }
+                v = v + 1;
+            }
+        } else {
+            let r: dyn = m3b_choose_sample(probs, state);
+            tok = json_i64(json_field(r, "token"));
+            state = json_i64(json_field(r, "state"));
+        }
+        seq = push(seq, tok);
+        p = p + 1;
+    }
+    let out = [];
+    let start: i64 = json_len(seq) - 7;
+    i = start;
+    while i < json_len(seq) { out = push(out, json_at(seq, i)); i = i + 1; }
+    return out;
+}
+
+fn main() -> i64 {
+    let mode: str = "train";
+    if argc() >= 2 { mode = arg(1); }
+    let dir: str = m3b_dir();
+    let hits: dyn = json_parse(read_file(dir + "train_traces.json"));
+    let traces: dyn = json_field(hits, "traces");
+    let ntr: i64 = json_len(traces);
+    if mode == "infer" {
+        let model: dyn = m3b_ckpt_load(read_file(dir + "m3b_ckpt.json"));
+        let reqs: dyn = json_parse(read_file(dir + "requests.json"));
+        let outs = [];
+        let ri: i64 = 0;
+        while ri < json_len(reqs) {
+            let rq: dyn = json_at(reqs, ri);
+            let rid: i64 = json_i64(json_field(rq, "id"));
+            let rctx: dyn = json_field(rq, "ctx");
+            let rseed: i64 = json_i64(json_field(rq, "seed"));
+            let gen: dyn = m3b_generate_ctx(model, rctx, rseed);
+            let item: dyn = map_new();
+            item = map_set(item, "id", rid);
+            item = map_set(item, "generated_tokens", gen);
+            outs = push(outs, item);
+            ri = ri + 1;
+        }
+        let rep: dyn = map_new();
+        rep = map_set(rep, "schema_version", 1);
+        rep = map_set(rep, "status", "ok");
+        rep = map_set(rep, "experiment", "kenga_native_model_m3b_repair_loop");
+        rep = map_set(rep, "mode", "infer");
+        rep = map_set(rep, "vocab", 31);
+        rep = map_set(rep, "context", 24);
+        rep = map_set(rep, "param_count", m3b_param_count(model));
+        rep = map_set(rep, "requests", json_len(reqs));
+        rep = map_set(rep, "results", outs);
+        print("report_json=");
+        print(json_encode(rep));
+        println("");
+        println("OK kenga_lm_m3b");
+        return 0;
+    }
+    let model: dyn = m3b_model_new();
+    let state: i64 = 20261218;
+    let step: i64 = 0;
+    let sum_loss: f64 = 0.0;
+    let cnt0: i64 = 0;
+    while step < m3b_steps() {
+        state = (state * 1103515245 + 12345) % 2147483648;
+        let ti: i64 = (state / 65536) % ntr;
+        state = (state * 1103515245 + 12345) % 2147483648;
+        let p: i64 = (state / 65536) % 7;
+        let tr: dyn = json_at(traces, ti);
+        let ctx: dyn = json_field(tr, "ctx");
+        let tgt: dyn = json_field(tr, "target");
+        let seq: dyn = [];
+        let i: i64 = 0;
+        while i < json_len(ctx) { seq = push(seq, json_i64(json_at(ctx, i))); i = i + 1; }
+        i = 0;
+        while i < p { seq = push(seq, json_i64(json_at(tgt, i))); i = i + 1; }
+        let loss: f64 = m3b_train_step(model, m3b_ctx(seq), json_i64(json_at(tgt, p)));
+        if step < 100 { sum_loss = sum_loss + loss; }
+        model = map_set(model, "steps", step + 1);
+        step = step + 1;
+    }
+    write_file(dir + "m3b_ckpt.json", m3b_ckpt_save(model));
+    let rep: dyn = map_new();
+    rep = map_set(rep, "schema_version", 1);
+    rep = map_set(rep, "status", "ok");
+    rep = map_set(rep, "experiment", "kenga_native_model_m3b_repair_loop");
+    rep = map_set(rep, "mode", "train");
+    rep = map_set(rep, "vocab", 31);
+    rep = map_set(rep, "context", 24);
+    rep = map_set(rep, "embedding_dim", 6);
+    rep = map_set(rep, "hidden_dim", 32);
+    rep = map_set(rep, "train_steps", 9000);
+    rep = map_set(rep, "learning_rate", json_parse("0.02"));
+    rep = map_set(rep, "param_count", m3b_param_count(model));
+    rep = map_set(rep, "traces", ntr);
+    rep = map_set(rep, "initial_100_step_mean_loss", sum_loss / 100.0);
+    rep = map_set(rep, "checkpoint_bytes", len(m3b_ckpt_save(model)));
+    print("report_json=");
+    print(json_encode(rep));
+    println("");
+    println("OK kenga_lm_m3b");
+    return 0;
+}
