@@ -1,0 +1,1472 @@
+{
+  "schema_version": 1,
+  "gate": "L0",
+  "kind": "kenga_language_gate_l0",
+  "environment": {
+    "platform": "Windows-11-10.0.26100-SP0",
+    "python": "3.14.2",
+    "machine": "AMD64",
+    "executable": "bootstrap\\bin\\kenga-lite.exe",
+    "node": "v24.18.0"
+  },
+  "limits": {
+    "wasm": {
+      "wall_ms": 10000,
+      "peak_rss_mib": 256
+    },
+    "lite": {
+      "wall_ms": 10000,
+      "peak_rss_mib": 256
+    },
+    "more": {
+      "wall_ms": 60000,
+      "peak_rss_mib": 512
+    },
+    "native": {
+      "wall_ms": 10000,
+      "peak_rss_mib": 256
+    },
+    "tool": {
+      "wall_ms": 10000,
+      "peak_rss_mib": 256
+    },
+    "build_timeout_ms": 60000,
+    "emit_timeout_ms": 60000
+  },
+  "method": {
+    "parity": "normalized stdout (CRLF->LF) + SHA-256 + semantic markers; expected hash/bytes from manifest; all four environments equal",
+    "environments": [
+      "wasm (emit-wasm + node scripts/wasm-run.mjs)",
+      "lite (kenga-lite run --lite)",
+      "more (kenga-lite run)",
+      "native (kenga-lite build --kv + executable)"
+    ],
+    "timing": "perf_counter around actual child process wall-time (includes interpreter/Node startup)",
+    "rss": "POSIX wait4 ru_maxrss or Windows psutil peak_wset/sampled_rss",
+    "limits_enforced": true
+  },
+  "programs": [
+    {
+      "name": "wasm_kit",
+      "path": "examples/selfhost/wasm_kit.kenga",
+      "capabilities": [
+        "functions/recursion",
+        "while",
+        "for/break/continue",
+        "for-step",
+        "compound assignment",
+        "bitwise ops",
+        "unary ops",
+        "assert",
+        "println"
+      ],
+      "markers": [
+        "wasm kit ok",
+        "720",
+        "3",
+        "8",
+        "20",
+        "-5",
+        "55",
+        "22"
+      ],
+      "envs": {
+        "wasm": {
+          "exit": 0,
+          "timed_out": false,
+          "wall_ms": 63.04,
+          "peak_rss_mib": 36.688,
+          "rss_method": "peak_wset",
+          "stdout_raw_bytes": 32,
+          "stdout_normalized_bytes": 32,
+          "stdout_sha256": "41dc5f4f60940b848018a2ddf21d7023b0b70f5ed9f01e4b3fb802f445db6cb2",
+          "stderr_bytes": 0,
+          "stderr_tail": "",
+          "markers_ok": true,
+          "expected_ok": true,
+          "wall_limit_ms": 10000,
+          "rss_limit_mib": 256,
+          "wall_ok": true,
+          "rss_ok": true,
+          "ok": true
+        },
+        "lite": {
+          "exit": 0,
+          "timed_out": false,
+          "wall_ms": 9.03,
+          "peak_rss_mib": 4.094,
+          "rss_method": "peak_wset",
+          "stdout_raw_bytes": 40,
+          "stdout_normalized_bytes": 32,
+          "stdout_sha256": "41dc5f4f60940b848018a2ddf21d7023b0b70f5ed9f01e4b3fb802f445db6cb2",
+          "stderr_bytes": 0,
+          "stderr_tail": "",
+          "markers_ok": true,
+          "expected_ok": true,
+          "wall_limit_ms": 10000,
+          "rss_limit_mib": 256,
+          "wall_ok": true,
+          "rss_ok": true,
+          "ok": true
+        },
+        "more": {
+          "exit": 0,
+          "timed_out": false,
+          "wall_ms": 34.122,
+          "peak_rss_mib": 6.059,
+          "rss_method": "peak_wset",
+          "stdout_raw_bytes": 40,
+          "stdout_normalized_bytes": 32,
+          "stdout_sha256": "41dc5f4f60940b848018a2ddf21d7023b0b70f5ed9f01e4b3fb802f445db6cb2",
+          "stderr_bytes": 0,
+          "stderr_tail": "",
+          "markers_ok": true,
+          "expected_ok": true,
+          "wall_limit_ms": 60000,
+          "rss_limit_mib": 512,
+          "wall_ok": true,
+          "rss_ok": true,
+          "ok": true
+        },
+        "native": {
+          "exit": 0,
+          "timed_out": false,
+          "wall_ms": 27.986,
+          "peak_rss_mib": 3.445,
+          "rss_method": "peak_wset",
+          "stdout_raw_bytes": 40,
+          "stdout_normalized_bytes": 32,
+          "stdout_sha256": "41dc5f4f60940b848018a2ddf21d7023b0b70f5ed9f01e4b3fb802f445db6cb2",
+          "stderr_bytes": 0,
+          "stderr_tail": "",
+          "markers_ok": true,
+          "expected_ok": true,
+          "wall_limit_ms": 10000,
+          "rss_limit_mib": 256,
+          "wall_ok": true,
+          "rss_ok": true,
+          "ok": true
+        }
+      },
+      "parity": true,
+      "ok": true,
+      "wasm_emit": {
+        "exit": 0,
+        "wall_ms": 25.779,
+        "ok": true,
+        "stderr_tail": ""
+      },
+      "native_build": {
+        "exit": 0,
+        "wall_ms": 1224.667,
+        "ok": true,
+        "stderr_tail": ""
+      }
+    },
+    {
+      "name": "wasm_f64",
+      "path": "examples/selfhost/wasm_f64.kenga",
+      "capabilities": [
+        "f64 literals",
+        "mixed i64/f64 arithmetic",
+        "comparisons",
+        "round",
+        "println(f64)"
+      ],
+      "markers": [
+        "3.75",
+        "8",
+        "6.25",
+        "4",
+        "-2.25",
+        "100"
+      ],
+      "envs": {
+        "wasm": {
+          "exit": 0,
+          "timed_out": false,
+          "wall_ms": 63.753,
+          "peak_rss_mib": 36.93,
+          "rss_method": "peak_wset",
+          "stdout_raw_bytes": 29,
+          "stdout_normalized_bytes": 29,
+          "stdout_sha256": "1584a9a1ecbeb75dba8dd094a5e70b583adb87e2ed46cb2d7fde2c6b0db99e79",
+          "stderr_bytes": 0,
+          "stderr_tail": "",
+          "markers_ok": true,
+          "expected_ok": true,
+          "wall_limit_ms": 10000,
+          "rss_limit_mib": 256,
+          "wall_ok": true,
+          "rss_ok": true,
+          "ok": true
+        },
+        "lite": {
+          "exit": 0,
+          "timed_out": false,
+          "wall_ms": 9.899,
+          "peak_rss_mib": 4.484,
+          "rss_method": "peak_wset",
+          "stdout_raw_bytes": 36,
+          "stdout_normalized_bytes": 29,
+          "stdout_sha256": "1584a9a1ecbeb75dba8dd094a5e70b583adb87e2ed46cb2d7fde2c6b0db99e79",
+          "stderr_bytes": 0,
+          "stderr_tail": "",
+          "markers_ok": true,
+          "expected_ok": true,
+          "wall_limit_ms": 10000,
+          "rss_limit_mib": 256,
+          "wall_ok": true,
+          "rss_ok": true,
+          "ok": true
+        },
+        "more": {
+          "exit": 0,
+          "timed_out": false,
+          "wall_ms": 21.653,
+          "peak_rss_mib": 5.898,
+          "rss_method": "peak_wset",
+          "stdout_raw_bytes": 36,
+          "stdout_normalized_bytes": 29,
+          "stdout_sha256": "1584a9a1ecbeb75dba8dd094a5e70b583adb87e2ed46cb2d7fde2c6b0db99e79",
+          "stderr_bytes": 0,
+          "stderr_tail": "",
+          "markers_ok": true,
+          "expected_ok": true,
+          "wall_limit_ms": 60000,
+          "rss_limit_mib": 512,
+          "wall_ok": true,
+          "rss_ok": true,
+          "ok": true
+        },
+        "native": {
+          "exit": 0,
+          "timed_out": false,
+          "wall_ms": 13.494,
+          "peak_rss_mib": 4.148,
+          "rss_method": "peak_wset",
+          "stdout_raw_bytes": 36,
+          "stdout_normalized_bytes": 29,
+          "stdout_sha256": "1584a9a1ecbeb75dba8dd094a5e70b583adb87e2ed46cb2d7fde2c6b0db99e79",
+          "stderr_bytes": 0,
+          "stderr_tail": "",
+          "markers_ok": true,
+          "expected_ok": true,
+          "wall_limit_ms": 10000,
+          "rss_limit_mib": 256,
+          "wall_ok": true,
+          "rss_ok": true,
+          "ok": true
+        }
+      },
+      "parity": true,
+      "ok": true,
+      "wasm_emit": {
+        "exit": 0,
+        "wall_ms": 25.895,
+        "ok": true,
+        "stderr_tail": ""
+      },
+      "native_build": {
+        "exit": 0,
+        "wall_ms": 1157.121,
+        "ok": true,
+        "stderr_tail": ""
+      }
+    },
+    {
+      "name": "wasm_list",
+      "path": "examples/selfhost/wasm_list.kenga",
+      "capabilities": [
+        "homogeneous lists",
+        "len/index/assign",
+        "push",
+        "slice",
+        "for-in-list",
+        "sum"
+      ],
+      "markers": [
+        "3",
+        "20",
+        "99",
+        "4",
+        "40",
+        "3.75"
+      ],
+      "envs": {
+        "wasm": {
+          "exit": 0,
+          "timed_out": false,
+          "wall_ms": 65.748,
+          "peak_rss_mib": 36.797,
+          "rss_method": "peak_wset",
+          "stdout_raw_bytes": 33,
+          "stdout_normalized_bytes": 33,
+          "stdout_sha256": "5554486192e2e289b9e61a25af192cbde1d88922658d295d8ed3f5027e5c04e7",
+          "stderr_bytes": 0,
+          "stderr_tail": "",
+          "markers_ok": true,
+          "expected_ok": true,
+          "wall_limit_ms": 10000,
+          "rss_limit_mib": 256,
+          "wall_ok": true,
+          "rss_ok": true,
+          "ok": true
+        },
+        "lite": {
+          "exit": 0,
+          "timed_out": false,
+          "wall_ms": 9.617,
+          "peak_rss_mib": 4.637,
+          "rss_method": "peak_wset",
+          "stdout_raw_bytes": 44,
+          "stdout_normalized_bytes": 33,
+          "stdout_sha256": "5554486192e2e289b9e61a25af192cbde1d88922658d295d8ed3f5027e5c04e7",
+          "stderr_bytes": 0,
+          "stderr_tail": "",
+          "markers_ok": true,
+          "expected_ok": true,
+          "wall_limit_ms": 10000,
+          "rss_limit_mib": 256,
+          "wall_ok": true,
+          "rss_ok": true,
+          "ok": true
+        },
+        "more": {
+          "exit": 0,
+          "timed_out": false,
+          "wall_ms": 23.583,
+          "peak_rss_mib": 5.902,
+          "rss_method": "peak_wset",
+          "stdout_raw_bytes": 44,
+          "stdout_normalized_bytes": 33,
+          "stdout_sha256": "5554486192e2e289b9e61a25af192cbde1d88922658d295d8ed3f5027e5c04e7",
+          "stderr_bytes": 0,
+          "stderr_tail": "",
+          "markers_ok": true,
+          "expected_ok": true,
+          "wall_limit_ms": 60000,
+          "rss_limit_mib": 512,
+          "wall_ok": true,
+          "rss_ok": true,
+          "ok": true
+        },
+        "native": {
+          "exit": 0,
+          "timed_out": false,
+          "wall_ms": 11.231,
+          "peak_rss_mib": 3.449,
+          "rss_method": "peak_wset",
+          "stdout_raw_bytes": 44,
+          "stdout_normalized_bytes": 33,
+          "stdout_sha256": "5554486192e2e289b9e61a25af192cbde1d88922658d295d8ed3f5027e5c04e7",
+          "stderr_bytes": 0,
+          "stderr_tail": "",
+          "markers_ok": true,
+          "expected_ok": true,
+          "wall_limit_ms": 10000,
+          "rss_limit_mib": 256,
+          "wall_ok": true,
+          "rss_ok": true,
+          "ok": true
+        }
+      },
+      "parity": true,
+      "ok": true,
+      "wasm_emit": {
+        "exit": 0,
+        "wall_ms": 20.423,
+        "ok": true,
+        "stderr_tail": ""
+      },
+      "native_build": {
+        "exit": 0,
+        "wall_ms": 1228.618,
+        "ok": true,
+        "stderr_tail": ""
+      }
+    },
+    {
+      "name": "wasm_str",
+      "path": "examples/selfhost/wasm_str.kenga",
+      "capabilities": [
+        "string concat/compare/len",
+        "slice/index_of",
+        "starts_with/split",
+        "ord",
+        "to_str"
+      ],
+      "markers": [
+        "hello world",
+        "11",
+        "hello world!",
+        "-1"
+      ],
+      "envs": {
+        "wasm": {
+          "exit": 0,
+          "timed_out": false,
+          "wall_ms": 59.615,
+          "peak_rss_mib": 36.863,
+          "rss_method": "peak_wset",
+          "stdout_raw_bytes": 89,
+          "stdout_normalized_bytes": 89,
+          "stdout_sha256": "4d3ba1a8619e0d8361551393d6f83892d048e7c690ae1c4989e9261b5a7c1883",
+          "stderr_bytes": 0,
+          "stderr_tail": "",
+          "markers_ok": true,
+          "expected_ok": true,
+          "wall_limit_ms": 10000,
+          "rss_limit_mib": 256,
+          "wall_ok": true,
+          "rss_ok": true,
+          "ok": true
+        },
+        "lite": {
+          "exit": 0,
+          "timed_out": false,
+          "wall_ms": 9.789,
+          "peak_rss_mib": 4.48,
+          "rss_method": "peak_wset",
+          "stdout_raw_bytes": 110,
+          "stdout_normalized_bytes": 89,
+          "stdout_sha256": "4d3ba1a8619e0d8361551393d6f83892d048e7c690ae1c4989e9261b5a7c1883",
+          "stderr_bytes": 0,
+          "stderr_tail": "",
+          "markers_ok": true,
+          "expected_ok": true,
+          "wall_limit_ms": 10000,
+          "rss_limit_mib": 256,
+          "wall_ok": true,
+          "rss_ok": true,
+          "ok": true
+        },
+        "more": {
+          "exit": 0,
+          "timed_out": false,
+          "wall_ms": 28.522,
+          "peak_rss_mib": 6.07,
+          "rss_method": "peak_wset",
+          "stdout_raw_bytes": 110,
+          "stdout_normalized_bytes": 89,
+          "stdout_sha256": "4d3ba1a8619e0d8361551393d6f83892d048e7c690ae1c4989e9261b5a7c1883",
+          "stderr_bytes": 0,
+          "stderr_tail": "",
+          "markers_ok": true,
+          "expected_ok": true,
+          "wall_limit_ms": 60000,
+          "rss_limit_mib": 512,
+          "wall_ok": true,
+          "rss_ok": true,
+          "ok": true
+        },
+        "native": {
+          "exit": 0,
+          "timed_out": false,
+          "wall_ms": 23.502,
+          "peak_rss_mib": 3.496,
+          "rss_method": "peak_wset",
+          "stdout_raw_bytes": 110,
+          "stdout_normalized_bytes": 89,
+          "stdout_sha256": "4d3ba1a8619e0d8361551393d6f83892d048e7c690ae1c4989e9261b5a7c1883",
+          "stderr_bytes": 0,
+          "stderr_tail": "",
+          "markers_ok": true,
+          "expected_ok": true,
+          "wall_limit_ms": 10000,
+          "rss_limit_mib": 256,
+          "wall_ok": true,
+          "rss_ok": true,
+          "ok": true
+        }
+      },
+      "parity": true,
+      "ok": true,
+      "wasm_emit": {
+        "exit": 0,
+        "wall_ms": 26.024,
+        "ok": true,
+        "stderr_tail": ""
+      },
+      "native_build": {
+        "exit": 0,
+        "wall_ms": 1312.071,
+        "ok": true,
+        "stderr_tail": ""
+      }
+    },
+    {
+      "name": "wasm_text",
+      "path": "examples/selfhost/wasm_text.kenga",
+      "capabilities": [
+        "split/ord",
+        "manual parse",
+        "string building",
+        "for loops",
+        "nested loops"
+      ],
+      "markers": [
+        "red:green",
+        "65"
+      ],
+      "envs": {
+        "wasm": {
+          "exit": 0,
+          "timed_out": false,
+          "wall_ms": 61.777,
+          "peak_rss_mib": 36.957,
+          "rss_method": "peak_wset",
+          "stdout_raw_bytes": 73,
+          "stdout_normalized_bytes": 73,
+          "stdout_sha256": "3a5c016e859bda68d3a4f6a765a11d0d789372f83f664859ac10d0b7d1a5d005",
+          "stderr_bytes": 0,
+          "stderr_tail": "",
+          "markers_ok": true,
+          "expected_ok": true,
+          "wall_limit_ms": 10000,
+          "rss_limit_mib": 256,
+          "wall_ok": true,
+          "rss_ok": true,
+          "ok": true
+        },
+        "lite": {
+          "exit": 0,
+          "timed_out": false,
+          "wall_ms": 9.739,
+          "peak_rss_mib": 4.48,
+          "rss_method": "peak_wset",
+          "stdout_raw_bytes": 89,
+          "stdout_normalized_bytes": 73,
+          "stdout_sha256": "3a5c016e859bda68d3a4f6a765a11d0d789372f83f664859ac10d0b7d1a5d005",
+          "stderr_bytes": 0,
+          "stderr_tail": "",
+          "markers_ok": true,
+          "expected_ok": true,
+          "wall_limit_ms": 10000,
+          "rss_limit_mib": 256,
+          "wall_ok": true,
+          "rss_ok": true,
+          "ok": true
+        },
+        "more": {
+          "exit": 0,
+          "timed_out": false,
+          "wall_ms": 34.142,
+          "peak_rss_mib": 6.055,
+          "rss_method": "peak_wset",
+          "stdout_raw_bytes": 89,
+          "stdout_normalized_bytes": 73,
+          "stdout_sha256": "3a5c016e859bda68d3a4f6a765a11d0d789372f83f664859ac10d0b7d1a5d005",
+          "stderr_bytes": 0,
+          "stderr_tail": "",
+          "markers_ok": true,
+          "expected_ok": true,
+          "wall_limit_ms": 60000,
+          "rss_limit_mib": 512,
+          "wall_ok": true,
+          "rss_ok": true,
+          "ok": true
+        },
+        "native": {
+          "exit": 0,
+          "timed_out": false,
+          "wall_ms": 23.52,
+          "peak_rss_mib": 3.445,
+          "rss_method": "peak_wset",
+          "stdout_raw_bytes": 89,
+          "stdout_normalized_bytes": 73,
+          "stdout_sha256": "3a5c016e859bda68d3a4f6a765a11d0d789372f83f664859ac10d0b7d1a5d005",
+          "stderr_bytes": 0,
+          "stderr_tail": "",
+          "markers_ok": true,
+          "expected_ok": true,
+          "wall_limit_ms": 10000,
+          "rss_limit_mib": 256,
+          "wall_ok": true,
+          "rss_ok": true,
+          "ok": true
+        }
+      },
+      "parity": true,
+      "ok": true,
+      "wasm_emit": {
+        "exit": 0,
+        "wall_ms": 25.973,
+        "ok": true,
+        "stderr_tail": ""
+      },
+      "native_build": {
+        "exit": 0,
+        "wall_ms": 1363.703,
+        "ok": true,
+        "stderr_tail": ""
+      }
+    },
+    {
+      "name": "wasm_map",
+      "path": "examples/selfhost/wasm_map.kenga",
+      "capabilities": [
+        "map_new/set/get/has",
+        "len(map)",
+        "mixed key/value types",
+        "f64 to_str"
+      ],
+      "markers": [
+        "3",
+        "1",
+        "7",
+        "hi",
+        "2.5",
+        "8"
+      ],
+      "envs": {
+        "wasm": {
+          "exit": 0,
+          "timed_out": false,
+          "wall_ms": 61.019,
+          "peak_rss_mib": 36.879,
+          "rss_method": "peak_wset",
+          "stdout_raw_bytes": 50,
+          "stdout_normalized_bytes": 50,
+          "stdout_sha256": "810fc600742e39b3cd8ab75be7544aa15ff785efbb243380949c3de126500cac",
+          "stderr_bytes": 0,
+          "stderr_tail": "",
+          "markers_ok": true,
+          "expected_ok": true,
+          "wall_limit_ms": 10000,
+          "rss_limit_mib": 256,
+          "wall_ok": true,
+          "rss_ok": true,
+          "ok": true
+        },
+        "lite": {
+          "exit": 0,
+          "timed_out": false,
+          "wall_ms": 8.676,
+          "peak_rss_mib": 4.387,
+          "rss_method": "peak_wset",
+          "stdout_raw_bytes": 64,
+          "stdout_normalized_bytes": 50,
+          "stdout_sha256": "810fc600742e39b3cd8ab75be7544aa15ff785efbb243380949c3de126500cac",
+          "stderr_bytes": 0,
+          "stderr_tail": "",
+          "markers_ok": true,
+          "expected_ok": true,
+          "wall_limit_ms": 10000,
+          "rss_limit_mib": 256,
+          "wall_ok": true,
+          "rss_ok": true,
+          "ok": true
+        },
+        "more": {
+          "exit": 0,
+          "timed_out": false,
+          "wall_ms": 26.019,
+          "peak_rss_mib": 5.91,
+          "rss_method": "peak_wset",
+          "stdout_raw_bytes": 64,
+          "stdout_normalized_bytes": 50,
+          "stdout_sha256": "810fc600742e39b3cd8ab75be7544aa15ff785efbb243380949c3de126500cac",
+          "stderr_bytes": 0,
+          "stderr_tail": "",
+          "markers_ok": true,
+          "expected_ok": true,
+          "wall_limit_ms": 60000,
+          "rss_limit_mib": 512,
+          "wall_ok": true,
+          "rss_ok": true,
+          "ok": true
+        },
+        "native": {
+          "exit": 0,
+          "timed_out": false,
+          "wall_ms": 23.699,
+          "peak_rss_mib": 3.543,
+          "rss_method": "peak_wset",
+          "stdout_raw_bytes": 64,
+          "stdout_normalized_bytes": 50,
+          "stdout_sha256": "810fc600742e39b3cd8ab75be7544aa15ff785efbb243380949c3de126500cac",
+          "stderr_bytes": 0,
+          "stderr_tail": "",
+          "markers_ok": true,
+          "expected_ok": true,
+          "wall_limit_ms": 10000,
+          "rss_limit_mib": 256,
+          "wall_ok": true,
+          "rss_ok": true,
+          "ok": true
+        }
+      },
+      "parity": true,
+      "ok": true,
+      "wasm_emit": {
+        "exit": 0,
+        "wall_ms": 22.01,
+        "ok": true,
+        "stderr_tail": ""
+      },
+      "native_build": {
+        "exit": 0,
+        "wall_ms": 1248.17,
+        "ok": true,
+        "stderr_tail": ""
+      }
+    },
+    {
+      "name": "wasm_data",
+      "path": "examples/selfhost/wasm_data.kenga",
+      "capabilities": [
+        "json_parse/encode",
+        "json_field/at/has/len",
+        "json_i64/f64/str",
+        "dyn_len",
+        "map_new/map_set",
+        "UTF-8/escape"
+      ],
+      "markers": [
+        "team=core n=3 total=44 ok=2 ml=2 names=ann,cara",
+        "rate=1.5",
+        "note_len=9",
+        "ok\":0"
+      ],
+      "envs": {
+        "wasm": {
+          "exit": 0,
+          "timed_out": false,
+          "wall_ms": 63.714,
+          "peak_rss_mib": 36.797,
+          "rss_method": "peak_wset",
+          "stdout_raw_bytes": 349,
+          "stdout_normalized_bytes": 349,
+          "stdout_sha256": "240bd3f35499bb544deb506894702a949f7b7ef9c52e25bf636aed40ce2fda79",
+          "stderr_bytes": 0,
+          "stderr_tail": "",
+          "markers_ok": true,
+          "expected_ok": true,
+          "wall_limit_ms": 10000,
+          "rss_limit_mib": 256,
+          "wall_ok": true,
+          "rss_ok": true,
+          "ok": true
+        },
+        "lite": {
+          "exit": 0,
+          "timed_out": false,
+          "wall_ms": 9.709,
+          "peak_rss_mib": 4.406,
+          "rss_method": "peak_wset",
+          "stdout_raw_bytes": 356,
+          "stdout_normalized_bytes": 349,
+          "stdout_sha256": "240bd3f35499bb544deb506894702a949f7b7ef9c52e25bf636aed40ce2fda79",
+          "stderr_bytes": 0,
+          "stderr_tail": "",
+          "markers_ok": true,
+          "expected_ok": true,
+          "wall_limit_ms": 10000,
+          "rss_limit_mib": 256,
+          "wall_ok": true,
+          "rss_ok": true,
+          "ok": true
+        },
+        "more": {
+          "exit": 0,
+          "timed_out": false,
+          "wall_ms": 45.665,
+          "peak_rss_mib": 6.52,
+          "rss_method": "peak_wset",
+          "stdout_raw_bytes": 356,
+          "stdout_normalized_bytes": 349,
+          "stdout_sha256": "240bd3f35499bb544deb506894702a949f7b7ef9c52e25bf636aed40ce2fda79",
+          "stderr_bytes": 0,
+          "stderr_tail": "",
+          "markers_ok": true,
+          "expected_ok": true,
+          "wall_limit_ms": 60000,
+          "rss_limit_mib": 512,
+          "wall_ok": true,
+          "rss_ok": true,
+          "ok": true
+        },
+        "native": {
+          "exit": 0,
+          "timed_out": false,
+          "wall_ms": 26.136,
+          "peak_rss_mib": 3.445,
+          "rss_method": "peak_wset",
+          "stdout_raw_bytes": 356,
+          "stdout_normalized_bytes": 349,
+          "stdout_sha256": "240bd3f35499bb544deb506894702a949f7b7ef9c52e25bf636aed40ce2fda79",
+          "stderr_bytes": 0,
+          "stderr_tail": "",
+          "markers_ok": true,
+          "expected_ok": true,
+          "wall_limit_ms": 10000,
+          "rss_limit_mib": 256,
+          "wall_ok": true,
+          "rss_ok": true,
+          "ok": true
+        }
+      },
+      "parity": true,
+      "ok": true,
+      "wasm_emit": {
+        "exit": 0,
+        "wall_ms": 29.94,
+        "ok": true,
+        "stderr_tail": ""
+      },
+      "native_build": {
+        "exit": 0,
+        "wall_ms": 1556.691,
+        "ok": true,
+        "stderr_tail": ""
+      }
+    },
+    {
+      "name": "agent_json",
+      "path": "examples/agent_json.kenga",
+      "capabilities": [
+        "nested JSON parse/mutate/encode roundtrip",
+        "bool/null",
+        "map_set",
+        "json field/array access"
+      ],
+      "markers": [
+        "AGENT REPORT",
+        "agent=kenga-demo version=1",
+        "meta=null missing=null",
+        "\"updated\":true"
+      ],
+      "envs": {
+        "wasm": {
+          "exit": 0,
+          "timed_out": false,
+          "wall_ms": 63.13,
+          "peak_rss_mib": 37.105,
+          "rss_method": "peak_wset",
+          "stdout_raw_bytes": 698,
+          "stdout_normalized_bytes": 698,
+          "stdout_sha256": "a014f07c1a9e18e9b2aa51fa11bb126c3837d00498a802a69bb0a732e3c83538",
+          "stderr_bytes": 0,
+          "stderr_tail": "",
+          "markers_ok": true,
+          "expected_ok": true,
+          "wall_limit_ms": 10000,
+          "rss_limit_mib": 256,
+          "wall_ok": true,
+          "rss_ok": true,
+          "ok": true
+        },
+        "lite": {
+          "exit": 0,
+          "timed_out": false,
+          "wall_ms": 9.376,
+          "peak_rss_mib": 4.406,
+          "rss_method": "peak_wset",
+          "stdout_raw_bytes": 707,
+          "stdout_normalized_bytes": 698,
+          "stdout_sha256": "a014f07c1a9e18e9b2aa51fa11bb126c3837d00498a802a69bb0a732e3c83538",
+          "stderr_bytes": 0,
+          "stderr_tail": "",
+          "markers_ok": true,
+          "expected_ok": true,
+          "wall_limit_ms": 10000,
+          "rss_limit_mib": 256,
+          "wall_ok": true,
+          "rss_ok": true,
+          "ok": true
+        },
+        "more": {
+          "exit": 0,
+          "timed_out": false,
+          "wall_ms": 108.521,
+          "peak_rss_mib": 7.957,
+          "rss_method": "peak_wset",
+          "stdout_raw_bytes": 707,
+          "stdout_normalized_bytes": 698,
+          "stdout_sha256": "a014f07c1a9e18e9b2aa51fa11bb126c3837d00498a802a69bb0a732e3c83538",
+          "stderr_bytes": 0,
+          "stderr_tail": "",
+          "markers_ok": true,
+          "expected_ok": true,
+          "wall_limit_ms": 60000,
+          "rss_limit_mib": 512,
+          "wall_ok": true,
+          "rss_ok": true,
+          "ok": true
+        },
+        "native": {
+          "exit": 0,
+          "timed_out": false,
+          "wall_ms": 11.292,
+          "peak_rss_mib": 3.449,
+          "rss_method": "peak_wset",
+          "stdout_raw_bytes": 707,
+          "stdout_normalized_bytes": 698,
+          "stdout_sha256": "a014f07c1a9e18e9b2aa51fa11bb126c3837d00498a802a69bb0a732e3c83538",
+          "stderr_bytes": 0,
+          "stderr_tail": "",
+          "markers_ok": true,
+          "expected_ok": true,
+          "wall_limit_ms": 10000,
+          "rss_limit_mib": 256,
+          "wall_ok": true,
+          "rss_ok": true,
+          "ok": true
+        }
+      },
+      "parity": true,
+      "ok": true,
+      "wasm_emit": {
+        "exit": 0,
+        "wall_ms": 57.051,
+        "ok": true,
+        "stderr_tail": ""
+      },
+      "native_build": {
+        "exit": 0,
+        "wall_ms": 1755.289,
+        "ok": true,
+        "stderr_tail": ""
+      }
+    },
+    {
+      "name": "json_tree",
+      "path": "examples/json_tree.kenga",
+      "capabilities": [
+        "nested/mixed lists",
+        "struct<->JSON",
+        "json_eq deep equality",
+        "json_set_at",
+        "JSON roundtrip"
+      ],
+      "markers": [
+        "matrix=[[1,2,3],[4,5,6],[7,8,9]]",
+        "mrows=3 sum=45",
+        "cube_sum=15",
+        "mixed=[1,\"two\",2.5]"
+      ],
+      "envs": {
+        "wasm": {
+          "exit": 0,
+          "timed_out": false,
+          "wall_ms": 63.762,
+          "peak_rss_mib": 37.039,
+          "rss_method": "peak_wset",
+          "stdout_raw_bytes": 403,
+          "stdout_normalized_bytes": 403,
+          "stdout_sha256": "ddfddc4e611c403ed9f1e3f138f8848aaefda1cf366ed0bc32e64fa3f9b81eda",
+          "stderr_bytes": 0,
+          "stderr_tail": "",
+          "markers_ok": true,
+          "expected_ok": true,
+          "wall_limit_ms": 10000,
+          "rss_limit_mib": 256,
+          "wall_ok": true,
+          "rss_ok": true,
+          "ok": true
+        },
+        "lite": {
+          "exit": 0,
+          "timed_out": false,
+          "wall_ms": 9.68,
+          "peak_rss_mib": 4.492,
+          "rss_method": "peak_wset",
+          "stdout_raw_bytes": 418,
+          "stdout_normalized_bytes": 403,
+          "stdout_sha256": "ddfddc4e611c403ed9f1e3f138f8848aaefda1cf366ed0bc32e64fa3f9b81eda",
+          "stderr_bytes": 0,
+          "stderr_tail": "",
+          "markers_ok": true,
+          "expected_ok": true,
+          "wall_limit_ms": 10000,
+          "rss_limit_mib": 256,
+          "wall_ok": true,
+          "rss_ok": true,
+          "ok": true
+        },
+        "more": {
+          "exit": 0,
+          "timed_out": false,
+          "wall_ms": 73.424,
+          "peak_rss_mib": 7.207,
+          "rss_method": "peak_wset",
+          "stdout_raw_bytes": 418,
+          "stdout_normalized_bytes": 403,
+          "stdout_sha256": "ddfddc4e611c403ed9f1e3f138f8848aaefda1cf366ed0bc32e64fa3f9b81eda",
+          "stderr_bytes": 0,
+          "stderr_tail": "",
+          "markers_ok": true,
+          "expected_ok": true,
+          "wall_limit_ms": 60000,
+          "rss_limit_mib": 512,
+          "wall_ok": true,
+          "rss_ok": true,
+          "ok": true
+        },
+        "native": {
+          "exit": 0,
+          "timed_out": false,
+          "wall_ms": 23.523,
+          "peak_rss_mib": 3.445,
+          "rss_method": "peak_wset",
+          "stdout_raw_bytes": 418,
+          "stdout_normalized_bytes": 403,
+          "stdout_sha256": "ddfddc4e611c403ed9f1e3f138f8848aaefda1cf366ed0bc32e64fa3f9b81eda",
+          "stderr_bytes": 0,
+          "stderr_tail": "",
+          "markers_ok": true,
+          "expected_ok": true,
+          "wall_limit_ms": 10000,
+          "rss_limit_mib": 256,
+          "wall_ok": true,
+          "rss_ok": true,
+          "ok": true
+        }
+      },
+      "parity": true,
+      "ok": true,
+      "wasm_emit": {
+        "exit": 0,
+        "wall_ms": 50.39,
+        "ok": true,
+        "stderr_tail": ""
+      },
+      "native_build": {
+        "exit": 0,
+        "wall_ms": 1695.084,
+        "ok": true,
+        "stderr_tail": ""
+      }
+    },
+    {
+      "name": "agent_runtime",
+      "path": "examples/agent_runtime.kenga",
+      "capabilities": [
+        "map/JSON/dyn",
+        "string ops",
+        "agent state machine + tool runtime",
+        "snapshot/restore via JSON",
+        "assertions"
+      ],
+      "markers": [
+        "AGENT RUNTIME v1",
+        "req1 ok=1",
+        "req2 ok=1",
+        "limit_steps=limit_steps_exceeded"
+      ],
+      "envs": {
+        "wasm": {
+          "exit": 0,
+          "timed_out": false,
+          "wall_ms": 77.456,
+          "peak_rss_mib": 40.102,
+          "rss_method": "peak_wset",
+          "stdout_raw_bytes": 5409,
+          "stdout_normalized_bytes": 5409,
+          "stdout_sha256": "250b41a441d3754bd815bc868ec681886764a2140adf63243e428128dac055cf",
+          "stderr_bytes": 0,
+          "stderr_tail": "",
+          "markers_ok": true,
+          "expected_ok": true,
+          "wall_limit_ms": 10000,
+          "rss_limit_mib": 256,
+          "wall_ok": true,
+          "rss_ok": true,
+          "ok": true
+        },
+        "lite": {
+          "exit": 0,
+          "timed_out": false,
+          "wall_ms": 14.014,
+          "peak_rss_mib": 5.047,
+          "rss_method": "peak_wset",
+          "stdout_raw_bytes": 5420,
+          "stdout_normalized_bytes": 5409,
+          "stdout_sha256": "250b41a441d3754bd815bc868ec681886764a2140adf63243e428128dac055cf",
+          "stderr_bytes": 0,
+          "stderr_tail": "",
+          "markers_ok": true,
+          "expected_ok": true,
+          "wall_limit_ms": 10000,
+          "rss_limit_mib": 256,
+          "wall_ok": true,
+          "rss_ok": true,
+          "ok": true
+        },
+        "more": {
+          "exit": 0,
+          "timed_out": false,
+          "wall_ms": 1168.033,
+          "peak_rss_mib": 18.656,
+          "rss_method": "peak_wset",
+          "stdout_raw_bytes": 5420,
+          "stdout_normalized_bytes": 5409,
+          "stdout_sha256": "250b41a441d3754bd815bc868ec681886764a2140adf63243e428128dac055cf",
+          "stderr_bytes": 0,
+          "stderr_tail": "",
+          "markers_ok": true,
+          "expected_ok": true,
+          "wall_limit_ms": 60000,
+          "rss_limit_mib": 512,
+          "wall_ok": true,
+          "rss_ok": true,
+          "ok": true
+        },
+        "native": {
+          "exit": 0,
+          "timed_out": false,
+          "wall_ms": 15.211,
+          "peak_rss_mib": 4.781,
+          "rss_method": "peak_wset",
+          "stdout_raw_bytes": 5420,
+          "stdout_normalized_bytes": 5409,
+          "stdout_sha256": "250b41a441d3754bd815bc868ec681886764a2140adf63243e428128dac055cf",
+          "stderr_bytes": 0,
+          "stderr_tail": "",
+          "markers_ok": true,
+          "expected_ok": true,
+          "wall_limit_ms": 10000,
+          "rss_limit_mib": 256,
+          "wall_ok": true,
+          "rss_ok": true,
+          "ok": true
+        }
+      },
+      "parity": true,
+      "ok": true,
+      "wasm_emit": {
+        "exit": 0,
+        "wall_ms": 358.241,
+        "ok": true,
+        "stderr_tail": ""
+      },
+      "native_build": {
+        "exit": 0,
+        "wall_ms": 3371.668,
+        "ok": true,
+        "stderr_tail": ""
+      }
+    }
+  ],
+  "checks": {
+    "programs_all_ok": true,
+    "programs_parity_4env": true,
+    "programs_expected_match": true,
+    "programs_limits_ok": true,
+    "tool_all_ok": true,
+    "tool_wasm_negative_ok": true,
+    "http_loopback_only": true,
+    "overall_ok": true
+  },
+  "tool": {
+    "source": "examples\\language\\l0_tool.kenga",
+    "native_build": {
+      "exit": 0,
+      "wall_ms": 1275.153,
+      "ok": true,
+      "stderr_tail": ""
+    },
+    "wasm_negative": {
+      "exit": 1,
+      "timed_out": false,
+      "ok": true,
+      "stderr_tail": "kenga-lite: assert failed\r\nwasm emit error: unknown function 'argc'\r\n",
+      "note": "WASM does not promise files/network; negative test requires clear emit error, not silent garbage"
+    },
+    "http_server": {
+      "bind": "127.0.0.1",
+      "external_network": false,
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/ping",
+          "content_type": "",
+          "body": ""
+        },
+        {
+          "method": "GET",
+          "path": "/ping",
+          "content_type": "",
+          "body": ""
+        },
+        {
+          "method": "POST",
+          "path": "/echo",
+          "content_type": "text/plain",
+          "body": "hello-l0"
+        },
+        {
+          "method": "POST",
+          "path": "/echo",
+          "content_type": "text/plain",
+          "body": "hello-l0"
+        }
+      ],
+      "get_ok": true,
+      "post_ok": true
+    },
+    "scenarios": {
+      "cli_ok": {
+        "expected_exit": 0,
+        "expected_stdout": "cli_mode=echo\ncli_arg=hello-l0\n",
+        "envs": {
+          "lite": {
+            "exit": 0,
+            "wall_ms": 9.406,
+            "peak_rss_mib": 4.438,
+            "rss_method": "peak_wset",
+            "stdout_sha256": "c330298787ede5c3430e2eebbf891598c4924351685b329ff069f5f9adbfbabe",
+            "stdout": "cli_mode=echo\ncli_arg=hello-l0\n",
+            "expected_ok": true,
+            "file_ok": true,
+            "wall_ok": true,
+            "rss_ok": true,
+            "ok": true,
+            "stderr_tail": ""
+          },
+          "native": {
+            "exit": 0,
+            "wall_ms": 22.389,
+            "peak_rss_mib": 3.156,
+            "rss_method": "peak_wset",
+            "stdout_sha256": "c330298787ede5c3430e2eebbf891598c4924351685b329ff069f5f9adbfbabe",
+            "stdout": "cli_mode=echo\ncli_arg=hello-l0\n",
+            "expected_ok": true,
+            "file_ok": true,
+            "wall_ok": true,
+            "rss_ok": true,
+            "ok": true,
+            "stderr_tail": ""
+          }
+        },
+        "ok": true,
+        "parity_lite_native": true
+      },
+      "cli_missing": {
+        "expected_exit": 2,
+        "expected_stdout": "cli_missing_arg=1\n",
+        "envs": {
+          "lite": {
+            "exit": 2,
+            "wall_ms": 9.698,
+            "peak_rss_mib": 4.48,
+            "rss_method": "peak_wset",
+            "stdout_sha256": "540337be0078e74249e550498bd8c57c5177ab97cb512afd4c41c6d7206280ea",
+            "stdout": "cli_missing_arg=1\n",
+            "expected_ok": true,
+            "file_ok": true,
+            "wall_ok": true,
+            "rss_ok": true,
+            "ok": true,
+            "stderr_tail": ""
+          },
+          "native": {
+            "exit": 2,
+            "wall_ms": 5.744,
+            "peak_rss_mib": 2.512,
+            "rss_method": "peak_wset",
+            "stdout_sha256": "540337be0078e74249e550498bd8c57c5177ab97cb512afd4c41c6d7206280ea",
+            "stdout": "cli_missing_arg=1\n",
+            "expected_ok": true,
+            "file_ok": true,
+            "wall_ok": true,
+            "rss_ok": true,
+            "ok": true,
+            "stderr_tail": ""
+          }
+        },
+        "ok": true,
+        "parity_lite_native": true
+      },
+      "cli_unknown": {
+        "expected_exit": 3,
+        "expected_stdout": "unknown_mode=nope\n",
+        "envs": {
+          "lite": {
+            "exit": 3,
+            "wall_ms": 9.859,
+            "peak_rss_mib": 4.504,
+            "rss_method": "peak_wset",
+            "stdout_sha256": "bc6489669232e0c8aeb560680bd137780a59dc7c28b956b9f2df0d7760c1b22d",
+            "stdout": "unknown_mode=nope\n",
+            "expected_ok": true,
+            "file_ok": true,
+            "wall_ok": true,
+            "rss_ok": true,
+            "ok": true,
+            "stderr_tail": ""
+          },
+          "native": {
+            "exit": 3,
+            "wall_ms": 5.396,
+            "peak_rss_mib": 1.977,
+            "rss_method": "peak_wset",
+            "stdout_sha256": "bc6489669232e0c8aeb560680bd137780a59dc7c28b956b9f2df0d7760c1b22d",
+            "stdout": "unknown_mode=nope\n",
+            "expected_ok": true,
+            "file_ok": true,
+            "wall_ok": true,
+            "rss_ok": true,
+            "ok": true,
+            "stderr_tail": ""
+          }
+        },
+        "ok": true,
+        "parity_lite_native": true
+      },
+      "files": {
+        "expected_exit": 0,
+        "expected_stdout": "file_write=1\nfile_append=1\nfile_exists=1\nfile_missing=0\nfile_len=17\nfile_content_ok=1\n",
+        "envs": {
+          "lite": {
+            "exit": 0,
+            "wall_ms": 9.519,
+            "peak_rss_mib": 4.477,
+            "rss_method": "peak_wset",
+            "stdout_sha256": "1636cf0fecd442dd096fb3dbb294bb02a1540d00cac694ce6bc31dacbe48cf43",
+            "stdout": "file_write=1\nfile_append=1\nfile_exists=1\nfile_missing=0\nfile_len=17\nfile_content_ok=1\n",
+            "expected_ok": true,
+            "file_ok": true,
+            "wall_ok": true,
+            "rss_ok": true,
+            "ok": true,
+            "stderr_tail": ""
+          },
+          "native": {
+            "exit": 0,
+            "wall_ms": 9.375,
+            "peak_rss_mib": 4.223,
+            "rss_method": "peak_wset",
+            "stdout_sha256": "1636cf0fecd442dd096fb3dbb294bb02a1540d00cac694ce6bc31dacbe48cf43",
+            "stdout": "file_write=1\nfile_append=1\nfile_exists=1\nfile_missing=0\nfile_len=17\nfile_content_ok=1\n",
+            "expected_ok": true,
+            "file_ok": true,
+            "wall_ok": true,
+            "rss_ok": true,
+            "ok": true,
+            "stderr_tail": ""
+          }
+        },
+        "ok": true,
+        "parity_lite_native": true
+      },
+      "http_get": {
+        "expected_exit": 0,
+        "expected_stdout": "http_body=pong-l0\n",
+        "envs": {
+          "lite": {
+            "exit": 0,
+            "wall_ms": 21.808,
+            "peak_rss_mib": 8.441,
+            "rss_method": "peak_wset",
+            "stdout_sha256": "ea64c99496b0004640d0e305168c9d7308a6698a03c39aab47733fdebfd913e6",
+            "stdout": "http_body=pong-l0\n",
+            "expected_ok": true,
+            "file_ok": true,
+            "wall_ok": true,
+            "rss_ok": true,
+            "ok": true,
+            "stderr_tail": ""
+          },
+          "native": {
+            "exit": 0,
+            "wall_ms": 46.554,
+            "peak_rss_mib": 4.176,
+            "rss_method": "peak_wset",
+            "stdout_sha256": "ea64c99496b0004640d0e305168c9d7308a6698a03c39aab47733fdebfd913e6",
+            "stdout": "http_body=pong-l0\n",
+            "expected_ok": true,
+            "file_ok": true,
+            "wall_ok": true,
+            "rss_ok": true,
+            "ok": true,
+            "stderr_tail": ""
+          }
+        },
+        "ok": true,
+        "parity_lite_native": true
+      },
+      "http_post": {
+        "expected_exit": 0,
+        "expected_stdout": "http_body=echo:hello-l0\n",
+        "envs": {
+          "lite": {
+            "exit": 0,
+            "wall_ms": 22.002,
+            "peak_rss_mib": 8.594,
+            "rss_method": "peak_wset",
+            "stdout_sha256": "cc723ddb6a48ae387b1e0ead43d24dcdf5ba25c5a5f3434f746a81da6f338791",
+            "stdout": "http_body=echo:hello-l0\n",
+            "expected_ok": true,
+            "file_ok": true,
+            "wall_ok": true,
+            "rss_ok": true,
+            "ok": true,
+            "stderr_tail": ""
+          },
+          "native": {
+            "exit": 0,
+            "wall_ms": 48.935,
+            "peak_rss_mib": 4.211,
+            "rss_method": "peak_wset",
+            "stdout_sha256": "cc723ddb6a48ae387b1e0ead43d24dcdf5ba25c5a5f3434f746a81da6f338791",
+            "stdout": "http_body=echo:hello-l0\n",
+            "expected_ok": true,
+            "file_ok": true,
+            "wall_ok": true,
+            "rss_ok": true,
+            "ok": true,
+            "stderr_tail": ""
+          }
+        },
+        "ok": true,
+        "parity_lite_native": true
+      },
+      "http_err": {
+        "expected_exit": 0,
+        "expected_stdout": "http_err=1\n",
+        "envs": {
+          "lite": {
+            "exit": 0,
+            "wall_ms": 2058.403,
+            "peak_rss_mib": 8.707,
+            "rss_method": "peak_wset",
+            "stdout_sha256": "d57cbae4a96cdfc1328045920117aec6f4074d500403f77dc3a0059f16e06c55",
+            "stdout": "http_err=1\n",
+            "expected_ok": true,
+            "file_ok": true,
+            "wall_ok": true,
+            "rss_ok": true,
+            "ok": true,
+            "stderr_tail": ""
+          },
+          "native": {
+            "exit": 0,
+            "wall_ms": 2072.886,
+            "peak_rss_mib": 4.457,
+            "rss_method": "peak_wset",
+            "stdout_sha256": "d57cbae4a96cdfc1328045920117aec6f4074d500403f77dc3a0059f16e06c55",
+            "stdout": "http_err=1\n",
+            "expected_ok": true,
+            "file_ok": true,
+            "wall_ok": true,
+            "rss_ok": true,
+            "ok": true,
+            "stderr_tail": ""
+          }
+        },
+        "ok": true,
+        "parity_lite_native": true
+      }
+    },
+    "ok": true
+  },
+  "summary": {
+    "programs": 10,
+    "programs_ok": 10,
+    "tool_scenarios": 7,
+    "tool_scenarios_ok": 7,
+    "overall_ok": true
+  }
+}

@@ -1,0 +1,95 @@
+// l0_tool.kenga - Gate L0 non-ML CLI/files/HTTP scenario (lite + native build).
+// Usage:
+//   l0_tool cli <text>
+//   l0_tool files <dir>
+//   l0_tool http_get <url>
+//   l0_tool http_post <url> <body>
+//   l0_tool http_err <url>
+
+fn main() -> i64 {
+    if argc() < 2 {
+        println("usage=cli|files|http_get|http_post|http_err");
+        return 2;
+    }
+    let mode: str = arg(1);
+
+    if mode == "cli" {
+        if argc() < 3 {
+            println("cli_missing_arg=1");
+            return 2;
+        }
+        println("cli_mode=echo");
+        println("cli_arg=" + arg(2));
+        return 0;
+    }
+
+    if mode == "files" {
+        if argc() < 3 {
+            println("files_missing_dir=1");
+            return 2;
+        }
+        let dir: str = arg(2);
+        let path: str = dir + "/l0_state.txt";
+        let content: str = "alpha\nbeta\n";
+        let expected: str = "alpha\nbeta\ngamma\n";
+        let w: i64 = write_file(path, content);
+        let a: i64 = append_file(path, "gamma\n");
+        let ex: i64 = file_exists(path);
+        let ex_missing: i64 = file_exists(dir + "/no_such_l0_file.txt");
+        let body: str = read_file(path);
+        let eq: i64 = 0;
+        if body == expected { eq = 1; }
+        println("file_write=" + to_str(w));
+        println("file_append=" + to_str(a));
+        println("file_exists=" + to_str(ex));
+        println("file_missing=" + to_str(ex_missing));
+        println("file_len=" + to_str(len(body)));
+        println("file_content_ok=" + to_str(eq));
+        return 0;
+    }
+
+    if mode == "http_get" {
+        if argc() < 3 {
+            println("http_missing_url=1");
+            return 2;
+        }
+        let r: str = http_request("GET", arg(2), "", "");
+        if starts_with(r, "ERR:") == 1 {
+            println("http_err=1");
+            return 2;
+        }
+        println("http_body=" + r);
+        return 0;
+    }
+
+    if mode == "http_post" {
+        if argc() < 4 {
+            println("http_missing_post_arg=1");
+            return 2;
+        }
+        let r: str = http_request("POST", arg(2), arg(3), "Content-Type:text/plain");
+        if starts_with(r, "ERR:") == 1 {
+            println("http_err=1");
+            return 2;
+        }
+        println("http_body=" + r);
+        return 0;
+    }
+
+    if mode == "http_err" {
+        if argc() < 3 {
+            println("http_missing_url=1");
+            return 2;
+        }
+        let r: str = http_request("GET", arg(2), "", "");
+        if starts_with(r, "ERR:") == 1 {
+            println("http_err=1");
+            return 0;
+        }
+        println("http_err=0");
+        return 3;
+    }
+
+    println("unknown_mode=" + mode);
+    return 3;
+}

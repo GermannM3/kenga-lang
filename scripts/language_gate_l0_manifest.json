@@ -1,0 +1,268 @@
+{
+  "schema_version": 1,
+  "gate": "L0",
+  "note": "Expected normalized stdout SHA-256 and bytes are fixed from the 4-environment baseline (WASM/lite/more/native); markers verify behavior semantically. Update only with an intentional gate review.",
+  "limits": {
+    "wasm": {
+      "wall_ms": 10000,
+      "peak_rss_mib": 256
+    },
+    "lite": {
+      "wall_ms": 10000,
+      "peak_rss_mib": 256
+    },
+    "more": {
+      "wall_ms": 60000,
+      "peak_rss_mib": 512
+    },
+    "native": {
+      "wall_ms": 10000,
+      "peak_rss_mib": 256
+    },
+    "tool": {
+      "wall_ms": 10000,
+      "peak_rss_mib": 256
+    },
+    "build_timeout_ms": 60000,
+    "emit_timeout_ms": 60000
+  },
+  "programs": [
+    {
+      "name": "wasm_kit",
+      "path": "examples/selfhost/wasm_kit.kenga",
+      "capabilities": [
+        "functions/recursion",
+        "while",
+        "for/break/continue",
+        "for-step",
+        "compound assignment",
+        "bitwise ops",
+        "unary ops",
+        "assert",
+        "println"
+      ],
+      "markers": [
+        "wasm kit ok",
+        "720",
+        "3",
+        "8",
+        "20",
+        "-5",
+        "55",
+        "22"
+      ]
+    },
+    {
+      "name": "wasm_f64",
+      "path": "examples/selfhost/wasm_f64.kenga",
+      "capabilities": [
+        "f64 literals",
+        "mixed i64/f64 arithmetic",
+        "comparisons",
+        "round",
+        "println(f64)"
+      ],
+      "markers": [
+        "3.75",
+        "8",
+        "6.25",
+        "4",
+        "-2.25",
+        "100"
+      ]
+    },
+    {
+      "name": "wasm_list",
+      "path": "examples/selfhost/wasm_list.kenga",
+      "capabilities": [
+        "homogeneous lists",
+        "len/index/assign",
+        "push",
+        "slice",
+        "for-in-list",
+        "sum"
+      ],
+      "markers": [
+        "3",
+        "20",
+        "99",
+        "4",
+        "40",
+        "3.75"
+      ]
+    },
+    {
+      "name": "wasm_str",
+      "path": "examples/selfhost/wasm_str.kenga",
+      "capabilities": [
+        "string concat/compare/len",
+        "slice/index_of",
+        "starts_with/split",
+        "ord",
+        "to_str"
+      ],
+      "markers": [
+        "hello world",
+        "11",
+        "hello world!",
+        "-1"
+      ]
+    },
+    {
+      "name": "wasm_text",
+      "path": "examples/selfhost/wasm_text.kenga",
+      "capabilities": [
+        "split/ord",
+        "manual parse",
+        "string building",
+        "for loops",
+        "nested loops"
+      ],
+      "markers": [
+        "red:green",
+        "65"
+      ]
+    },
+    {
+      "name": "wasm_map",
+      "path": "examples/selfhost/wasm_map.kenga",
+      "capabilities": [
+        "map_new/set/get/has",
+        "len(map)",
+        "mixed key/value types",
+        "f64 to_str"
+      ],
+      "markers": [
+        "3",
+        "1",
+        "7",
+        "hi",
+        "2.5",
+        "8"
+      ]
+    },
+    {
+      "name": "wasm_data",
+      "path": "examples/selfhost/wasm_data.kenga",
+      "capabilities": [
+        "json_parse/encode",
+        "json_field/at/has/len",
+        "json_i64/f64/str",
+        "dyn_len",
+        "map_new/map_set",
+        "UTF-8/escape"
+      ],
+      "markers": [
+        "team=core n=3 total=44 ok=2 ml=2 names=ann,cara",
+        "rate=1.5",
+        "note_len=9",
+        "ok\":0"
+      ]
+    },
+    {
+      "name": "agent_json",
+      "path": "examples/agent_json.kenga",
+      "capabilities": [
+        "nested JSON parse/mutate/encode roundtrip",
+        "bool/null",
+        "map_set",
+        "json field/array access"
+      ],
+      "markers": [
+        "AGENT REPORT",
+        "agent=kenga-demo version=1",
+        "meta=null missing=null",
+        "\"updated\":true"
+      ]
+    },
+    {
+      "name": "json_tree",
+      "path": "examples/json_tree.kenga",
+      "capabilities": [
+        "nested/mixed lists",
+        "struct<->JSON",
+        "json_eq deep equality",
+        "json_set_at",
+        "JSON roundtrip"
+      ],
+      "markers": [
+        "matrix=[[1,2,3],[4,5,6],[7,8,9]]",
+        "mrows=3 sum=45",
+        "cube_sum=15",
+        "mixed=[1,\"two\",2.5]"
+      ]
+    },
+    {
+      "name": "agent_runtime",
+      "path": "examples/agent_runtime.kenga",
+      "capabilities": [
+        "map/JSON/dyn",
+        "string ops",
+        "agent state machine + tool runtime",
+        "snapshot/restore via JSON",
+        "assertions"
+      ],
+      "markers": [
+        "AGENT RUNTIME v1",
+        "req1 ok=1",
+        "req2 ok=1",
+        "limit_steps=limit_steps_exceeded"
+      ]
+    }
+  ],
+  "tool": {
+    "source": "examples/language/l0_tool.kenga",
+    "expected_file_content": "alpha\nbeta\ngamma\n",
+    "scenarios": [
+      "cli_ok",
+      "cli_missing",
+      "cli_unknown",
+      "files",
+      "http_get",
+      "http_post",
+      "http_err"
+    ]
+  },
+  "expected": {
+    "wasm_kit": {
+      "sha256": "41dc5f4f60940b848018a2ddf21d7023b0b70f5ed9f01e4b3fb802f445db6cb2",
+      "normalized_bytes": 32
+    },
+    "wasm_f64": {
+      "sha256": "1584a9a1ecbeb75dba8dd094a5e70b583adb87e2ed46cb2d7fde2c6b0db99e79",
+      "normalized_bytes": 29
+    },
+    "wasm_list": {
+      "sha256": "5554486192e2e289b9e61a25af192cbde1d88922658d295d8ed3f5027e5c04e7",
+      "normalized_bytes": 33
+    },
+    "wasm_str": {
+      "sha256": "4d3ba1a8619e0d8361551393d6f83892d048e7c690ae1c4989e9261b5a7c1883",
+      "normalized_bytes": 89
+    },
+    "wasm_text": {
+      "sha256": "3a5c016e859bda68d3a4f6a765a11d0d789372f83f664859ac10d0b7d1a5d005",
+      "normalized_bytes": 73
+    },
+    "wasm_map": {
+      "sha256": "810fc600742e39b3cd8ab75be7544aa15ff785efbb243380949c3de126500cac",
+      "normalized_bytes": 50
+    },
+    "wasm_data": {
+      "sha256": "240bd3f35499bb544deb506894702a949f7b7ef9c52e25bf636aed40ce2fda79",
+      "normalized_bytes": 349
+    },
+    "agent_json": {
+      "sha256": "a014f07c1a9e18e9b2aa51fa11bb126c3837d00498a802a69bb0a732e3c83538",
+      "normalized_bytes": 698
+    },
+    "json_tree": {
+      "sha256": "ddfddc4e611c403ed9f1e3f138f8848aaefda1cf366ed0bc32e64fa3f9b81eda",
+      "normalized_bytes": 403
+    },
+    "agent_runtime": {
+      "sha256": "250b41a441d3754bd815bc868ec681886764a2140adf63243e428128dac055cf",
+      "normalized_bytes": 5409
+    }
+  }
+}

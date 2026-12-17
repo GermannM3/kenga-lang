@@ -13,8 +13,11 @@
 #include <sys/time.h>
 #include <unistd.h>
 #endif
-enum { KV_I64 = 0, KV_STR = 1, KV_LIST = 2, KV_F64 = 3, KV_MEM = 4, KV_TENSOR = 5 };
+enum { KV_I64 = 0, KV_STR = 1, KV_LIST = 2, KV_F64 = 3, KV_MEM = 4, KV_TENSOR = 5, KV_MAP = 6, KV_BOOL = 7, KV_NULL = 8 };
 typedef struct { int tag; union { int64_t i; const char *s; int64_t list_id; double f; } u; } KVal;
+static int64_t kj_val_len_ext(KVal v);
+static int kj_val_eq_ext(KVal a, KVal b);
+static const char *kj_to_str_ext(KVal v);
 typedef struct { KVal *data; size_t len; size_t cap; } KListObj;
 static KListObj *g_lists = NULL; static size_t g_lists_len = 0; static size_t g_lists_cap = 0;
 static void k_die(const char *msg) { fprintf(stderr, "kenga: %s\n", msg); exit(1); }
@@ -168,6 +171,7 @@ static KVal kval_index(KVal v, int64_t i) {
 static int64_t kval_len(KVal v) {
   if (v.tag == KV_LIST) return klist_len(v.u.list_id);
   if (v.tag == KV_STR) return (int64_t)strlen(v.u.s ? v.u.s : "");
+  if (v.tag == KV_MAP || v.tag == KV_BOOL || v.tag == KV_NULL) return kj_val_len_ext(v);
   k_die("len"); return 0;
 }
 static int64_t kval_eq(KVal a, KVal b) {
@@ -182,6 +186,7 @@ static int64_t kval_eq(KVal a, KVal b) {
   if (a.tag == KV_LIST) return a.u.list_id == b.u.list_id;
   if (a.tag == KV_MEM) return a.u.i == b.u.i;
   if (a.tag == KV_TENSOR) return a.u.i == b.u.i;
+  if (a.tag == KV_MAP || a.tag == KV_BOOL || a.tag == KV_NULL) return kj_val_eq_ext(a, b);
   return 0;
 }
 static void kenga_print_val(KVal v);
@@ -195,6 +200,7 @@ static void kenga_print_val(KVal v) {
     putchar(']');
   } else if (v.tag == KV_MEM) printf("memory");
   else if (v.tag == KV_TENSOR) printf("tensor");
+  else if (v.tag == KV_BOOL || v.tag == KV_NULL || v.tag == KV_MAP) printf("%s", kj_to_str_ext(v));
   else k_die("tag");
 }
 static void kenga_println_val(KVal v) { kenga_print_val(v); putchar('\n'); }
@@ -600,8 +606,68 @@ static char *k_json_get(const char *doc, const char *path) {
 }
 
 static const char *k_http_request(const char *method, const char *url, const char *body, const char *headers) {
-  (void)method; (void)url; (void)body; (void)headers;
-  return "ERR: http_request is not available in lower_kv build";
+#ifdef _WIN32
+  #define KJ_POPEN _popen
+  #define KJ_PCLOSE _pclose
+#else
+  #define KJ_POPEN popen
+  #define KJ_PCLOSE pclose
+#endif
+  char bpath[128];
+  char hpart[512];
+  char cmd[8192];
+  char out[65536];
+  size_t olen = 0;
+  int have_body = (body && body[0]);
+  int rc;
+  FILE *f;
+  FILE *pp;
+#ifdef _WIN32
+  snprintf(bpath, sizeof bpath, ".kenga_http_%lu.tmp", (unsigned long)GetCurrentProcessId());
+#else
+  snprintf(bpath, sizeof bpath, ".kenga_http_%ld.tmp", (long)getpid());
+#endif
+  hpart[0] = 0;
+  if (headers && headers[0]) snprintf(hpart, sizeof hpart, " -H %s", headers);
+  if (have_body) {
+    f = fopen(bpath, "wb");
+    if (!f) return "ERR: http temp body";
+    fwrite(body, 1, strlen(body), f);
+    fclose(f);
+    snprintf(cmd, sizeof cmd, "curl -sS --max-time 5 --connect-timeout 2 -X %s%s --data-binary @%s %s 2%s",
+      method ? method : "GET", hpart, bpath, url ? url : "",
+#ifdef _WIN32
+      ">NUL"
+#else
+      ">/dev/null"
+#endif
+    );
+  } else {
+    snprintf(cmd, sizeof cmd, "curl -sS --max-time 5 --connect-timeout 2 -X %s%s %s 2%s",
+      method ? method : "GET", hpart, url ? url : "",
+#ifdef _WIN32
+      ">NUL"
+#else
+      ">/dev/null"
+#endif
+    );
+  }
+#ifdef _WIN32
+  pp = KJ_POPEN(cmd, "rb");
+#else
+  pp = KJ_POPEN(cmd, "r");
+#endif
+  if (!pp) { if (have_body) remove(bpath); return "ERR: http popen"; }
+  while (olen + 1 < sizeof out) {
+    size_t n = fread(out + olen, 1, sizeof out - 1 - olen, pp);
+    if (n == 0) break;
+    olen += n;
+  }
+  out[olen] = 0;
+  rc = KJ_PCLOSE(pp);
+  if (have_body) remove(bpath);
+  if (rc != 0) return "ERR: http_request failed";
+  return k_sintern(out);
 }
 static int64_t k_kv_now_ms(void) {
 #ifdef _WIN32
@@ -643,4 +709,5 @@ static KVal kt_flush_due(void) {
   return kval_list(out);
 }
 
+#include "rt_kval_json.inc.c"
 #endif /* KENGA_RT_KVAL_INC */

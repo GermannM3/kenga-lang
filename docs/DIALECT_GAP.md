@@ -83,3 +83,14 @@ Closed this pass: bitwise + hex/bin; `+=` / `step`; short-circuit; integer `matc
 `examples/general_agent_v4.kenga` и `examples/general_agent_v4_smoke.kenga` (одна и та же программа без изменений,
 canonical JSON-вывод WASM/lite/more-VM совпадает; raw-байты могут отличаться
 только CRLF/LF).
+
+
+## Gate L0 update (2026-12-18)
+
+`lower_kv` native build получил map/JSON runtime (`rt_kval_json.inc.c`), builtins
+`map_new/map_set/map_get/map_has`, `json_parse/encode/field/at/has/len/i64/f64/str`,
+`dyn_*`, `json_eq`, `json_set_at`; также исправлены `for ... step`, compound
+`+= -= *= /=` и `continue` внутри `for` (C-for), а `k_http_request` получил
+loopback HTTP через `curl`. Подтверждено Gate L0: 10 эталонных программ
+(WASM/lite/more/native) и `examples/language/l0_tool.kenga`; см.
+`docs/LANGUAGE_GATE_L0.md` и `docs/LANGUAGE_GATE_L0_REPORT.json`.

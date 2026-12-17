@@ -1,5 +1,11 @@
 # Kenga Language Changelog
 
+## 2026-12-18 (Gate L0 + lower_kv fixes)
+
+Gate L0 выполнен (`docs/LANGUAGE_GATE_L0.md`, `docs/LANGUAGE_GATE_L0_REPORT.json`, CI job `language-gate-l0`): 10 эталонных программ дают одинаковый stdout на WASM/lite/more/native (`kenga build --kv`), 7/7 сценариев `examples/language/l0_tool.kenga` (CLI/файлы/loopback HTTP) проходят на lite/native, WASM negative-test подтверждён, лимиты wall/RSS выполнены; self-host fixpoint и wasm-smoke зелёные.
+
+Исправления языка, найденные Gate L0: `lower_kv` получил KVal Map/JSON runtime (`bootstrap/generated/rt_kval_json.inc.c`, `kenga/emit/rt_kval.kenga`) и builtins `map_*`/`json_*`/`dyn_*`; поддержаны `for ... step`, compound `+= -= *= /=`, корректный `continue` в for (C-for); `k_http_request` для native build использует curl с таймаутами (loopback HTTP). Тесты: `scripts/language_gate_l0.py`, `scripts/selfhost-proof.sh`, `scripts/wasm-smoke.sh`.
+
 ## 2026-12-18 (docs)
 
 Добавлен `docs/KENGA_LANGUAGE_ROADMAP.md`: Language-трек отделён от Agent/Experience и Native Model; As-is только с подтверждёнными ссылками (`DIALECT_GAP`, `WASM`, `SELFHOST`, `BENCH`, `SPEC`, `LANGUAGE`, `ci.yml`), явный backlog отсутствующих возможностей (generics/типы, память/GC, потоки/atomics, FFI, полный WASM-паритет, package manager/fmt/lint/LSP/debugger/REPL, БД/крипто/графика, процессы), этапы Core → Runtime → Systems → Stdlib → Toolchain → Ecosystem и первый измеримый gate L0 (parity-матрица native↔WASM + не-ML CLI/файловый артефакт в CI). Код компилятора/runtime не менялся.

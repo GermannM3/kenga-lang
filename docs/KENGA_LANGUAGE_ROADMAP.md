@@ -56,16 +56,16 @@ Experience Intelligence (Stage 5.x) и Native Model (M1–M3-B) сюда не в
 | `i64`/`f64`/`str`, control flow, fn/рекурсия | да | да | да | да | да | да |
 | битовые `& ^ \| ~ << >>` | да | да | да | да | да (по `DIALECT_GAP`/changelog) | да |
 | `hex`/`bin` литералы | да | да | да | да | да (по changelog) | да |
-| `for`/`step`/`break`/`continue` | да | да | да | да | да (по `DIALECT_GAP`) | да (for range/списки) |
+| `for`/`step`/`break`/`continue` | да | да | да | да | да (Gate L0: step/continue native) | да (for range/списки) |
 | `elif`, `+=`, тернарник `?:`, деструктуризация | да | да | да | да | да (по `DIALECT_GAP`) | частично (нет тернарника/деструктуризации в матрице WASM) |
 | `struct` | да (по WASM-матрице: только `i64`-поля) | да (динамические поля) | да | да | н/д (в `DIALECT_GAP` отдельной колонки нет) | да (поля `i64/f64/str/dyn/map`; `json_encode(struct)` — объект) |
 | `enum` (unit) | да | да | да | да | н/д | **нет** |
 | `match` i64/str | да (i64 stmt; строки — по `DIALECT_GAP` строке «match по строкам») | да (i64 + str) | да (i64 stmt) | да (i64 stmt) | да (`match` включая строковые ветви) | **нет** |
 | события `on/emit/pump` | да | да | да | да | н/д | **нет** |
 | `import` | да (flatten) | да | да | да | да (flatten, по changelog) | **нет** |
-| `map_new/map_set/map_get/map_has` | **нет** | да | **нет** | **нет** | н/д | да |
-| JSON runtime (`json_parse/encode/field/at/has/len/i64/f64/str`, `dyn_*`) | да | да | да | н/д | н/д | да |
-| host I/O (`getenv`, `http_request`, файлы, `argc/arg`) | да | да | да | `argc/arg` — да; сеть/JSON — нет | н/д | **нет** файлов/сети; `argc/arg` нет |
+| `map_new/map_set/map_get/map_has` | **нет** | да | **нет** | **нет** | да (Gate L0: `rt_kval_json`) | да |
+| JSON runtime (`json_parse/encode/field/at/has/len/i64/f64/str`, `dyn_*`) | да | да | да | н/д | да (Gate L0) | да |
+| host I/O (`getenv`, `http_request`, файлы, `argc/arg`) | да | да | да | `argc/arg` — да; сеть/JSON — нет | да (Gate L0: файлы/HTTP через curl) | **нет** файлов/сети; `argc/arg` нет |
 | `slice`/`index_of`/`starts_with`/`split` | да | да | да (str) | **нет** | н/д | да |
 | `append_file` | да | да | да | **нет** | н/д | **нет** |
 | `qdot_i8`/`qdot_i8_packed` | да | да | да | да | да | н/д (вне матрицы WASM) |
@@ -265,10 +265,15 @@ Experience Intelligence (Stage 5.x) и Native Model (M1–M3-B) сюда не в
    `examples/selfhost/bc_files.kenga` / `telegram_bot.kenga` без сети) с
    воспроизводимым stdout/файловым результатом в CI.
 
-Статус L0 на момент этого документа: пункты 1–2 выполнены/сохраняются; пункт 3
-частично подтверждён существующими smoke (нужен явный matrix-скрипт с N
-программами и строгим сравнением native↔WASM); пункт 4 требует отдельного
-не-ML CI-артефакта.
+**Статус L0 на 2026-12-18: ВЫПОЛНЕН** (`scripts/language_gate_l0.py`,
+`docs/LANGUAGE_GATE_L0.md`, `docs/LANGUAGE_GATE_L0_REPORT.json`, CI job
+`language-gate-l0`). 10/10 программ дали одинаковый stdout на WASM/lite/more/
+native (включая `kenga build --kv`), 7/7 сценариев `examples/language/l0_tool.kenga`
+(CLI/файлы/loopback HTTP) прошли на lite и native, WASM negative-test для
+инструмента подтверждён; жёсткие лимиты wall/RSS выполнены; self-host fixpoint
+и wasm-smoke зелёные. Найденные при этом дыры `lower_kv` (map/JSON runtime,
+`for step`, compound assignment, корректный `continue` в for, HTTP-заглушка)
+исправлены и покрыты Gate L0.
 
 ## 7. Что не делать в Language-треке
 
@@ -288,6 +293,8 @@ Experience Intelligence (Stage 5.x) и Native Model (M1–M3-B) сюда не в
 - `docs/BENCH.md` — честные бенчмарки vs Python/NumPy/PyTorch/C
 - `docs/LANGUAGE.md` — справочник языка; `docs/SPEC.md` — спецификация
 - `docs/LANG_CHANGELOG.md` — история изменений языка
+- `scripts/language_gate_l0.py`, `scripts/language-gate-l0.sh/.cmd`,
+  `docs/LANGUAGE_GATE_L0.md`, `docs/LANGUAGE_GATE_L0_REPORT.json`
 - `scripts/selfhost-proof.sh/.cmd`, `scripts/wasm-smoke.sh/.cmd`,
   `scripts/wasm-run.mjs`, `scripts/bench_nn.py`, `scripts/bench_ref.py`,
   `scripts/bench_qdot_ref.c`

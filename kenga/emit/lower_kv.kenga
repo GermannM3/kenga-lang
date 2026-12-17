@@ -314,6 +314,7 @@ fn runtime_c() -> str {
     s = s + "  if (v.tag == KV_LIST) return \"[list]\";\n";
     s = s + "  if (v.tag == KV_MEM) return \"memory\";\n";
     s = s + "  if (v.tag == KV_TENSOR) return \"tensor\";\n";
+    s = s + "  if (v.tag == KV_BOOL || v.tag == KV_NULL || v.tag == KV_MAP) { const char *q = kj_to_str_ext(v); if (q) return q; }\n";
     s = s + "  return \"?\";\n}\n";
     s = s + "static KVal k_sleep_ms(int64_t n) {\n";
     s = s + "#ifdef _WIN32\n";
@@ -581,6 +582,110 @@ fn lower_factor(s: str, i: i64, decls: list) -> list {
                 let ar = lower_cmp(s, j, decls);
                 j = skip(s, ar[1]); assert(s[j] == ")"); j = j + 1;
                 return ["k_read_bytes(kval_as_str(" + ar[0] + "))", j, 1, ar[3]];
+            }
+            if id[0] == "map_new" {
+                assert(s[j] == ")"); j = j + 1;
+                return ["kj_map_new()", j, 1, ""];
+            }
+            if id[0] == "map_set" {
+                let a1 = lower_cmp(s, j, decls);
+                j = skip(s, a1[1]); assert(s[j] == ","); j = j + 1;
+                let a2 = lower_cmp(s, j, decls);
+                j = skip(s, a2[1]); assert(s[j] == ","); j = j + 1;
+                let a3 = lower_cmp(s, j, decls);
+                j = skip(s, a3[1]); assert(s[j] == ")"); j = j + 1;
+                let pre: str = merge_pre(a1[3], a2[3]);
+                pre = merge_pre(pre, a3[3]);
+                return ["kj_map_set(" + a1[0] + ", " + a2[0] + ", " + a3[0] + ")", j, 1, pre];
+            }
+            if id[0] == "map_get" {
+                let a1 = lower_cmp(s, j, decls);
+                j = skip(s, a1[1]); assert(s[j] == ","); j = j + 1;
+                let a2 = lower_cmp(s, j, decls);
+                j = skip(s, a2[1]); assert(s[j] == ")"); j = j + 1;
+                let pre: str = merge_pre(a1[3], a2[3]);
+                return ["kj_map_get(" + a1[0] + ", " + a2[0] + ")", j, 1, pre];
+            }
+            if id[0] == "map_has" {
+                let a1 = lower_cmp(s, j, decls);
+                j = skip(s, a1[1]); assert(s[j] == ","); j = j + 1;
+                let a2 = lower_cmp(s, j, decls);
+                j = skip(s, a2[1]); assert(s[j] == ")"); j = j + 1;
+                let pre: str = merge_pre(a1[3], a2[3]);
+                return ["kj_map_has(" + a1[0] + ", " + a2[0] + ")", j, 0, pre];
+            }
+            if id[0] == "json_parse" {
+                let a1 = lower_cmp(s, j, decls);
+                j = skip(s, a1[1]); assert(s[j] == ")"); j = j + 1;
+                return ["kj_json_parse_cstr(kval_as_str(" + a1[0] + "))", j, 1, a1[3]];
+            }
+            if id[0] == "json_encode" {
+                let a1 = lower_cmp(s, j, decls);
+                j = skip(s, a1[1]); assert(s[j] == ")"); j = j + 1;
+                return ["kval_str(kj_json_encode_cstr(" + a1[0] + "))", j, 2, a1[3]];
+            }
+            if id[0] == "json_field" || id[0] == "dyn_field" {
+                let a1 = lower_cmp(s, j, decls);
+                j = skip(s, a1[1]); assert(s[j] == ","); j = j + 1;
+                let a2 = lower_cmp(s, j, decls);
+                j = skip(s, a2[1]); assert(s[j] == ")"); j = j + 1;
+                let pre: str = merge_pre(a1[3], a2[3]);
+                return ["kj_json_field(" + a1[0] + ", " + a2[0] + ")", j, 1, pre];
+            }
+            if id[0] == "json_at" || id[0] == "dyn_at" {
+                let a1 = lower_cmp(s, j, decls);
+                j = skip(s, a1[1]); assert(s[j] == ","); j = j + 1;
+                let a2 = lower_cmp(s, j, decls);
+                j = skip(s, a2[1]); assert(s[j] == ")"); j = j + 1;
+                let pre: str = merge_pre(a1[3], a2[3]);
+                return ["kj_json_at(" + a1[0] + ", " + a2[0] + ")", j, 1, pre];
+            }
+            if id[0] == "json_has" || id[0] == "dyn_has" {
+                let a1 = lower_cmp(s, j, decls);
+                j = skip(s, a1[1]); assert(s[j] == ","); j = j + 1;
+                let a2 = lower_cmp(s, j, decls);
+                j = skip(s, a2[1]); assert(s[j] == ")"); j = j + 1;
+                let pre: str = merge_pre(a1[3], a2[3]);
+                return ["kj_json_has(" + a1[0] + ", " + a2[0] + ")", j, 0, pre];
+            }
+            if id[0] == "json_len" || id[0] == "dyn_len" {
+                let a1 = lower_cmp(s, j, decls);
+                j = skip(s, a1[1]); assert(s[j] == ")"); j = j + 1;
+                return ["kj_json_len(" + a1[0] + ")", j, 0, a1[3]];
+            }
+            if id[0] == "json_i64" || id[0] == "dyn_i64" {
+                let a1 = lower_cmp(s, j, decls);
+                j = skip(s, a1[1]); assert(s[j] == ")"); j = j + 1;
+                return ["kj_json_i64(" + a1[0] + ")", j, 0, a1[3]];
+            }
+            if id[0] == "json_f64" || id[0] == "dyn_f64" {
+                let a1 = lower_cmp(s, j, decls);
+                j = skip(s, a1[1]); assert(s[j] == ")"); j = j + 1;
+                return ["kj_json_f64(" + a1[0] + ")", j, 3, a1[3]];
+            }
+            if id[0] == "json_str" || id[0] == "dyn_str" {
+                let a1 = lower_cmp(s, j, decls);
+                j = skip(s, a1[1]); assert(s[j] == ")"); j = j + 1;
+                return ["kj_json_str(" + a1[0] + ")", j, 2, a1[3]];
+            }
+            if id[0] == "json_eq" || id[0] == "dyn_eq" {
+                let a1 = lower_cmp(s, j, decls);
+                j = skip(s, a1[1]); assert(s[j] == ","); j = j + 1;
+                let a2 = lower_cmp(s, j, decls);
+                j = skip(s, a2[1]); assert(s[j] == ")"); j = j + 1;
+                let pre: str = merge_pre(a1[3], a2[3]);
+                return ["kval_i64(kj_json_eq(" + a1[0] + ", " + a2[0] + "))", j, 0, pre];
+            }
+            if id[0] == "json_set_at" || id[0] == "dyn_set_at" {
+                let a1 = lower_cmp(s, j, decls);
+                j = skip(s, a1[1]); assert(s[j] == ","); j = j + 1;
+                let a2 = lower_cmp(s, j, decls);
+                j = skip(s, a2[1]); assert(s[j] == ","); j = j + 1;
+                let a3 = lower_cmp(s, j, decls);
+                j = skip(s, a3[1]); assert(s[j] == ")"); j = j + 1;
+                let pre: str = merge_pre(a1[3], a2[3]);
+                pre = merge_pre(pre, a3[3]);
+                return ["kj_json_set_at(" + a1[0] + ", " + a2[0] + ", " + a3[0] + ")", j, 1, pre];
             }
             if id[0] == "json_escape" {
                 let ar = lower_cmp(s, j, decls);
@@ -1634,17 +1739,25 @@ fn lower_stmt(s: str, i: i64, ind: i64, decls: list, is_main: i64) -> list {
         if starts_with(s, i, "..") == 1 {
             i = i + 2;
             let hi = lower_cmp(s, i, decls);
+            let body_pos: i64 = hi[1];
+            let step_c: str = "kval_i64(1LL)";
+            let step_pre: str = "";
+            if starts_kw(s, hi[1], "step") == 1 {
+                let st = lower_cmp(s, hi[1] + 4, decls);
+                body_pos = st[1];
+                step_c = st[0];
+                step_pre = st[3];
+            }
             decls = ensure_decl(decls, var[0], 0);
-            let bl = lower_block(s, hi[1], ind + 1, decls, is_main);
+            let bl = lower_block(s, body_pos, ind + 1, decls, is_main);
             let pre: str = merge_pre(lo[3], hi[3]);
+            pre = merge_pre(pre, step_pre);
             let out: str = "";
             if len(pre) > 0 { out = out + pad + "{\n" + pre; }
             let p2: str = pad;
             if len(pre) > 0 { p2 = pad + "  "; }
-            out = out + p2 + var[0] + " = " + lo[0] + ";\n";
-            out = out + p2 + "while (kval_as_i64(" + var[0] + ") < kval_as_i64(" + hi[0] + ")) {\n";
+            out = out + p2 + "for (" + var[0] + " = " + lo[0] + "; kval_as_i64(" + var[0] + ") < kval_as_i64(" + hi[0] + "); " + var[0] + " = kval_i64(kval_as_i64(" + var[0] + ") + kval_as_i64(" + step_c + "))) {\n";
             out = out + bl[0];
-            out = out + p2 + "  " + var[0] + " = kval_i64(kval_as_i64(" + var[0] + ") + 1);\n";
             out = out + p2 + "}\n";
             if len(pre) > 0 { out = out + pad + "}\n"; }
             return [out, bl[1], bl[2]];
@@ -1660,12 +1773,9 @@ fn lower_stmt(s: str, i: i64, ind: i64, decls: list, is_main: i64) -> list {
         if len(pre) > 0 { out = out + pad + "{\n" + pre; }
         let p2: str = pad;
         if len(pre) > 0 { p2 = pad + "  "; }
-        out = out + p2 + tl + " = " + lo[0] + ";\n";
-        out = out + p2 + ti + " = kval_i64(0);\n";
-        out = out + p2 + "while (kval_as_i64(" + ti + ") < klist_len(kval_as_list(" + tl + "))) {\n";
+        out = out + p2 + "for (" + tl + " = " + lo[0] + ", " + ti + " = kval_i64(0); kval_as_i64(" + ti + ") < klist_len(kval_as_list(" + tl + ")); " + ti + " = kval_i64(kval_as_i64(" + ti + ") + 1)) {\n";
         out = out + p2 + "  " + var[0] + " = klist_get_val(kval_as_list(" + tl + "), kval_as_i64(" + ti + "));\n";
         out = out + bl[0];
-        out = out + p2 + "  " + ti + " = kval_i64(kval_as_i64(" + ti + ") + 1);\n";
         out = out + p2 + "}\n";
         if len(pre) > 0 { out = out + pad + "}\n"; }
         return [out, bl[1], bl[2]];
@@ -1754,6 +1864,22 @@ fn lower_stmt(s: str, i: i64, ind: i64, decls: list, is_main: i64) -> list {
                             let st: str = pad + id[0] + " = " + r[0] + ";\n";
                             return [wrap_if_pre(r[3], st), j, decls];
                         }
+                    }
+                    let opn: str = "";
+                    if j + 1 < len(s) {
+                        if s[j + 1] == "=" {
+                            if s[j] == "+" { opn = "k_add"; }
+                            if s[j] == "-" { opn = "k_sub"; }
+                            if s[j] == "*" { opn = "k_mul"; }
+                            if s[j] == "/" { opn = "k_div"; }
+                        }
+                    }
+                    if len(opn) > 0 {
+                        let r = lower_cmp(s, j + 2, decls);
+                        j = r[1]; j = skip(s, j); if j < len(s) { if s[j] == ";" { j = j + 1; } }
+                        decls = ensure_decl(decls, id[0], r[2]);
+                        let st: str = pad + id[0] + " = " + opn + "(" + id[0] + ", " + r[0] + ");\n";
+                        return [wrap_if_pre(r[3], st), j, decls];
                     }
                 }
             }

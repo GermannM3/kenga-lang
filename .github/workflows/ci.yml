@@ -133,6 +133,20 @@ jobs:
           echo "$out" | grep -q "kenga demo ok"
           ./bootstrap/bin/kenga-lite run --lite examples/kenga_demo.kenga | tail -1
 
+  language-gate-l0:
+    name: language-gate-l0
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: "Build kenga-lite"
+        run: |
+          mkdir -p bootstrap/bin
+          cc -O2 -std=c99 bootstrap/kenga_lite.c -lm -o bootstrap/bin/kenga-lite
+
+      - name: "Gate L0: 10-program WASM/lite/more/native parity + CLI/files/HTTP loopback"
+        run: python3 scripts/language_gate_l0.py --json-out "$RUNNER_TEMP/LANGUAGE_GATE_L0_REPORT.json"
+
   living-research:
     name: living-research
     if: github.event_name == 'workflow_dispatch'

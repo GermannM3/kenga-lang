@@ -56,7 +56,7 @@ Invoke-WebRequest https://github.com/GermannM3/kenga-lang/releases/latest/downlo
 
 Ожидаемый хвост: `f64 MLP accuracy: 147/150`, `int8 qdot_i8 accuracy: 147/150`, `kenga demo ok: one binary, one file, no imports`. macOS: `kenga-macos-arm64.tar.gz` / `kenga-macos-x86_64.tar.gz`. Из клона репозитория: `kenga-lite run --lite examples\kenga_demo.kenga` (~1 с; без `--lite` в корне репо demo пойдёт через more-VM и будет медленнее). CI проверяет этот сценарий, копируя бинарь и demo в пустой каталог.
 
-Замеры и честные победы/поражения (Iris, int8 qdot, packed-память, living drift) против Python/NumPy/PyTorch/C: [docs/BENCH.md](docs/BENCH.md). Справочник: [docs/LANGUAGE.md](docs/LANGUAGE.md) · спека: [docs/SPEC.md](docs/SPEC.md) · self-host: [docs/SELFHOST.md](docs/SELFHOST.md). Дорожная карта языка (отдельный трек, As-is/Target/Gate): [docs/KENGA_LANGUAGE_ROADMAP.md](docs/KENGA_LANGUAGE_ROADMAP.md).
+Замеры и честные победы/поражения (Iris, int8 qdot, packed-память, living drift) против Python/NumPy/PyTorch/C: [docs/BENCH.md](docs/BENCH.md). Справочник: [docs/LANGUAGE.md](docs/LANGUAGE.md) · спека: [docs/SPEC.md](docs/SPEC.md) · self-host: [docs/SELFHOST.md](docs/SELFHOST.md). Дорожная карта языка (отдельный трек, As-is/Target/Gate): [docs/KENGA_LANGUAGE_ROADMAP.md](docs/KENGA_LANGUAGE_ROADMAP.md). Gate L0 (parity 10 программ + CLI/файлы/HTTP): [docs/LANGUAGE_GATE_L0.md](docs/LANGUAGE_GATE_L0.md).
 
 ## WASM без C-компилятора
 
