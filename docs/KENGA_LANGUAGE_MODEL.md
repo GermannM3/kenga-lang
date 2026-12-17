@@ -1,8 +1,10 @@
 # Kenga Language Model — проектный документ (без кода)
 
-Статус: **M0-протокол утверждён, M1 PoC выполнен** в отдельной ветке/worktree
-`lm-poc-m0-m1` (см. `docs/KENGA_LM_POC_M1.md`, протокол
-`docs/KENGA_LANGUAGE_MODEL_M0_M1_PROTOCOL.md`). Документ отделён от экспериментов
+Статус: **M0-протокол утверждён, M1 PoC выполнен** в ветке `lm-poc-m0-m1`
+(`docs/KENGA_LM_POC_M1.md`, протокол `docs/KENGA_LANGUAGE_MODEL_M0_M1_PROTOCOL.md`);
+**M2 PoC выполнен** в ветке `lm-poc-m2` (`docs/KENGA_LM_M2.md`, протокол
+`docs/KENGA_LM_M2_PROTOCOL.md`: byte-level BPE, 3 архитектуры, реально исполняемые
+code tasks; pass@1=0 честно). Документ отделён от экспериментов
 Stage 5.5/5.6 (`docs/GENERAL_AGENT_V2.md`, `docs/GENERAL_AGENT_V3.md`) и не смешивает
 их результаты с языковой моделью.
 

@@ -196,3 +196,18 @@ jobs:
 
       - name: "Kenga Native LM M1 PoC (own corpus manifest, lite CPU train, lite/more checkpoint inference)"
         run: bash scripts/kenga-lm-poc.sh
+
+  kenga-lm-m2:
+    name: kenga-lm-m2
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: "Build kenga-lite"
+        run: |
+          mkdir -p bootstrap/bin
+          cc -O2 -std=c99 bootstrap/kenga_lite.c -lm -o bootstrap/bin/kenga-lite
+
+      - name: "Kenga Native Model M2 PoC (BPE v2 corpus, 3 architectures, lite/more, executed code tasks)"
+        run: bash scripts/kenga-lm-m2.sh

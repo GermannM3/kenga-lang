@@ -1,0 +1,777 @@
+{
+  "schema_version": 1,
+  "kind": "kenga_native_lm_m2_results",
+  "checks": {
+    "tokenizer_roundtrip_utf8": true,
+    "byte_level_bpe_64_merges": true,
+    "three_architectures": true,
+    "equal_steps_1440": true,
+    "checkpoint_restore_all": true,
+    "lite_more_val_loss_close": true,
+    "lite_more_test_loss_close": true,
+    "lite_more_code_prefix_all": true,
+    "lite_infer_more_code_equal": true,
+    "real_code_execution_all_tasks": true
+  },
+  "ok": true,
+  "host_wall_ms": {
+    "lite_train_all_arch": 14636.703,
+    "lite_infer_all_arch": 551.98,
+    "more_infer_all_arch": 43544.302
+  },
+  "lite_report": {
+    "schema_version": 2,
+    "status": "ok",
+    "kind": "kenga_native_lm_m2",
+    "mode": "train",
+    "tokenizer": {
+      "type": "byte_level_bpe_train_prefix_utf8",
+      "vocab_size": 320,
+      "merges": 64,
+      "train_bpe_bytes": 2048,
+      "train_tokens_used": 480,
+      "val_tokens_used": 64,
+      "test_tokens_used": 64,
+      "roundtrip_train_utf8": 1,
+      "roundtrip_val_utf8": 1,
+      "roundtrip_test_utf8": 1,
+      "train_bytes_per_token": 2.5
+    },
+    "corpus": {
+      "train_bytes": 2241549,
+      "val_bytes": 262227,
+      "test_bytes": 221224,
+      "train_tokens": 480,
+      "epochs": 3,
+      "steps_per_arch": 1440
+    },
+    "config": {
+      "dim": 16,
+      "context": 4,
+      "buckets": 1024,
+      "lr": 0.05,
+      "epochs": 3,
+      "train_tokens": 480,
+      "vocab_size": 320
+    },
+    "architectures": [
+      {
+        "arch": 0,
+        "name": "small_transformer",
+        "steps": 1440,
+        "train_loss": 4.85483,
+        "train_ppl": 128.358,
+        "val_loss": 5.64342,
+        "val_ppl": 282.427,
+        "test_loss": 4.92682,
+        "test_ppl": 137.94,
+        "trainable_params": 10560,
+        "total_params": 11072,
+        "capacity": 11072,
+        "active_param_values": 11072,
+        "active_buckets": 0,
+        "checkpoint": {
+          "path": "minds/_kenga_lm_corpus_v2/m2_ckpt_0.json",
+          "bytes": 66086,
+          "restore_ok": 1,
+          "restore_val_delta": 4.0084e-08,
+          "restore_sample_equal": 1
+        },
+        "text_generation": {
+          "prompt": "fn main",
+          "steps": 24,
+          "sample_ascii": "wa.sWc..s3.o AR.op.a>..tHun.<t",
+          "sample_hex": "77619773576387fe7333876f204152856f70f0613ed0bb7448756e993c74"
+        },
+        "code_generations": [
+          {
+            "task": "py_add",
+            "prompt": "def add(a, b): return ",
+            "ascii": "IN.'kengarun.LdAI>.",
+            "hex": "494e1d276b656e676172756e7f4c6441493ef9"
+          },
+          {
+            "task": "py_square",
+            "prompt": "def square(x): return ",
+            "ascii": "SisKc.ds..84\\",
+            "hex": "5369734b63866473050f38345c"
+          },
+          {
+            "task": "py_is_even",
+            "prompt": "def is_even(x): return ",
+            "ascii": "%.c1.,..g&*.",
+            "hex": "25e56331df2cc6c667262afe"
+          },
+          {
+            "task": "kenga_add",
+            "prompt": "fn add(a: i64, b: i64) -> i64 { return ",
+            "ascii": "..wa.luh..1. .",
+            "hex": "8d9977618c6c7568d0b8319f20f9"
+          },
+          {
+            "task": "kenga_square",
+            "prompt": "fn square(x: i64) -> i64 { return ",
+            "ascii": "e, AR... c.uagent_run. \\",
+            "hex": "652c20415208d18f20639e756167656e745f72756e8b205c"
+          }
+        ]
+      },
+      {
+        "arch": 1,
+        "name": "state_space_recurrent",
+        "steps": 1440,
+        "train_loss": 4.7566,
+        "train_ppl": 116.349,
+        "val_loss": 5.6384,
+        "val_ppl": 281.013,
+        "test_loss": 4.83077,
+        "test_ppl": 125.308,
+        "trainable_params": 10560,
+        "total_params": 10560,
+        "capacity": 10560,
+        "active_param_values": 10560,
+        "active_buckets": 0,
+        "checkpoint": {
+          "path": "minds/_kenga_lm_corpus_v2/m2_ckpt_1.json",
+          "bytes": 66865,
+          "restore_ok": 1,
+          "restore_val_delta": 7.57186e-09,
+          "restore_sample_equal": 1
+        },
+        "text_generation": {
+          "prompt": "fn main",
+          "steps": 24,
+          "sample_ascii": "..\"....5 ..N2..o ......~wt",
+          "sample_hex": "87fe22d0be8ef535200c814e320fb86f20d08c058dbcb67e7774"
+        },
+        "code_generations": [
+          {
+            "task": "py_add",
+            "prompt": "def add(a, b): return ",
+            "ascii": "..lit..x.e....op (",
+            "hex": "d9a76c6974e2cd780f652e9cd0b06f702028"
+          },
+          {
+            "task": "py_square",
+            "prompt": "def square(x): return ",
+            "ascii": ".e, . ec.uk.tims",
+            "hex": "95652c2010206563d3756bf774696d73"
+          },
+          {
+            "task": "py_is_even",
+            "prompt": "def is_even(x): return ",
+            "ascii": ".e  opu.timCDGo e, ",
+            "hex": "1a6520206f7075a374696d4344476f20652c20"
+          },
+          {
+            "task": "kenga_add",
+            "prompt": "fn add(a: i64, b: i64) -> i64 { return ",
+            "ascii": "o.>eCs,h.5is (",
+            "hex": "6f983e6543732c68113569732028"
+          },
+          {
+            "task": "kenga_square",
+            "prompt": "fn square(x: i64) -> i64 { return ",
+            "ascii": "itsaDof`on.un\"ofs",
+            "hex": "69747361446f66606f6e14756e226f6673"
+          }
+        ]
+      },
+      {
+        "arch": 2,
+        "name": "kenga_structured_retrieval",
+        "steps": 1440,
+        "train_loss": 4.85399,
+        "train_ppl": 128.251,
+        "val_loss": 5.64322,
+        "val_ppl": 282.371,
+        "test_loss": 4.92744,
+        "test_ppl": 138.026,
+        "trainable_params": 5440,
+        "total_params": 21824,
+        "capacity": 21824,
+        "active_param_values": 11376,
+        "active_buckets": 371,
+        "checkpoint": {
+          "path": "minds/_kenga_lm_corpus_v2/m2_ckpt_2.json",
+          "bytes": 73659,
+          "restore_ok": 1,
+          "restore_val_delta": 9.35815e-08,
+          "restore_sample_equal": 1
+        },
+        "text_generation": {
+          "prompt": "fn main",
+          "steps": 24,
+          "sample_ascii": "..tie.t.Yin..p.e ..k.. kengao T C",
+          "sample_hex": "eb80746965f4741b59696e908c700365208e976b11ab206b656e67616f20542043"
+        },
+        "code_generations": [
+          {
+            "task": "py_add",
+            "prompt": "def add(a, b): return ",
+            "ascii": "..A~usam ORexA ",
+            "hex": "b2d3417e7573616d204f5265784120"
+          },
+          {
+            "task": "py_square",
+            "prompt": "def square(x): return ",
+            "ascii": "~.aj,.{ ...6.",
+            "hex": "7e87616a2cfe7b20f00a0a36ae"
+          },
+          {
+            "task": "py_is_even",
+            "prompt": "def is_even(x): return ",
+            "ascii": "..ji.e.D..en. ",
+            "hex": "d18f6a69f065a844e898656eca20"
+          },
+          {
+            "task": "kenga_add",
+            "prompt": "fn add(a: i64, b: i64) -> i64 { return ",
+            "ascii": "dGs!.opisl.. ",
+            "hex": "644773210d6f7069736cf3bf20"
+          },
+          {
+            "task": "kenga_square",
+            "prompt": "fn square(x: i64) -> i64 { return ",
+            "ascii": ". ...P..AA..",
+            "hex": "e6208c03cf50bb944141b4ae"
+          }
+        ]
+      }
+    ],
+    "wall_ms": 14609
+  },
+  "lite_infer_report": {
+    "schema_version": 2,
+    "status": "ok",
+    "kind": "kenga_native_lm_m2",
+    "mode": "infer",
+    "architectures": [
+      {
+        "arch": 0,
+        "name": "small_transformer",
+        "val_loss": 5.24559,
+        "val_ppl": 189.728,
+        "test_loss": 4.74188,
+        "test_ppl": 114.65,
+        "code_generations": [
+          {
+            "task": "py_add",
+            "prompt": "def add(a, b): return ",
+            "ascii": "IN.'kengarun.Ld",
+            "hex": "494e1d276b656e676172756e7f4c64"
+          },
+          {
+            "task": "py_square",
+            "prompt": "def square(x): return ",
+            "ascii": "SisKc.ds.",
+            "hex": "5369734b6386647305"
+          },
+          {
+            "task": "py_is_even",
+            "prompt": "def is_even(x): return ",
+            "ascii": "%.c1.,..",
+            "hex": "25e56331df2cc6c6"
+          },
+          {
+            "task": "kenga_add",
+            "prompt": "fn add(a: i64, b: i64) -> i64 { return ",
+            "ascii": "..wa.luh..",
+            "hex": "8d9977618c6c7568d0b8"
+          },
+          {
+            "task": "kenga_square",
+            "prompt": "fn square(x: i64) -> i64 { return ",
+            "ascii": "e, AR... c.u",
+            "hex": "652c20415208d18f20639e75"
+          }
+        ]
+      },
+      {
+        "arch": 1,
+        "name": "state_space_recurrent",
+        "val_loss": 5.26191,
+        "val_ppl": 192.85,
+        "test_loss": 4.62795,
+        "test_ppl": 102.304,
+        "code_generations": [
+          {
+            "task": "py_add",
+            "prompt": "def add(a, b): return ",
+            "ascii": "..lit..x.e.",
+            "hex": "d9a76c6974e2cd780f652e"
+          },
+          {
+            "task": "py_square",
+            "prompt": "def square(x): return ",
+            "ascii": ".e, . ec.u",
+            "hex": "95652c2010206563d375"
+          },
+          {
+            "task": "py_is_even",
+            "prompt": "def is_even(x): return ",
+            "ascii": ".e  opu.timC",
+            "hex": "1a6520206f7075a374696d43"
+          },
+          {
+            "task": "kenga_add",
+            "prompt": "fn add(a: i64, b: i64) -> i64 { return ",
+            "ascii": "o.>eCs,h",
+            "hex": "6f983e6543732c68"
+          },
+          {
+            "task": "kenga_square",
+            "prompt": "fn square(x: i64) -> i64 { return ",
+            "ascii": "itsaDof`on.",
+            "hex": "69747361446f66606f6e14"
+          }
+        ]
+      },
+      {
+        "arch": 2,
+        "name": "kenga_structured_retrieval",
+        "val_loss": 5.24533,
+        "val_ppl": 189.678,
+        "test_loss": 4.74305,
+        "test_ppl": 114.784,
+        "code_generations": [
+          {
+            "task": "py_add",
+            "prompt": "def add(a, b): return ",
+            "ascii": "..A~usam",
+            "hex": "b2d3417e7573616d"
+          },
+          {
+            "task": "py_square",
+            "prompt": "def square(x): return ",
+            "ascii": "~.aj,.{ ",
+            "hex": "7e87616a2cfe7b20"
+          },
+          {
+            "task": "py_is_even",
+            "prompt": "def is_even(x): return ",
+            "ascii": "..ji.e.D.",
+            "hex": "d18f6a69f065a844e8"
+          },
+          {
+            "task": "kenga_add",
+            "prompt": "fn add(a: i64, b: i64) -> i64 { return ",
+            "ascii": "dGs!.opis",
+            "hex": "644773210d6f706973"
+          },
+          {
+            "task": "kenga_square",
+            "prompt": "fn square(x: i64) -> i64 { return ",
+            "ascii": ". ...P..",
+            "hex": "e6208c03cf50bb94"
+          }
+        ]
+      }
+    ],
+    "vocab_size": 320,
+    "wall_ms": 531
+  },
+  "more_report": {
+    "schema_version": 2,
+    "status": "ok",
+    "kind": "kenga_native_lm_m2",
+    "mode": "infer",
+    "architectures": [
+      {
+        "arch": 0,
+        "name": "small_transformer",
+        "val_loss": 5.245594,
+        "val_ppl": 189.728434,
+        "test_loss": 4.741884,
+        "test_ppl": 114.650003,
+        "code_generations": [
+          {
+            "task": "py_add",
+            "prompt": "def add(a, b): return ",
+            "ascii": "IN.'kengarun.Ld",
+            "hex": "494e1d276b656e676172756e7f4c64"
+          },
+          {
+            "task": "py_square",
+            "prompt": "def square(x): return ",
+            "ascii": "SisKc.ds.",
+            "hex": "5369734b6386647305"
+          },
+          {
+            "task": "py_is_even",
+            "prompt": "def is_even(x): return ",
+            "ascii": "%.c1.,..",
+            "hex": "25e56331df2cc6c6"
+          },
+          {
+            "task": "kenga_add",
+            "prompt": "fn add(a: i64, b: i64) -> i64 { return ",
+            "ascii": "..wa.luh..",
+            "hex": "8d9977618c6c7568d0b8"
+          },
+          {
+            "task": "kenga_square",
+            "prompt": "fn square(x: i64) -> i64 { return ",
+            "ascii": "e, AR... c.u",
+            "hex": "652c20415208d18f20639e75"
+          }
+        ]
+      },
+      {
+        "arch": 1,
+        "name": "state_space_recurrent",
+        "val_loss": 5.261914,
+        "val_ppl": 192.850346,
+        "test_loss": 4.627948,
+        "test_ppl": 102.303951,
+        "code_generations": [
+          {
+            "task": "py_add",
+            "prompt": "def add(a, b): return ",
+            "ascii": "..lit..x.e.",
+            "hex": "d9a76c6974e2cd780f652e"
+          },
+          {
+            "task": "py_square",
+            "prompt": "def square(x): return ",
+            "ascii": ".e, . ec.u",
+            "hex": "95652c2010206563d375"
+          },
+          {
+            "task": "py_is_even",
+            "prompt": "def is_even(x): return ",
+            "ascii": ".e  opu.timC",
+            "hex": "1a6520206f7075a374696d43"
+          },
+          {
+            "task": "kenga_add",
+            "prompt": "fn add(a: i64, b: i64) -> i64 { return ",
+            "ascii": "o.>eCs,h",
+            "hex": "6f983e6543732c68"
+          },
+          {
+            "task": "kenga_square",
+            "prompt": "fn square(x: i64) -> i64 { return ",
+            "ascii": "itsaDof`on.",
+            "hex": "69747361446f66606f6e14"
+          }
+        ]
+      },
+      {
+        "arch": 2,
+        "name": "kenga_structured_retrieval",
+        "val_loss": 5.24533,
+        "val_ppl": 189.678312,
+        "test_loss": 4.743052,
+        "test_ppl": 114.783933,
+        "code_generations": [
+          {
+            "task": "py_add",
+            "prompt": "def add(a, b): return ",
+            "ascii": "..A~usam",
+            "hex": "b2d3417e7573616d"
+          },
+          {
+            "task": "py_square",
+            "prompt": "def square(x): return ",
+            "ascii": "~.aj,.{ ",
+            "hex": "7e87616a2cfe7b20"
+          },
+          {
+            "task": "py_is_even",
+            "prompt": "def is_even(x): return ",
+            "ascii": "..ji.e.D.",
+            "hex": "d18f6a69f065a844e8"
+          },
+          {
+            "task": "kenga_add",
+            "prompt": "fn add(a: i64, b: i64) -> i64 { return ",
+            "ascii": "dGs!.opis",
+            "hex": "644773210d6f706973"
+          },
+          {
+            "task": "kenga_square",
+            "prompt": "fn square(x: i64) -> i64 { return ",
+            "ascii": ". ...P..",
+            "hex": "e6208c03cf50bb94"
+          }
+        ]
+      }
+    ],
+    "vocab_size": 320,
+    "wall_ms": 42093
+  },
+  "code_eval": {
+    "small_transformer": {
+      "tasks": [
+        {
+          "task": "py_add",
+          "lang": "python",
+          "prompt": "def add(a, b): return ",
+          "expected": "a + b",
+          "completion_ascii": "IN.'kengarun.LdAI>.",
+          "completion_hex": "494e1d276b656e676172756e7f4c6441493ef9",
+          "exact_match": false,
+          "passed": false,
+          "exit": 1,
+          "stdout_tail": "",
+          "stderr_tail": "ine 1\r\n    def add(a, b): return IN\u001d'kengarunLdAI>�\r\n                            \u001d               ^\r\nSyntaxError: Non-UTF-8 code starting with '\\xf9' in file C:\\Users\\Admin\\AppData\\Local\\Temp\\tmp8981c9yg\\task.py on line 1, but no encoding declared; see https://peps.python.org/pep-0263/ for details\r\n",
+          "more_hex": "494e1d276b656e676172756e7f4c64",
+          "more_prefix_of_lite": true
+        },
+        {
+          "task": "py_square",
+          "lang": "python",
+          "prompt": "def square(x): return ",
+          "expected": "x * x",
+          "completion_ascii": "SisKc.ds..84\\",
+          "completion_hex": "5369734b63866473050f38345c",
+          "exact_match": false,
+          "passed": false,
+          "exit": 1,
+          "stdout_tail": "",
+          "stderr_tail": "nfp1mjv\\task.py\", line 1\r\n    def square(x): return SisKc�ds\u0005\u000f84\\\r\n                               ^\r\nSyntaxError: Non-UTF-8 code starting with '\\x86' in file C:\\Users\\Admin\\AppData\\Local\\Temp\\tmpcnfp1mjv\\task.py on line 1, but no encoding declared; see https://peps.python.org/pep-0263/ for details\r\n",
+          "more_hex": "5369734b6386647305",
+          "more_prefix_of_lite": true
+        },
+        {
+          "task": "py_is_even",
+          "lang": "python",
+          "prompt": "def is_even(x): return ",
+          "expected": "x % 2 == 0",
+          "completion_ascii": "%.c1.,..g&*.",
+          "completion_hex": "25e56331df2cc6c667262afe",
+          "exact_match": false,
+          "passed": false,
+          "exit": 1,
+          "stdout_tail": "",
+          "stderr_tail": "mpgwl5qu6c\\task.py\", line 1\r\n    def is_even(x): return %�c1�,��g&*�\r\n                            ^\r\nSyntaxError: Non-UTF-8 code starting with '\\xe5' in file C:\\Users\\Admin\\AppData\\Local\\Temp\\tmpgwl5qu6c\\task.py on line 1, but no encoding declared; see https://peps.python.org/pep-0263/ for details\r\n",
+          "more_hex": "25e56331df2cc6c6",
+          "more_prefix_of_lite": true
+        },
+        {
+          "task": "kenga_add",
+          "lang": "kenga",
+          "prompt": "fn add(a: i64, b: i64) -> i64 { return ",
+          "expected": "a + b; }",
+          "completion_ascii": "..wa.luh..1. .",
+          "completion_hex": "8d9977618c6c7568d0b8319f20f9",
+          "exact_match": false,
+          "passed": false,
+          "exit": 1,
+          "stdout_tail": "",
+          "stderr_tail": "kenga-lite: unclosed brace block\r\n",
+          "more_hex": "8d9977618c6c7568d0b8",
+          "more_prefix_of_lite": true
+        },
+        {
+          "task": "kenga_square",
+          "lang": "kenga",
+          "prompt": "fn square(x: i64) -> i64 { return ",
+          "expected": "x * x; }",
+          "completion_ascii": "e, AR... c.uagent_run. \\",
+          "completion_hex": "652c20415208d18f20639e756167656e745f72756e8b205c",
+          "exact_match": false,
+          "passed": false,
+          "exit": 1,
+          "stdout_tail": "",
+          "stderr_tail": "kenga-lite: unclosed brace block\r\n",
+          "more_hex": "652c20415208d18f20639e75",
+          "more_prefix_of_lite": true
+        }
+      ],
+      "exact_matches": 0,
+      "passes": 0,
+      "total": 5,
+      "exact_rate": 0.0,
+      "pass_at_1": 0.0
+    },
+    "state_space_recurrent": {
+      "tasks": [
+        {
+          "task": "py_add",
+          "lang": "python",
+          "prompt": "def add(a, b): return ",
+          "expected": "a + b",
+          "completion_ascii": "..lit..x.e....op (",
+          "completion_hex": "d9a76c6974e2cd780f652e9cd0b06f702028",
+          "exact_match": false,
+          "passed": false,
+          "exit": 1,
+          "stdout_tail": "",
+          "stderr_tail": "4t6ia\\task.py\", line 1\r\n    def add(a, b): return ٧lit��x\u000fe.�аop (\r\n                              ^\r\nSyntaxError: Non-UTF-8 code starting with '\\xe2' in file C:\\Users\\Admin\\AppData\\Local\\Temp\\tmp9rp4t6ia\\task.py on line 1, but no encoding declared; see https://peps.python.org/pep-0263/ for details\r\n",
+          "more_hex": "d9a76c6974e2cd780f652e",
+          "more_prefix_of_lite": true
+        },
+        {
+          "task": "py_square",
+          "lang": "python",
+          "prompt": "def square(x): return ",
+          "expected": "x * x",
+          "completion_ascii": ".e, . ec.uk.tims",
+          "completion_hex": "95652c2010206563d3756bf774696d73",
+          "exact_match": false,
+          "passed": false,
+          "exit": 1,
+          "stdout_tail": "",
+          "stderr_tail": "p_rv1_m41\\task.py\", line 1\r\n    def square(x): return �e, \u0010 ec�uk�tims\r\n                          ^\r\nSyntaxError: Non-UTF-8 code starting with '\\x95' in file C:\\Users\\Admin\\AppData\\Local\\Temp\\tmp_rv1_m41\\task.py on line 1, but no encoding declared; see https://peps.python.org/pep-0263/ for details\r\n",
+          "more_hex": "95652c2010206563d375",
+          "more_prefix_of_lite": true
+        },
+        {
+          "task": "py_is_even",
+          "lang": "python",
+          "prompt": "def is_even(x): return ",
+          "expected": "x % 2 == 0",
+          "completion_ascii": ".e  opu.timCDGo e, ",
+          "completion_hex": "1a6520206f7075a374696d4344476f20652c20",
+          "exact_match": false,
+          "passed": false,
+          "exit": 1,
+          "stdout_tail": "",
+          "stderr_tail": "sk.py\", line 1\r\n    def is_even(x): return \u001ae  opu�timCDGo e, \r\n                                  ^\r\nSyntaxError: Non-UTF-8 code starting with '\\xa3' in file C:\\Users\\Admin\\AppData\\Local\\Temp\\tmp2ubx_9j_\\task.py on line 1, but no encoding declared; see https://peps.python.org/pep-0263/ for details\r\n",
+          "more_hex": "1a6520206f7075a374696d43",
+          "more_prefix_of_lite": true
+        },
+        {
+          "task": "kenga_add",
+          "lang": "kenga",
+          "prompt": "fn add(a: i64, b: i64) -> i64 { return ",
+          "expected": "a + b; }",
+          "completion_ascii": "o.>eCs,h.5is (",
+          "completion_hex": "6f983e6543732c68113569732028",
+          "exact_match": false,
+          "passed": false,
+          "exit": 1,
+          "stdout_tail": "",
+          "stderr_tail": "kenga-lite: unclosed brace block\r\n",
+          "more_hex": "6f983e6543732c68",
+          "more_prefix_of_lite": true
+        },
+        {
+          "task": "kenga_square",
+          "lang": "kenga",
+          "prompt": "fn square(x: i64) -> i64 { return ",
+          "expected": "x * x; }",
+          "completion_ascii": "itsaDof`on.un\"ofs",
+          "completion_hex": "69747361446f66606f6e14756e226f6673",
+          "exact_match": false,
+          "passed": false,
+          "exit": 1,
+          "stdout_tail": "",
+          "stderr_tail": "kenga-lite: unclosed brace block\r\n",
+          "more_hex": "69747361446f66606f6e14",
+          "more_prefix_of_lite": true
+        }
+      ],
+      "exact_matches": 0,
+      "passes": 0,
+      "total": 5,
+      "exact_rate": 0.0,
+      "pass_at_1": 0.0
+    },
+    "kenga_structured_retrieval": {
+      "tasks": [
+        {
+          "task": "py_add",
+          "lang": "python",
+          "prompt": "def add(a, b): return ",
+          "expected": "a + b",
+          "completion_ascii": "..A~usam ORexA ",
+          "completion_hex": "b2d3417e7573616d204f5265784120",
+          "exact_match": false,
+          "passed": false,
+          "exit": 1,
+          "stdout_tail": "",
+          "stderr_tail": "mpvpnog0qf\\task.py\", line 1\r\n    def add(a, b): return ��A~usam ORexA \r\n                          ^\r\nSyntaxError: Non-UTF-8 code starting with '\\xb2' in file C:\\Users\\Admin\\AppData\\Local\\Temp\\tmpvpnog0qf\\task.py on line 1, but no encoding declared; see https://peps.python.org/pep-0263/ for details\r\n",
+          "more_hex": "b2d3417e7573616d",
+          "more_prefix_of_lite": true
+        },
+        {
+          "task": "py_square",
+          "lang": "python",
+          "prompt": "def square(x): return ",
+          "expected": "x * x",
+          "completion_ascii": "~.aj,.{ ...6.",
+          "completion_hex": "7e87616a2cfe7b20f00a0a36ae",
+          "exact_match": false,
+          "passed": false,
+          "exit": 1,
+          "stdout_tail": "",
+          "stderr_tail": "emp\\tmppbolupa3\\task.py\", line 1\r\n    def square(x): return ~�aj,�{ �\r\n                           ^\r\nSyntaxError: Non-UTF-8 code starting with '\\x87' in file C:\\Users\\Admin\\AppData\\Local\\Temp\\tmppbolupa3\\task.py on line 1, but no encoding declared; see https://peps.python.org/pep-0263/ for details\r\n",
+          "more_hex": "7e87616a2cfe7b20",
+          "more_prefix_of_lite": true
+        },
+        {
+          "task": "py_is_even",
+          "lang": "python",
+          "prompt": "def is_even(x): return ",
+          "expected": "x % 2 == 0",
+          "completion_ascii": "..ji.e.D..en. ",
+          "completion_hex": "d18f6a69f065a844e898656eca20",
+          "exact_match": false,
+          "passed": false,
+          "exit": 1,
+          "stdout_tail": "",
+          "stderr_tail": "rzf_1m9l\\task.py\", line 1\r\n    def is_even(x): return яji�e�D�en� \r\n                              ^\r\nSyntaxError: Non-UTF-8 code starting with '\\xf0' in file C:\\Users\\Admin\\AppData\\Local\\Temp\\tmprzf_1m9l\\task.py on line 1, but no encoding declared; see https://peps.python.org/pep-0263/ for details\r\n",
+          "more_hex": "d18f6a69f065a844e8",
+          "more_prefix_of_lite": true
+        },
+        {
+          "task": "kenga_add",
+          "lang": "kenga",
+          "prompt": "fn add(a: i64, b: i64) -> i64 { return ",
+          "expected": "a + b; }",
+          "completion_ascii": "dGs!.opisl.. ",
+          "completion_hex": "644773210d6f7069736cf3bf20",
+          "exact_match": false,
+          "passed": false,
+          "exit": 1,
+          "stdout_tail": "",
+          "stderr_tail": "kenga-lite: unclosed brace block\r\n",
+          "more_hex": "644773210d6f706973",
+          "more_prefix_of_lite": true
+        },
+        {
+          "task": "kenga_square",
+          "lang": "kenga",
+          "prompt": "fn square(x: i64) -> i64 { return ",
+          "expected": "x * x; }",
+          "completion_ascii": ". ...P..AA..",
+          "completion_hex": "e6208c03cf50bb944141b4ae",
+          "exact_match": false,
+          "passed": false,
+          "exit": 1,
+          "stdout_tail": "",
+          "stderr_tail": "kenga-lite: unclosed brace block\r\n",
+          "more_hex": "e6208c03cf50bb94",
+          "more_prefix_of_lite": true
+        }
+      ],
+      "exact_matches": 0,
+      "passes": 0,
+      "total": 5,
+      "exact_rate": 0.0,
+      "pass_at_1": 0.0
+    }
+  },
+  "pass_at_1": {
+    "small_transformer": 0.0,
+    "state_space_recurrent": 0.0,
+    "kenga_structured_retrieval": 0.0
+  },
+  "exact_match": {
+    "small_transformer": 0.0,
+    "state_space_recurrent": 0.0,
+    "kenga_structured_retrieval": 0.0
+  },
+  "artifacts": {
+    "corpus_v2_manifest": "docs/KENGA_LM_CORPUS_V2_MANIFEST.json",
+    "checkpoints": {
+      "m2_ckpt_0.json": 66086,
+      "m2_ckpt_1.json": 66865,
+      "m2_ckpt_2.json": 73659
+    }
+  },
+  "note": "M2 deliberately does not scale parameters; 3 architectures share BPE vocabulary/corpus/splits/1440-step budget; code task completions are really executed with Python/Kenga tests (no external LLM/framework)."
+}
