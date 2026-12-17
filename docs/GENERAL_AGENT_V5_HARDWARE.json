@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "kind": "general_agent_v5_stage5_8_hardware_validation",
+  "separate_from_parity": true,
+  "machine": {
+    "platform": "Windows-11-10.0.26100-SP0",
+    "system": "Windows",
+    "machine": "AMD64",
+    "processor": "Intel64 Family 6 Model 158 Stepping 9, GenuineIntel",
+    "cpu_count": 8,
+    "host_label": "current_local_host_only_not_old_hardware"
+  },
+  "cpu_reference": {
+    "status": "ok",
+    "exit": 0,
+    "wall_ms": 10.503,
+    "output_bytes": 653,
+    "note": "CPU reference compact v3 apparatus only; full host benchmark is in docs/GENERAL_AGENT_V5_BENCH.json"
+  },
+  "existing_opencl_path": {
+    "inspected_files": [
+      "kenga/emit/rt_matmul_cl.kenga",
+      "bootstrap/generated/rt_matmul_cl.inc.c",
+      "examples/ml/matmul_cl.kenga",
+      "kenga/README.md"
+    ],
+    "finding": "existing OpenCL GEMM emitter is a leftover Windows-only dynamic-loader path; lite/more/emit-wasm do not use it for the agent; no CUDA backend added",
+    "probe": {
+      "status": "ok",
+      "exit": 0,
+      "wall_ms": 212.003,
+      "lines": [
+        "OPENCL_GEMM size=64 reps=20 used_gpu=1 cpu_ms=3.103 gpu_ms=150.279 max_abs_err=0",
+        "OPENCL_GEMM size=128 reps=5 used_gpu=1 cpu_ms=7.858 gpu_ms=2.959 max_abs_err=0",
+        "OPENCL_PROBE ok"
+      ],
+      "stderr": "t_matmul: OpenCL GPU",
+      "scope": "existing GEMM OpenCL emitter path only; separate from agent MLP/parity; no new CUDA backend; never claim Neural Core runs on GPU"
+    }
+  },
+  "gpu_real_counters_snapshot": {
+    "available": true,
+    "raw_csv": [
+      "NVIDIA GeForce GTX 1660 SUPER, 610.88, 6144 MiB, 22.34 W, 26, 13 %"
+    ],
+    "query": "name,driver_version,memory.total,power.draw,temperature.gpu,utilization.gpu",
+    "interpretation": "instantaneous nvidia-smi snapshot, not integrated energy; not fused with parity report"
+  },
+  "energy": {
+    "integrated_energy_measured": false,
+    "note": "only real counters shown as snapshot above; no energy estimate fabricated"
+  },
+  "old_hardware": {
+    "target": "old Acer Aspire V3-771",
+    "ssh_access": false,
+    "status": "manual_run_required",
+    "validation_claimed": false,
+    "note": "i7-7700K/GTX1660 SUPER results on this host are NOT old-hardware validation",
+    "manual_command": "bash scripts/general-v5-hardware.sh (or scripts\\general-v5-hardware.cmd) on the old machine; copy resulting JSON manually"
+  },
+  "neural_core_gpu_note": "no claim that Neural Core/agent MLP runs on GPU; only existing OpenCL GEMM probe is exercised"
+}

@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "kind": "general_agent_v5_stage5_8_cold_restart",
+  "checks": {
+    "cold_lite_equals_continuous_lite": true,
+    "cold_more_equals_continuous_more": true,
+    "cold_lite_equals_cold_more": true,
+    "snapshot_nonempty": true
+  },
+  "ok": true,
+  "continuous": {
+    "lite": {
+      "metrics": {
+        "transfer_primary_permille": 875,
+        "independent_new_permille": 833,
+        "old_retention_permille": 755,
+        "retrieval_calls": 6,
+        "lookups_total": 280,
+        "retrieval_items_total": 48
+      },
+      "host_wall_ms": 40.251
+    },
+    "more": {
+      "metrics": {
+        "transfer_primary_permille": 875,
+        "independent_new_permille": 833,
+        "old_retention_permille": 755,
+        "retrieval_calls": 6,
+        "lookups_total": 280,
+        "retrieval_items_total": 48
+      },
+      "host_wall_ms": 6361.265
+    }
+  },
+  "cold_restart": {
+    "lite": {
+      "metrics": {
+        "transfer_primary_permille": 875,
+        "independent_new_permille": 833,
+        "old_retention_permille": 755,
+        "retrieval_calls": 6,
+        "lookups_total": 280,
+        "retrieval_items_total": 48
+      },
+      "host_wall_ms": 18.848,
+      "snapshot_bytes": 3594
+    },
+    "more": {
+      "metrics": {
+        "transfer_primary_permille": 875,
+        "independent_new_permille": 833,
+        "old_retention_permille": 755,
+        "retrieval_calls": 6,
+        "lookups_total": 280,
+        "retrieval_items_total": 48
+      },
+      "host_wall_ms": 3780.342,
+      "snapshot_bytes": 3594
+    }
+  },
+  "fields_compared": [
+    "transfer_primary_permille",
+    "independent_new_permille",
+    "old_retention_permille",
+    "retrieval_calls",
+    "lookups_total",
+    "retrieval_items_total"
+  ],
+  "note": "cold-restart runs are separate lite/more processes loading a JSON snapshot of post-experience model+Prophet memory; main WASM/lite/more parity report has no file I/O"
+}

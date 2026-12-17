@@ -1,0 +1,1420 @@
+{
+  "schema_version": 1,
+  "benchmark": "general_agent_v5_stage5_8_host",
+  "example": "examples\\general_agent_v5.kenga",
+  "machine": {
+    "platform": "Windows-11-10.0.26100-SP0",
+    "system": "Windows",
+    "machine": "AMD64",
+    "processor": "Intel64 Family 6 Model 158 Stepping 9, GenuineIntel",
+    "cpu_count": 8,
+    "ram_gib": null,
+    "python": "3.14.2",
+    "node": "v24.18.0",
+    "label": "current_local_host_i7_7700K_GTX1660SUPER_not_old_hardware"
+  },
+  "method": {
+    "timing": "perf_counter around real child process wall-clock; WASM has no now_ms so per-condition wall is not in deterministic report; lookups/retrieval items exact, host wall/RSS published",
+    "rss": "OS peak working set (Windows peak_wset) or VmHWM/RSS sampling; WASM includes Node process",
+    "parity": "four independent fields per environment: raw_bytes, normalized_bytes (CRLF->LF only), canonical_json_bytes, canonical_sha256; required equal canonical length/SHA-256/content and normalized content; raw sizes published",
+    "baseline_preserved": "chunked emitter and 512 MiB WASM linear memory unchanged; no optimization before/after in Stage 5.8",
+    "energy": "not measured; only real target-host counters may be reported separately"
+  },
+  "full_experiment": {
+    "wasm_emit": {
+      "emit_ms": 926.763,
+      "chunked_emitter": true
+    },
+    "runtimes": {
+      "wasm": {
+        "wall_ms": 87.707,
+        "peak_rss_mib": 57.398,
+        "rss_method": "peak_wset",
+        "stdout_raw_bytes": 5292,
+        "stdout_normalized_bytes": 5292,
+        "wasm_mem_stats": {
+          "heap_before": 65536,
+          "linear_memory_reserved_bytes": 536870912,
+          "node_memory_before": {
+            "rss": 37224448,
+            "heapTotal": 6791168,
+            "heapUsed": 4976448,
+            "external": 538898118,
+            "arrayBuffers": 164192
+          },
+          "node_memory_before_instantiate": {
+            "rss": 36233216,
+            "heapTotal": 6791168,
+            "heapUsed": 4859200,
+            "external": 2000477,
+            "arrayBuffers": 137503
+          },
+          "heap_after": 16590371,
+          "bump_allocated_bytes": 16524835,
+          "node_memory_after": {
+            "rss": 56373248,
+            "heapTotal": 6791168,
+            "heapUsed": 5035456,
+            "external": 538899268,
+            "arrayBuffers": 164192
+          },
+          "static_region_nonzero_bytes": 3418
+        }
+      },
+      "lite": {
+        "wall_ms": 38.28,
+        "peak_rss_mib": 7.434,
+        "rss_method": "peak_wset",
+        "stdout_raw_bytes": 5294,
+        "stdout_normalized_bytes": 5292
+      },
+      "more": {
+        "wall_ms": 5226.941,
+        "peak_rss_mib": 32.566,
+        "rss_method": "peak_wset",
+        "stdout_raw_bytes": 5294,
+        "stdout_normalized_bytes": 5292
+      }
+    },
+    "parity": {
+      "schema_version": 1,
+      "normalization": "CRLF->LF only; canonical JSON = sorted keys, compact separators, UTF-8",
+      "files": {
+        "wasm": {
+          "raw_bytes": 5292,
+          "normalized_bytes": 5292,
+          "canonical_json_bytes": 5259,
+          "canonical_sha256": "b2069c40742f040b24fe7b2a9667b5ddc8d8235bdc01fd2fee780229da132532"
+        },
+        "lite": {
+          "raw_bytes": 5294,
+          "normalized_bytes": 5292,
+          "canonical_json_bytes": 5259,
+          "canonical_sha256": "b2069c40742f040b24fe7b2a9667b5ddc8d8235bdc01fd2fee780229da132532"
+        },
+        "more": {
+          "raw_bytes": 5294,
+          "normalized_bytes": 5292,
+          "canonical_json_bytes": 5259,
+          "canonical_sha256": "b2069c40742f040b24fe7b2a9667b5ddc8d8235bdc01fd2fee780229da132532"
+        }
+      },
+      "checks": {
+        "canonical_json_lengths_equal": true,
+        "canonical_sha256_equal": true,
+        "canonical_json_content_equal": true,
+        "normalized_content_equal": true,
+        "raw_bytes_preserved_in_report": true
+      },
+      "ok": true
+    }
+  },
+  "memory_breakdown": {
+    "baseline": {
+      "emitter": "chunked box buffers (Stage 5 baseline, unchanged)",
+      "linear_memory_bytes": 536870912,
+      "linear_memory_pages": 8192,
+      "linear_memory_mib": 512.0,
+      "allocator": "bump allocator, no GC; 512 MiB fixed baseline; no memory optimization claimed"
+    },
+    "logical_live_categories_from_report": {
+      "memory_bytes_max": 3358,
+      "memory_budget_bytes": 8192,
+      "checkpoint_bytes_max": 3594,
+      "params_by_hidden": {
+        "4": 25,
+        "8": 49
+      }
+    },
+    "wasm_instrumentation": {
+      "heap_before_bytes": 65536,
+      "heap_after_bytes": 16590371,
+      "bump_allocated_bytes": 16524835,
+      "linear_memory_reserved_bytes": 536870912,
+      "node_before_instantiate_rss_bytes": 36233216,
+      "node_after_run_rss_bytes": 56373248,
+      "retained_temporary_and_allocator_overhead_bytes": 16521477,
+      "note": "bump_allocated_bytes exact from exported kenga_heap; includes all default-seed conditions with no freeing"
+    }
+  },
+  "metrics_from_report": {
+    "schema_version": 5,
+    "status": "ok",
+    "experiment": "kenga_general_agent_stage5_8_experience_transfer",
+    "mode": "final_closed_split3",
+    "eval_split": 3,
+    "eval_seeds": [
+      701
+    ],
+    "config_flags": {
+      "run_pilot": 0,
+      "run_final": 1,
+      "cold_out": 0
+    },
+    "config": {
+      "ntrain": 8,
+      "nval": 8,
+      "ntest": 8,
+      "phase_budget": 24,
+      "experience_phases": 4,
+      "target_tasks": 6,
+      "memory_budget_bytes": 8192,
+      "max_episodes": 64,
+      "memory_k": 8,
+      "lr_q": 100,
+      "mu_q": 512
+    },
+    "protocol": {
+      "experience_tasks": [
+        18,
+        19,
+        20,
+        21
+      ],
+      "transfer_tasks": [
+        25,
+        26,
+        27
+      ],
+      "independent_tasks": [
+        22,
+        23,
+        24
+      ],
+      "conditions": [
+        "h4_no_memory",
+        "h4_useful",
+        "h4_irrelevant",
+        "h4_conflicting",
+        "h8_no_memory"
+      ],
+      "memory_backend": "portable_prophet_json_compatible",
+      "primary_metric": "transfer_primary_permille (mean independent transfer tasks 25,26,27)",
+      "gate": "h4_useful >= h8_no_memory on transfer_primary AND h4_conflicting <= h4_useful AND lower full footprint bytes or wall_ms",
+      "restart": "separate lite/more cold snapshot test; main report no file I/O"
+    },
+    "sharding": null,
+    "conditions": {
+      "h4_no_memory": {
+        "runs": 1,
+        "mean_transfer_primary_permille": 875.0,
+        "mean_independent_new_permille": 875.0,
+        "mean_old_retention_permille": 780.0,
+        "mean_base_old_retention_permille": 937.0,
+        "mean_params_bytes_logical": 200.0,
+        "mean_memory_bytes": 208.0,
+        "mean_checkpoint_bytes": 444.0,
+        "mean_steps_total": 240.0,
+        "mean_experience_steps": 96.0,
+        "mean_target_steps": 144.0,
+        "mean_retrieval_calls": 0.0,
+        "mean_retrieval_items_total": 0.0,
+        "mean_lookups_total": 0.0,
+        "mean_lookups_per_target_step": 0.0,
+        "all_within_memory_budget": true,
+        "all_restore_ok": true,
+        "mean_prophet_serialized_bytes": 208.0,
+        "mean_prophet_episodes": 0.0,
+        "mean_prophet_facts": 0.0,
+        "mean_total_logical_bytes": 408.0
+      },
+      "h4_useful": {
+        "runs": 1,
+        "mean_transfer_primary_permille": 875.0,
+        "mean_independent_new_permille": 833.0,
+        "mean_old_retention_permille": 755.0,
+        "mean_base_old_retention_permille": 937.0,
+        "mean_params_bytes_logical": 200.0,
+        "mean_memory_bytes": 3358.0,
+        "mean_checkpoint_bytes": 3594.0,
+        "mean_steps_total": 240.0,
+        "mean_experience_steps": 96.0,
+        "mean_target_steps": 144.0,
+        "mean_retrieval_calls": 6.0,
+        "mean_retrieval_items_total": 48.0,
+        "mean_lookups_total": 280.0,
+        "mean_lookups_per_target_step": 1.0,
+        "all_within_memory_budget": true,
+        "all_restore_ok": true,
+        "mean_prophet_serialized_bytes": 3358.0,
+        "mean_prophet_episodes": 28.0,
+        "mean_prophet_facts": 8.0,
+        "mean_total_logical_bytes": 3558.0
+      },
+      "h4_irrelevant": {
+        "runs": 1,
+        "mean_transfer_primary_permille": 916.0,
+        "mean_independent_new_permille": 833.0,
+        "mean_old_retention_permille": 791.0,
+        "mean_base_old_retention_permille": 937.0,
+        "mean_params_bytes_logical": 200.0,
+        "mean_memory_bytes": 3358.0,
+        "mean_checkpoint_bytes": 3594.0,
+        "mean_steps_total": 240.0,
+        "mean_experience_steps": 96.0,
+        "mean_target_steps": 144.0,
+        "mean_retrieval_calls": 6.0,
+        "mean_retrieval_items_total": 48.0,
+        "mean_lookups_total": 728.0,
+        "mean_lookups_per_target_step": 5.0,
+        "all_within_memory_budget": true,
+        "all_restore_ok": true,
+        "mean_prophet_serialized_bytes": 3358.0,
+        "mean_prophet_episodes": 28.0,
+        "mean_prophet_facts": 8.0,
+        "mean_total_logical_bytes": 3558.0
+      },
+      "h4_conflicting": {
+        "runs": 1,
+        "mean_transfer_primary_permille": 833.0,
+        "mean_independent_new_permille": 625.0,
+        "mean_old_retention_permille": 630.0,
+        "mean_base_old_retention_permille": 937.0,
+        "mean_params_bytes_logical": 200.0,
+        "mean_memory_bytes": 3358.0,
+        "mean_checkpoint_bytes": 3594.0,
+        "mean_steps_total": 240.0,
+        "mean_experience_steps": 96.0,
+        "mean_target_steps": 144.0,
+        "mean_retrieval_calls": 6.0,
+        "mean_retrieval_items_total": 48.0,
+        "mean_lookups_total": 280.0,
+        "mean_lookups_per_target_step": 1.0,
+        "all_within_memory_budget": true,
+        "all_restore_ok": true,
+        "mean_prophet_serialized_bytes": 3358.0,
+        "mean_prophet_episodes": 28.0,
+        "mean_prophet_facts": 8.0,
+        "mean_total_logical_bytes": 3558.0
+      },
+      "h8_no_memory": {
+        "runs": 1,
+        "mean_transfer_primary_permille": 875.0,
+        "mean_independent_new_permille": 875.0,
+        "mean_old_retention_permille": 801.0,
+        "mean_base_old_retention_permille": 875.0,
+        "mean_params_bytes_logical": 392.0,
+        "mean_memory_bytes": 208.0,
+        "mean_checkpoint_bytes": 603.0,
+        "mean_steps_total": 240.0,
+        "mean_experience_steps": 96.0,
+        "mean_target_steps": 144.0,
+        "mean_retrieval_calls": 0.0,
+        "mean_retrieval_items_total": 0.0,
+        "mean_lookups_total": 0.0,
+        "mean_lookups_per_target_step": 0.0,
+        "all_within_memory_budget": true,
+        "all_restore_ok": true,
+        "mean_prophet_serialized_bytes": 208.0,
+        "mean_prophet_episodes": 0.0,
+        "mean_prophet_facts": 0.0,
+        "mean_total_logical_bytes": 600.0
+      }
+    },
+    "gate": {
+      "primary_h4_useful_ge_h8_no_memory": true,
+      "conflict_not_better_than_useful": true,
+      "cost_h4_useful_lt_h8_no_memory": false,
+      "cost_components": {
+        "total_logical_bytes_less": false,
+        "checkpoint_bytes_less": false,
+        "h4_useful_total_logical_bytes": 3558.0,
+        "h8_no_memory_total_logical_bytes": 600.0,
+        "h4_useful_checkpoint_bytes": 3594.0,
+        "h8_no_memory_checkpoint_bytes": 603.0
+      },
+      "overall_success": false
+    },
+    "prophet_portable_validation": {
+      "ok": 1,
+      "serialize_restore_equal": 1,
+      "episodes": 2,
+      "facts": 0,
+      "stored": 2,
+      "gated": 1,
+      "consolidations": 2,
+      "retrievals_after_restore": 1,
+      "retrieved_before_restore_len": 1,
+      "serialized_bytes": 383
+    },
+    "hardware_validation": {
+      "status": "separate_host_validation_pending",
+      "note": "Stage 5.8 separate from hardware validation; no GPU/old-Acer claim; historical Stage 4/4.1/5/5.5/5.6/5.7 untouched"
+    }
+  },
+  "extended_research": {
+    "seeds": [
+      701,
+      702,
+      703,
+      704,
+      705,
+      706,
+      707,
+      708,
+      709,
+      710,
+      711,
+      712,
+      713,
+      714,
+      715,
+      716,
+      717,
+      718,
+      719,
+      720
+    ],
+    "runner_wall_ms": 107836.0,
+    "summary": {
+      "schema_version": 5,
+      "status": "ok",
+      "experiment": "kenga_general_agent_stage5_8_experience_transfer",
+      "mode": "final_closed_split3",
+      "eval_split": 3,
+      "eval_seeds": [
+        701,
+        702,
+        703,
+        704,
+        705,
+        706,
+        707,
+        708,
+        709,
+        710,
+        711,
+        712,
+        713,
+        714,
+        715,
+        716,
+        717,
+        718,
+        719,
+        720
+      ],
+      "config_flags": {
+        "run_pilot": 0,
+        "run_final": 1,
+        "sharded_execution": true,
+        "shards": 10,
+        "seeds_per_shard": 2,
+        "pilot_validation_included": true
+      },
+      "config": {
+        "ntrain": 8,
+        "nval": 8,
+        "ntest": 8,
+        "phase_budget": 24,
+        "experience_phases": 4,
+        "target_tasks": 6,
+        "memory_budget_bytes": 8192,
+        "max_episodes": 64,
+        "memory_k": 8,
+        "lr_q": 100,
+        "mu_q": 512
+      },
+      "protocol": {
+        "experience_tasks": [
+          18,
+          19,
+          20,
+          21
+        ],
+        "transfer_tasks": [
+          25,
+          26,
+          27
+        ],
+        "independent_tasks": [
+          22,
+          23,
+          24
+        ],
+        "conditions": [
+          "h4_no_memory",
+          "h4_useful",
+          "h4_irrelevant",
+          "h4_conflicting",
+          "h8_no_memory"
+        ],
+        "memory_backend": "portable_prophet_json_compatible",
+        "primary_metric": "transfer_primary_permille (mean independent transfer tasks 25,26,27)",
+        "gate": "h4_useful >= h8_no_memory on transfer_primary AND h4_conflicting <= h4_useful AND lower full footprint bytes or wall_ms",
+        "restart": "separate lite/more cold snapshot test; main report no file I/O"
+      },
+      "sharding": {
+        "reason": "fixed 512 MiB WASM bump heap is not freed between seeds",
+        "shards": 10,
+        "seeds_per_shard": 2,
+        "seed_chunks": [
+          [
+            701,
+            702
+          ],
+          [
+            703,
+            704
+          ],
+          [
+            705,
+            706
+          ],
+          [
+            707,
+            708
+          ],
+          [
+            709,
+            710
+          ],
+          [
+            711,
+            712
+          ],
+          [
+            713,
+            714
+          ],
+          [
+            715,
+            716
+          ],
+          [
+            717,
+            718
+          ],
+          [
+            719,
+            720
+          ]
+        ],
+        "same_algorithm_single_source": true,
+        "only_config_literals_replaced": true
+      },
+      "conditions": {
+        "h4_no_memory": {
+          "runs": 20,
+          "mean_transfer_primary_permille": 866.35,
+          "mean_independent_new_permille": 826.75,
+          "mean_old_retention_permille": 750.4,
+          "mean_base_old_retention_permille": 854.3,
+          "mean_params_bytes_logical": 200.0,
+          "mean_memory_bytes": 208.0,
+          "mean_checkpoint_bytes": 445.1,
+          "mean_steps_total": 240.0,
+          "mean_experience_steps": 96.0,
+          "mean_target_steps": 144.0,
+          "mean_retrieval_calls": 0.0,
+          "mean_retrieval_items_total": 0.0,
+          "mean_lookups_total": 0.0,
+          "mean_lookups_per_target_step": 0.0,
+          "all_within_memory_budget": true,
+          "all_restore_ok": true,
+          "mean_prophet_serialized_bytes": 208.0,
+          "mean_prophet_episodes": 0.0,
+          "mean_prophet_facts": 0.0,
+          "mean_total_logical_bytes": 408.0
+        },
+        "h4_useful": {
+          "runs": 20,
+          "mean_transfer_primary_permille": 860.2,
+          "mean_independent_new_permille": 770.4,
+          "mean_old_retention_permille": 765.4,
+          "mean_base_old_retention_permille": 854.3,
+          "mean_params_bytes_logical": 200.0,
+          "mean_memory_bytes": 3131.6,
+          "mean_checkpoint_bytes": 3368.7,
+          "mean_steps_total": 240.0,
+          "mean_experience_steps": 96.0,
+          "mean_target_steps": 144.0,
+          "mean_retrieval_calls": 6.0,
+          "mean_retrieval_items_total": 42.5,
+          "mean_lookups_total": 249.5,
+          "mean_lookups_per_target_step": 1.15,
+          "all_within_memory_budget": true,
+          "all_restore_ok": true,
+          "mean_prophet_serialized_bytes": 3131.6,
+          "mean_prophet_episodes": 25.65,
+          "mean_prophet_facts": 7.8,
+          "mean_total_logical_bytes": 3331.6
+        },
+        "h4_irrelevant": {
+          "runs": 20,
+          "mean_transfer_primary_permille": 849.6,
+          "mean_independent_new_permille": 757.95,
+          "mean_old_retention_permille": 775.95,
+          "mean_base_old_retention_permille": 854.3,
+          "mean_params_bytes_logical": 200.0,
+          "mean_memory_bytes": 3131.6,
+          "mean_checkpoint_bytes": 3368.7,
+          "mean_steps_total": 240.0,
+          "mean_experience_steps": 96.0,
+          "mean_target_steps": 144.0,
+          "mean_retrieval_calls": 6.0,
+          "mean_retrieval_items_total": 47.9,
+          "mean_lookups_total": 652.8,
+          "mean_lookups_per_target_step": 3.95,
+          "all_within_memory_budget": true,
+          "all_restore_ok": true,
+          "mean_prophet_serialized_bytes": 3131.6,
+          "mean_prophet_episodes": 25.65,
+          "mean_prophet_facts": 7.8,
+          "mean_total_logical_bytes": 3331.6
+        },
+        "h4_conflicting": {
+          "runs": 20,
+          "mean_transfer_primary_permille": 751.65,
+          "mean_independent_new_permille": 647.55,
+          "mean_old_retention_permille": 659.55,
+          "mean_base_old_retention_permille": 854.3,
+          "mean_params_bytes_logical": 200.0,
+          "mean_memory_bytes": 3131.6,
+          "mean_checkpoint_bytes": 3368.7,
+          "mean_steps_total": 240.0,
+          "mean_experience_steps": 96.0,
+          "mean_target_steps": 144.0,
+          "mean_retrieval_calls": 6.0,
+          "mean_retrieval_items_total": 42.5,
+          "mean_lookups_total": 249.5,
+          "mean_lookups_per_target_step": 1.15,
+          "all_within_memory_budget": true,
+          "all_restore_ok": true,
+          "mean_prophet_serialized_bytes": 3131.6,
+          "mean_prophet_episodes": 25.65,
+          "mean_prophet_facts": 7.8,
+          "mean_total_logical_bytes": 3331.6
+        },
+        "h8_no_memory": {
+          "runs": 20,
+          "mean_transfer_primary_permille": 874.8,
+          "mean_independent_new_permille": 826.75,
+          "mean_old_retention_permille": 751.75,
+          "mean_base_old_retention_permille": 848.15,
+          "mean_params_bytes_logical": 392.0,
+          "mean_memory_bytes": 208.0,
+          "mean_checkpoint_bytes": 602.2,
+          "mean_steps_total": 240.0,
+          "mean_experience_steps": 96.0,
+          "mean_target_steps": 144.0,
+          "mean_retrieval_calls": 0.0,
+          "mean_retrieval_items_total": 0.0,
+          "mean_lookups_total": 0.0,
+          "mean_lookups_per_target_step": 0.0,
+          "all_within_memory_budget": true,
+          "all_restore_ok": true,
+          "mean_prophet_serialized_bytes": 208.0,
+          "mean_prophet_episodes": 0.0,
+          "mean_prophet_facts": 0.0,
+          "mean_total_logical_bytes": 600.0
+        }
+      },
+      "gate": {
+        "primary_h4_useful_ge_h8_no_memory": false,
+        "conflict_not_better_than_useful": true,
+        "cost_h4_useful_lt_h8_no_memory": false,
+        "cost_components": {
+          "total_logical_bytes_less": false,
+          "checkpoint_bytes_less": false,
+          "h4_useful_total_logical_bytes": 3331.6,
+          "h8_no_memory_total_logical_bytes": 600.0,
+          "h4_useful_checkpoint_bytes": 3368.7,
+          "h8_no_memory_checkpoint_bytes": 602.2
+        },
+        "overall_success": false
+      },
+      "prophet_portable_validation": {
+        "ok": 1,
+        "serialize_restore_equal": 1,
+        "episodes": 2,
+        "facts": 0,
+        "stored": 2,
+        "gated": 1,
+        "consolidations": 2,
+        "retrievals_after_restore": 1,
+        "retrieved_before_restore_len": 1,
+        "serialized_bytes": 383
+      },
+      "hardware_validation": {
+        "status": "separate_host_validation_pending",
+        "note": "Stage 5.8 separate from hardware validation; no GPU/old-Acer claim; historical Stage 4/4.1/5/5.5/5.6/5.7 untouched"
+      }
+    },
+    "pilot_validation": {
+      "mode": "pilot_validation_split5",
+      "eval_split": 5,
+      "eval_seeds": [
+        701,
+        702,
+        703
+      ],
+      "note": "pilot uses split5 validation only; closed split3 never read for pilot",
+      "summary": {
+        "conditions": {
+          "h4_no_memory": {
+            "runs": 3,
+            "mean_transfer_primary_permille": 763.667,
+            "mean_independent_new_permille": 874.667,
+            "mean_old_retention_permille": 770.333,
+            "mean_base_old_retention_permille": 822.667,
+            "mean_params_bytes_logical": 200.0,
+            "mean_memory_bytes": 208.0,
+            "mean_checkpoint_bytes": 444.667,
+            "mean_steps_total": 240.0,
+            "mean_experience_steps": 96.0,
+            "mean_target_steps": 144.0,
+            "mean_retrieval_calls": 0.0,
+            "mean_retrieval_items_total": 0.0,
+            "mean_lookups_total": 0.0,
+            "mean_lookups_per_target_step": 0.0,
+            "all_within_memory_budget": true,
+            "all_restore_ok": true,
+            "mean_prophet_serialized_bytes": 208.0,
+            "mean_prophet_episodes": 0.0,
+            "mean_prophet_facts": 0.0,
+            "mean_total_logical_bytes": 408.0
+          },
+          "h4_useful": {
+            "runs": 3,
+            "mean_transfer_primary_permille": 805.0,
+            "mean_independent_new_permille": 847.0,
+            "mean_old_retention_permille": 775.333,
+            "mean_base_old_retention_permille": 822.667,
+            "mean_params_bytes_logical": 200.0,
+            "mean_memory_bytes": 3382.333,
+            "mean_checkpoint_bytes": 3619.0,
+            "mean_steps_total": 240.0,
+            "mean_experience_steps": 96.0,
+            "mean_target_steps": 144.0,
+            "mean_retrieval_calls": 6.0,
+            "mean_retrieval_items_total": 46.0,
+            "mean_lookups_total": 287.333,
+            "mean_lookups_per_target_step": 1.333,
+            "all_within_memory_budget": true,
+            "all_restore_ok": true,
+            "mean_prophet_serialized_bytes": 3382.333,
+            "mean_prophet_episodes": 28.333,
+            "mean_prophet_facts": 8.0,
+            "mean_total_logical_bytes": 3582.333
+          },
+          "h4_irrelevant": {
+            "runs": 3,
+            "mean_transfer_primary_permille": 791.333,
+            "mean_independent_new_permille": 791.0,
+            "mean_old_retention_permille": 792.667,
+            "mean_base_old_retention_permille": 822.667,
+            "mean_params_bytes_logical": 200.0,
+            "mean_memory_bytes": 3382.333,
+            "mean_checkpoint_bytes": 3619.0,
+            "mean_steps_total": 240.0,
+            "mean_experience_steps": 96.0,
+            "mean_target_steps": 144.0,
+            "mean_retrieval_calls": 6.0,
+            "mean_retrieval_items_total": 48.0,
+            "mean_lookups_total": 738.667,
+            "mean_lookups_per_target_step": 4.667,
+            "all_within_memory_budget": true,
+            "all_restore_ok": true,
+            "mean_prophet_serialized_bytes": 3382.333,
+            "mean_prophet_episodes": 28.333,
+            "mean_prophet_facts": 8.0,
+            "mean_total_logical_bytes": 3582.333
+          },
+          "h4_conflicting": {
+            "runs": 3,
+            "mean_transfer_primary_permille": 680.0,
+            "mean_independent_new_permille": 652.333,
+            "mean_old_retention_permille": 683.0,
+            "mean_base_old_retention_permille": 822.667,
+            "mean_params_bytes_logical": 200.0,
+            "mean_memory_bytes": 3382.333,
+            "mean_checkpoint_bytes": 3619.0,
+            "mean_steps_total": 240.0,
+            "mean_experience_steps": 96.0,
+            "mean_target_steps": 144.0,
+            "mean_retrieval_calls": 6.0,
+            "mean_retrieval_items_total": 46.0,
+            "mean_lookups_total": 287.333,
+            "mean_lookups_per_target_step": 1.333,
+            "all_within_memory_budget": true,
+            "all_restore_ok": true,
+            "mean_prophet_serialized_bytes": 3382.333,
+            "mean_prophet_episodes": 28.333,
+            "mean_prophet_facts": 8.0,
+            "mean_total_logical_bytes": 3582.333
+          },
+          "h8_no_memory": {
+            "runs": 3,
+            "mean_transfer_primary_permille": 791.333,
+            "mean_independent_new_permille": 902.333,
+            "mean_old_retention_permille": 759.667,
+            "mean_base_old_retention_permille": 812.333,
+            "mean_params_bytes_logical": 392.0,
+            "mean_memory_bytes": 208.0,
+            "mean_checkpoint_bytes": 595.667,
+            "mean_steps_total": 240.0,
+            "mean_experience_steps": 96.0,
+            "mean_target_steps": 144.0,
+            "mean_retrieval_calls": 0.0,
+            "mean_retrieval_items_total": 0.0,
+            "mean_lookups_total": 0.0,
+            "mean_lookups_per_target_step": 0.0,
+            "all_within_memory_budget": true,
+            "all_restore_ok": true,
+            "mean_prophet_serialized_bytes": 208.0,
+            "mean_prophet_episodes": 0.0,
+            "mean_prophet_facts": 0.0,
+            "mean_total_logical_bytes": 600.0
+          }
+        },
+        "prophet_portable_validation": {
+          "ok": 1,
+          "serialize_restore_equal": 1,
+          "episodes": 2,
+          "facts": 0,
+          "stored": 2,
+          "gated": 1,
+          "consolidations": 2,
+          "retrievals_after_restore": 1,
+          "retrieved_before_restore_len": 1,
+          "serialized_bytes": 383
+        }
+      }
+    },
+    "fresh_only_704_720": {
+      "seeds": [
+        704,
+        705,
+        706,
+        707,
+        708,
+        709,
+        710,
+        711,
+        712,
+        713,
+        714,
+        715,
+        716,
+        717,
+        718,
+        719,
+        720
+      ],
+      "summary": {
+        "schema_version": 5,
+        "status": "ok",
+        "experiment": "kenga_general_agent_stage5_8_experience_transfer",
+        "mode": "final_closed_split3",
+        "eval_split": 3,
+        "eval_seeds": [
+          704,
+          705,
+          706,
+          707,
+          708,
+          709,
+          710,
+          711,
+          712,
+          713,
+          714,
+          715,
+          716,
+          717,
+          718,
+          719,
+          720
+        ],
+        "config_flags": {
+          "run_pilot": 0,
+          "run_final": 1,
+          "sharded_execution": true,
+          "shards": 10,
+          "seeds_per_shard": 2,
+          "pilot_validation_included": true
+        },
+        "config": {
+          "ntrain": 8,
+          "nval": 8,
+          "ntest": 8,
+          "phase_budget": 24,
+          "experience_phases": 4,
+          "target_tasks": 6,
+          "memory_budget_bytes": 8192,
+          "max_episodes": 64,
+          "memory_k": 8,
+          "lr_q": 100,
+          "mu_q": 512
+        },
+        "protocol": {
+          "experience_tasks": [
+            18,
+            19,
+            20,
+            21
+          ],
+          "transfer_tasks": [
+            25,
+            26,
+            27
+          ],
+          "independent_tasks": [
+            22,
+            23,
+            24
+          ],
+          "conditions": [
+            "h4_no_memory",
+            "h4_useful",
+            "h4_irrelevant",
+            "h4_conflicting",
+            "h8_no_memory"
+          ],
+          "memory_backend": "portable_prophet_json_compatible",
+          "primary_metric": "transfer_primary_permille (mean independent transfer tasks 25,26,27)",
+          "gate": "h4_useful >= h8_no_memory on transfer_primary AND h4_conflicting <= h4_useful AND lower full footprint bytes or wall_ms",
+          "restart": "separate lite/more cold snapshot test; main report no file I/O"
+        },
+        "sharding": {
+          "reason": "fixed 512 MiB WASM bump heap is not freed between seeds",
+          "shards": 10,
+          "seeds_per_shard": 2,
+          "seed_chunks": [
+            [
+              701,
+              702
+            ],
+            [
+              703,
+              704
+            ],
+            [
+              705,
+              706
+            ],
+            [
+              707,
+              708
+            ],
+            [
+              709,
+              710
+            ],
+            [
+              711,
+              712
+            ],
+            [
+              713,
+              714
+            ],
+            [
+              715,
+              716
+            ],
+            [
+              717,
+              718
+            ],
+            [
+              719,
+              720
+            ]
+          ],
+          "same_algorithm_single_source": true,
+          "only_config_literals_replaced": true
+        },
+        "conditions": {
+          "h4_no_memory": {
+            "runs": 17,
+            "mean_transfer_primary_permille": 877.118,
+            "mean_independent_new_permille": 818.294,
+            "mean_old_retention_permille": 743.882,
+            "mean_base_old_retention_permille": 854.412,
+            "mean_params_bytes_logical": 200.0,
+            "mean_memory_bytes": 208.0,
+            "mean_checkpoint_bytes": 445.176,
+            "mean_steps_total": 240.0,
+            "mean_experience_steps": 96.0,
+            "mean_target_steps": 144.0,
+            "mean_retrieval_calls": 0.0,
+            "mean_retrieval_items_total": 0.0,
+            "mean_lookups_total": 0.0,
+            "mean_lookups_per_target_step": 0.0,
+            "all_within_memory_budget": true,
+            "all_restore_ok": true,
+            "mean_prophet_serialized_bytes": 208.0,
+            "mean_prophet_episodes": 0.0,
+            "mean_prophet_facts": 0.0,
+            "mean_total_logical_bytes": 408.0
+          },
+          "h4_useful": {
+            "runs": 17,
+            "mean_transfer_primary_permille": 860.059,
+            "mean_independent_new_permille": 759.353,
+            "mean_old_retention_permille": 759.941,
+            "mean_base_old_retention_permille": 854.412,
+            "mean_params_bytes_logical": 200.0,
+            "mean_memory_bytes": 3087.353,
+            "mean_checkpoint_bytes": 3324.529,
+            "mean_steps_total": 240.0,
+            "mean_experience_steps": 96.0,
+            "mean_target_steps": 144.0,
+            "mean_retrieval_calls": 6.0,
+            "mean_retrieval_items_total": 41.882,
+            "mean_lookups_total": 242.824,
+            "mean_lookups_per_target_step": 1.118,
+            "all_within_memory_budget": true,
+            "all_restore_ok": true,
+            "mean_prophet_serialized_bytes": 3087.353,
+            "mean_prophet_episodes": 25.176,
+            "mean_prophet_facts": 7.765,
+            "mean_total_logical_bytes": 3287.353
+          },
+          "h4_irrelevant": {
+            "runs": 17,
+            "mean_transfer_primary_permille": 859.882,
+            "mean_independent_new_permille": 747.176,
+            "mean_old_retention_permille": 767.176,
+            "mean_base_old_retention_permille": 854.412,
+            "mean_params_bytes_logical": 200.0,
+            "mean_memory_bytes": 3087.353,
+            "mean_checkpoint_bytes": 3324.529,
+            "mean_steps_total": 240.0,
+            "mean_experience_steps": 96.0,
+            "mean_target_steps": 144.0,
+            "mean_retrieval_calls": 6.0,
+            "mean_retrieval_items_total": 47.882,
+            "mean_lookups_total": 637.647,
+            "mean_lookups_per_target_step": 3.824,
+            "all_within_memory_budget": true,
+            "all_restore_ok": true,
+            "mean_prophet_serialized_bytes": 3087.353,
+            "mean_prophet_episodes": 25.176,
+            "mean_prophet_facts": 7.765,
+            "mean_total_logical_bytes": 3287.353
+          },
+          "h4_conflicting": {
+            "runs": 17,
+            "mean_transfer_primary_permille": 754.471,
+            "mean_independent_new_permille": 658.941,
+            "mean_old_retention_permille": 653.765,
+            "mean_base_old_retention_permille": 854.412,
+            "mean_params_bytes_logical": 200.0,
+            "mean_memory_bytes": 3087.353,
+            "mean_checkpoint_bytes": 3324.529,
+            "mean_steps_total": 240.0,
+            "mean_experience_steps": 96.0,
+            "mean_target_steps": 144.0,
+            "mean_retrieval_calls": 6.0,
+            "mean_retrieval_items_total": 41.882,
+            "mean_lookups_total": 242.824,
+            "mean_lookups_per_target_step": 1.118,
+            "all_within_memory_budget": true,
+            "all_restore_ok": true,
+            "mean_prophet_serialized_bytes": 3087.353,
+            "mean_prophet_episodes": 25.176,
+            "mean_prophet_facts": 7.765,
+            "mean_total_logical_bytes": 3287.353
+          },
+          "h8_no_memory": {
+            "runs": 17,
+            "mean_transfer_primary_permille": 884.588,
+            "mean_independent_new_permille": 813.412,
+            "mean_old_retention_permille": 744.529,
+            "mean_base_old_retention_permille": 850.824,
+            "mean_params_bytes_logical": 392.0,
+            "mean_memory_bytes": 208.0,
+            "mean_checkpoint_bytes": 603.353,
+            "mean_steps_total": 240.0,
+            "mean_experience_steps": 96.0,
+            "mean_target_steps": 144.0,
+            "mean_retrieval_calls": 0.0,
+            "mean_retrieval_items_total": 0.0,
+            "mean_lookups_total": 0.0,
+            "mean_lookups_per_target_step": 0.0,
+            "all_within_memory_budget": true,
+            "all_restore_ok": true,
+            "mean_prophet_serialized_bytes": 208.0,
+            "mean_prophet_episodes": 0.0,
+            "mean_prophet_facts": 0.0,
+            "mean_total_logical_bytes": 600.0
+          }
+        },
+        "gate": {
+          "primary_h4_useful_ge_h8_no_memory": false,
+          "conflict_not_better_than_useful": true,
+          "cost_h4_useful_lt_h8_no_memory": false,
+          "cost_components": {
+            "total_logical_bytes_less": false,
+            "checkpoint_bytes_less": false,
+            "h4_useful_total_logical_bytes": 3287.353,
+            "h8_no_memory_total_logical_bytes": 600.0,
+            "h4_useful_checkpoint_bytes": 3324.529,
+            "h8_no_memory_checkpoint_bytes": 603.353
+          },
+          "overall_success": false
+        },
+        "prophet_portable_validation": {
+          "ok": 1,
+          "serialize_restore_equal": 1,
+          "episodes": 2,
+          "facts": 0,
+          "stored": 2,
+          "gated": 1,
+          "consolidations": 2,
+          "retrievals_after_restore": 1,
+          "retrieved_before_restore_len": 1,
+          "serialized_bytes": 383
+        },
+        "hardware_validation": {
+          "status": "separate_host_validation_pending",
+          "note": "Stage 5.8 separate from hardware validation; no GPU/old-Acer claim; historical Stage 4/4.1/5/5.5/5.6/5.7 untouched"
+        }
+      },
+      "note": "subset excluding pilot-overlap seeds 701-703; full 701-720 aggregate is primary and no seed hidden/dropped"
+    },
+    "note": "20-seed extended run via transparent shards of the same single source; fixed 512 MiB bump heap cannot run all 20 seeds in one process"
+  },
+  "extended_parity": {
+    "schema_version": 1,
+    "kind": "general_agent_v5_extended",
+    "normalization": "CRLF->LF only; canonical JSON = sorted keys, compact separators, UTF-8",
+    "files": {
+      "wasm": {
+        "raw_bytes": 104087,
+        "normalized_bytes": 104087,
+        "canonical_json_bytes": 90195,
+        "canonical_sha256": "39d042e15b5bd57fc9ff4bf2d658f3e8ab8c157300bcd840aeb657f565c1ce8d"
+      },
+      "lite": {
+        "raw_bytes": 104109,
+        "normalized_bytes": 104087,
+        "canonical_json_bytes": 90195,
+        "canonical_sha256": "39d042e15b5bd57fc9ff4bf2d658f3e8ab8c157300bcd840aeb657f565c1ce8d"
+      },
+      "more": {
+        "raw_bytes": 104109,
+        "normalized_bytes": 104087,
+        "canonical_json_bytes": 90195,
+        "canonical_sha256": "39d042e15b5bd57fc9ff4bf2d658f3e8ab8c157300bcd840aeb657f565c1ce8d"
+      }
+    },
+    "checks": {
+      "canonical_json_lengths_equal": true,
+      "canonical_sha256_equal": true,
+      "canonical_json_content_equal": true,
+      "normalized_content_equal": true,
+      "per_process_parity_equal": true,
+      "raw_bytes_preserved_in_report": true
+    },
+    "process_count": 11,
+    "note": "raw/normalized bytes are totals over pilot+shards in fixed order; canonical JSON is merged report; four fields per environment independent",
+    "ok": true,
+    "shards": [
+      {
+        "tag": "shard_00",
+        "seeds": [
+          701,
+          702
+        ],
+        "files": {
+          "wasm": {
+            "raw_bytes": 9113,
+            "normalized_bytes": 9113,
+            "canonical_json_bytes": 9080,
+            "canonical_sha256": "a89eb1aee0faf3b807e38feea9ce0783fd36db6b5eabd5bc26da62e37e5ae0e9"
+          },
+          "lite": {
+            "raw_bytes": 9115,
+            "normalized_bytes": 9113,
+            "canonical_json_bytes": 9080,
+            "canonical_sha256": "a89eb1aee0faf3b807e38feea9ce0783fd36db6b5eabd5bc26da62e37e5ae0e9"
+          },
+          "more": {
+            "raw_bytes": 9115,
+            "normalized_bytes": 9113,
+            "canonical_json_bytes": 9080,
+            "canonical_sha256": "a89eb1aee0faf3b807e38feea9ce0783fd36db6b5eabd5bc26da62e37e5ae0e9"
+          }
+        },
+        "ok": true
+      },
+      {
+        "tag": "shard_01",
+        "seeds": [
+          703,
+          704
+        ],
+        "files": {
+          "wasm": {
+            "raw_bytes": 9114,
+            "normalized_bytes": 9114,
+            "canonical_json_bytes": 9081,
+            "canonical_sha256": "e8f7b71d6e32b48a9e86ea2284a365fea37d6df4a9a56bae2aadf50176034ed6"
+          },
+          "lite": {
+            "raw_bytes": 9116,
+            "normalized_bytes": 9114,
+            "canonical_json_bytes": 9081,
+            "canonical_sha256": "e8f7b71d6e32b48a9e86ea2284a365fea37d6df4a9a56bae2aadf50176034ed6"
+          },
+          "more": {
+            "raw_bytes": 9116,
+            "normalized_bytes": 9114,
+            "canonical_json_bytes": 9081,
+            "canonical_sha256": "e8f7b71d6e32b48a9e86ea2284a365fea37d6df4a9a56bae2aadf50176034ed6"
+          }
+        },
+        "ok": true
+      },
+      {
+        "tag": "shard_02",
+        "seeds": [
+          705,
+          706
+        ],
+        "files": {
+          "wasm": {
+            "raw_bytes": 9113,
+            "normalized_bytes": 9113,
+            "canonical_json_bytes": 9080,
+            "canonical_sha256": "02895d65e4990c16241b551752994687804aaf80a3b0faf24ae971b1c7cf28a8"
+          },
+          "lite": {
+            "raw_bytes": 9115,
+            "normalized_bytes": 9113,
+            "canonical_json_bytes": 9080,
+            "canonical_sha256": "02895d65e4990c16241b551752994687804aaf80a3b0faf24ae971b1c7cf28a8"
+          },
+          "more": {
+            "raw_bytes": 9115,
+            "normalized_bytes": 9113,
+            "canonical_json_bytes": 9080,
+            "canonical_sha256": "02895d65e4990c16241b551752994687804aaf80a3b0faf24ae971b1c7cf28a8"
+          }
+        },
+        "ok": true
+      },
+      {
+        "tag": "shard_03",
+        "seeds": [
+          707,
+          708
+        ],
+        "files": {
+          "wasm": {
+            "raw_bytes": 9113,
+            "normalized_bytes": 9113,
+            "canonical_json_bytes": 9080,
+            "canonical_sha256": "279456a057855ebf4e5fe30943f45cd95c492730a8f2d9f435ffb3383f0bf5de"
+          },
+          "lite": {
+            "raw_bytes": 9115,
+            "normalized_bytes": 9113,
+            "canonical_json_bytes": 9080,
+            "canonical_sha256": "279456a057855ebf4e5fe30943f45cd95c492730a8f2d9f435ffb3383f0bf5de"
+          },
+          "more": {
+            "raw_bytes": 9115,
+            "normalized_bytes": 9113,
+            "canonical_json_bytes": 9080,
+            "canonical_sha256": "279456a057855ebf4e5fe30943f45cd95c492730a8f2d9f435ffb3383f0bf5de"
+          }
+        },
+        "ok": true
+      },
+      {
+        "tag": "shard_04",
+        "seeds": [
+          709,
+          710
+        ],
+        "files": {
+          "wasm": {
+            "raw_bytes": 9115,
+            "normalized_bytes": 9115,
+            "canonical_json_bytes": 9082,
+            "canonical_sha256": "a3adc943944bfc117daf202f7e3e564cea1eace3f9c5c40823f8d77f6e222745"
+          },
+          "lite": {
+            "raw_bytes": 9117,
+            "normalized_bytes": 9115,
+            "canonical_json_bytes": 9082,
+            "canonical_sha256": "a3adc943944bfc117daf202f7e3e564cea1eace3f9c5c40823f8d77f6e222745"
+          },
+          "more": {
+            "raw_bytes": 9117,
+            "normalized_bytes": 9115,
+            "canonical_json_bytes": 9082,
+            "canonical_sha256": "a3adc943944bfc117daf202f7e3e564cea1eace3f9c5c40823f8d77f6e222745"
+          }
+        },
+        "ok": true
+      },
+      {
+        "tag": "shard_05",
+        "seeds": [
+          711,
+          712
+        ],
+        "files": {
+          "wasm": {
+            "raw_bytes": 9117,
+            "normalized_bytes": 9117,
+            "canonical_json_bytes": 9084,
+            "canonical_sha256": "6a39237992cdb583ccd10603ca31e81507463f0ffbf3a41c2ce66ae926660b0d"
+          },
+          "lite": {
+            "raw_bytes": 9119,
+            "normalized_bytes": 9117,
+            "canonical_json_bytes": 9084,
+            "canonical_sha256": "6a39237992cdb583ccd10603ca31e81507463f0ffbf3a41c2ce66ae926660b0d"
+          },
+          "more": {
+            "raw_bytes": 9119,
+            "normalized_bytes": 9117,
+            "canonical_json_bytes": 9084,
+            "canonical_sha256": "6a39237992cdb583ccd10603ca31e81507463f0ffbf3a41c2ce66ae926660b0d"
+          }
+        },
+        "ok": true
+      },
+      {
+        "tag": "shard_06",
+        "seeds": [
+          713,
+          714
+        ],
+        "files": {
+          "wasm": {
+            "raw_bytes": 9119,
+            "normalized_bytes": 9119,
+            "canonical_json_bytes": 9086,
+            "canonical_sha256": "7af372c0216955fb7114c1a96076272b30c26f1345923b8abbd539efab40ac34"
+          },
+          "lite": {
+            "raw_bytes": 9121,
+            "normalized_bytes": 9119,
+            "canonical_json_bytes": 9086,
+            "canonical_sha256": "7af372c0216955fb7114c1a96076272b30c26f1345923b8abbd539efab40ac34"
+          },
+          "more": {
+            "raw_bytes": 9121,
+            "normalized_bytes": 9119,
+            "canonical_json_bytes": 9086,
+            "canonical_sha256": "7af372c0216955fb7114c1a96076272b30c26f1345923b8abbd539efab40ac34"
+          }
+        },
+        "ok": true
+      },
+      {
+        "tag": "shard_07",
+        "seeds": [
+          715,
+          716
+        ],
+        "files": {
+          "wasm": {
+            "raw_bytes": 9116,
+            "normalized_bytes": 9116,
+            "canonical_json_bytes": 9083,
+            "canonical_sha256": "bbf4f9ed9c2305a333da9bfab06ba78ca687fd1a79c577fbcf5c98c6b51dc9e4"
+          },
+          "lite": {
+            "raw_bytes": 9118,
+            "normalized_bytes": 9116,
+            "canonical_json_bytes": 9083,
+            "canonical_sha256": "bbf4f9ed9c2305a333da9bfab06ba78ca687fd1a79c577fbcf5c98c6b51dc9e4"
+          },
+          "more": {
+            "raw_bytes": 9118,
+            "normalized_bytes": 9116,
+            "canonical_json_bytes": 9083,
+            "canonical_sha256": "bbf4f9ed9c2305a333da9bfab06ba78ca687fd1a79c577fbcf5c98c6b51dc9e4"
+          }
+        },
+        "ok": true
+      },
+      {
+        "tag": "shard_08",
+        "seeds": [
+          717,
+          718
+        ],
+        "files": {
+          "wasm": {
+            "raw_bytes": 9113,
+            "normalized_bytes": 9113,
+            "canonical_json_bytes": 9080,
+            "canonical_sha256": "736c00dd88d1a45671ec17d9737f8e61509629d2fd74a195c032e96b0e855486"
+          },
+          "lite": {
+            "raw_bytes": 9115,
+            "normalized_bytes": 9113,
+            "canonical_json_bytes": 9080,
+            "canonical_sha256": "736c00dd88d1a45671ec17d9737f8e61509629d2fd74a195c032e96b0e855486"
+          },
+          "more": {
+            "raw_bytes": 9115,
+            "normalized_bytes": 9113,
+            "canonical_json_bytes": 9080,
+            "canonical_sha256": "736c00dd88d1a45671ec17d9737f8e61509629d2fd74a195c032e96b0e855486"
+          }
+        },
+        "ok": true
+      },
+      {
+        "tag": "shard_09",
+        "seeds": [
+          719,
+          720
+        ],
+        "files": {
+          "wasm": {
+            "raw_bytes": 9116,
+            "normalized_bytes": 9116,
+            "canonical_json_bytes": 9083,
+            "canonical_sha256": "130cc77d8b07a2d34b7d926cbfa642ea0b38fa8f7df46a70fdffff38b145521a"
+          },
+          "lite": {
+            "raw_bytes": 9118,
+            "normalized_bytes": 9116,
+            "canonical_json_bytes": 9083,
+            "canonical_sha256": "130cc77d8b07a2d34b7d926cbfa642ea0b38fa8f7df46a70fdffff38b145521a"
+          },
+          "more": {
+            "raw_bytes": 9118,
+            "normalized_bytes": 9116,
+            "canonical_json_bytes": 9083,
+            "canonical_sha256": "130cc77d8b07a2d34b7d926cbfa642ea0b38fa8f7df46a70fdffff38b145521a"
+          }
+        },
+        "ok": true
+      }
+    ],
+    "pilot_files": {
+      "wasm": {
+        "raw_bytes": 12938,
+        "normalized_bytes": 12938,
+        "canonical_json_bytes": 12905,
+        "canonical_sha256": "903a063d018573838db12f64d4c3fe4ce56d2cda5614047492704ee022a89f96"
+      },
+      "lite": {
+        "raw_bytes": 12940,
+        "normalized_bytes": 12938,
+        "canonical_json_bytes": 12905,
+        "canonical_sha256": "903a063d018573838db12f64d4c3fe4ce56d2cda5614047492704ee022a89f96"
+      },
+      "more": {
+        "raw_bytes": 12940,
+        "normalized_bytes": 12938,
+        "canonical_json_bytes": 12905,
+        "canonical_sha256": "903a063d018573838db12f64d4c3fe4ce56d2cda5614047492704ee022a89f96"
+      }
+    },
+    "pilot_ok": true
+  }
+}
