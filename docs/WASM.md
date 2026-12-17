@@ -109,7 +109,7 @@ node wasm-run.mjs hello.hex
 | `struct`: объявление, литералы, поля, присваивание полям, параметры/возврат функций | ✅ поля `i64/f64/str/dyn/map` | ✅ только `i64`-поля | ✅ динамические поля |
 | struct ↔ JSON в общем исходнике (`point_from_json`/`point_to_json` из `json_tree.kenga`) | ✅ | ✅ | ✅ |
 | прямой `json_encode(struct)` | ⚠️ объект `{...}` | ❌ ошибка | ⚠️ массив `[...]` (struct = список) — не портативно |
-| `agent_json.kenga`, `json_tree.kenga`, `agent_runtime.kenga`, `living_agent.kenga`, `living_agent_smoke.kenga`, `living_agent_v2.kenga`, `living_agent_v2_smoke.kenga`, `general_agent.kenga`, `general_agent_smoke.kenga` (один исходник без изменений, одинаковый canonical JSON-вывод; raw может отличаться только CRLF/LF) | ✅ | ✅ | ✅ |
+| `agent_json.kenga`, `json_tree.kenga`, `agent_runtime.kenga`, `living_agent.kenga`, `living_agent_smoke.kenga`, `living_agent_v2.kenga`, `living_agent_v2_smoke.kenga`, `general_agent.kenga`, `general_agent_smoke.kenga`, `general_agent_v2.kenga`, `general_agent_v2_smoke.kenga` (один исходник без изменений, одинаковый canonical JSON-вывод; raw может отличаться только CRLF/LF) | ✅ | ✅ | ✅ |
 | `living_prophet_bridge.kenga`, `general_prophet_bridge.kenga` (Prophet `Memory` builtins, отдельно от parity) | ❌ нет builtins | ✅ | ✅ |
 | `to_str(f64)`/JSON-float | ✅ упрощённый `%g` (6 знач. цифр, обычный диапазон) | ✅ C `%g` | ✅ свои 6 знаков после запятой (обычные значения совпадают; edge-формат отличается) |
 | полный UTF-8 в `\uXXXX`, `\b`, `\f` в JSON | ✅ | ✅ | ⚠️ `\uXXXX` — printable ASCII + `\n`/`\r`/`\t`; `\b`/`\f`/не-ASCII → `?` |
@@ -141,6 +141,15 @@ I/O в WASM отсутствует, поэтому «сохранение сос
 JSON-снимок (`saved` / `restored`), а не запись на диск. Prophet-мост
 `living_prophet_bridge.kenga` нативно исполняется в lite/more (в WASM нет
 `Memory`/Prophet builtins).
+Stage 5.5: `general_agent_v2.kenga` (расширенный Transfer + detector на
+validation-сигналах, отдельный 3-классовый Iris softmax-MLP, 5 согласованных
+continual-вариантов, pilot-only 36-сетка Self-Improvement и две замороженные
+стратегии; raw/normalized/canonical/SHA-256 публикуются раздельно по каждой
+среде) и компактный CI smoke `general_agent_v2_smoke.kenga`
+(`scripts/general-v2-smoke.sh/.cmd`, < 5 c/среда); pilot —
+`scripts/general-v2-pilot.sh/.cmd`, extended — `scripts/general-v2-research.sh/.cmd`,
+benchmark/memory breakdown — `docs/GENERAL_AGENT_V2_BENCH.json`, hardware отдельно —
+`docs/GENERAL_AGENT_V2_HARDWARE.json`, описание — `docs/GENERAL_AGENT_V2.md`.
 
 ## Чего пока нет (честно)
 
@@ -166,7 +175,10 @@ JSON-снимок (`saved` / `restored`), а не запись на диск. Pr
   Transfer+Continual+Self-Improvement+JSON-снимки) требует ~419 MiB (438.9 МБ) bump-heap,
   поэтому текущий эмиттер резервирует 512 MiB (8192 pages). Компактный
   `general_agent_smoke.kenga` и smoke-примеры малы и быстры, но используют тот же
-  эмиттер;
+  эмиттер. Stage 5.5 default `general_agent_v2.kenga` (pilot+final seed401+iris3)
+  измерено занимает 468395403 B bump-heap
+  (в пределах 512 MiB); extended 20 seed шардируется по 2 seed/процесс, потому что
+  bump-аллокатор без GC не освобождает память между seed;
 - f64 `%`, subnormal-литералы и literals >18 значащих цифр;
 - f64-форматирование в `to_str(f64)`/`json_encode` — упрощённый `%g`-подобный
   алгоритм (6 значащих цифр, обычный диапазон; `inf`/`nan` и очень большие
@@ -240,7 +252,10 @@ raw/normalized/canonical bytes; Stage 4 артефакты не изменены
 `living_agent_v2_smoke.kenga` — быстрый CI smoke Stage 4.1;
 `general_agent.kenga` — Stage 5 General Agent (Transfer/Continual/Self-Improvement,
 portable Prophet-compatible JSON layer, snapshot save/restore); `general_agent_smoke.kenga`
-— компактный CI smoke (<5 c/среда); `living_agent_smoke.kenga` — быстрый CI smoke Stage 4;
+— компактный CI smoke (<5 c/среда); `general_agent_v2.kenga` — Stage 5.5 General
+Agent V2 (расширенный Transfer/detector, отдельный Iris-3, 5 continual controls,
+36-сетка Self-Improvement, четыре поля parity); `general_agent_v2_smoke.kenga` —
+компактный CI smoke Stage 5.5; `living_agent_smoke.kenga` — быстрый CI smoke Stage 4;
 `wasm_nn.kenga` — MLP 2→4→1 (softsign,
 online SGD) учится XOR 4/4. Все примеры целиком исполняются в WebAssembly без
 C-компилятора и C-рантайма; малые примеры — 2–11 КБ wasm, Node ~0.06 с; полный

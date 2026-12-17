@@ -106,6 +106,9 @@ jobs:
       - name: "General Agent smoke (Stage 5 compact, WASM/lite/more, native Prophet bridge separate, <5s/env)"
         run: bash scripts/general-smoke.sh
 
+      - name: "General Agent V2 smoke (Stage 5.5 compact, WASM/lite/more four-field parity, native Prophet bridge separate, <5s/env)"
+        run: bash scripts/general-v2-smoke.sh
+
       - name: "Killer demo (release binary, empty dir, no repo files)"
         run: |
           set -euo pipefail
@@ -163,3 +166,18 @@ jobs:
 
       - name: "Stage 5 General Agent extended research (Transfer + Continual A->B->C->A' + Self-Improvement, WASM/lite/more canonical parity)"
         run: bash scripts/general-research.sh
+
+  general-v2-research:
+    name: general-v2-research
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: "Build kenga-lite"
+        run: |
+          mkdir -p bootstrap/bin
+          cc -O2 -std=c99 bootstrap/kenga_lite.c -lm -o bootstrap/bin/kenga-lite
+
+      - name: "Stage 5.5 General Agent V2 extended research (pilot 401-403 validation-only grid + sharded 401-420 final, WASM/lite/more four-field parity)"
+        run: bash scripts/general-v2-research.sh

@@ -231,6 +231,22 @@ kenga run --lite examples/general_agent_smoke.kenga
 kenga run examples/general_agent_smoke.kenga
 bash scripts/general-smoke.sh
 bash scripts/general-research.sh
+<span class="c"># Stage 5.5 General Agent V2 (валидация/оптимизация, 4-польный parity, memory breakdown):</span>
+kenga emit-wasm examples/general_agent_v2_smoke.kenga -o general_agent_v2_smoke.hex
+node wasm-run.mjs general_agent_v2_smoke.hex
+kenga run --lite examples/general_agent_v2_smoke.kenga
+kenga run examples/general_agent_v2_smoke.kenga
+bash scripts/general-v2-smoke.sh
+bash scripts/general-v2-pilot.sh
+bash scripts/general-v2-research.sh
+<span class="c"># Stage 5.5 General Agent V2 (валидация/оптимизация, 4-польный parity, memory breakdown):</span>
+kenga emit-wasm examples/general_agent_v2_smoke.kenga -o general_agent_v2_smoke.hex
+node wasm-run.mjs general_agent_v2_smoke.hex
+kenga run --lite examples/general_agent_v2_smoke.kenga
+kenga run examples/general_agent_v2_smoke.kenga
+bash scripts/general-v2-smoke.sh
+bash scripts/general-v2-pilot.sh
+bash scripts/general-v2-research.sh
 <span class="c"># native Prophet bridge (lite/more only, separate from parity): examples/general_prophet_bridge.kenga</span>
 <span class="c"># CI: 16 wasm-примеров + тройной паритет agent_json/json_tree/agent_runtime: bash scripts/wasm-smoke.sh</span></code></pre>
       <p style="color:var(--dim);font-size:14px;margin-top:10px">
@@ -271,6 +287,30 @@ bash scripts/general-research.sh
         <a href="https://github.com/GermannM3/kenga-lang/blob/main/docs/GENERAL_AGENT.md">docs/GENERAL_AGENT.md</a>).
         Компактный CI smoke <code>general_agent_smoke.kenga</code> (<code>scripts/general-smoke.sh</code>)
         укладывается в &lt; 5 c на среду; полный research — <code>scripts/general-research.sh</code>.
+        <br><b>Stage 5.5 — General Agent V2</b> (<code>general_agent_v2.kenga</code> /
+        <code>general_agent_v2_smoke.kenga</code>, Stage 5 артефакты не изменены):
+        Transfer (20 seed): fine-tune 929,1‰ vs from-scratch 951,6‰; детектор на закрытом test: TP/FP/TN/FN=2/6/185/27, precision 0.250, recall 0.069, F1 0.108; strategy 952,0‰ vs always-fs 951,6‰; отдельный 3-классовый Iris test 966,0‰; continual adaptive 749,8‰, fixed H=8 764,8‰ (5 согласованных вариантов, save/restore эквивалентен continuous); self quality/cost retention 782,9‰/784,1‰, new skill 712,5‰/706,2‰; WASM/lite/more default source: 295.5/650.2/142475.1 ms, peak RSS 489.2/59.1/231.1 MiB; bump-allocator default процесса 468395403 B (~446.7 MiB) при
+        неизменном baseline 512 MiB; parity четырёх полей (raw/normalized/canonical/SHA-256): default source wasm 140058/140058/140025 (SHA `7a8168563312f063…`), extended combined raw 1216783/1216805/1216805, normalized 1216783, canonical 1198268. Smoke —
+        <code>scripts/general-v2-smoke.sh</code>, pilot — <code>scripts/general-v2-pilot.sh</code>,
+        extended — <code>scripts/general-v2-research.sh</code>, bench/memory —
+        <code>docs/GENERAL_AGENT_V2_BENCH.json</code> (<code>python scripts/general_v2_bench.py</code>),
+        hardware отдельно — <code>docs/GENERAL_AGENT_V2_HARDWARE.json</code> (старый Acer manual pending,
+        без CUDA/Neural Core GPU-заявлений), описание —
+        <a href="https://github.com/GermannM3/kenga-lang/blob/main/docs/GENERAL_AGENT_V2.md">docs/GENERAL_AGENT_V2.md</a>;
+        проект языковой модели без кода —
+        <a href="https://github.com/GermannM3/kenga-lang/blob/main/docs/KENGA_LANGUAGE_MODEL.md">docs/KENGA_LANGUAGE_MODEL.md</a>.
+        <br><b>Stage 5.5 — General Agent V2</b> (<code>general_agent_v2.kenga</code> /
+        <code>general_agent_v2_smoke.kenga</code>, Stage 5 артефакты не изменены):
+        Transfer (20 seed): fine-tune 929,1‰ vs from-scratch 951,6‰; детектор на закрытом test: TP/FP/TN/FN=2/6/185/27, precision 0.250, recall 0.069, F1 0.108; strategy 952,0‰ vs always-fs 951,6‰; отдельный 3-классовый Iris test 966,0‰; continual adaptive 749,8‰, fixed H=8 764,8‰ (5 согласованных вариантов, save/restore эквивалентен continuous); self quality/cost retention 782,9‰/784,1‰, new skill 712,5‰/706,2‰; WASM/lite/more default source: 295.5/650.2/142475.1 ms, peak RSS 489.2/59.1/231.1 MiB; bump-allocator default процесса 468395403 B (~446.7 MiB) при
+        неизменном baseline 512 MiB; parity четырёх полей (raw/normalized/canonical/SHA-256): default source wasm 140058/140058/140025 (SHA `7a8168563312f063…`), extended combined raw 1216783/1216805/1216805, normalized 1216783, canonical 1198268. Smoke —
+        <code>scripts/general-v2-smoke.sh</code>, pilot — <code>scripts/general-v2-pilot.sh</code>,
+        extended — <code>scripts/general-v2-research.sh</code>, bench/memory —
+        <code>docs/GENERAL_AGENT_V2_BENCH.json</code> (<code>python scripts/general_v2_bench.py</code>),
+        hardware отдельно — <code>docs/GENERAL_AGENT_V2_HARDWARE.json</code> (старый Acer manual pending,
+        без CUDA/Neural Core GPU-заявлений), описание —
+        <a href="https://github.com/GermannM3/kenga-lang/blob/main/docs/GENERAL_AGENT_V2.md">docs/GENERAL_AGENT_V2.md</a>;
+        проект языковой модели без кода —
+        <a href="https://github.com/GermannM3/kenga-lang/blob/main/docs/KENGA_LANGUAGE_MODEL.md">docs/KENGA_LANGUAGE_MODEL.md</a>.
         <b>Полного паритета сред нет</b> — отдельная таблица и ограничения (WASM: без файлов/сети/
         enum/match/legacy json_get; lite struct — только i64-поля; more-VM: ограниченные
         <code>\uXXXX</code> и f64-edge; прямой json_encode(struct) не портативен) в

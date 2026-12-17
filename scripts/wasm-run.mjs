@@ -2,6 +2,7 @@
 // Minimal JS host for Kenga -> WebAssembly MVP output (no C, no wasm toolchain).
 // Usage: node scripts/wasm-run.mjs program.wasm.hex
 import fs from "node:fs";
+globalThis.__muAtStart = process.memoryUsage();
 
 const path = process.argv[2];
 if (!path) {
@@ -40,6 +41,8 @@ const env = {
   },
 };
 
+const wantMemStats = process.env.KENGA_WASM_MEM_STATS === "1";
+let memStats = null;
 try {
   const { instance } = await WebAssembly.instantiate(bytes, { env });
   mem = instance.exports.memory;
@@ -47,7 +50,29 @@ try {
     console.error("wasm-run: module has no exported main");
     process.exit(1);
   }
+  if (wantMemStats) {
+    const heapBefore = instance.exports.kenga_heap ? Number(instance.exports.kenga_heap.value) : null;
+    const muBefore = process.memoryUsage();
+    memStats = {
+      heap_before: heapBefore,
+      linear_memory_reserved_bytes: mem.buffer.byteLength,
+      node_memory_before: muBefore,
+      node_memory_before_instantiate: globalThis.__muAtStart || null,
+    };
+  }
   const r = instance.exports.main();
+  if (wantMemStats) {
+    const heapAfter = instance.exports.kenga_heap ? Number(instance.exports.kenga_heap.value) : null;
+    memStats.heap_after = heapAfter;
+    memStats.bump_allocated_bytes = (heapAfter !== null && memStats.heap_before !== null) ? (heapAfter - memStats.heap_before) : null;
+    memStats.node_memory_after = process.memoryUsage();
+    let staticNonZero = 0;
+    const u8 = new Uint8Array(mem.buffer);
+    const lim = Math.min(65536, u8.length);
+    for (let i = 0; i < lim; i++) if (u8[i] !== 0) staticNonZero++;
+    memStats.static_region_nonzero_bytes = staticNonZero;
+    console.error("KENGA_WASM_MEM_STATS=" + JSON.stringify(memStats));
+  }
   if (typeof r === "bigint") {
     const code = Number(BigInt.asIntN(64, r) & 0xffffffffn);
     if (code !== 0) process.exitCode = code;
