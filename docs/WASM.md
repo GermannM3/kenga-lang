@@ -109,7 +109,7 @@ node wasm-run.mjs hello.hex
 | `struct`: объявление, литералы, поля, присваивание полям, параметры/возврат функций | ✅ поля `i64/f64/str/dyn/map` | ✅ только `i64`-поля | ✅ динамические поля |
 | struct ↔ JSON в общем исходнике (`point_from_json`/`point_to_json` из `json_tree.kenga`) | ✅ | ✅ | ✅ |
 | прямой `json_encode(struct)` | ⚠️ объект `{...}` | ❌ ошибка | ⚠️ массив `[...]` (struct = список) — не портативно |
-| `agent_json.kenga`, `json_tree.kenga`, `agent_runtime.kenga`, `living_agent.kenga`, `living_agent_smoke.kenga`, `living_agent_v2.kenga`, `living_agent_v2_smoke.kenga`, `general_agent.kenga`, `general_agent_smoke.kenga`, `general_agent_v2.kenga`, `general_agent_v2_smoke.kenga`, `general_agent_v3.kenga`, `general_agent_v3_smoke.kenga` (один исходник без изменений, одинаковый canonical JSON-вывод; raw может отличаться только CRLF/LF) | ✅ | ✅ | ✅ |
+| `agent_json.kenga`, `json_tree.kenga`, `agent_runtime.kenga`, `living_agent.kenga`, `living_agent_smoke.kenga`, `living_agent_v2.kenga`, `living_agent_v2_smoke.kenga`, `general_agent.kenga`, `general_agent_smoke.kenga`, `general_agent_v2.kenga`, `general_agent_v2_smoke.kenga`, `general_agent_v3.kenga`, `general_agent_v3_smoke.kenga`, `general_agent_v4.kenga`, `general_agent_v4_smoke.kenga` (один исходник без изменений, одинаковый canonical JSON-вывод; raw может отличаться только CRLF/LF) | ✅ | ✅ | ✅ |
 | `living_prophet_bridge.kenga`, `general_prophet_bridge.kenga` (Prophet `Memory` builtins, отдельно от parity) | ❌ нет builtins | ✅ | ✅ |
 | `to_str(f64)`/JSON-float | ✅ упрощённый `%g` (6 знач. цифр, обычный диапазон) | ✅ C `%g` | ✅ свои 6 знаков после запятой (обычные значения совпадают; edge-формат отличается) |
 | полный UTF-8 в `\uXXXX`, `\b`, `\f` в JSON | ✅ | ✅ | ⚠️ `\uXXXX` — printable ASCII + `\n`/`\r`/`\t`; `\b`/`\f`/не-ASCII → `?` |
@@ -158,6 +158,13 @@ pilot — `scripts/general-v3-pilot.sh/.cmd` (501–503 validation split5),
 extended — `scripts/general-v3-research.sh/.cmd` (501–520, прозрачный sharding),
 bench/parity — `docs/GENERAL_AGENT_V3_BENCH.json`, hardware отдельно —
 `docs/GENERAL_AGENT_V3_HARDWARE.json`, описание — `docs/GENERAL_AGENT_V3.md`.
+Stage 5.7: `general_agent_v4.kenga` (Memory-Driven Learning: фактор 2×2 storage×retrieval,
+фиксированные H=2/H=4 с организованным episodic-опытом против H=8 без памяти, новые задачи,
+рост архитектуры запрещён; four-field parity) и компактный CI smoke `general_agent_v4_smoke.kenga`
+(`scripts/general-v4-smoke.sh/.cmd`, < 5 c/среда); pilot — `scripts/general-v4-pilot.sh/.cmd`
+(601–603 validation split5), extended — `scripts/general-v4-research.sh/.cmd` (601–620),
+bench/parity — `docs/GENERAL_AGENT_V4_BENCH.json`, hardware отдельно — `docs/GENERAL_AGENT_V4_HARDWARE.json`,
+описание — `docs/GENERAL_AGENT_V4.md`.
 
 ## Чего пока нет (честно)
 
@@ -188,7 +195,7 @@ bench/parity — `docs/GENERAL_AGENT_V3_BENCH.json`, hardware отдельно �
   (в пределах 512 MiB); extended 20 seed шардируется по 2 seed/процесс, потому что
   bump-аллокатор без GC не освобождает память между seed;
   Stage 5.6 default `general_agent_v3.kenga` (seed 501, все 3 эксперимента) занимает 152473944 B bump-heap
-  (в пределах 512 MiB); extended 20 seed также шардируется по 2 seed/процесс по той же причине;
+  (в пределах 512 MiB); extended 20 seed также шардируется по 2 seed/процесс по той же причине; Stage 5.7 default `general_agent_v4.kenga` занимает 26269574 B bump-heap и шардирует extended 601–620 по 2 seed/процесс;
 - f64 `%`, subnormal-литералы и literals >18 значащих цифр;
 - f64-форматирование в `to_str(f64)`/`json_encode` — упрощённый `%g`-подобный
   алгоритм (6 значащих цифр, обычный диапазон; `inf`/`nan` и очень большие

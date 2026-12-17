@@ -59,7 +59,7 @@ Closed this pass: bitwise + hex/bin; `+=` / `step`; short-circuit; integer `matc
 | `struct`: объявление, литералы, поля, присваивание полям, параметры/возврат функций | ✅ поля `i64/f64/str/dyn/map` | ✅ только `i64`-поля | ✅ динамические поля |
 | struct ↔ JSON в общем исходнике (`point_from_json`/`point_to_json` из `json_tree.kenga`) | ✅ | ✅ | ✅ |
 | прямой `json_encode(struct)` | ⚠️ объект `{...}` | ❌ ошибка | ⚠️ массив `[...]` (struct = список) — не портативно |
-| `agent_json.kenga`, `json_tree.kenga`, `agent_runtime.kenga`, `living_agent.kenga`, `living_agent_smoke.kenga`, `living_agent_v2.kenga`, `living_agent_v2_smoke.kenga`, `general_agent.kenga`, `general_agent_smoke.kenga`, `general_agent_v2.kenga`, `general_agent_v2_smoke.kenga`, `general_agent_v3.kenga`, `general_agent_v3_smoke.kenga` (один исходник без изменений, одинаковый canonical JSON-вывод; raw может отличаться только CRLF/LF) | ✅ | ✅ | ✅ |
+| `agent_json.kenga`, `json_tree.kenga`, `agent_runtime.kenga`, `living_agent.kenga`, `living_agent_smoke.kenga`, `living_agent_v2.kenga`, `living_agent_v2_smoke.kenga`, `general_agent.kenga`, `general_agent_smoke.kenga`, `general_agent_v2.kenga`, `general_agent_v2_smoke.kenga`, `general_agent_v3.kenga`, `general_agent_v3_smoke.kenga`, `general_agent_v4.kenga`, `general_agent_v4_smoke.kenga` (один исходник без изменений, одинаковый canonical JSON-вывод; raw может отличаться только CRLF/LF) | ✅ | ✅ | ✅ |
 | `living_prophet_bridge.kenga`, `general_prophet_bridge.kenga` (Prophet `Memory` builtins, отдельно от parity) | ❌ нет builtins | ✅ | ✅ |
 | `to_str(f64)`/JSON-float | ✅ упрощённый `%g` (6 знач. цифр, обычный диапазон) | ✅ C `%g` | ✅ свои 6 знаков после запятой (обычные значения совпадают; edge-формат отличается) |
 | полный UTF-8 в `\uXXXX`, `\b`, `\f` в JSON | ✅ | ✅ | ⚠️ `\uXXXX` — printable ASCII + `\n`/`\r`/`\t`; `\b`/`\f`/не-ASCII → `?` |
@@ -70,7 +70,8 @@ Closed this pass: bitwise + hex/bin; `+=` / `step`; short-circuit; integer `matc
 
 Подробности и команды: `docs/WASM.md`, `docs/AGENT_RUNTIME.md`,
 `docs/LIVING_AGENT.md`, `docs/LIVING_AGENT_V2.md`, `docs/GENERAL_AGENT.md`,
-`docs/GENERAL_AGENT_V2.md`, `docs/GENERAL_AGENT_V3.md`, `docs/EXPERIENCE_INTELLIGENCE_PROTOCOL.md`,
+`docs/GENERAL_AGENT_V2.md`, `docs/GENERAL_AGENT_V3.md`, `docs/GENERAL_AGENT_V4.md`, `docs/EXPERIENCE_INTELLIGENCE_PROTOCOL.md`,
+`docs/MEMORY_DRIVEN_LEARNING_PROTOCOL.md`,
 `docs/KENGA_LANGUAGE_MODEL.md`, `docs/KENGA_LANGUAGE_MODEL_M0_M1_PROTOCOL.md`.
 Контрольные примеры тройного паритета:
 `examples/agent_json.kenga`, `examples/json_tree.kenga`,
@@ -78,6 +79,7 @@ Closed this pass: bitwise + hex/bin; `+=` / `step`; short-circuit; integer `matc
 `examples/living_agent_smoke.kenga`, `examples/living_agent_v2.kenga`,
 `examples/living_agent_v2_smoke.kenga`, `examples/general_agent.kenga`,
 `examples/general_agent_smoke.kenga`, `examples/general_agent_v2.kenga`, `examples/general_agent_v2_smoke.kenga`,
-`examples/general_agent_v3.kenga` и `examples/general_agent_v3_smoke.kenga` (одна и та же программа без изменений,
+`examples/general_agent_v3.kenga`, `examples/general_agent_v3_smoke.kenga`,
+`examples/general_agent_v4.kenga` и `examples/general_agent_v4_smoke.kenga` (одна и та же программа без изменений,
 canonical JSON-вывод WASM/lite/more-VM совпадает; raw-байты могут отличаться
 только CRLF/LF).
