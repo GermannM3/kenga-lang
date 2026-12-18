@@ -1,0 +1,23 @@
+module json_core;
+import "./format.kenga" as fmt;
+export fn summarize(text: str) -> str {
+    let doc: dyn = json_parse(text);
+    let name: str = json_str(json_field(doc, "name"));
+    let nums: dyn = json_field(doc, "nums");
+    let n: i64 = json_len(nums);
+    let total: i64 = 0;
+    let i: i64 = 0;
+    while i < n {
+        total = total + json_i64(json_at(nums, i));
+        i = i + 1;
+    }
+    let meta: dyn = json_field(doc, "meta");
+    let tag: str = json_str(json_field(meta, "tag"));
+    let ok: i64 = json_i64(json_field(meta, "ok"));
+    return fmt::summary_line(name, n, total, tag, ok);
+}
+export fn equal_self(text: str) -> i64 {
+    let a: dyn = json_parse(text);
+    let b: dyn = json_parse(text);
+    return json_eq(a, b);
+}

@@ -1,0 +1,9 @@
+module http_format;
+export fn get_line(service: str, status: str, n: i64, sum: i64) -> str {
+    return "http:service=" + service + ";status=" + status + ";n=" + to_str(n) + ";sum=" + to_str(sum);
+}
+export fn post_line(method: str, body: str, lenv: i64) -> str {
+    return "http:method=" + method + ";body=" + body + ";len=" + to_str(lenv);
+}
+export fn error_line(code: str) -> str { return "error=" + code; }
+export fn http_error_line() -> str { return "http_error=1"; }

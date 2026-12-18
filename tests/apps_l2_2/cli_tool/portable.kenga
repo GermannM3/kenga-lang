@@ -1,0 +1,8 @@
+module cli_portable;
+import "./core.kenga" as core;
+fn main() -> i64 {
+    println(core::echo("hello"));
+    println(core::stats("1,2,3,4"));
+    println(core::stats("2,x,4"));
+    return 0;
+}

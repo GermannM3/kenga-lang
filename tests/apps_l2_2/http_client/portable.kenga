@@ -1,0 +1,11 @@
+module http_portable;
+import "./core.kenga" as core;
+fn main() -> i64 {
+    let good_get: str = "{\"service\":\"kenga-http\",\"status\":\"ok\",\"items\":[2,4,6]}";
+    let good_post: str = "{\"method\":\"POST\",\"body\":\"hello-l22\",\"len\":9}";
+    println(core::summarize_get(good_get));
+    println(core::summarize_post(good_post));
+    println(core::summarize_get("ERR:connect refused"));
+    println(core::request_error("ERR:x"));
+    return 0;
+}

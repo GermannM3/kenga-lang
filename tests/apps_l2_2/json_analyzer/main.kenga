@@ -1,0 +1,12 @@
+module json_main;
+import "./core.kenga" as core;
+import "./format.kenga" as fmt;
+fn main() -> i64 {
+    if argc() < 2 { println(fmt::error_line("missing_path")); return 2; }
+    let path: str = arg(1);
+    if file_exists(path) == 0 { println(fmt::error_line("missing_file")); return 3; }
+    let text: str = read_file(path);
+    println(core::summarize(text));
+    println("json:eq=" + to_str(core::equal_self(text)));
+    return 0;
+}

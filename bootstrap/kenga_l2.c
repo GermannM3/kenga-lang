@@ -1033,6 +1033,25 @@ static L2Type l2_check_builtin(L2P *p, const char *name, L2Args *a) {
     if (a->n != 1) l2_p_fail(p, "L2-TYPE-ARITY", "function '%s' expects 1 argument(s), got %d", name, a->n);
     return L2_TY_STR;
   }
+  if (strcmp(name, "write_file") == 0 || strcmp(name, "append_file") == 0) {
+    if (a->n != 2) l2_p_fail(p, "L2-TYPE-ARITY", "function '%s' expects 2 argument(s), got %d", name, a->n);
+    if (!l2_compat(a->types[0], L2_TY_STR) || !l2_compat(a->types[1], L2_TY_STR)) {
+      l2_p_fail(p, "L2-TYPE-ARG", "arguments of '%s' must be str", name);
+    }
+    return L2_TY_I64;
+  }
+  if (strcmp(name, "http_request") == 0) {
+    if (a->n != 4) l2_p_fail(p, "L2-TYPE-ARITY", "function 'http_request' expects 4 argument(s), got %d", a->n);
+    if (!l2_compat(a->types[0], L2_TY_STR) || !l2_compat(a->types[1], L2_TY_STR) ||
+        !l2_compat(a->types[2], L2_TY_STR) || !l2_compat(a->types[3], L2_TY_STR)) {
+      l2_p_fail(p, "L2-TYPE-ARG", "arguments of 'http_request' must be str");
+    }
+    return L2_TY_STR;
+  }
+  if (strcmp(name, "read_line") == 0) {
+    if (a->n != 0) l2_p_fail(p, "L2-TYPE-ARITY", "function 'read_line' expects 0 argument(s), got %d", a->n);
+    return L2_TY_STR;
+  }
   if (strcmp(name, "argc") == 0) {
     if (a->n != 0) l2_p_fail(p, "L2-TYPE-ARITY", "function 'argc' expects 0 argument(s), got %d", a->n);
     return L2_TY_I64;

@@ -189,6 +189,20 @@ jobs:
       - name: "Gate L2.1: Runtime Stress (32 tests x 4 envs, generated module graphs, wall/RSS/input limits)"
         run: python3 scripts/language_gate_l2_1.py --json-out "$RUNNER_TEMP/LANGUAGE_GATE_L2_1_REPORT.json"
 
+  language-gate-l2-2:
+    name: language-gate-l2-2
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: "Build kenga-lite"
+        run: |
+          mkdir -p bootstrap/bin
+          cc -O2 -std=c99 bootstrap/kenga_lite.c -lm -o bootstrap/bin/kenga-lite
+
+      - name: "Gate L2.2: Real Programs (4 apps, 22 scenarios x capability envs, golden/file/HTTP/artifact checks)"
+        run: python3 scripts/language_gate_l2_2.py --json-out "$RUNNER_TEMP/LANGUAGE_GATE_L2_2_REPORT.json"
+
   living-research:
     name: living-research
     if: github.event_name == 'workflow_dispatch'

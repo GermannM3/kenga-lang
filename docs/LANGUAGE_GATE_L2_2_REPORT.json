@@ -1,0 +1,4003 @@
+{
+  "schema_version": 1,
+  "gate": "L2.2",
+  "kind": "kenga_language_gate_l2_2_real_programs",
+  "environment": {
+    "platform": "Windows-11-10.0.26100-SP0",
+    "python": "3.14.2",
+    "node": "v24.18.0"
+  },
+  "method": {
+    "expected_actual_status_per_env": true,
+    "normalize": "CRLF->LF only",
+    "capabilities": "portable core required on wasm/lite/more/native; platform adapters required on lite/more/native and explicitly unsupported (never pass) on WASM MVP",
+    "golden": "exact stdout/stderr/exit in manifest; index report file golden; loopback HTTP request log",
+    "measure": "wall_ms, peak_rss_mib, source_bytes/files/modules, artifact bytes (wasm/native) or interpreted+host binary"
+  },
+  "limits": {
+    "wasm": {
+      "wall_ms": 10000,
+      "peak_rss_mib": 256
+    },
+    "lite": {
+      "wall_ms": 10000,
+      "peak_rss_mib": 256
+    },
+    "more": {
+      "wall_ms": 60000,
+      "peak_rss_mib": 512
+    },
+    "native": {
+      "wall_ms": 10000,
+      "peak_rss_mib": 256
+    },
+    "build_timeout_ms": 60000,
+    "emit_timeout_ms": 60000,
+    "max_source_bytes_per_scenario": 131072,
+    "max_source_files_per_project": 16,
+    "min_project_modules": 3,
+    "max_wasm_artifact_bytes": 262144,
+    "max_native_artifact_bytes": 4194304
+  },
+  "fixtures": {
+    "json_doc": "{\"name\":\"kenga\",\"nums\":[3,1,4,1,5],\"meta\":{\"ok\":true,\"tag\":\"l2\"}}",
+    "json_bad": "{bad",
+    "index_a": "alpha beta\nbeta gamma\n",
+    "index_b": "beta beta\n",
+    "index_term": "beta",
+    "index_report": "file=a.txt;lines=2;words=4;bytes=22;hits=2\nfile=b.txt;lines=1;words=2;bytes=10;hits=2\ntotal:files=2;lines=3;words=6;bytes=32;hits=4;term=beta\n"
+  },
+  "projects": {
+    "cli_tool": {
+      "portable": {
+        "path": "tests/apps_l2_2/cli_tool/portable.kenga",
+        "source": {
+          "files": 4,
+          "modules": 3,
+          "source_bytes": 1576
+        }
+      },
+      "platform": {
+        "path": "tests/apps_l2_2/cli_tool/main.kenga",
+        "source": {
+          "files": 4,
+          "modules": 3,
+          "source_bytes": 1996
+        }
+      },
+      "scenarios": [
+        "cli_tool/echo",
+        "cli_tool/missing_args",
+        "cli_tool/portable",
+        "cli_tool/stats",
+        "cli_tool/stats_invalid",
+        "cli_tool/unknown_command"
+      ],
+      "modules_portable": 4,
+      "modules_platform": 4
+    },
+    "file_indexer": {
+      "portable": {
+        "path": "tests/apps_l2_2/file_indexer/portable.kenga",
+        "source": {
+          "files": 3,
+          "modules": 2,
+          "source_bytes": 2874
+        }
+      },
+      "platform": {
+        "path": "tests/apps_l2_2/file_indexer/main.kenga",
+        "source": {
+          "files": 3,
+          "modules": 2,
+          "source_bytes": 3645
+        }
+      },
+      "scenarios": [
+        "file_indexer/index_ok",
+        "file_indexer/missing_args",
+        "file_indexer/missing_data_file",
+        "file_indexer/missing_manifest",
+        "file_indexer/portable"
+      ],
+      "modules_portable": 3,
+      "modules_platform": 3
+    },
+    "http_client": {
+      "portable": {
+        "path": "tests/apps_l2_2/http_client/portable.kenga",
+        "source": {
+          "files": 3,
+          "modules": 2,
+          "source_bytes": 1958
+        }
+      },
+      "platform": {
+        "path": "tests/apps_l2_2/http_client/main.kenga",
+        "source": {
+          "files": 3,
+          "modules": 2,
+          "source_bytes": 2352
+        }
+      },
+      "scenarios": [
+        "http_client/bad_endpoint",
+        "http_client/get_ping",
+        "http_client/missing_args",
+        "http_client/missing_body",
+        "http_client/portable",
+        "http_client/post_echo"
+      ],
+      "modules_portable": 3,
+      "modules_platform": 3
+    },
+    "json_analyzer": {
+      "portable": {
+        "path": "tests/apps_l2_2/json_analyzer/portable.kenga",
+        "source": {
+          "files": 3,
+          "modules": 2,
+          "source_bytes": 1311
+        }
+      },
+      "platform": {
+        "path": "tests/apps_l2_2/json_analyzer/main.kenga",
+        "source": {
+          "files": 3,
+          "modules": 2,
+          "source_bytes": 1464
+        }
+      },
+      "scenarios": [
+        "json_analyzer/file_summary",
+        "json_analyzer/invalid_json",
+        "json_analyzer/missing_arg",
+        "json_analyzer/missing_file",
+        "json_analyzer/portable"
+      ],
+      "modules_portable": 3,
+      "modules_platform": 3
+    }
+  },
+  "scenarios": [
+    {
+      "id": "cli_tool/echo",
+      "project": "cli_tool",
+      "entry": "main.kenga",
+      "outcome": "run",
+      "description": "CLI app: echo command via argc/arg",
+      "setup": "none",
+      "args_template": [
+        "echo",
+        "kenga"
+      ],
+      "optional_envs": [
+        "wasm"
+      ],
+      "required_envs": [
+        "lite",
+        "more",
+        "native"
+      ],
+      "capability": "WASM MVP has no platform-only argc/arg/files/http_request",
+      "input": {
+        "files": 4,
+        "modules": 3,
+        "source_bytes": 1996
+      },
+      "input_expected": {
+        "files": 4,
+        "modules": 3,
+        "source_bytes": 1996
+      },
+      "input_ok": true,
+      "envs": {
+        "wasm": {
+          "required": false,
+          "capability": "WASM MVP has no platform-only argc/arg/files/http_request",
+          "expected": {
+            "unsupported": true,
+            "capability": "WASM MVP has no platform-only argc/arg/files/http_request"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "wasm emit error: unknown function 'argc'\n",
+            "stderr": "kenga-lite: assert failed\n",
+            "stage": "emit-wasm",
+            "timed_out": false,
+            "wall_ms": 53.903,
+            "peak_rss_mib": 5.645
+          },
+          "status": "unsupported",
+          "ok": true
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "echo:kenga\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "echo:kenga\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 14.621,
+            "peak_rss_mib": 4.832,
+            "rss_method": "peak_wset",
+            "artifact": {
+              "kind": "interpreted",
+              "bytes": null,
+              "host_binary_bytes": 283429
+            }
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "budget_reason": "ok",
+          "data_bytes": 0,
+          "args": [
+            "echo",
+            "kenga"
+          ],
+          "file_check": null,
+          "measurement": {
+            "wall_ms": 14.621,
+            "peak_rss_mib": 4.832,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "echo:kenga\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "echo:kenga\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 97.799,
+            "peak_rss_mib": 6.246,
+            "rss_method": "peak_wset",
+            "artifact": {
+              "kind": "interpreted",
+              "bytes": null,
+              "host_binary_bytes": 283429
+            }
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "budget_reason": "ok",
+          "data_bytes": 0,
+          "args": [
+            "echo",
+            "kenga"
+          ],
+          "file_check": null,
+          "measurement": {
+            "wall_ms": 97.799,
+            "peak_rss_mib": 6.246,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "echo:kenga\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "echo:kenga\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 21.611,
+            "peak_rss_mib": 4.535,
+            "rss_method": "peak_wset",
+            "build_wall_ms": 2395.757,
+            "artifact": {
+              "kind": "native_exe",
+              "bytes": 111307
+            }
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "budget_reason": "ok",
+          "data_bytes": 0,
+          "args": [
+            "echo",
+            "kenga"
+          ],
+          "file_check": null,
+          "measurement": {
+            "wall_ms": 21.611,
+            "peak_rss_mib": 4.535,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "cli_tool/missing_args",
+      "project": "cli_tool",
+      "entry": "main.kenga",
+      "outcome": "run",
+      "description": "CLI app: no command returns deterministic usage error exit 2",
+      "setup": "none",
+      "args_template": [],
+      "optional_envs": [
+        "wasm"
+      ],
+      "required_envs": [
+        "lite",
+        "more",
+        "native"
+      ],
+      "capability": "WASM MVP has no platform-only argc/arg/files/http_request",
+      "input": {
+        "files": 4,
+        "modules": 3,
+        "source_bytes": 1996
+      },
+      "input_expected": {
+        "files": 4,
+        "modules": 3,
+        "source_bytes": 1996
+      },
+      "input_ok": true,
+      "envs": {
+        "wasm": {
+          "required": false,
+          "capability": "WASM MVP has no platform-only argc/arg/files/http_request",
+          "expected": {
+            "unsupported": true,
+            "capability": "WASM MVP has no platform-only argc/arg/files/http_request"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "wasm emit error: unknown function 'argc'\n",
+            "stderr": "kenga-lite: assert failed\n",
+            "stage": "emit-wasm",
+            "timed_out": false,
+            "wall_ms": 43.62,
+            "peak_rss_mib": 5.633
+          },
+          "status": "unsupported",
+          "ok": true
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 2,
+            "stdout": "error=missing_command\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 2,
+            "stdout": "error=missing_command\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 17.463,
+            "peak_rss_mib": 4.801,
+            "rss_method": "peak_wset",
+            "artifact": {
+              "kind": "interpreted",
+              "bytes": null,
+              "host_binary_bytes": 283429
+            }
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "budget_reason": "ok",
+          "data_bytes": 0,
+          "args": [],
+          "file_check": null,
+          "measurement": {
+            "wall_ms": 17.463,
+            "peak_rss_mib": 4.801,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 2,
+            "stdout": "error=missing_command\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 2,
+            "stdout": "error=missing_command\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 72.401,
+            "peak_rss_mib": 6.254,
+            "rss_method": "peak_wset",
+            "artifact": {
+              "kind": "interpreted",
+              "bytes": null,
+              "host_binary_bytes": 283429
+            }
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "budget_reason": "ok",
+          "data_bytes": 0,
+          "args": [],
+          "file_check": null,
+          "measurement": {
+            "wall_ms": 72.401,
+            "peak_rss_mib": 6.254,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 2,
+            "stdout": "error=missing_command\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 2,
+            "stdout": "error=missing_command\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 33.777,
+            "peak_rss_mib": 4.547,
+            "rss_method": "peak_wset",
+            "build_wall_ms": 2313.222,
+            "artifact": {
+              "kind": "native_exe",
+              "bytes": 111315
+            }
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "budget_reason": "ok",
+          "data_bytes": 0,
+          "args": [],
+          "file_check": null,
+          "measurement": {
+            "wall_ms": 33.777,
+            "peak_rss_mib": 4.547,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "cli_tool/portable",
+      "project": "cli_tool",
+      "entry": "portable.kenga",
+      "outcome": "run",
+      "description": "CLI core: echo, valid stats, invalid number through multi-module graph on all 4 envs",
+      "setup": "none",
+      "args_template": [],
+      "optional_envs": [],
+      "required_envs": [
+        "wasm",
+        "lite",
+        "more",
+        "native"
+      ],
+      "capability": null,
+      "input": {
+        "files": 4,
+        "modules": 3,
+        "source_bytes": 1576
+      },
+      "input_expected": {
+        "files": 4,
+        "modules": 3,
+        "source_bytes": 1576
+      },
+      "input_ok": true,
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "echo:hello\nstats:n=4;total=10;max=4\nerror=invalid_number:field_2\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "echo:hello\nstats:n=4;total=10;max=4\nerror=invalid_number:field_2\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 93.464,
+            "peak_rss_mib": 36.809,
+            "rss_method": "peak_wset",
+            "emit_wall_ms": 57.212,
+            "artifact": {
+              "kind": "wasm",
+              "bytes": 8982
+            }
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "budget_reason": "ok",
+          "data_bytes": 0,
+          "args": [],
+          "file_check": null,
+          "measurement": {
+            "wall_ms": 93.464,
+            "peak_rss_mib": 36.809,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "echo:hello\nstats:n=4;total=10;max=4\nerror=invalid_number:field_2\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "echo:hello\nstats:n=4;total=10;max=4\nerror=invalid_number:field_2\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 9.84,
+            "peak_rss_mib": 3.418,
+            "rss_method": "peak_wset",
+            "artifact": {
+              "kind": "interpreted",
+              "bytes": null,
+              "host_binary_bytes": 283429
+            }
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "budget_reason": "ok",
+          "data_bytes": 0,
+          "args": [],
+          "file_check": null,
+          "measurement": {
+            "wall_ms": 9.84,
+            "peak_rss_mib": 3.418,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "echo:hello\nstats:n=4;total=10;max=4\nerror=invalid_number:field_2\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "echo:hello\nstats:n=4;total=10;max=4\nerror=invalid_number:field_2\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 53.577,
+            "peak_rss_mib": 6.156,
+            "rss_method": "peak_wset",
+            "artifact": {
+              "kind": "interpreted",
+              "bytes": null,
+              "host_binary_bytes": 283429
+            }
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "budget_reason": "ok",
+          "data_bytes": 0,
+          "args": [],
+          "file_check": null,
+          "measurement": {
+            "wall_ms": 53.577,
+            "peak_rss_mib": 6.156,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "echo:hello\nstats:n=4;total=10;max=4\nerror=invalid_number:field_2\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "echo:hello\nstats:n=4;total=10;max=4\nerror=invalid_number:field_2\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 17.581,
+            "peak_rss_mib": 4.25,
+            "rss_method": "peak_wset",
+            "build_wall_ms": 2188.3,
+            "artifact": {
+              "kind": "native_exe",
+              "bytes": 110792
+            }
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "budget_reason": "ok",
+          "data_bytes": 0,
+          "args": [],
+          "file_check": null,
+          "measurement": {
+            "wall_ms": 17.581,
+            "peak_rss_mib": 4.25,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "cli_tool/stats",
+      "project": "cli_tool",
+      "entry": "main.kenga",
+      "outcome": "run",
+      "description": "CLI app: CSV stats 5,1,9,3 -> n=4 total=18 max=9",
+      "setup": "none",
+      "args_template": [
+        "stats",
+        "5,1,9,3"
+      ],
+      "optional_envs": [
+        "wasm"
+      ],
+      "required_envs": [
+        "lite",
+        "more",
+        "native"
+      ],
+      "capability": "WASM MVP has no platform-only argc/arg/files/http_request",
+      "input": {
+        "files": 4,
+        "modules": 3,
+        "source_bytes": 1996
+      },
+      "input_expected": {
+        "files": 4,
+        "modules": 3,
+        "source_bytes": 1996
+      },
+      "input_ok": true,
+      "envs": {
+        "wasm": {
+          "required": false,
+          "capability": "WASM MVP has no platform-only argc/arg/files/http_request",
+          "expected": {
+            "unsupported": true,
+            "capability": "WASM MVP has no platform-only argc/arg/files/http_request"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "wasm emit error: unknown function 'argc'\n",
+            "stderr": "kenga-lite: assert failed\n",
+            "stage": "emit-wasm",
+            "timed_out": false,
+            "wall_ms": 40.813,
+            "peak_rss_mib": 6.051
+          },
+          "status": "unsupported",
+          "ok": true
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "stats:n=4;total=18;max=9\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "stats:n=4;total=18;max=9\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 10.42,
+            "peak_rss_mib": 4.324,
+            "rss_method": "peak_wset",
+            "artifact": {
+              "kind": "interpreted",
+              "bytes": null,
+              "host_binary_bytes": 283429
+            }
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "budget_reason": "ok",
+          "data_bytes": 0,
+          "args": [
+            "stats",
+            "5,1,9,3"
+          ],
+          "file_check": null,
+          "measurement": {
+            "wall_ms": 10.42,
+            "peak_rss_mib": 4.324,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "stats:n=4;total=18;max=9\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "stats:n=4;total=18;max=9\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 64.751,
+            "peak_rss_mib": 6.277,
+            "rss_method": "peak_wset",
+            "artifact": {
+              "kind": "interpreted",
+              "bytes": null,
+              "host_binary_bytes": 283429
+            }
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "budget_reason": "ok",
+          "data_bytes": 0,
+          "args": [
+            "stats",
+            "5,1,9,3"
+          ],
+          "file_check": null,
+          "measurement": {
+            "wall_ms": 64.751,
+            "peak_rss_mib": 6.277,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "stats:n=4;total=18;max=9\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "stats:n=4;total=18;max=9\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 17.638,
+            "peak_rss_mib": 2.57,
+            "rss_method": "peak_wset",
+            "build_wall_ms": 2233.201,
+            "artifact": {
+              "kind": "native_exe",
+              "bytes": 111308
+            }
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "budget_reason": "ok",
+          "data_bytes": 0,
+          "args": [
+            "stats",
+            "5,1,9,3"
+          ],
+          "file_check": null,
+          "measurement": {
+            "wall_ms": 17.638,
+            "peak_rss_mib": 2.57,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "cli_tool/stats_invalid",
+      "project": "cli_tool",
+      "entry": "main.kenga",
+      "outcome": "run",
+      "description": "CLI app: invalid CSV returns deterministic app error exit 4",
+      "setup": "none",
+      "args_template": [
+        "stats",
+        "2,x,4"
+      ],
+      "optional_envs": [
+        "wasm"
+      ],
+      "required_envs": [
+        "lite",
+        "more",
+        "native"
+      ],
+      "capability": "WASM MVP has no platform-only argc/arg/files/http_request",
+      "input": {
+        "files": 4,
+        "modules": 3,
+        "source_bytes": 1996
+      },
+      "input_expected": {
+        "files": 4,
+        "modules": 3,
+        "source_bytes": 1996
+      },
+      "input_ok": true,
+      "envs": {
+        "wasm": {
+          "required": false,
+          "capability": "WASM MVP has no platform-only argc/arg/files/http_request",
+          "expected": {
+            "unsupported": true,
+            "capability": "WASM MVP has no platform-only argc/arg/files/http_request"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "wasm emit error: unknown function 'argc'\n",
+            "stderr": "kenga-lite: assert failed\n",
+            "stage": "emit-wasm",
+            "timed_out": false,
+            "wall_ms": 43.262,
+            "peak_rss_mib": 5.641
+          },
+          "status": "unsupported",
+          "ok": true
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 4,
+            "stdout": "error=invalid_number:field_2\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 4,
+            "stdout": "error=invalid_number:field_2\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 11.98,
+            "peak_rss_mib": 4.359,
+            "rss_method": "peak_wset",
+            "artifact": {
+              "kind": "interpreted",
+              "bytes": null,
+              "host_binary_bytes": 283429
+            }
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "budget_reason": "ok",
+          "data_bytes": 0,
+          "args": [
+            "stats",
+            "2,x,4"
+          ],
+          "file_check": null,
+          "measurement": {
+            "wall_ms": 11.98,
+            "peak_rss_mib": 4.359,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 4,
+            "stdout": "error=invalid_number:field_2\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 4,
+            "stdout": "error=invalid_number:field_2\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 73.509,
+            "peak_rss_mib": 6.262,
+            "rss_method": "peak_wset",
+            "artifact": {
+              "kind": "interpreted",
+              "bytes": null,
+              "host_binary_bytes": 283429
+            }
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "budget_reason": "ok",
+          "data_bytes": 0,
+          "args": [
+            "stats",
+            "2,x,4"
+          ],
+          "file_check": null,
+          "measurement": {
+            "wall_ms": 73.509,
+            "peak_rss_mib": 6.262,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 4,
+            "stdout": "error=invalid_number:field_2\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 4,
+            "stdout": "error=invalid_number:field_2\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 17.956,
+            "peak_rss_mib": 4.551,
+            "rss_method": "peak_wset",
+            "build_wall_ms": 2281.203,
+            "artifact": {
+              "kind": "native_exe",
+              "bytes": 111316
+            }
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "budget_reason": "ok",
+          "data_bytes": 0,
+          "args": [
+            "stats",
+            "2,x,4"
+          ],
+          "file_check": null,
+          "measurement": {
+            "wall_ms": 17.956,
+            "peak_rss_mib": 4.551,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "cli_tool/unknown_command",
+      "project": "cli_tool",
+      "entry": "main.kenga",
+      "outcome": "run",
+      "description": "CLI app: unknown command returns deterministic error exit 3",
+      "setup": "none",
+      "args_template": [
+        "nope"
+      ],
+      "optional_envs": [
+        "wasm"
+      ],
+      "required_envs": [
+        "lite",
+        "more",
+        "native"
+      ],
+      "capability": "WASM MVP has no platform-only argc/arg/files/http_request",
+      "input": {
+        "files": 4,
+        "modules": 3,
+        "source_bytes": 1996
+      },
+      "input_expected": {
+        "files": 4,
+        "modules": 3,
+        "source_bytes": 1996
+      },
+      "input_ok": true,
+      "envs": {
+        "wasm": {
+          "required": false,
+          "capability": "WASM MVP has no platform-only argc/arg/files/http_request",
+          "expected": {
+            "unsupported": true,
+            "capability": "WASM MVP has no platform-only argc/arg/files/http_request"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "wasm emit error: unknown function 'argc'\n",
+            "stderr": "kenga-lite: assert failed\n",
+            "stage": "emit-wasm",
+            "timed_out": false,
+            "wall_ms": 31.998,
+            "peak_rss_mib": 5.637
+          },
+          "status": "unsupported",
+          "ok": true
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 3,
+            "stdout": "error=unknown_command:nope\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 3,
+            "stdout": "error=unknown_command:nope\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 9.848,
+            "peak_rss_mib": 4.035,
+            "rss_method": "peak_wset",
+            "artifact": {
+              "kind": "interpreted",
+              "bytes": null,
+              "host_binary_bytes": 283429
+            }
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "budget_reason": "ok",
+          "data_bytes": 0,
+          "args": [
+            "nope"
+          ],
+          "file_check": null,
+          "measurement": {
+            "wall_ms": 9.848,
+            "peak_rss_mib": 4.035,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 3,
+            "stdout": "error=unknown_command:nope\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 3,
+            "stdout": "error=unknown_command:nope\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 64.959,
+            "peak_rss_mib": 6.238,
+            "rss_method": "peak_wset",
+            "artifact": {
+              "kind": "interpreted",
+              "bytes": null,
+              "host_binary_bytes": 283429
+            }
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "budget_reason": "ok",
+          "data_bytes": 0,
+          "args": [
+            "nope"
+          ],
+          "file_check": null,
+          "measurement": {
+            "wall_ms": 64.959,
+            "peak_rss_mib": 6.238,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 3,
+            "stdout": "error=unknown_command:nope\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 3,
+            "stdout": "error=unknown_command:nope\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 29.333,
+            "peak_rss_mib": 4.547,
+            "rss_method": "peak_wset",
+            "build_wall_ms": 2027.655,
+            "artifact": {
+              "kind": "native_exe",
+              "bytes": 111318
+            }
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "budget_reason": "ok",
+          "data_bytes": 0,
+          "args": [
+            "nope"
+          ],
+          "file_check": null,
+          "measurement": {
+            "wall_ms": 29.333,
+            "peak_rss_mib": 4.547,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "file_indexer/index_ok",
+      "project": "file_indexer",
+      "entry": "main.kenga",
+      "outcome": "run",
+      "description": "Indexer app: read manifest/files, write golden report file, print total",
+      "setup": "index_ok",
+      "args_template": [
+        "{manifest_path}",
+        "{report_path}",
+        "{term}"
+      ],
+      "optional_envs": [
+        "wasm"
+      ],
+      "required_envs": [
+        "lite",
+        "more",
+        "native"
+      ],
+      "capability": "WASM MVP has no platform-only argc/arg/files/http_request",
+      "input": {
+        "files": 3,
+        "modules": 2,
+        "source_bytes": 3645
+      },
+      "input_expected": {
+        "files": 3,
+        "modules": 2,
+        "source_bytes": 3645
+      },
+      "input_ok": true,
+      "envs": {
+        "wasm": {
+          "required": false,
+          "capability": "WASM MVP has no platform-only argc/arg/files/http_request",
+          "expected": {
+            "unsupported": true,
+            "capability": "WASM MVP has no platform-only argc/arg/files/http_request"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "wasm emit error: unknown function 'argc'\n",
+            "stderr": "kenga-lite: assert failed\n",
+            "stage": "emit-wasm",
+            "timed_out": false,
+            "wall_ms": 36.408,
+            "peak_rss_mib": 5.945
+          },
+          "status": "unsupported",
+          "ok": true
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "total:files=2;lines=3;words=6;bytes=32;hits=4;term=beta\nreport_written=1\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "total:files=2;lines=3;words=6;bytes=32;hits=4;term=beta\nreport_written=1\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 9.947,
+            "peak_rss_mib": 4.25,
+            "rss_method": "peak_wset",
+            "artifact": {
+              "kind": "interpreted",
+              "bytes": null,
+              "host_binary_bytes": 283429
+            }
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "budget_reason": "ok",
+          "data_bytes": 226,
+          "args": [
+            "C:\\Users\\Admin\\AppData\\Local\\Temp\\kenga_l2_2_opj5_m3q\\scenarios\\file_indexer_index_ok\\lite\\manifest.txt",
+            "C:\\Users\\Admin\\AppData\\Local\\Temp\\kenga_l2_2_opj5_m3q\\scenarios\\file_indexer_index_ok\\lite\\report.txt",
+            "beta"
+          ],
+          "file_check": {
+            "kind": "report_txt",
+            "ok": true,
+            "bytes": 142,
+            "sha256": "6aea3a783b93a5f8d5a8cdff9154c29cdef9ee2376157690ef4f45ed876086e8",
+            "matches_golden": true
+          },
+          "measurement": {
+            "wall_ms": 9.947,
+            "peak_rss_mib": 4.25,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "total:files=2;lines=3;words=6;bytes=32;hits=4;term=beta\nreport_written=1\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "total:files=2;lines=3;words=6;bytes=32;hits=4;term=beta\nreport_written=1\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 85.124,
+            "peak_rss_mib": 7.207,
+            "rss_method": "peak_wset",
+            "artifact": {
+              "kind": "interpreted",
+              "bytes": null,
+              "host_binary_bytes": 283429
+            }
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "budget_reason": "ok",
+          "data_bytes": 226,
+          "args": [
+            "C:\\Users\\Admin\\AppData\\Local\\Temp\\kenga_l2_2_opj5_m3q\\scenarios\\file_indexer_index_ok\\more\\manifest.txt",
+            "C:\\Users\\Admin\\AppData\\Local\\Temp\\kenga_l2_2_opj5_m3q\\scenarios\\file_indexer_index_ok\\more\\report.txt",
+            "beta"
+          ],
+          "file_check": {
+            "kind": "report_txt",
+            "ok": true,
+            "bytes": 142,
+            "sha256": "6aea3a783b93a5f8d5a8cdff9154c29cdef9ee2376157690ef4f45ed876086e8",
+            "matches_golden": true
+          },
+          "measurement": {
+            "wall_ms": 85.124,
+            "peak_rss_mib": 7.207,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "total:files=2;lines=3;words=6;bytes=32;hits=4;term=beta\nreport_written=1\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "total:files=2;lines=3;words=6;bytes=32;hits=4;term=beta\nreport_written=1\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 30.274,
+            "peak_rss_mib": 3.449,
+            "rss_method": "peak_wset",
+            "build_wall_ms": 2097.997,
+            "artifact": {
+              "kind": "native_exe",
+              "bytes": 117797
+            }
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "budget_reason": "ok",
+          "data_bytes": 230,
+          "args": [
+            "C:\\Users\\Admin\\AppData\\Local\\Temp\\kenga_l2_2_opj5_m3q\\scenarios\\file_indexer_index_ok\\native\\manifest.txt",
+            "C:\\Users\\Admin\\AppData\\Local\\Temp\\kenga_l2_2_opj5_m3q\\scenarios\\file_indexer_index_ok\\native\\report.txt",
+            "beta"
+          ],
+          "file_check": {
+            "kind": "report_txt",
+            "ok": true,
+            "bytes": 142,
+            "sha256": "6aea3a783b93a5f8d5a8cdff9154c29cdef9ee2376157690ef4f45ed876086e8",
+            "matches_golden": true
+          },
+          "measurement": {
+            "wall_ms": 30.274,
+            "peak_rss_mib": 3.449,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "file_indexer/missing_args",
+      "project": "file_indexer",
+      "entry": "main.kenga",
+      "outcome": "run",
+      "description": "Indexer app: missing args returns deterministic error exit 2",
+      "setup": "none",
+      "args_template": [],
+      "optional_envs": [
+        "wasm"
+      ],
+      "required_envs": [
+        "lite",
+        "more",
+        "native"
+      ],
+      "capability": "WASM MVP has no platform-only argc/arg/files/http_request",
+      "input": {
+        "files": 3,
+        "modules": 2,
+        "source_bytes": 3645
+      },
+      "input_expected": {
+        "files": 3,
+        "modules": 2,
+        "source_bytes": 3645
+      },
+      "input_ok": true,
+      "envs": {
+        "wasm": {
+          "required": false,
+          "capability": "WASM MVP has no platform-only argc/arg/files/http_request",
+          "expected": {
+            "unsupported": true,
+            "capability": "WASM MVP has no platform-only argc/arg/files/http_request"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "wasm emit error: unknown function 'argc'\n",
+            "stderr": "kenga-lite: assert failed\n",
+            "stage": "emit-wasm",
+            "timed_out": false,
+            "wall_ms": 39.602,
+            "peak_rss_mib": 5.871
+          },
+          "status": "unsupported",
+          "ok": true
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 2,
+            "stdout": "error=missing_args\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 2,
+            "stdout": "error=missing_args\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 8.814,
+            "peak_rss_mib": 4.223,
+            "rss_method": "peak_wset",
+            "artifact": {
+              "kind": "interpreted",
+              "bytes": null,
+              "host_binary_bytes": 283429
+            }
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "budget_reason": "ok",
+          "data_bytes": 0,
+          "args": [],
+          "file_check": null,
+          "measurement": {
+            "wall_ms": 8.814,
+            "peak_rss_mib": 4.223,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 2,
+            "stdout": "error=missing_args\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 2,
+            "stdout": "error=missing_args\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 88.584,
+            "peak_rss_mib": 7.254,
+            "rss_method": "peak_wset",
+            "artifact": {
+              "kind": "interpreted",
+              "bytes": null,
+              "host_binary_bytes": 283429
+            }
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "budget_reason": "ok",
+          "data_bytes": 0,
+          "args": [],
+          "file_check": null,
+          "measurement": {
+            "wall_ms": 88.584,
+            "peak_rss_mib": 7.254,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 2,
+            "stdout": "error=missing_args\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 2,
+            "stdout": "error=missing_args\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 17.944,
+            "peak_rss_mib": 4.543,
+            "rss_method": "peak_wset",
+            "build_wall_ms": 2101.851,
+            "artifact": {
+              "kind": "native_exe",
+              "bytes": 117801
+            }
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "budget_reason": "ok",
+          "data_bytes": 0,
+          "args": [],
+          "file_check": null,
+          "measurement": {
+            "wall_ms": 17.944,
+            "peak_rss_mib": 4.543,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "file_indexer/missing_data_file",
+      "project": "file_indexer",
+      "entry": "main.kenga",
+      "outcome": "run",
+      "description": "Indexer app: manifest listing missing file returns deterministic error exit 4",
+      "setup": "index_missing_data",
+      "args_template": [
+        "{missing_data_manifest_path}",
+        "{report_path}",
+        "{term}"
+      ],
+      "optional_envs": [
+        "wasm"
+      ],
+      "required_envs": [
+        "lite",
+        "more",
+        "native"
+      ],
+      "capability": "WASM MVP has no platform-only argc/arg/files/http_request",
+      "input": {
+        "files": 3,
+        "modules": 2,
+        "source_bytes": 3645
+      },
+      "input_expected": {
+        "files": 3,
+        "modules": 2,
+        "source_bytes": 3645
+      },
+      "input_ok": true,
+      "envs": {
+        "wasm": {
+          "required": false,
+          "capability": "WASM MVP has no platform-only argc/arg/files/http_request",
+          "expected": {
+            "unsupported": true,
+            "capability": "WASM MVP has no platform-only argc/arg/files/http_request"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "wasm emit error: unknown function 'argc'\n",
+            "stderr": "kenga-lite: assert failed\n",
+            "stage": "emit-wasm",
+            "timed_out": false,
+            "wall_ms": 34.063,
+            "peak_rss_mib": 6.441
+          },
+          "status": "unsupported",
+          "ok": true
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 4,
+            "stdout": "error=missing_data_file\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 4,
+            "stdout": "error=missing_data_file\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 8.634,
+            "peak_rss_mib": 3.363,
+            "rss_method": "peak_wset",
+            "artifact": {
+              "kind": "interpreted",
+              "bytes": null,
+              "host_binary_bytes": 283429
+            }
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "budget_reason": "ok",
+          "data_bytes": 116,
+          "args": [
+            "C:\\Users\\Admin\\AppData\\Local\\Temp\\kenga_l2_2_opj5_m3q\\scenarios\\file_indexer_missing_data_file\\lite\\manifest_missing.txt",
+            "C:\\Users\\Admin\\AppData\\Local\\Temp\\kenga_l2_2_opj5_m3q\\scenarios\\file_indexer_missing_data_file\\lite\\report.txt",
+            "beta"
+          ],
+          "file_check": null,
+          "measurement": {
+            "wall_ms": 8.634,
+            "peak_rss_mib": 3.363,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 4,
+            "stdout": "error=missing_data_file\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 4,
+            "stdout": "error=missing_data_file\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 85.101,
+            "peak_rss_mib": 7.246,
+            "rss_method": "peak_wset",
+            "artifact": {
+              "kind": "interpreted",
+              "bytes": null,
+              "host_binary_bytes": 283429
+            }
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "budget_reason": "ok",
+          "data_bytes": 116,
+          "args": [
+            "C:\\Users\\Admin\\AppData\\Local\\Temp\\kenga_l2_2_opj5_m3q\\scenarios\\file_indexer_missing_data_file\\more\\manifest_missing.txt",
+            "C:\\Users\\Admin\\AppData\\Local\\Temp\\kenga_l2_2_opj5_m3q\\scenarios\\file_indexer_missing_data_file\\more\\report.txt",
+            "beta"
+          ],
+          "file_check": null,
+          "measurement": {
+            "wall_ms": 85.101,
+            "peak_rss_mib": 7.246,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 4,
+            "stdout": "error=missing_data_file\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 4,
+            "stdout": "error=missing_data_file\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 29.642,
+            "peak_rss_mib": 4.219,
+            "rss_method": "peak_wset",
+            "build_wall_ms": 2151.077,
+            "artifact": {
+              "kind": "native_exe",
+              "bytes": 117806
+            }
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "budget_reason": "ok",
+          "data_bytes": 118,
+          "args": [
+            "C:\\Users\\Admin\\AppData\\Local\\Temp\\kenga_l2_2_opj5_m3q\\scenarios\\file_indexer_missing_data_file\\native\\manifest_missing.txt",
+            "C:\\Users\\Admin\\AppData\\Local\\Temp\\kenga_l2_2_opj5_m3q\\scenarios\\file_indexer_missing_data_file\\native\\report.txt",
+            "beta"
+          ],
+          "file_check": null,
+          "measurement": {
+            "wall_ms": 29.642,
+            "peak_rss_mib": 4.219,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "file_indexer/missing_manifest",
+      "project": "file_indexer",
+      "entry": "main.kenga",
+      "outcome": "run",
+      "description": "Indexer app: missing manifest returns deterministic error exit 3",
+      "setup": "index_missing_manifest",
+      "args_template": [
+        "{missing_manifest_path}",
+        "{report_path}",
+        "{term}"
+      ],
+      "optional_envs": [
+        "wasm"
+      ],
+      "required_envs": [
+        "lite",
+        "more",
+        "native"
+      ],
+      "capability": "WASM MVP has no platform-only argc/arg/files/http_request",
+      "input": {
+        "files": 3,
+        "modules": 2,
+        "source_bytes": 3645
+      },
+      "input_expected": {
+        "files": 3,
+        "modules": 2,
+        "source_bytes": 3645
+      },
+      "input_ok": true,
+      "envs": {
+        "wasm": {
+          "required": false,
+          "capability": "WASM MVP has no platform-only argc/arg/files/http_request",
+          "expected": {
+            "unsupported": true,
+            "capability": "WASM MVP has no platform-only argc/arg/files/http_request"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "wasm emit error: unknown function 'argc'\n",
+            "stderr": "kenga-lite: assert failed\n",
+            "stage": "emit-wasm",
+            "timed_out": false,
+            "wall_ms": 41.19,
+            "peak_rss_mib": 5.949
+          },
+          "status": "unsupported",
+          "ok": true
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 3,
+            "stdout": "error=missing_manifest\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 3,
+            "stdout": "error=missing_manifest\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 10.059,
+            "peak_rss_mib": 4.105,
+            "rss_method": "peak_wset",
+            "artifact": {
+              "kind": "interpreted",
+              "bytes": null,
+              "host_binary_bytes": 283429
+            }
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "budget_reason": "ok",
+          "data_bytes": 0,
+          "args": [
+            "C:\\Users\\Admin\\AppData\\Local\\Temp\\kenga_l2_2_opj5_m3q\\scenarios\\file_indexer_missing_manifest\\lite\\absent_manifest.txt",
+            "C:\\Users\\Admin\\AppData\\Local\\Temp\\kenga_l2_2_opj5_m3q\\scenarios\\file_indexer_missing_manifest\\lite\\report.txt",
+            "beta"
+          ],
+          "file_check": null,
+          "measurement": {
+            "wall_ms": 10.059,
+            "peak_rss_mib": 4.105,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 3,
+            "stdout": "error=missing_manifest\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 3,
+            "stdout": "error=missing_manifest\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 76.766,
+            "peak_rss_mib": 7.203,
+            "rss_method": "peak_wset",
+            "artifact": {
+              "kind": "interpreted",
+              "bytes": null,
+              "host_binary_bytes": 283429
+            }
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "budget_reason": "ok",
+          "data_bytes": 0,
+          "args": [
+            "C:\\Users\\Admin\\AppData\\Local\\Temp\\kenga_l2_2_opj5_m3q\\scenarios\\file_indexer_missing_manifest\\more\\absent_manifest.txt",
+            "C:\\Users\\Admin\\AppData\\Local\\Temp\\kenga_l2_2_opj5_m3q\\scenarios\\file_indexer_missing_manifest\\more\\report.txt",
+            "beta"
+          ],
+          "file_check": null,
+          "measurement": {
+            "wall_ms": 76.766,
+            "peak_rss_mib": 7.203,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 3,
+            "stdout": "error=missing_manifest\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 3,
+            "stdout": "error=missing_manifest\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 31.535,
+            "peak_rss_mib": 4.668,
+            "rss_method": "peak_wset",
+            "build_wall_ms": 2124.2,
+            "artifact": {
+              "kind": "native_exe",
+              "bytes": 117805
+            }
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "budget_reason": "ok",
+          "data_bytes": 0,
+          "args": [
+            "C:\\Users\\Admin\\AppData\\Local\\Temp\\kenga_l2_2_opj5_m3q\\scenarios\\file_indexer_missing_manifest\\native\\absent_manifest.txt",
+            "C:\\Users\\Admin\\AppData\\Local\\Temp\\kenga_l2_2_opj5_m3q\\scenarios\\file_indexer_missing_manifest\\native\\report.txt",
+            "beta"
+          ],
+          "file_check": null,
+          "measurement": {
+            "wall_ms": 31.535,
+            "peak_rss_mib": 4.668,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "file_indexer/portable",
+      "project": "file_indexer",
+      "entry": "portable.kenga",
+      "outcome": "run",
+      "description": "Indexer core: bytes/lines/words/term counts through modules on all 4 envs",
+      "setup": "none",
+      "args_template": [],
+      "optional_envs": [],
+      "required_envs": [
+        "wasm",
+        "lite",
+        "more",
+        "native"
+      ],
+      "capability": null,
+      "input": {
+        "files": 3,
+        "modules": 2,
+        "source_bytes": 2874
+      },
+      "input_expected": {
+        "files": 3,
+        "modules": 2,
+        "source_bytes": 2874
+      },
+      "input_ok": true,
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "file=a.txt;lines=2;words=4;bytes=22;hits=2\nfile=b.txt;lines=1;words=2;bytes=10;hits=2\ntotal:files=2;lines=3;words=6;bytes=32;hits=4;term=beta\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "file=a.txt;lines=2;words=4;bytes=22;hits=2\nfile=b.txt;lines=1;words=2;bytes=10;hits=2\ntotal:files=2;lines=3;words=6;bytes=32;hits=4;term=beta\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 77.219,
+            "peak_rss_mib": 36.82,
+            "rss_method": "peak_wset",
+            "emit_wall_ms": 44.641,
+            "artifact": {
+              "kind": "wasm",
+              "bytes": 9364
+            }
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "budget_reason": "ok",
+          "data_bytes": 0,
+          "args": [],
+          "file_check": null,
+          "measurement": {
+            "wall_ms": 77.219,
+            "peak_rss_mib": 36.82,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "file=a.txt;lines=2;words=4;bytes=22;hits=2\nfile=b.txt;lines=1;words=2;bytes=10;hits=2\ntotal:files=2;lines=3;words=6;bytes=32;hits=4;term=beta\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "file=a.txt;lines=2;words=4;bytes=22;hits=2\nfile=b.txt;lines=1;words=2;bytes=10;hits=2\ntotal:files=2;lines=3;words=6;bytes=32;hits=4;term=beta\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 10.321,
+            "peak_rss_mib": 4.223,
+            "rss_method": "peak_wset",
+            "artifact": {
+              "kind": "interpreted",
+              "bytes": null,
+              "host_binary_bytes": 283429
+            }
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "budget_reason": "ok",
+          "data_bytes": 0,
+          "args": [],
+          "file_check": null,
+          "measurement": {
+            "wall_ms": 10.321,
+            "peak_rss_mib": 4.223,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "file=a.txt;lines=2;words=4;bytes=22;hits=2\nfile=b.txt;lines=1;words=2;bytes=10;hits=2\ntotal:files=2;lines=3;words=6;bytes=32;hits=4;term=beta\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "file=a.txt;lines=2;words=4;bytes=22;hits=2\nfile=b.txt;lines=1;words=2;bytes=10;hits=2\ntotal:files=2;lines=3;words=6;bytes=32;hits=4;term=beta\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 73.393,
+            "peak_rss_mib": 6.965,
+            "rss_method": "peak_wset",
+            "artifact": {
+              "kind": "interpreted",
+              "bytes": null,
+              "host_binary_bytes": 283429
+            }
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "budget_reason": "ok",
+          "data_bytes": 0,
+          "args": [],
+          "file_check": null,
+          "measurement": {
+            "wall_ms": 73.393,
+            "peak_rss_mib": 6.965,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "file=a.txt;lines=2;words=4;bytes=22;hits=2\nfile=b.txt;lines=1;words=2;bytes=10;hits=2\ntotal:files=2;lines=3;words=6;bytes=32;hits=4;term=beta\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "file=a.txt;lines=2;words=4;bytes=22;hits=2\nfile=b.txt;lines=1;words=2;bytes=10;hits=2\ntotal:files=2;lines=3;words=6;bytes=32;hits=4;term=beta\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 14.27,
+            "peak_rss_mib": 3.129,
+            "rss_method": "peak_wset",
+            "build_wall_ms": 1881.697,
+            "artifact": {
+              "kind": "native_exe",
+              "bytes": 112342
+            }
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "budget_reason": "ok",
+          "data_bytes": 0,
+          "args": [],
+          "file_check": null,
+          "measurement": {
+            "wall_ms": 14.27,
+            "peak_rss_mib": 3.129,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "http_client/bad_endpoint",
+      "project": "http_client",
+      "entry": "main.kenga",
+      "outcome": "run",
+      "description": "HTTP app: unreachable loopback endpoint -> http_error=1 exit 4",
+      "setup": "none",
+      "args_template": [
+        "GET",
+        "{bad_url}"
+      ],
+      "optional_envs": [
+        "wasm"
+      ],
+      "required_envs": [
+        "lite",
+        "more",
+        "native"
+      ],
+      "capability": "WASM MVP has no platform-only argc/arg/files/http_request",
+      "input": {
+        "files": 3,
+        "modules": 2,
+        "source_bytes": 2352
+      },
+      "input_expected": {
+        "files": 3,
+        "modules": 2,
+        "source_bytes": 2352
+      },
+      "input_ok": true,
+      "envs": {
+        "wasm": {
+          "required": false,
+          "capability": "WASM MVP has no platform-only argc/arg/files/http_request",
+          "expected": {
+            "unsupported": true,
+            "capability": "WASM MVP has no platform-only argc/arg/files/http_request"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "wasm emit error: unknown function 'argc'\n",
+            "stderr": "kenga-lite: assert failed\n",
+            "stage": "emit-wasm",
+            "timed_out": false,
+            "wall_ms": 32.023,
+            "peak_rss_mib": 5.664
+          },
+          "status": "unsupported",
+          "ok": true
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 4,
+            "stdout": "http_error=1\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 4,
+            "stdout": "http_error=1\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 2047.171,
+            "peak_rss_mib": 8.117,
+            "rss_method": "peak_wset",
+            "artifact": {
+              "kind": "interpreted",
+              "bytes": null,
+              "host_binary_bytes": 283429
+            }
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "budget_reason": "ok",
+          "data_bytes": 0,
+          "args": [
+            "GET",
+            "http://127.0.0.1:62422/nope"
+          ],
+          "file_check": null,
+          "measurement": {
+            "wall_ms": 2047.171,
+            "peak_rss_mib": 8.117,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 4,
+            "stdout": "http_error=1\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 4,
+            "stdout": "http_error=1\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 2121.057,
+            "peak_rss_mib": 10.324,
+            "rss_method": "peak_wset",
+            "artifact": {
+              "kind": "interpreted",
+              "bytes": null,
+              "host_binary_bytes": 283429
+            }
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "budget_reason": "ok",
+          "data_bytes": 0,
+          "args": [
+            "GET",
+            "http://127.0.0.1:62422/nope"
+          ],
+          "file_check": null,
+          "measurement": {
+            "wall_ms": 2121.057,
+            "peak_rss_mib": 10.324,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 4,
+            "stdout": "http_error=1\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 4,
+            "stdout": "http_error=1\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 2078.05,
+            "peak_rss_mib": 4.625,
+            "rss_method": "peak_wset",
+            "build_wall_ms": 2247.664,
+            "artifact": {
+              "kind": "native_exe",
+              "bytes": 139059
+            }
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "budget_reason": "ok",
+          "data_bytes": 0,
+          "args": [
+            "GET",
+            "http://127.0.0.1:62422/nope"
+          ],
+          "file_check": null,
+          "measurement": {
+            "wall_ms": 2078.05,
+            "peak_rss_mib": 4.625,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "http_client/get_ping",
+      "project": "http_client",
+      "entry": "main.kenga",
+      "outcome": "run",
+      "description": "HTTP app: GET loopback /ping JSON summary + loopback log",
+      "setup": "none",
+      "args_template": [
+        "GET",
+        "{base_url}/ping"
+      ],
+      "optional_envs": [
+        "wasm"
+      ],
+      "required_envs": [
+        "lite",
+        "more",
+        "native"
+      ],
+      "capability": "WASM MVP has no platform-only argc/arg/files/http_request",
+      "input": {
+        "files": 3,
+        "modules": 2,
+        "source_bytes": 2352
+      },
+      "input_expected": {
+        "files": 3,
+        "modules": 2,
+        "source_bytes": 2352
+      },
+      "input_ok": true,
+      "envs": {
+        "wasm": {
+          "required": false,
+          "capability": "WASM MVP has no platform-only argc/arg/files/http_request",
+          "expected": {
+            "unsupported": true,
+            "capability": "WASM MVP has no platform-only argc/arg/files/http_request"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "wasm emit error: unknown function 'argc'\n",
+            "stderr": "kenga-lite: assert failed\n",
+            "stage": "emit-wasm",
+            "timed_out": false,
+            "wall_ms": 24.096,
+            "peak_rss_mib": 5.66
+          },
+          "status": "unsupported",
+          "ok": true
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "http:service=kenga-http;status=ok;n=3;sum=12\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "http:service=kenga-http;status=ok;n=3;sum=12\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 24.879,
+            "peak_rss_mib": 8.777,
+            "rss_method": "peak_wset",
+            "artifact": {
+              "kind": "interpreted",
+              "bytes": null,
+              "host_binary_bytes": 283429
+            }
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "budget_reason": "ok",
+          "data_bytes": 0,
+          "args": [
+            "GET",
+            "http://127.0.0.1:62421/ping"
+          ],
+          "file_check": null,
+          "measurement": {
+            "wall_ms": 24.879,
+            "peak_rss_mib": 8.777,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "http:service=kenga-http;status=ok;n=3;sum=12\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "http:service=kenga-http;status=ok;n=3;sum=12\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 60.422,
+            "peak_rss_mib": 10.426,
+            "rss_method": "peak_wset",
+            "artifact": {
+              "kind": "interpreted",
+              "bytes": null,
+              "host_binary_bytes": 283429
+            }
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "budget_reason": "ok",
+          "data_bytes": 0,
+          "args": [
+            "GET",
+            "http://127.0.0.1:62421/ping"
+          ],
+          "file_check": null,
+          "measurement": {
+            "wall_ms": 60.422,
+            "peak_rss_mib": 10.426,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "http:service=kenga-http;status=ok;n=3;sum=12\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "http:service=kenga-http;status=ok;n=3;sum=12\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 62.718,
+            "peak_rss_mib": 5.125,
+            "rss_method": "peak_wset",
+            "build_wall_ms": 1863.707,
+            "artifact": {
+              "kind": "native_exe",
+              "bytes": 139055
+            }
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "budget_reason": "ok",
+          "data_bytes": 0,
+          "args": [
+            "GET",
+            "http://127.0.0.1:62421/ping"
+          ],
+          "file_check": null,
+          "measurement": {
+            "wall_ms": 62.718,
+            "peak_rss_mib": 5.125,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "http_client/missing_args",
+      "project": "http_client",
+      "entry": "main.kenga",
+      "outcome": "run",
+      "description": "HTTP app: missing method/url returns deterministic error exit 2",
+      "setup": "none",
+      "args_template": [
+        "GET"
+      ],
+      "optional_envs": [
+        "wasm"
+      ],
+      "required_envs": [
+        "lite",
+        "more",
+        "native"
+      ],
+      "capability": "WASM MVP has no platform-only argc/arg/files/http_request",
+      "input": {
+        "files": 3,
+        "modules": 2,
+        "source_bytes": 2352
+      },
+      "input_expected": {
+        "files": 3,
+        "modules": 2,
+        "source_bytes": 2352
+      },
+      "input_ok": true,
+      "envs": {
+        "wasm": {
+          "required": false,
+          "capability": "WASM MVP has no platform-only argc/arg/files/http_request",
+          "expected": {
+            "unsupported": true,
+            "capability": "WASM MVP has no platform-only argc/arg/files/http_request"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "wasm emit error: unknown function 'argc'\n",
+            "stderr": "kenga-lite: assert failed\n",
+            "stage": "emit-wasm",
+            "timed_out": false,
+            "wall_ms": 23.775,
+            "peak_rss_mib": 6.082
+          },
+          "status": "unsupported",
+          "ok": true
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 2,
+            "stdout": "error=missing_args\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 2,
+            "stdout": "error=missing_args\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 9.853,
+            "peak_rss_mib": 4.375,
+            "rss_method": "peak_wset",
+            "artifact": {
+              "kind": "interpreted",
+              "bytes": null,
+              "host_binary_bytes": 283429
+            }
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "budget_reason": "ok",
+          "data_bytes": 0,
+          "args": [
+            "GET"
+          ],
+          "file_check": null,
+          "measurement": {
+            "wall_ms": 9.853,
+            "peak_rss_mib": 4.375,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 2,
+            "stdout": "error=missing_args\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 2,
+            "stdout": "error=missing_args\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 48.914,
+            "peak_rss_mib": 6.383,
+            "rss_method": "peak_wset",
+            "artifact": {
+              "kind": "interpreted",
+              "bytes": null,
+              "host_binary_bytes": 283429
+            }
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "budget_reason": "ok",
+          "data_bytes": 0,
+          "args": [
+            "GET"
+          ],
+          "file_check": null,
+          "measurement": {
+            "wall_ms": 48.914,
+            "peak_rss_mib": 6.383,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 2,
+            "stdout": "error=missing_args\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 2,
+            "stdout": "error=missing_args\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 14.248,
+            "peak_rss_mib": 3.449,
+            "rss_method": "peak_wset",
+            "build_wall_ms": 1869.419,
+            "artifact": {
+              "kind": "native_exe",
+              "bytes": 139059
+            }
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "budget_reason": "ok",
+          "data_bytes": 0,
+          "args": [
+            "GET"
+          ],
+          "file_check": null,
+          "measurement": {
+            "wall_ms": 14.248,
+            "peak_rss_mib": 3.449,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "http_client/missing_body",
+      "project": "http_client",
+      "entry": "main.kenga",
+      "outcome": "run",
+      "description": "HTTP app: POST without body returns deterministic error exit 2",
+      "setup": "none",
+      "args_template": [
+        "POST",
+        "{base_url}/echo"
+      ],
+      "optional_envs": [
+        "wasm"
+      ],
+      "required_envs": [
+        "lite",
+        "more",
+        "native"
+      ],
+      "capability": "WASM MVP has no platform-only argc/arg/files/http_request",
+      "input": {
+        "files": 3,
+        "modules": 2,
+        "source_bytes": 2352
+      },
+      "input_expected": {
+        "files": 3,
+        "modules": 2,
+        "source_bytes": 2352
+      },
+      "input_ok": true,
+      "envs": {
+        "wasm": {
+          "required": false,
+          "capability": "WASM MVP has no platform-only argc/arg/files/http_request",
+          "expected": {
+            "unsupported": true,
+            "capability": "WASM MVP has no platform-only argc/arg/files/http_request"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "wasm emit error: unknown function 'argc'\n",
+            "stderr": "kenga-lite: assert failed\n",
+            "stage": "emit-wasm",
+            "timed_out": false,
+            "wall_ms": 25.185,
+            "peak_rss_mib": 5.668
+          },
+          "status": "unsupported",
+          "ok": true
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 2,
+            "stdout": "error=missing_body\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 2,
+            "stdout": "error=missing_body\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 8.719,
+            "peak_rss_mib": 4.223,
+            "rss_method": "peak_wset",
+            "artifact": {
+              "kind": "interpreted",
+              "bytes": null,
+              "host_binary_bytes": 283429
+            }
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "budget_reason": "ok",
+          "data_bytes": 0,
+          "args": [
+            "POST",
+            "http://127.0.0.1:62421/echo"
+          ],
+          "file_check": null,
+          "measurement": {
+            "wall_ms": 8.719,
+            "peak_rss_mib": 4.223,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 2,
+            "stdout": "error=missing_body\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 2,
+            "stdout": "error=missing_body\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 42.389,
+            "peak_rss_mib": 6.535,
+            "rss_method": "peak_wset",
+            "artifact": {
+              "kind": "interpreted",
+              "bytes": null,
+              "host_binary_bytes": 283429
+            }
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "budget_reason": "ok",
+          "data_bytes": 0,
+          "args": [
+            "POST",
+            "http://127.0.0.1:62421/echo"
+          ],
+          "file_check": null,
+          "measurement": {
+            "wall_ms": 42.389,
+            "peak_rss_mib": 6.535,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 2,
+            "stdout": "error=missing_body\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 2,
+            "stdout": "error=missing_body\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 14.139,
+            "peak_rss_mib": 3.449,
+            "rss_method": "peak_wset",
+            "build_wall_ms": 1832.325,
+            "artifact": {
+              "kind": "native_exe",
+              "bytes": 139059
+            }
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "budget_reason": "ok",
+          "data_bytes": 0,
+          "args": [
+            "POST",
+            "http://127.0.0.1:62421/echo"
+          ],
+          "file_check": null,
+          "measurement": {
+            "wall_ms": 14.139,
+            "peak_rss_mib": 3.449,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "http_client/portable",
+      "project": "http_client",
+      "entry": "portable.kenga",
+      "outcome": "run",
+      "description": "HTTP core: response JSON summarize and ERR handling on all 4 envs",
+      "setup": "none",
+      "args_template": [],
+      "optional_envs": [],
+      "required_envs": [
+        "wasm",
+        "lite",
+        "more",
+        "native"
+      ],
+      "capability": null,
+      "input": {
+        "files": 3,
+        "modules": 2,
+        "source_bytes": 1958
+      },
+      "input_expected": {
+        "files": 3,
+        "modules": 2,
+        "source_bytes": 1958
+      },
+      "input_ok": true,
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "http:service=kenga-http;status=ok;n=3;sum=12\nhttp:method=POST;body=hello-l22;len=9\nhttp_error=1\n1\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "http:service=kenga-http;status=ok;n=3;sum=12\nhttp:method=POST;body=hello-l22;len=9\nhttp_error=1\n1\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 76.849,
+            "peak_rss_mib": 36.797,
+            "rss_method": "peak_wset",
+            "emit_wall_ms": 37.215,
+            "artifact": {
+              "kind": "wasm",
+              "bytes": 9076
+            }
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "budget_reason": "ok",
+          "data_bytes": 0,
+          "args": [],
+          "file_check": null,
+          "measurement": {
+            "wall_ms": 76.849,
+            "peak_rss_mib": 36.797,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "http:service=kenga-http;status=ok;n=3;sum=12\nhttp:method=POST;body=hello-l22;len=9\nhttp_error=1\n1\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "http:service=kenga-http;status=ok;n=3;sum=12\nhttp:method=POST;body=hello-l22;len=9\nhttp_error=1\n1\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 9.738,
+            "peak_rss_mib": 4.336,
+            "rss_method": "peak_wset",
+            "artifact": {
+              "kind": "interpreted",
+              "bytes": null,
+              "host_binary_bytes": 283429
+            }
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "budget_reason": "ok",
+          "data_bytes": 0,
+          "args": [],
+          "file_check": null,
+          "measurement": {
+            "wall_ms": 9.738,
+            "peak_rss_mib": 4.336,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "http:service=kenga-http;status=ok;n=3;sum=12\nhttp:method=POST;body=hello-l22;len=9\nhttp_error=1\n1\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "http:service=kenga-http;status=ok;n=3;sum=12\nhttp:method=POST;body=hello-l22;len=9\nhttp_error=1\n1\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 45.993,
+            "peak_rss_mib": 6.254,
+            "rss_method": "peak_wset",
+            "artifact": {
+              "kind": "interpreted",
+              "bytes": null,
+              "host_binary_bytes": 283429
+            }
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "budget_reason": "ok",
+          "data_bytes": 0,
+          "args": [],
+          "file_check": null,
+          "measurement": {
+            "wall_ms": 45.993,
+            "peak_rss_mib": 6.254,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "http:service=kenga-http;status=ok;n=3;sum=12\nhttp:method=POST;body=hello-l22;len=9\nhttp_error=1\n1\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "http:service=kenga-http;status=ok;n=3;sum=12\nhttp:method=POST;body=hello-l22;len=9\nhttp_error=1\n1\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 14.387,
+            "peak_rss_mib": 3.445,
+            "rss_method": "peak_wset",
+            "build_wall_ms": 1851.686,
+            "artifact": {
+              "kind": "native_exe",
+              "bytes": 135455
+            }
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "budget_reason": "ok",
+          "data_bytes": 0,
+          "args": [],
+          "file_check": null,
+          "measurement": {
+            "wall_ms": 14.387,
+            "peak_rss_mib": 3.445,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "http_client/post_echo",
+      "project": "http_client",
+      "entry": "main.kenga",
+      "outcome": "run",
+      "description": "HTTP app: POST loopback /echo body hello-l22 + content-type log",
+      "setup": "none",
+      "args_template": [
+        "POST",
+        "{base_url}/echo",
+        "hello-l22"
+      ],
+      "optional_envs": [
+        "wasm"
+      ],
+      "required_envs": [
+        "lite",
+        "more",
+        "native"
+      ],
+      "capability": "WASM MVP has no platform-only argc/arg/files/http_request",
+      "input": {
+        "files": 3,
+        "modules": 2,
+        "source_bytes": 2352
+      },
+      "input_expected": {
+        "files": 3,
+        "modules": 2,
+        "source_bytes": 2352
+      },
+      "input_ok": true,
+      "envs": {
+        "wasm": {
+          "required": false,
+          "capability": "WASM MVP has no platform-only argc/arg/files/http_request",
+          "expected": {
+            "unsupported": true,
+            "capability": "WASM MVP has no platform-only argc/arg/files/http_request"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "wasm emit error: unknown function 'argc'\n",
+            "stderr": "kenga-lite: assert failed\n",
+            "stage": "emit-wasm",
+            "timed_out": false,
+            "wall_ms": 28.706,
+            "peak_rss_mib": 5.66
+          },
+          "status": "unsupported",
+          "ok": true
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "http:method=POST;body=hello-l22;len=9\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "http:method=POST;body=hello-l22;len=9\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 21.975,
+            "peak_rss_mib": 8.32,
+            "rss_method": "peak_wset",
+            "artifact": {
+              "kind": "interpreted",
+              "bytes": null,
+              "host_binary_bytes": 283429
+            }
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "budget_reason": "ok",
+          "data_bytes": 0,
+          "args": [
+            "POST",
+            "http://127.0.0.1:62421/echo",
+            "hello-l22"
+          ],
+          "file_check": null,
+          "measurement": {
+            "wall_ms": 21.975,
+            "peak_rss_mib": 8.32,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "http:method=POST;body=hello-l22;len=9\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "http:method=POST;body=hello-l22;len=9\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 60.662,
+            "peak_rss_mib": 10.414,
+            "rss_method": "peak_wset",
+            "artifact": {
+              "kind": "interpreted",
+              "bytes": null,
+              "host_binary_bytes": 283429
+            }
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "budget_reason": "ok",
+          "data_bytes": 0,
+          "args": [
+            "POST",
+            "http://127.0.0.1:62421/echo",
+            "hello-l22"
+          ],
+          "file_check": null,
+          "measurement": {
+            "wall_ms": 60.662,
+            "peak_rss_mib": 10.414,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "http:method=POST;body=hello-l22;len=9\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "http:method=POST;body=hello-l22;len=9\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 75.985,
+            "peak_rss_mib": 4.668,
+            "rss_method": "peak_wset",
+            "build_wall_ms": 1852.224,
+            "artifact": {
+              "kind": "native_exe",
+              "bytes": 139056
+            }
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "budget_reason": "ok",
+          "data_bytes": 0,
+          "args": [
+            "POST",
+            "http://127.0.0.1:62421/echo",
+            "hello-l22"
+          ],
+          "file_check": null,
+          "measurement": {
+            "wall_ms": 75.985,
+            "peak_rss_mib": 4.668,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "json_analyzer/file_summary",
+      "project": "json_analyzer",
+      "entry": "main.kenga",
+      "outcome": "run",
+      "description": "JSON app: read JSON file and print same golden summary",
+      "setup": "json_valid",
+      "args_template": [
+        "{json_path}"
+      ],
+      "optional_envs": [
+        "wasm"
+      ],
+      "required_envs": [
+        "lite",
+        "more",
+        "native"
+      ],
+      "capability": "WASM MVP has no platform-only argc/arg/files/http_request",
+      "input": {
+        "files": 3,
+        "modules": 2,
+        "source_bytes": 1464
+      },
+      "input_expected": {
+        "files": 3,
+        "modules": 2,
+        "source_bytes": 1464
+      },
+      "input_ok": true,
+      "envs": {
+        "wasm": {
+          "required": false,
+          "capability": "WASM MVP has no platform-only argc/arg/files/http_request",
+          "expected": {
+            "unsupported": true,
+            "capability": "WASM MVP has no platform-only argc/arg/files/http_request"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "wasm emit error: unknown function 'argc'\n",
+            "stderr": "kenga-lite: assert failed\n",
+            "stage": "emit-wasm",
+            "timed_out": false,
+            "wall_ms": 19.965,
+            "peak_rss_mib": 5.648
+          },
+          "status": "unsupported",
+          "ok": true
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "json:name=kenga;n=5;sum=14;tag=l2;ok=1\njson:eq=1\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "json:name=kenga;n=5;sum=14;tag=l2;ok=1\njson:eq=1\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 8.924,
+            "peak_rss_mib": 4.328,
+            "rss_method": "peak_wset",
+            "artifact": {
+              "kind": "interpreted",
+              "bytes": null,
+              "host_binary_bytes": 283429
+            }
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "budget_reason": "ok",
+          "data_bytes": 65,
+          "args": [
+            "C:\\Users\\Admin\\AppData\\Local\\Temp\\kenga_l2_2_opj5_m3q\\scenarios\\json_analyzer_file_summary\\lite\\input.json"
+          ],
+          "file_check": null,
+          "measurement": {
+            "wall_ms": 8.924,
+            "peak_rss_mib": 4.328,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "json:name=kenga;n=5;sum=14;tag=l2;ok=1\njson:eq=1\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "json:name=kenga;n=5;sum=14;tag=l2;ok=1\njson:eq=1\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 37.457,
+            "peak_rss_mib": 6.105,
+            "rss_method": "peak_wset",
+            "artifact": {
+              "kind": "interpreted",
+              "bytes": null,
+              "host_binary_bytes": 283429
+            }
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "budget_reason": "ok",
+          "data_bytes": 65,
+          "args": [
+            "C:\\Users\\Admin\\AppData\\Local\\Temp\\kenga_l2_2_opj5_m3q\\scenarios\\json_analyzer_file_summary\\more\\input.json"
+          ],
+          "file_check": null,
+          "measurement": {
+            "wall_ms": 37.457,
+            "peak_rss_mib": 6.105,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "json:name=kenga;n=5;sum=14;tag=l2;ok=1\njson:eq=1\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "json:name=kenga;n=5;sum=14;tag=l2;ok=1\njson:eq=1\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 17.991,
+            "peak_rss_mib": 4.688,
+            "rss_method": "peak_wset",
+            "build_wall_ms": 1803.376,
+            "artifact": {
+              "kind": "native_exe",
+              "bytes": 135470
+            }
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "budget_reason": "ok",
+          "data_bytes": 65,
+          "args": [
+            "C:\\Users\\Admin\\AppData\\Local\\Temp\\kenga_l2_2_opj5_m3q\\scenarios\\json_analyzer_file_summary\\native\\input.json"
+          ],
+          "file_check": null,
+          "measurement": {
+            "wall_ms": 17.991,
+            "peak_rss_mib": 4.688,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "json_analyzer/invalid_json",
+      "project": "json_analyzer",
+      "entry": "main.kenga",
+      "outcome": "runtime_error",
+      "description": "JSON app: malformed file {bad triggers controlled runtime error per env",
+      "setup": "json_invalid",
+      "args_template": [
+        "{json_path}"
+      ],
+      "optional_envs": [
+        "wasm"
+      ],
+      "required_envs": [
+        "lite",
+        "more",
+        "native"
+      ],
+      "capability": "WASM MVP has no platform-only argc/arg/files/http_request",
+      "input": {
+        "files": 3,
+        "modules": 2,
+        "source_bytes": 1464
+      },
+      "input_expected": {
+        "files": 3,
+        "modules": 2,
+        "source_bytes": 1464
+      },
+      "input_ok": true,
+      "envs": {
+        "wasm": {
+          "required": false,
+          "capability": "WASM MVP has no platform-only argc/arg/files/http_request",
+          "expected": {
+            "unsupported": true,
+            "capability": "WASM MVP has no platform-only argc/arg/files/http_request"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "wasm emit error: unknown function 'argc'\n",
+            "stderr": "kenga-lite: assert failed\n",
+            "stage": "emit-wasm",
+            "timed_out": false,
+            "wall_ms": 21.192,
+            "peak_rss_mib": 5.656
+          },
+          "status": "unsupported",
+          "ok": true
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga-lite: json_parse: expected string\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga-lite: json_parse: expected string\n",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 8.752,
+            "peak_rss_mib": 4.234,
+            "rss_method": "peak_wset",
+            "artifact": {
+              "kind": "interpreted",
+              "bytes": null,
+              "host_binary_bytes": 283429
+            }
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "budget_reason": "ok",
+          "data_bytes": 4,
+          "args": [
+            "C:\\Users\\Admin\\AppData\\Local\\Temp\\kenga_l2_2_opj5_m3q\\scenarios\\json_analyzer_invalid_json\\lite\\bad.json"
+          ],
+          "file_check": null,
+          "measurement": {
+            "wall_ms": 8.752,
+            "peak_rss_mib": 4.234,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga-lite: assert failed\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga-lite: assert failed\n",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 36.546,
+            "peak_rss_mib": 6.609,
+            "rss_method": "peak_wset",
+            "artifact": {
+              "kind": "interpreted",
+              "bytes": null,
+              "host_binary_bytes": 283429
+            }
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "budget_reason": "ok",
+          "data_bytes": 4,
+          "args": [
+            "C:\\Users\\Admin\\AppData\\Local\\Temp\\kenga_l2_2_opj5_m3q\\scenarios\\json_analyzer_invalid_json\\more\\bad.json"
+          ],
+          "file_check": null,
+          "measurement": {
+            "wall_ms": 36.546,
+            "peak_rss_mib": 6.609,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: json_parse: expected string\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: json_parse: expected string\n",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 31.529,
+            "peak_rss_mib": 4.664,
+            "rss_method": "peak_wset",
+            "build_wall_ms": 1704.619,
+            "artifact": {
+              "kind": "native_exe",
+              "bytes": 135470
+            }
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "budget_reason": "ok",
+          "data_bytes": 4,
+          "args": [
+            "C:\\Users\\Admin\\AppData\\Local\\Temp\\kenga_l2_2_opj5_m3q\\scenarios\\json_analyzer_invalid_json\\native\\bad.json"
+          ],
+          "file_check": null,
+          "measurement": {
+            "wall_ms": 31.529,
+            "peak_rss_mib": 4.664,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "json_analyzer/missing_arg",
+      "project": "json_analyzer",
+      "entry": "main.kenga",
+      "outcome": "run",
+      "description": "JSON app: missing path returns deterministic error exit 2",
+      "setup": "none",
+      "args_template": [],
+      "optional_envs": [
+        "wasm"
+      ],
+      "required_envs": [
+        "lite",
+        "more",
+        "native"
+      ],
+      "capability": "WASM MVP has no platform-only argc/arg/files/http_request",
+      "input": {
+        "files": 3,
+        "modules": 2,
+        "source_bytes": 1464
+      },
+      "input_expected": {
+        "files": 3,
+        "modules": 2,
+        "source_bytes": 1464
+      },
+      "input_ok": true,
+      "envs": {
+        "wasm": {
+          "required": false,
+          "capability": "WASM MVP has no platform-only argc/arg/files/http_request",
+          "expected": {
+            "unsupported": true,
+            "capability": "WASM MVP has no platform-only argc/arg/files/http_request"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "wasm emit error: unknown function 'argc'\n",
+            "stderr": "kenga-lite: assert failed\n",
+            "stage": "emit-wasm",
+            "timed_out": false,
+            "wall_ms": 19.808,
+            "peak_rss_mib": 5.637
+          },
+          "status": "unsupported",
+          "ok": true
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 2,
+            "stdout": "error=missing_path\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 2,
+            "stdout": "error=missing_path\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 9.48,
+            "peak_rss_mib": 4.219,
+            "rss_method": "peak_wset",
+            "artifact": {
+              "kind": "interpreted",
+              "bytes": null,
+              "host_binary_bytes": 283429
+            }
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "budget_reason": "ok",
+          "data_bytes": 0,
+          "args": [],
+          "file_check": null,
+          "measurement": {
+            "wall_ms": 9.48,
+            "peak_rss_mib": 4.219,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 2,
+            "stdout": "error=missing_path\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 2,
+            "stdout": "error=missing_path\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 38.395,
+            "peak_rss_mib": 6.195,
+            "rss_method": "peak_wset",
+            "artifact": {
+              "kind": "interpreted",
+              "bytes": null,
+              "host_binary_bytes": 283429
+            }
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "budget_reason": "ok",
+          "data_bytes": 0,
+          "args": [],
+          "file_check": null,
+          "measurement": {
+            "wall_ms": 38.395,
+            "peak_rss_mib": 6.195,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 2,
+            "stdout": "error=missing_path\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 2,
+            "stdout": "error=missing_path\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 27.413,
+            "peak_rss_mib": 3.062,
+            "rss_method": "peak_wset",
+            "build_wall_ms": 1742.022,
+            "artifact": {
+              "kind": "native_exe",
+              "bytes": 135469
+            }
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "budget_reason": "ok",
+          "data_bytes": 0,
+          "args": [],
+          "file_check": null,
+          "measurement": {
+            "wall_ms": 27.413,
+            "peak_rss_mib": 3.062,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "json_analyzer/missing_file",
+      "project": "json_analyzer",
+      "entry": "main.kenga",
+      "outcome": "run",
+      "description": "JSON app: nonexistent file handled with deterministic error exit 3",
+      "setup": "json_missing",
+      "args_template": [
+        "{json_path}"
+      ],
+      "optional_envs": [
+        "wasm"
+      ],
+      "required_envs": [
+        "lite",
+        "more",
+        "native"
+      ],
+      "capability": "WASM MVP has no platform-only argc/arg/files/http_request",
+      "input": {
+        "files": 3,
+        "modules": 2,
+        "source_bytes": 1464
+      },
+      "input_expected": {
+        "files": 3,
+        "modules": 2,
+        "source_bytes": 1464
+      },
+      "input_ok": true,
+      "envs": {
+        "wasm": {
+          "required": false,
+          "capability": "WASM MVP has no platform-only argc/arg/files/http_request",
+          "expected": {
+            "unsupported": true,
+            "capability": "WASM MVP has no platform-only argc/arg/files/http_request"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "wasm emit error: unknown function 'argc'\n",
+            "stderr": "kenga-lite: assert failed\n",
+            "stage": "emit-wasm",
+            "timed_out": false,
+            "wall_ms": 19.526,
+            "peak_rss_mib": 5.652
+          },
+          "status": "unsupported",
+          "ok": true
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 3,
+            "stdout": "error=missing_file\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 3,
+            "stdout": "error=missing_file\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 10.02,
+            "peak_rss_mib": 4.305,
+            "rss_method": "peak_wset",
+            "artifact": {
+              "kind": "interpreted",
+              "bytes": null,
+              "host_binary_bytes": 283429
+            }
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "budget_reason": "ok",
+          "data_bytes": 0,
+          "args": [
+            "C:\\Users\\Admin\\AppData\\Local\\Temp\\kenga_l2_2_opj5_m3q\\scenarios\\json_analyzer_missing_file\\lite\\absent.json"
+          ],
+          "file_check": null,
+          "measurement": {
+            "wall_ms": 10.02,
+            "peak_rss_mib": 4.305,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 3,
+            "stdout": "error=missing_file\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 3,
+            "stdout": "error=missing_file\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 37.318,
+            "peak_rss_mib": 6.117,
+            "rss_method": "peak_wset",
+            "artifact": {
+              "kind": "interpreted",
+              "bytes": null,
+              "host_binary_bytes": 283429
+            }
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "budget_reason": "ok",
+          "data_bytes": 0,
+          "args": [
+            "C:\\Users\\Admin\\AppData\\Local\\Temp\\kenga_l2_2_opj5_m3q\\scenarios\\json_analyzer_missing_file\\more\\absent.json"
+          ],
+          "file_check": null,
+          "measurement": {
+            "wall_ms": 37.318,
+            "peak_rss_mib": 6.117,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 3,
+            "stdout": "error=missing_file\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 3,
+            "stdout": "error=missing_file\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 14.345,
+            "peak_rss_mib": 3.547,
+            "rss_method": "peak_wset",
+            "build_wall_ms": 1749.098,
+            "artifact": {
+              "kind": "native_exe",
+              "bytes": 135470
+            }
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "budget_reason": "ok",
+          "data_bytes": 0,
+          "args": [
+            "C:\\Users\\Admin\\AppData\\Local\\Temp\\kenga_l2_2_opj5_m3q\\scenarios\\json_analyzer_missing_file\\native\\absent.json"
+          ],
+          "file_check": null,
+          "measurement": {
+            "wall_ms": 14.345,
+            "peak_rss_mib": 3.547,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "json_analyzer/portable",
+      "project": "json_analyzer",
+      "entry": "portable.kenga",
+      "outcome": "run",
+      "description": "JSON core: parse nested doc, summarize nums/meta, deep equality on all 4 envs",
+      "setup": "none",
+      "args_template": [],
+      "optional_envs": [],
+      "required_envs": [
+        "wasm",
+        "lite",
+        "more",
+        "native"
+      ],
+      "capability": null,
+      "input": {
+        "files": 3,
+        "modules": 2,
+        "source_bytes": 1311
+      },
+      "input_expected": {
+        "files": 3,
+        "modules": 2,
+        "source_bytes": 1311
+      },
+      "input_ok": true,
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "json:name=kenga;n=5;sum=14;tag=l2;ok=1\njson:eq=1\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "json:name=kenga;n=5;sum=14;tag=l2;ok=1\njson:eq=1\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 69.92,
+            "peak_rss_mib": 36.828,
+            "rss_method": "peak_wset",
+            "emit_wall_ms": 24.471,
+            "artifact": {
+              "kind": "wasm",
+              "bytes": 8815
+            }
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "budget_reason": "ok",
+          "data_bytes": 0,
+          "args": [],
+          "file_check": null,
+          "measurement": {
+            "wall_ms": 69.92,
+            "peak_rss_mib": 36.828,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "json:name=kenga;n=5;sum=14;tag=l2;ok=1\njson:eq=1\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "json:name=kenga;n=5;sum=14;tag=l2;ok=1\njson:eq=1\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 9.692,
+            "peak_rss_mib": 4.215,
+            "rss_method": "peak_wset",
+            "artifact": {
+              "kind": "interpreted",
+              "bytes": null,
+              "host_binary_bytes": 283429
+            }
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "budget_reason": "ok",
+          "data_bytes": 0,
+          "args": [],
+          "file_check": null,
+          "measurement": {
+            "wall_ms": 9.692,
+            "peak_rss_mib": 4.215,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "json:name=kenga;n=5;sum=14;tag=l2;ok=1\njson:eq=1\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "json:name=kenga;n=5;sum=14;tag=l2;ok=1\njson:eq=1\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 40.719,
+            "peak_rss_mib": 6.016,
+            "rss_method": "peak_wset",
+            "artifact": {
+              "kind": "interpreted",
+              "bytes": null,
+              "host_binary_bytes": 283429
+            }
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "budget_reason": "ok",
+          "data_bytes": 0,
+          "args": [],
+          "file_check": null,
+          "measurement": {
+            "wall_ms": 40.719,
+            "peak_rss_mib": 6.016,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "json:name=kenga;n=5;sum=14;tag=l2;ok=1\njson:eq=1\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "json:name=kenga;n=5;sum=14;tag=l2;ok=1\njson:eq=1\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 25.852,
+            "peak_rss_mib": 3.25,
+            "rss_method": "peak_wset",
+            "build_wall_ms": 1667.779,
+            "artifact": {
+              "kind": "native_exe",
+              "bytes": 134047
+            }
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "budget_reason": "ok",
+          "data_bytes": 0,
+          "args": [],
+          "file_check": null,
+          "measurement": {
+            "wall_ms": 25.852,
+            "peak_rss_mib": 3.25,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        }
+      },
+      "status": "pass"
+    }
+  ],
+  "checks": {
+    "projects_multi_module_ok": true,
+    "single_source_entries_ok": true,
+    "all_required_pass": true,
+    "zero_required_fail": true,
+    "zero_required_unsupported": true,
+    "zero_skipped": true,
+    "input_limits_ok": true,
+    "time_and_rss_limits_ok": true,
+    "artifact_sizes_ok": true,
+    "file_golden_ok": true,
+    "run_stdout_parity_required_envs": true,
+    "golden_all_required_ok": true,
+    "runtime_error_controlled_required_envs": true,
+    "capability_contract_ok": true,
+    "zero_optional_fail": true,
+    "http_loopback_ok": true,
+    "overall_ok": true
+  },
+  "http": {
+    "bind": "127.0.0.1",
+    "external_network": false,
+    "requests": [
+      {
+        "method": "GET",
+        "path": "/ping",
+        "content_type": "",
+        "body": ""
+      },
+      {
+        "method": "GET",
+        "path": "/ping",
+        "content_type": "",
+        "body": ""
+      },
+      {
+        "method": "GET",
+        "path": "/ping",
+        "content_type": "",
+        "body": ""
+      },
+      {
+        "method": "POST",
+        "path": "/echo",
+        "content_type": "text/plain",
+        "body": "hello-l22"
+      },
+      {
+        "method": "POST",
+        "path": "/echo",
+        "content_type": "text/plain",
+        "body": "hello-l22"
+      },
+      {
+        "method": "POST",
+        "path": "/echo",
+        "content_type": "text/plain",
+        "body": "hello-l22"
+      }
+    ],
+    "get_ok": true,
+    "post_ok": true
+  },
+  "summary": {
+    "projects": 4,
+    "scenarios": 22,
+    "required_env_cells": 70,
+    "optional_unsupported_cells": 18,
+    "status_counts": {
+      "pass": 70,
+      "fail": 0,
+      "unsupported": 18,
+      "skipped": 0
+    },
+    "required_fail": 0,
+    "required_unsupported": 0,
+    "required_skipped": 0,
+    "optional_fail": 0,
+    "input_fail": 0,
+    "budget_fail": 0,
+    "file_fail": 0,
+    "overall_ok": true
+  }
+}

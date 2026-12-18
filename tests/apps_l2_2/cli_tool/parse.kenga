@@ -1,0 +1,14 @@
+module cli_parse;
+export fn parse_uint(s: str) -> i64 {
+    let n: i64 = len(s);
+    if n == 0 { return -1; }
+    let i: i64 = 0;
+    let v: i64 = 0;
+    while i < n {
+        let c: i64 = ord(slice(s, i, i + 1));
+        if c < 48 || c > 57 { return -1; }
+        v = v * 10 + (c - 48);
+        i = i + 1;
+    }
+    return v;
+}

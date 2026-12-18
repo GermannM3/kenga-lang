@@ -1,0 +1,20 @@
+module cli_main;
+import "./core.kenga" as core;
+fn main() -> i64 {
+    if argc() < 2 { println("error=missing_command"); return 2; }
+    let cmd: str = arg(1);
+    if cmd == "echo" {
+        if argc() < 3 { println("error=missing_text"); return 2; }
+        println(core::echo(arg(2)));
+        return 0;
+    }
+    if cmd == "stats" {
+        if argc() < 3 { println("error=missing_numbers"); return 2; }
+        let out: str = core::stats(arg(2));
+        println(out);
+        if starts_with(out, "error=") == 1 { return 4; }
+        return 0;
+    }
+    println("error=unknown_command:" + cmd);
+    return 3;
+}

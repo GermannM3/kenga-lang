@@ -1,5 +1,11 @@
 # Kenga Language Changelog
 
+## 2026-12-18 (Gate L2.2 — Real Programs)
+
+Gate L2.2 выполнен: `tests/apps_l2_2/` — четыре прикладных проекта из нескольких модулей (`cli_tool`, `json_analyzer`, `http_client`, `file_indexer`; 17 `.kenga`-файлов), 22 сценария, **70/70 обязательных test×env pass**, 0 fail/skipped, 18 optional WASM unsupported (не pass), `optional_fail=0`, `input_fail=0`, `budget_fail=0`, `file_fail=0`; `scripts/language_gate_l2_2.py`, `scripts/language_gate_l2_2_manifest.json`, `docs/KENGA_L2_2_REAL_PROGRAMS.md`, `docs/LANGUAGE_GATE_L2_2.md`, `docs/LANGUAGE_GATE_L2_2_REPORT.json`, CI job `language-gate-l2-2`.
+
+Проверены golden stdout/exit/stderr, golden-файл `report.txt` индексатора (sha256 совпал на lite/more/native), loopback HTTP-запросы `GET /ping` и `POST /echo` (без внешней сети), app-level ошибки (exit 2/3/4), контролируемая runtime-ошибка `invalid_json`, исходные графы ≥3 модулей на entrypoint, размеры исходников/артефактов и wall/RSS-лимиты. L2 front-end получил типы платформенных builtin’ов `write_file`/`append_file`/`http_request`/`read_line`. WASM: переносимые core-entrypoints обязательны и проходят на всех 4 средах; платформенные адаптеры для WASM MVP — явный `unsupported`. L2.1 заморожен тегом `language-gate-l2.1` (`8dfa16a`). OOP Level A в L2.2 не входил; ADR обновлён — следующий кандидат отдельный Gate.
+
 ## 2026-12-18 (Gate L2.1 — Runtime Stress)
 
 Gate L2.1 выполнен: `tests/conformance_l2_1/` (24 committed сценария + 8 детерминированно генерируемых module-graph сценариев; всего 32 теста, 128/128 обязательных test×env pass, 0 fail/unsupported/skipped, `input_limits_ok`, `time_and_rss_limits_ok`, `run_stdout_parity_4env`, `compile_error_canonical_4env`, `runtime_error_controlled_4env` — true); `scripts/language_gate_l2_1.py`, `scripts/language_gate_l2_1_manifest.json`, `docs/KENGA_L2_1_RUNTIME_STRESS.md`, `docs/LANGUAGE_GATE_L2_1.md`, `docs/LANGUAGE_GATE_L2_1_REPORT.json`, CI job `language-gate-l2-1`, OOP-ADR `docs/ADR_OOP_DESIGN.md`.

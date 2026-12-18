@@ -1,0 +1,14 @@
+module index_core;
+import "./tokenizer.kenga" as tok;
+export fn file_line(display: str, text: str, term: str) -> str {
+    return "file=" + display
+        + ";lines=" + to_str(tok::count_lines(text))
+        + ";words=" + to_str(tok::count_words(text))
+        + ";bytes=" + to_str(tok::count_bytes(text))
+        + ";hits=" + to_str(tok::count_term(text, term));
+}
+export fn total_line(files: i64, lines: i64, words: i64, bytes: i64, hits: i64, term: str) -> str {
+    return "total:files=" + to_str(files) + ";lines=" + to_str(lines)
+        + ";words=" + to_str(words) + ";bytes=" + to_str(bytes)
+        + ";hits=" + to_str(hits) + ";term=" + term;
+}

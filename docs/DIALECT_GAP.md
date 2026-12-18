@@ -120,3 +120,17 @@ Runtime Stress: 32 сценария (8 generated module-графов + 8 types +
 trap). OOP-дизайн зафиксирован в `docs/ADR_OOP_DESIGN.md` без кода:
 рекомендуемый будущий минимум — методы на `struct` + инкапсуляция, позже
 traits/interfaces; классическое наследование не рекомендуется.
+
+## Gate L2.2 update (2026-12-18)
+
+Real Programs закрыт: `tests/apps_l2_2/` — 4 многомодульных приложения
+(`cli_tool`, `json_analyzer`, `http_client`, `file_indexer`), 22 сценария,
+70/70 обязательных test×env pass, 18 optional WASM unsupported (не pass);
+golden stdout/exit/stderr, golden `report.txt`, loopback HTTP-лог
+(`GET /ping`, `POST /echo`), app-level ошибки exit 2/3/4, controlled
+`invalid_json`, лимиты wall/RSS/source/artifact. L2 front-end расширен
+типами `write_file`/`append_file`/`http_request`/`read_line`. См.
+`docs/LANGUAGE_GATE_L2_2.md`, `docs/LANGUAGE_GATE_L2_2_REPORT.json`.
+Следующий кандидат — отдельный Gate OOP Level A по `docs/ADR_OOP_DESIGN.md`
+(методы на `struct` + приватные поля + статическая диспетчеризация;
+наследование/виртуальные вызовы не входят).

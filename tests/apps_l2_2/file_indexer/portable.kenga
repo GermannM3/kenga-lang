@@ -1,0 +1,15 @@
+module index_portable;
+import "./core.kenga" as core;
+import "./tokenizer.kenga" as tok;
+fn main() -> i64 {
+    let a: str = "alpha beta\nbeta gamma\n";
+    let b: str = "beta beta\n";
+    println(core::file_line(tok::base_name("a.txt"), a, "beta"));
+    println(core::file_line(tok::base_name("b.txt"), b, "beta"));
+    let lines: i64 = tok::count_lines(a) + tok::count_lines(b);
+    let words: i64 = tok::count_words(a) + tok::count_words(b);
+    let bytes: i64 = tok::count_bytes(a) + tok::count_bytes(b);
+    let hits: i64 = tok::count_term(a, "beta") + tok::count_term(b, "beta");
+    println(core::total_line(2, lines, words, bytes, hits, "beta"));
+    return 0;
+}

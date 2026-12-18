@@ -1,0 +1,9 @@
+module cli_format;
+export fn echo_line(text: str) -> str { return "echo:" + text; }
+export fn stats_line(count: i64, total: i64, maxv: i64) -> str {
+    return "stats:n=" + to_str(count) + ";total=" + to_str(total) + ";max=" + to_str(maxv);
+}
+export fn error_line(code: str, detail: str) -> str {
+    if detail == "" { return "error=" + code; }
+    return "error=" + code + ":" + detail;
+}

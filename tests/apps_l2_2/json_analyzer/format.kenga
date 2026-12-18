@@ -1,0 +1,5 @@
+module json_format;
+export fn summary_line(name: str, n: i64, sum: i64, tag: str, ok: i64) -> str {
+    return "json:name=" + name + ";n=" + to_str(n) + ";sum=" + to_str(sum) + ";tag=" + tag + ";ok=" + to_str(ok);
+}
+export fn error_line(code: str) -> str { return "error=" + code; }

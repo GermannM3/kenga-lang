@@ -1,0 +1,26 @@
+module http_core;
+import "./format.kenga" as fmt;
+export fn request_error(resp: str) -> i64 { return starts_with(resp, "ERR:"); }
+export fn summarize_get(resp: str) -> str {
+    if request_error(resp) == 1 { return fmt::http_error_line(); }
+    let doc: dyn = json_parse(resp);
+    let service: str = json_str(json_field(doc, "service"));
+    let status: str = json_str(json_field(doc, "status"));
+    let items: dyn = json_field(doc, "items");
+    let n: i64 = json_len(items);
+    let sum: i64 = 0;
+    let i: i64 = 0;
+    while i < n {
+        sum = sum + json_i64(json_at(items, i));
+        i = i + 1;
+    }
+    return fmt::get_line(service, status, n, sum);
+}
+export fn summarize_post(resp: str) -> str {
+    if request_error(resp) == 1 { return fmt::http_error_line(); }
+    let doc: dyn = json_parse(resp);
+    let method: str = json_str(json_field(doc, "method"));
+    let body: str = json_str(json_field(doc, "body"));
+    let lenv: i64 = json_i64(json_field(doc, "len"));
+    return fmt::post_line(method, body, lenv);
+}

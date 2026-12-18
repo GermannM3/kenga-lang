@@ -1,0 +1,1078 @@
+{
+  "schema_version": 1,
+  "gate": "L2.2",
+  "kind": "kenga_language_gate_l2_2_real_programs",
+  "note": "Four multi-module apps. Portable core entrypoints are required on wasm/lite/more/native; platform adapters (argc/arg/files/http) are required on lite/more/native and explicitly unsupported (never pass) on WASM MVP. Exact golden outputs/exit/stderr per required env, report-file and loopback HTTP checks. Source/artifact sizes and wall/RSS measured. Fixtures are generated in temp dirs; no external network (127.0.0.1 only).",
+  "environments": [
+    "wasm",
+    "lite",
+    "more",
+    "native"
+  ],
+  "platform_capability": "WASM MVP has no platform-only argc/arg/files/http_request",
+  "limits": {
+    "wasm": {
+      "wall_ms": 10000,
+      "peak_rss_mib": 256
+    },
+    "lite": {
+      "wall_ms": 10000,
+      "peak_rss_mib": 256
+    },
+    "more": {
+      "wall_ms": 60000,
+      "peak_rss_mib": 512
+    },
+    "native": {
+      "wall_ms": 10000,
+      "peak_rss_mib": 256
+    },
+    "build_timeout_ms": 60000,
+    "emit_timeout_ms": 60000,
+    "max_source_bytes_per_scenario": 131072,
+    "max_source_files_per_project": 16,
+    "min_project_modules": 3,
+    "max_wasm_artifact_bytes": 262144,
+    "max_native_artifact_bytes": 4194304
+  },
+  "fixtures": {
+    "json_doc": "{\"name\":\"kenga\",\"nums\":[3,1,4,1,5],\"meta\":{\"ok\":true,\"tag\":\"l2\"}}",
+    "json_bad": "{bad",
+    "index_a": "alpha beta\nbeta gamma\n",
+    "index_b": "beta beta\n",
+    "index_term": "beta",
+    "index_report": "file=a.txt;lines=2;words=4;bytes=22;hits=2\nfile=b.txt;lines=1;words=2;bytes=10;hits=2\ntotal:files=2;lines=3;words=6;bytes=32;hits=4;term=beta\n"
+  },
+  "tests": [
+    {
+      "id": "cli_tool/echo",
+      "project": "cli_tool",
+      "entry": "main.kenga",
+      "outcome": "run",
+      "description": "CLI app: echo command via argc/arg",
+      "setup": "none",
+      "args": [
+        "echo",
+        "kenga"
+      ],
+      "optional_envs": [
+        "wasm"
+      ],
+      "capability": "WASM MVP has no platform-only argc/arg/files/http_request",
+      "expected_file": null,
+      "workload": {
+        "kind": "app_scenario",
+        "project": "cli_tool",
+        "entry": "main.kenga"
+      },
+      "input": {
+        "files": 4,
+        "modules": 3,
+        "source_bytes": 1996
+      },
+      "expected": {
+        "wasm": {
+          "unsupported": true,
+          "capability": "WASM MVP has no platform-only argc/arg/files/http_request"
+        },
+        "lite": {
+          "exit": 0,
+          "stdout": "echo:kenga\n",
+          "stderr": ""
+        },
+        "more": {
+          "exit": 0,
+          "stdout": "echo:kenga\n",
+          "stderr": ""
+        },
+        "native": {
+          "exit": 0,
+          "stdout": "echo:kenga\n",
+          "stderr": ""
+        }
+      }
+    },
+    {
+      "id": "cli_tool/missing_args",
+      "project": "cli_tool",
+      "entry": "main.kenga",
+      "outcome": "run",
+      "description": "CLI app: no command returns deterministic usage error exit 2",
+      "setup": "none",
+      "args": [],
+      "optional_envs": [
+        "wasm"
+      ],
+      "capability": "WASM MVP has no platform-only argc/arg/files/http_request",
+      "expected_file": null,
+      "workload": {
+        "kind": "app_scenario",
+        "project": "cli_tool",
+        "entry": "main.kenga"
+      },
+      "input": {
+        "files": 4,
+        "modules": 3,
+        "source_bytes": 1996
+      },
+      "expected": {
+        "wasm": {
+          "unsupported": true,
+          "capability": "WASM MVP has no platform-only argc/arg/files/http_request"
+        },
+        "lite": {
+          "exit": 2,
+          "stdout": "error=missing_command\n",
+          "stderr": ""
+        },
+        "more": {
+          "exit": 2,
+          "stdout": "error=missing_command\n",
+          "stderr": ""
+        },
+        "native": {
+          "exit": 2,
+          "stdout": "error=missing_command\n",
+          "stderr": ""
+        }
+      }
+    },
+    {
+      "id": "cli_tool/portable",
+      "project": "cli_tool",
+      "entry": "portable.kenga",
+      "outcome": "run",
+      "description": "CLI core: echo, valid stats, invalid number through multi-module graph on all 4 envs",
+      "setup": "none",
+      "args": [],
+      "optional_envs": [],
+      "capability": null,
+      "expected_file": null,
+      "workload": {
+        "kind": "app_scenario",
+        "project": "cli_tool",
+        "entry": "portable.kenga"
+      },
+      "input": {
+        "files": 4,
+        "modules": 3,
+        "source_bytes": 1576
+      },
+      "expected": {
+        "wasm": {
+          "exit": 0,
+          "stdout": "echo:hello\nstats:n=4;total=10;max=4\nerror=invalid_number:field_2\n",
+          "stderr": ""
+        },
+        "lite": {
+          "exit": 0,
+          "stdout": "echo:hello\nstats:n=4;total=10;max=4\nerror=invalid_number:field_2\n",
+          "stderr": ""
+        },
+        "more": {
+          "exit": 0,
+          "stdout": "echo:hello\nstats:n=4;total=10;max=4\nerror=invalid_number:field_2\n",
+          "stderr": ""
+        },
+        "native": {
+          "exit": 0,
+          "stdout": "echo:hello\nstats:n=4;total=10;max=4\nerror=invalid_number:field_2\n",
+          "stderr": ""
+        }
+      }
+    },
+    {
+      "id": "cli_tool/stats",
+      "project": "cli_tool",
+      "entry": "main.kenga",
+      "outcome": "run",
+      "description": "CLI app: CSV stats 5,1,9,3 -> n=4 total=18 max=9",
+      "setup": "none",
+      "args": [
+        "stats",
+        "5,1,9,3"
+      ],
+      "optional_envs": [
+        "wasm"
+      ],
+      "capability": "WASM MVP has no platform-only argc/arg/files/http_request",
+      "expected_file": null,
+      "workload": {
+        "kind": "app_scenario",
+        "project": "cli_tool",
+        "entry": "main.kenga"
+      },
+      "input": {
+        "files": 4,
+        "modules": 3,
+        "source_bytes": 1996
+      },
+      "expected": {
+        "wasm": {
+          "unsupported": true,
+          "capability": "WASM MVP has no platform-only argc/arg/files/http_request"
+        },
+        "lite": {
+          "exit": 0,
+          "stdout": "stats:n=4;total=18;max=9\n",
+          "stderr": ""
+        },
+        "more": {
+          "exit": 0,
+          "stdout": "stats:n=4;total=18;max=9\n",
+          "stderr": ""
+        },
+        "native": {
+          "exit": 0,
+          "stdout": "stats:n=4;total=18;max=9\n",
+          "stderr": ""
+        }
+      }
+    },
+    {
+      "id": "cli_tool/stats_invalid",
+      "project": "cli_tool",
+      "entry": "main.kenga",
+      "outcome": "run",
+      "description": "CLI app: invalid CSV returns deterministic app error exit 4",
+      "setup": "none",
+      "args": [
+        "stats",
+        "2,x,4"
+      ],
+      "optional_envs": [
+        "wasm"
+      ],
+      "capability": "WASM MVP has no platform-only argc/arg/files/http_request",
+      "expected_file": null,
+      "workload": {
+        "kind": "app_scenario",
+        "project": "cli_tool",
+        "entry": "main.kenga"
+      },
+      "input": {
+        "files": 4,
+        "modules": 3,
+        "source_bytes": 1996
+      },
+      "expected": {
+        "wasm": {
+          "unsupported": true,
+          "capability": "WASM MVP has no platform-only argc/arg/files/http_request"
+        },
+        "lite": {
+          "exit": 4,
+          "stdout": "error=invalid_number:field_2\n",
+          "stderr": ""
+        },
+        "more": {
+          "exit": 4,
+          "stdout": "error=invalid_number:field_2\n",
+          "stderr": ""
+        },
+        "native": {
+          "exit": 4,
+          "stdout": "error=invalid_number:field_2\n",
+          "stderr": ""
+        }
+      }
+    },
+    {
+      "id": "cli_tool/unknown_command",
+      "project": "cli_tool",
+      "entry": "main.kenga",
+      "outcome": "run",
+      "description": "CLI app: unknown command returns deterministic error exit 3",
+      "setup": "none",
+      "args": [
+        "nope"
+      ],
+      "optional_envs": [
+        "wasm"
+      ],
+      "capability": "WASM MVP has no platform-only argc/arg/files/http_request",
+      "expected_file": null,
+      "workload": {
+        "kind": "app_scenario",
+        "project": "cli_tool",
+        "entry": "main.kenga"
+      },
+      "input": {
+        "files": 4,
+        "modules": 3,
+        "source_bytes": 1996
+      },
+      "expected": {
+        "wasm": {
+          "unsupported": true,
+          "capability": "WASM MVP has no platform-only argc/arg/files/http_request"
+        },
+        "lite": {
+          "exit": 3,
+          "stdout": "error=unknown_command:nope\n",
+          "stderr": ""
+        },
+        "more": {
+          "exit": 3,
+          "stdout": "error=unknown_command:nope\n",
+          "stderr": ""
+        },
+        "native": {
+          "exit": 3,
+          "stdout": "error=unknown_command:nope\n",
+          "stderr": ""
+        }
+      }
+    },
+    {
+      "id": "file_indexer/index_ok",
+      "project": "file_indexer",
+      "entry": "main.kenga",
+      "outcome": "run",
+      "description": "Indexer app: read manifest/files, write golden report file, print total",
+      "setup": "index_ok",
+      "args": [
+        "{manifest_path}",
+        "{report_path}",
+        "{term}"
+      ],
+      "optional_envs": [
+        "wasm"
+      ],
+      "capability": "WASM MVP has no platform-only argc/arg/files/http_request",
+      "expected_file": "file=a.txt;lines=2;words=4;bytes=22;hits=2\nfile=b.txt;lines=1;words=2;bytes=10;hits=2\ntotal:files=2;lines=3;words=6;bytes=32;hits=4;term=beta\n",
+      "workload": {
+        "kind": "app_scenario",
+        "project": "file_indexer",
+        "entry": "main.kenga"
+      },
+      "input": {
+        "files": 3,
+        "modules": 2,
+        "source_bytes": 3645
+      },
+      "expected": {
+        "wasm": {
+          "unsupported": true,
+          "capability": "WASM MVP has no platform-only argc/arg/files/http_request"
+        },
+        "lite": {
+          "exit": 0,
+          "stdout": "total:files=2;lines=3;words=6;bytes=32;hits=4;term=beta\nreport_written=1\n",
+          "stderr": ""
+        },
+        "more": {
+          "exit": 0,
+          "stdout": "total:files=2;lines=3;words=6;bytes=32;hits=4;term=beta\nreport_written=1\n",
+          "stderr": ""
+        },
+        "native": {
+          "exit": 0,
+          "stdout": "total:files=2;lines=3;words=6;bytes=32;hits=4;term=beta\nreport_written=1\n",
+          "stderr": ""
+        }
+      }
+    },
+    {
+      "id": "file_indexer/missing_args",
+      "project": "file_indexer",
+      "entry": "main.kenga",
+      "outcome": "run",
+      "description": "Indexer app: missing args returns deterministic error exit 2",
+      "setup": "none",
+      "args": [],
+      "optional_envs": [
+        "wasm"
+      ],
+      "capability": "WASM MVP has no platform-only argc/arg/files/http_request",
+      "expected_file": null,
+      "workload": {
+        "kind": "app_scenario",
+        "project": "file_indexer",
+        "entry": "main.kenga"
+      },
+      "input": {
+        "files": 3,
+        "modules": 2,
+        "source_bytes": 3645
+      },
+      "expected": {
+        "wasm": {
+          "unsupported": true,
+          "capability": "WASM MVP has no platform-only argc/arg/files/http_request"
+        },
+        "lite": {
+          "exit": 2,
+          "stdout": "error=missing_args\n",
+          "stderr": ""
+        },
+        "more": {
+          "exit": 2,
+          "stdout": "error=missing_args\n",
+          "stderr": ""
+        },
+        "native": {
+          "exit": 2,
+          "stdout": "error=missing_args\n",
+          "stderr": ""
+        }
+      }
+    },
+    {
+      "id": "file_indexer/missing_data_file",
+      "project": "file_indexer",
+      "entry": "main.kenga",
+      "outcome": "run",
+      "description": "Indexer app: manifest listing missing file returns deterministic error exit 4",
+      "setup": "index_missing_data",
+      "args": [
+        "{missing_data_manifest_path}",
+        "{report_path}",
+        "{term}"
+      ],
+      "optional_envs": [
+        "wasm"
+      ],
+      "capability": "WASM MVP has no platform-only argc/arg/files/http_request",
+      "expected_file": null,
+      "workload": {
+        "kind": "app_scenario",
+        "project": "file_indexer",
+        "entry": "main.kenga"
+      },
+      "input": {
+        "files": 3,
+        "modules": 2,
+        "source_bytes": 3645
+      },
+      "expected": {
+        "wasm": {
+          "unsupported": true,
+          "capability": "WASM MVP has no platform-only argc/arg/files/http_request"
+        },
+        "lite": {
+          "exit": 4,
+          "stdout": "error=missing_data_file\n",
+          "stderr": ""
+        },
+        "more": {
+          "exit": 4,
+          "stdout": "error=missing_data_file\n",
+          "stderr": ""
+        },
+        "native": {
+          "exit": 4,
+          "stdout": "error=missing_data_file\n",
+          "stderr": ""
+        }
+      }
+    },
+    {
+      "id": "file_indexer/missing_manifest",
+      "project": "file_indexer",
+      "entry": "main.kenga",
+      "outcome": "run",
+      "description": "Indexer app: missing manifest returns deterministic error exit 3",
+      "setup": "index_missing_manifest",
+      "args": [
+        "{missing_manifest_path}",
+        "{report_path}",
+        "{term}"
+      ],
+      "optional_envs": [
+        "wasm"
+      ],
+      "capability": "WASM MVP has no platform-only argc/arg/files/http_request",
+      "expected_file": null,
+      "workload": {
+        "kind": "app_scenario",
+        "project": "file_indexer",
+        "entry": "main.kenga"
+      },
+      "input": {
+        "files": 3,
+        "modules": 2,
+        "source_bytes": 3645
+      },
+      "expected": {
+        "wasm": {
+          "unsupported": true,
+          "capability": "WASM MVP has no platform-only argc/arg/files/http_request"
+        },
+        "lite": {
+          "exit": 3,
+          "stdout": "error=missing_manifest\n",
+          "stderr": ""
+        },
+        "more": {
+          "exit": 3,
+          "stdout": "error=missing_manifest\n",
+          "stderr": ""
+        },
+        "native": {
+          "exit": 3,
+          "stdout": "error=missing_manifest\n",
+          "stderr": ""
+        }
+      }
+    },
+    {
+      "id": "file_indexer/portable",
+      "project": "file_indexer",
+      "entry": "portable.kenga",
+      "outcome": "run",
+      "description": "Indexer core: bytes/lines/words/term counts through modules on all 4 envs",
+      "setup": "none",
+      "args": [],
+      "optional_envs": [],
+      "capability": null,
+      "expected_file": null,
+      "workload": {
+        "kind": "app_scenario",
+        "project": "file_indexer",
+        "entry": "portable.kenga"
+      },
+      "input": {
+        "files": 3,
+        "modules": 2,
+        "source_bytes": 2874
+      },
+      "expected": {
+        "wasm": {
+          "exit": 0,
+          "stdout": "file=a.txt;lines=2;words=4;bytes=22;hits=2\nfile=b.txt;lines=1;words=2;bytes=10;hits=2\ntotal:files=2;lines=3;words=6;bytes=32;hits=4;term=beta\n",
+          "stderr": ""
+        },
+        "lite": {
+          "exit": 0,
+          "stdout": "file=a.txt;lines=2;words=4;bytes=22;hits=2\nfile=b.txt;lines=1;words=2;bytes=10;hits=2\ntotal:files=2;lines=3;words=6;bytes=32;hits=4;term=beta\n",
+          "stderr": ""
+        },
+        "more": {
+          "exit": 0,
+          "stdout": "file=a.txt;lines=2;words=4;bytes=22;hits=2\nfile=b.txt;lines=1;words=2;bytes=10;hits=2\ntotal:files=2;lines=3;words=6;bytes=32;hits=4;term=beta\n",
+          "stderr": ""
+        },
+        "native": {
+          "exit": 0,
+          "stdout": "file=a.txt;lines=2;words=4;bytes=22;hits=2\nfile=b.txt;lines=1;words=2;bytes=10;hits=2\ntotal:files=2;lines=3;words=6;bytes=32;hits=4;term=beta\n",
+          "stderr": ""
+        }
+      }
+    },
+    {
+      "id": "http_client/bad_endpoint",
+      "project": "http_client",
+      "entry": "main.kenga",
+      "outcome": "run",
+      "description": "HTTP app: unreachable loopback endpoint -> http_error=1 exit 4",
+      "setup": "none",
+      "args": [
+        "GET",
+        "{bad_url}"
+      ],
+      "optional_envs": [
+        "wasm"
+      ],
+      "capability": "WASM MVP has no platform-only argc/arg/files/http_request",
+      "expected_file": null,
+      "workload": {
+        "kind": "app_scenario",
+        "project": "http_client",
+        "entry": "main.kenga"
+      },
+      "input": {
+        "files": 3,
+        "modules": 2,
+        "source_bytes": 2352
+      },
+      "expected": {
+        "wasm": {
+          "unsupported": true,
+          "capability": "WASM MVP has no platform-only argc/arg/files/http_request"
+        },
+        "lite": {
+          "exit": 4,
+          "stdout": "http_error=1\n",
+          "stderr": ""
+        },
+        "more": {
+          "exit": 4,
+          "stdout": "http_error=1\n",
+          "stderr": ""
+        },
+        "native": {
+          "exit": 4,
+          "stdout": "http_error=1\n",
+          "stderr": ""
+        }
+      }
+    },
+    {
+      "id": "http_client/get_ping",
+      "project": "http_client",
+      "entry": "main.kenga",
+      "outcome": "run",
+      "description": "HTTP app: GET loopback /ping JSON summary + loopback log",
+      "setup": "none",
+      "args": [
+        "GET",
+        "{base_url}/ping"
+      ],
+      "optional_envs": [
+        "wasm"
+      ],
+      "capability": "WASM MVP has no platform-only argc/arg/files/http_request",
+      "expected_file": null,
+      "workload": {
+        "kind": "app_scenario",
+        "project": "http_client",
+        "entry": "main.kenga"
+      },
+      "input": {
+        "files": 3,
+        "modules": 2,
+        "source_bytes": 2352
+      },
+      "expected": {
+        "wasm": {
+          "unsupported": true,
+          "capability": "WASM MVP has no platform-only argc/arg/files/http_request"
+        },
+        "lite": {
+          "exit": 0,
+          "stdout": "http:service=kenga-http;status=ok;n=3;sum=12\n",
+          "stderr": ""
+        },
+        "more": {
+          "exit": 0,
+          "stdout": "http:service=kenga-http;status=ok;n=3;sum=12\n",
+          "stderr": ""
+        },
+        "native": {
+          "exit": 0,
+          "stdout": "http:service=kenga-http;status=ok;n=3;sum=12\n",
+          "stderr": ""
+        }
+      }
+    },
+    {
+      "id": "http_client/missing_args",
+      "project": "http_client",
+      "entry": "main.kenga",
+      "outcome": "run",
+      "description": "HTTP app: missing method/url returns deterministic error exit 2",
+      "setup": "none",
+      "args": [
+        "GET"
+      ],
+      "optional_envs": [
+        "wasm"
+      ],
+      "capability": "WASM MVP has no platform-only argc/arg/files/http_request",
+      "expected_file": null,
+      "workload": {
+        "kind": "app_scenario",
+        "project": "http_client",
+        "entry": "main.kenga"
+      },
+      "input": {
+        "files": 3,
+        "modules": 2,
+        "source_bytes": 2352
+      },
+      "expected": {
+        "wasm": {
+          "unsupported": true,
+          "capability": "WASM MVP has no platform-only argc/arg/files/http_request"
+        },
+        "lite": {
+          "exit": 2,
+          "stdout": "error=missing_args\n",
+          "stderr": ""
+        },
+        "more": {
+          "exit": 2,
+          "stdout": "error=missing_args\n",
+          "stderr": ""
+        },
+        "native": {
+          "exit": 2,
+          "stdout": "error=missing_args\n",
+          "stderr": ""
+        }
+      }
+    },
+    {
+      "id": "http_client/missing_body",
+      "project": "http_client",
+      "entry": "main.kenga",
+      "outcome": "run",
+      "description": "HTTP app: POST without body returns deterministic error exit 2",
+      "setup": "none",
+      "args": [
+        "POST",
+        "{base_url}/echo"
+      ],
+      "optional_envs": [
+        "wasm"
+      ],
+      "capability": "WASM MVP has no platform-only argc/arg/files/http_request",
+      "expected_file": null,
+      "workload": {
+        "kind": "app_scenario",
+        "project": "http_client",
+        "entry": "main.kenga"
+      },
+      "input": {
+        "files": 3,
+        "modules": 2,
+        "source_bytes": 2352
+      },
+      "expected": {
+        "wasm": {
+          "unsupported": true,
+          "capability": "WASM MVP has no platform-only argc/arg/files/http_request"
+        },
+        "lite": {
+          "exit": 2,
+          "stdout": "error=missing_body\n",
+          "stderr": ""
+        },
+        "more": {
+          "exit": 2,
+          "stdout": "error=missing_body\n",
+          "stderr": ""
+        },
+        "native": {
+          "exit": 2,
+          "stdout": "error=missing_body\n",
+          "stderr": ""
+        }
+      }
+    },
+    {
+      "id": "http_client/portable",
+      "project": "http_client",
+      "entry": "portable.kenga",
+      "outcome": "run",
+      "description": "HTTP core: response JSON summarize and ERR handling on all 4 envs",
+      "setup": "none",
+      "args": [],
+      "optional_envs": [],
+      "capability": null,
+      "expected_file": null,
+      "workload": {
+        "kind": "app_scenario",
+        "project": "http_client",
+        "entry": "portable.kenga"
+      },
+      "input": {
+        "files": 3,
+        "modules": 2,
+        "source_bytes": 1958
+      },
+      "expected": {
+        "wasm": {
+          "exit": 0,
+          "stdout": "http:service=kenga-http;status=ok;n=3;sum=12\nhttp:method=POST;body=hello-l22;len=9\nhttp_error=1\n1\n",
+          "stderr": ""
+        },
+        "lite": {
+          "exit": 0,
+          "stdout": "http:service=kenga-http;status=ok;n=3;sum=12\nhttp:method=POST;body=hello-l22;len=9\nhttp_error=1\n1\n",
+          "stderr": ""
+        },
+        "more": {
+          "exit": 0,
+          "stdout": "http:service=kenga-http;status=ok;n=3;sum=12\nhttp:method=POST;body=hello-l22;len=9\nhttp_error=1\n1\n",
+          "stderr": ""
+        },
+        "native": {
+          "exit": 0,
+          "stdout": "http:service=kenga-http;status=ok;n=3;sum=12\nhttp:method=POST;body=hello-l22;len=9\nhttp_error=1\n1\n",
+          "stderr": ""
+        }
+      }
+    },
+    {
+      "id": "http_client/post_echo",
+      "project": "http_client",
+      "entry": "main.kenga",
+      "outcome": "run",
+      "description": "HTTP app: POST loopback /echo body hello-l22 + content-type log",
+      "setup": "none",
+      "args": [
+        "POST",
+        "{base_url}/echo",
+        "hello-l22"
+      ],
+      "optional_envs": [
+        "wasm"
+      ],
+      "capability": "WASM MVP has no platform-only argc/arg/files/http_request",
+      "expected_file": null,
+      "workload": {
+        "kind": "app_scenario",
+        "project": "http_client",
+        "entry": "main.kenga"
+      },
+      "input": {
+        "files": 3,
+        "modules": 2,
+        "source_bytes": 2352
+      },
+      "expected": {
+        "wasm": {
+          "unsupported": true,
+          "capability": "WASM MVP has no platform-only argc/arg/files/http_request"
+        },
+        "lite": {
+          "exit": 0,
+          "stdout": "http:method=POST;body=hello-l22;len=9\n",
+          "stderr": ""
+        },
+        "more": {
+          "exit": 0,
+          "stdout": "http:method=POST;body=hello-l22;len=9\n",
+          "stderr": ""
+        },
+        "native": {
+          "exit": 0,
+          "stdout": "http:method=POST;body=hello-l22;len=9\n",
+          "stderr": ""
+        }
+      }
+    },
+    {
+      "id": "json_analyzer/file_summary",
+      "project": "json_analyzer",
+      "entry": "main.kenga",
+      "outcome": "run",
+      "description": "JSON app: read JSON file and print same golden summary",
+      "setup": "json_valid",
+      "args": [
+        "{json_path}"
+      ],
+      "optional_envs": [
+        "wasm"
+      ],
+      "capability": "WASM MVP has no platform-only argc/arg/files/http_request",
+      "expected_file": null,
+      "workload": {
+        "kind": "app_scenario",
+        "project": "json_analyzer",
+        "entry": "main.kenga"
+      },
+      "input": {
+        "files": 3,
+        "modules": 2,
+        "source_bytes": 1464
+      },
+      "expected": {
+        "wasm": {
+          "unsupported": true,
+          "capability": "WASM MVP has no platform-only argc/arg/files/http_request"
+        },
+        "lite": {
+          "exit": 0,
+          "stdout": "json:name=kenga;n=5;sum=14;tag=l2;ok=1\njson:eq=1\n",
+          "stderr": ""
+        },
+        "more": {
+          "exit": 0,
+          "stdout": "json:name=kenga;n=5;sum=14;tag=l2;ok=1\njson:eq=1\n",
+          "stderr": ""
+        },
+        "native": {
+          "exit": 0,
+          "stdout": "json:name=kenga;n=5;sum=14;tag=l2;ok=1\njson:eq=1\n",
+          "stderr": ""
+        }
+      }
+    },
+    {
+      "id": "json_analyzer/invalid_json",
+      "project": "json_analyzer",
+      "entry": "main.kenga",
+      "outcome": "runtime_error",
+      "description": "JSON app: malformed file {bad triggers controlled runtime error per env",
+      "setup": "json_invalid",
+      "args": [
+        "{json_path}"
+      ],
+      "optional_envs": [
+        "wasm"
+      ],
+      "capability": "WASM MVP has no platform-only argc/arg/files/http_request",
+      "expected_file": null,
+      "workload": {
+        "kind": "app_scenario",
+        "project": "json_analyzer",
+        "entry": "main.kenga"
+      },
+      "input": {
+        "files": 3,
+        "modules": 2,
+        "source_bytes": 1464
+      },
+      "expected": {
+        "wasm": {
+          "unsupported": true,
+          "capability": "WASM MVP has no platform-only argc/arg/files/http_request"
+        },
+        "lite": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga-lite: json_parse: expected string\n"
+        },
+        "more": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga-lite: assert failed\n"
+        },
+        "native": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: json_parse: expected string\n"
+        }
+      }
+    },
+    {
+      "id": "json_analyzer/missing_arg",
+      "project": "json_analyzer",
+      "entry": "main.kenga",
+      "outcome": "run",
+      "description": "JSON app: missing path returns deterministic error exit 2",
+      "setup": "none",
+      "args": [],
+      "optional_envs": [
+        "wasm"
+      ],
+      "capability": "WASM MVP has no platform-only argc/arg/files/http_request",
+      "expected_file": null,
+      "workload": {
+        "kind": "app_scenario",
+        "project": "json_analyzer",
+        "entry": "main.kenga"
+      },
+      "input": {
+        "files": 3,
+        "modules": 2,
+        "source_bytes": 1464
+      },
+      "expected": {
+        "wasm": {
+          "unsupported": true,
+          "capability": "WASM MVP has no platform-only argc/arg/files/http_request"
+        },
+        "lite": {
+          "exit": 2,
+          "stdout": "error=missing_path\n",
+          "stderr": ""
+        },
+        "more": {
+          "exit": 2,
+          "stdout": "error=missing_path\n",
+          "stderr": ""
+        },
+        "native": {
+          "exit": 2,
+          "stdout": "error=missing_path\n",
+          "stderr": ""
+        }
+      }
+    },
+    {
+      "id": "json_analyzer/missing_file",
+      "project": "json_analyzer",
+      "entry": "main.kenga",
+      "outcome": "run",
+      "description": "JSON app: nonexistent file handled with deterministic error exit 3",
+      "setup": "json_missing",
+      "args": [
+        "{json_path}"
+      ],
+      "optional_envs": [
+        "wasm"
+      ],
+      "capability": "WASM MVP has no platform-only argc/arg/files/http_request",
+      "expected_file": null,
+      "workload": {
+        "kind": "app_scenario",
+        "project": "json_analyzer",
+        "entry": "main.kenga"
+      },
+      "input": {
+        "files": 3,
+        "modules": 2,
+        "source_bytes": 1464
+      },
+      "expected": {
+        "wasm": {
+          "unsupported": true,
+          "capability": "WASM MVP has no platform-only argc/arg/files/http_request"
+        },
+        "lite": {
+          "exit": 3,
+          "stdout": "error=missing_file\n",
+          "stderr": ""
+        },
+        "more": {
+          "exit": 3,
+          "stdout": "error=missing_file\n",
+          "stderr": ""
+        },
+        "native": {
+          "exit": 3,
+          "stdout": "error=missing_file\n",
+          "stderr": ""
+        }
+      }
+    },
+    {
+      "id": "json_analyzer/portable",
+      "project": "json_analyzer",
+      "entry": "portable.kenga",
+      "outcome": "run",
+      "description": "JSON core: parse nested doc, summarize nums/meta, deep equality on all 4 envs",
+      "setup": "none",
+      "args": [],
+      "optional_envs": [],
+      "capability": null,
+      "expected_file": null,
+      "workload": {
+        "kind": "app_scenario",
+        "project": "json_analyzer",
+        "entry": "portable.kenga"
+      },
+      "input": {
+        "files": 3,
+        "modules": 2,
+        "source_bytes": 1311
+      },
+      "expected": {
+        "wasm": {
+          "exit": 0,
+          "stdout": "json:name=kenga;n=5;sum=14;tag=l2;ok=1\njson:eq=1\n",
+          "stderr": ""
+        },
+        "lite": {
+          "exit": 0,
+          "stdout": "json:name=kenga;n=5;sum=14;tag=l2;ok=1\njson:eq=1\n",
+          "stderr": ""
+        },
+        "more": {
+          "exit": 0,
+          "stdout": "json:name=kenga;n=5;sum=14;tag=l2;ok=1\njson:eq=1\n",
+          "stderr": ""
+        },
+        "native": {
+          "exit": 0,
+          "stdout": "json:name=kenga;n=5;sum=14;tag=l2;ok=1\njson:eq=1\n",
+          "stderr": ""
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+module index_main;
+import "./core.kenga" as core;
+import "./tokenizer.kenga" as tok;
+fn main() -> i64 {
+    if argc() < 4 { println("error=missing_args"); return 2; }
+    let manifest: str = arg(1);
+    let out: str = arg(2);
+    let term: str = arg(3);
+    if file_exists(manifest) == 0 { println("error=missing_manifest"); return 3; }
+    let mtext: str = read_file(manifest);
+    let lines: list = split(mtext, "\n");
+    let nfiles: i64 = 0;
+    let tlines: i64 = 0;
+    let twords: i64 = 0;
+    let tbytes: i64 = 0;
+    let thits: i64 = 0;
+    let report: str = "";
+    let i: i64 = 0;
+    while i < len(lines) {
+        let p: str = lines[i];
+        if len(p) > 0 {
+            if file_exists(p) == 0 { println("error=missing_data_file"); return 4; }
+            let text: str = read_file(p);
+            report = report + core::file_line(tok::base_name(p), text, term) + "\n";
+            nfiles = nfiles + 1;
+            tlines = tlines + tok::count_lines(text);
+            twords = twords + tok::count_words(text);
+            tbytes = tbytes + tok::count_bytes(text);
+            thits = thits + tok::count_term(text, term);
+        }
+        i = i + 1;
+    }
+    let total: str = core::total_line(nfiles, tlines, twords, tbytes, thits, term);
+    report = report + total + "\n";
+    if write_file(out, report) == 0 { println("error=write_failed"); return 5; }
+    println(total);
+    println("report_written=1");
+    return 0;
+}

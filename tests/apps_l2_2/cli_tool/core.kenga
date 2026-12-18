@@ -1,0 +1,19 @@
+module cli_core;
+import "./parse.kenga" as parse;
+import "./format.kenga" as fmt;
+export fn echo(text: str) -> str { return fmt::echo_line(text); }
+export fn stats(csv: str) -> str {
+    if len(csv) == 0 { return fmt::error_line("empty_stats", ""); }
+    let parts: list = split(csv, ",");
+    let total: i64 = 0;
+    let maxv: i64 = 0;
+    let i: i64 = 0;
+    while i < len(parts) {
+        let v: i64 = parse::parse_uint(parts[i]);
+        if v < 0 { return fmt::error_line("invalid_number", "field_" + to_str(i + 1)); }
+        total = total + v;
+        if v > maxv { maxv = v; }
+        i = i + 1;
+    }
+    return fmt::stats_line(len(parts), total, maxv);
+}
