@@ -107,3 +107,16 @@ loopback HTTP через `curl`. Подтверждено Gate L0: 10 этало
 29 тестов, 116/116 обязательных test×env pass; см. `docs/LANGUAGE_GATE_L2.md`
 и `docs/LANGUAGE_GATE_L2_REPORT.json`. `list`-параметры в WASM остаются
 неподдерживаемыми (известная дыра, не pass).
+
+## Gate L2.1 update (2026-12-18)
+
+Runtime Stress: 32 сценария (8 generated module-графов + 8 types + 8 memory +
+8 execution), 128/128 обязательных test×env pass, лимиты wall/RSS/входных
+данных и parity/controlled runtime проверки выполнены; см.
+`docs/LANGUAGE_GATE_L2_1.md` и `docs/LANGUAGE_GATE_L2_1_REPORT.json`.
+Добавлен предел глубины резолвера модулей **256** с канонической ошибкой
+`L2-MOD-DEPTH`. В WASM добавлены ternary `?:` и wrap-семантика
+`INT64_MIN / -1` и `% -1` (runtime-хелперы; деление на ноль по-прежнему
+trap). OOP-дизайн зафиксирован в `docs/ADR_OOP_DESIGN.md` без кода:
+рекомендуемый будущий минимум — методы на `struct` + инкапсуляция, позже
+traits/interfaces; классическое наследование не рекомендуется.

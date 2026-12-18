@@ -1,0 +1,14 @@
+module app;
+fn main() -> i64 {
+    let xs: list = [];
+    let i: i64 = 0;
+    while i < 5000 { xs = push(xs, i); i = i + 1; }
+    xs[2500] = 0;
+    let s: i64 = 0;
+    i = 0;
+    while i < len(xs) { s = s + xs[i]; i = i + 1; }
+    println(len(xs));
+    println(s);
+    println(xs[4999]);
+    return 0;
+}

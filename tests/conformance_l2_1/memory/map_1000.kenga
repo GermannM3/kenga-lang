@@ -1,0 +1,16 @@
+module app;
+fn main() -> i64 {
+    let m = map_new();
+    let i: i64 = 0;
+    while i < 1000 { m = map_set(m, "k" + to_str(i), i * 2); i = i + 1; }
+    println(len(m));
+    let a: i64 = map_get(m, "k0");
+    let b: i64 = map_get(m, "k999");
+    println(a + b);
+    m = map_set(m, "k500", 12345);
+    println(len(m));
+    let c: i64 = map_get(m, "k500");
+    println(c);
+    println(map_has(m, "absent"));
+    return 0;
+}

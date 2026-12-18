@@ -1,0 +1,4390 @@
+{
+  "schema_version": 1,
+  "gate": "L2.1",
+  "kind": "kenga_language_gate_l2_1_runtime_stress",
+  "environment": {
+    "platform": "Windows-11-10.0.26100-SP0",
+    "python": "3.14.2",
+    "node": "v24.18.0"
+  },
+  "method": {
+    "expected_actual_status_per_env": true,
+    "normalize": "CRLF->LF only",
+    "limits": "per-env wall_ms/peak_rss_mib + emit/build timeouts + source input limits",
+    "compile_errors": "canonical L2-MOD/L2-TYPE errors exact across 4 envs",
+    "runs": "identical normalized stdout across all 4 envs; runtime errors exact per env",
+    "unsupported": "never counted as pass; no optional cells in L2.1"
+  },
+  "limits": {
+    "wasm": {
+      "wall_ms": 10000,
+      "peak_rss_mib": 256
+    },
+    "lite": {
+      "wall_ms": 10000,
+      "peak_rss_mib": 256
+    },
+    "more": {
+      "wall_ms": 60000,
+      "peak_rss_mib": 512
+    },
+    "native": {
+      "wall_ms": 10000,
+      "peak_rss_mib": 256
+    },
+    "build_timeout_ms": 60000,
+    "emit_timeout_ms": 60000,
+    "max_source_bytes_per_test": 131072,
+    "max_source_files_per_test": 512,
+    "max_generated_modules": 512,
+    "module_depth_limit": 256
+  },
+  "tests": [
+    {
+      "id": "execution/call_chain_64",
+      "category": "execution",
+      "outcome": "run",
+      "description": "64-function call chain in a module via selective import",
+      "workload": {
+        "kind": "module_functions",
+        "functions": 65
+      },
+      "input_expected": {
+        "files": 2,
+        "modules": 1,
+        "source_bytes": 3497
+      },
+      "input_actual": {
+        "files": 2,
+        "modules": 1,
+        "source_bytes": 3497
+      },
+      "input_ok": true,
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "64\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "64\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 64.227,
+            "peak_rss_mib": 36.578,
+            "rss_method": "peak_wset",
+            "emit_wall_ms": 35.433
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "measurement": {
+            "wall_ms": 64.227,
+            "peak_rss_mib": 36.578,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "64\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "64\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 9.744,
+            "peak_rss_mib": 4.473,
+            "rss_method": "peak_wset"
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "measurement": {
+            "wall_ms": 9.744,
+            "peak_rss_mib": 4.473,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "64\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "64\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 73.321,
+            "peak_rss_mib": 7.109,
+            "rss_method": "peak_wset"
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "measurement": {
+            "wall_ms": 73.321,
+            "peak_rss_mib": 7.109,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "64\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "64\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 13.448,
+            "peak_rss_mib": 3.273,
+            "rss_method": "peak_wset",
+            "build_wall_ms": 1222.418
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "measurement": {
+            "wall_ms": 13.448,
+            "peak_rss_mib": 3.273,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        }
+      },
+      "status": "pass",
+      "path": "tests/conformance_l2_1/execution/call_chain_64.kenga"
+    },
+    {
+      "id": "execution/call_loop_5000",
+      "category": "execution",
+      "outcome": "run",
+      "description": "5000 function calls in a loop",
+      "workload": {
+        "kind": "function_call_iterations",
+        "iterations": 5000
+      },
+      "input_expected": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 206
+      },
+      "input_actual": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 206
+      },
+      "input_ok": true,
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "50001\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "50001\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 61.443,
+            "peak_rss_mib": 36.812,
+            "rss_method": "peak_wset",
+            "emit_wall_ms": 17.684
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "measurement": {
+            "wall_ms": 61.443,
+            "peak_rss_mib": 36.812,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "50001\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "50001\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 9.759,
+            "peak_rss_mib": 4.227,
+            "rss_method": "peak_wset"
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "measurement": {
+            "wall_ms": 9.759,
+            "peak_rss_mib": 4.227,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "50001\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "50001\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 68.741,
+            "peak_rss_mib": 5.965,
+            "rss_method": "peak_wset"
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "measurement": {
+            "wall_ms": 68.741,
+            "peak_rss_mib": 5.965,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "50001\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "50001\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 12.926,
+            "peak_rss_mib": 3.445,
+            "rss_method": "peak_wset",
+            "build_wall_ms": 1137.666
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "measurement": {
+            "wall_ms": 12.926,
+            "peak_rss_mib": 3.445,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        }
+      },
+      "status": "pass",
+      "path": "tests/conformance_l2_1/execution/call_loop_5000.kenga"
+    },
+    {
+      "id": "execution/fib_18",
+      "category": "execution",
+      "outcome": "run",
+      "description": "fib(18) recursive call-heavy workload",
+      "workload": {
+        "kind": "recursive_fib",
+        "n": 18,
+        "calls_approx": 8361
+      },
+      "input_expected": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 142
+      },
+      "input_actual": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 142
+      },
+      "input_ok": true,
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "2584\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "2584\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 61.197,
+            "peak_rss_mib": 36.777,
+            "rss_method": "peak_wset",
+            "emit_wall_ms": 16.522
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "measurement": {
+            "wall_ms": 61.197,
+            "peak_rss_mib": 36.777,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "2584\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "2584\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 10.074,
+            "peak_rss_mib": 4.477,
+            "rss_method": "peak_wset"
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "measurement": {
+            "wall_ms": 10.074,
+            "peak_rss_mib": 4.477,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "2584\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "2584\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 60.776,
+            "peak_rss_mib": 5.961,
+            "rss_method": "peak_wset"
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "measurement": {
+            "wall_ms": 60.776,
+            "peak_rss_mib": 5.961,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "2584\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "2584\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 13.374,
+            "peak_rss_mib": 3.473,
+            "rss_method": "peak_wset",
+            "build_wall_ms": 1121.545
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "measurement": {
+            "wall_ms": 13.374,
+            "peak_rss_mib": 3.473,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        }
+      },
+      "status": "pass",
+      "path": "tests/conformance_l2_1/execution/fib_18.kenga"
+    },
+    {
+      "id": "execution/long_loop_50000",
+      "category": "execution",
+      "outcome": "run",
+      "description": "50000-iteration arithmetic loop, no data drift",
+      "workload": {
+        "kind": "loop_iterations",
+        "iterations": 50000
+      },
+      "input_expected": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 155
+      },
+      "input_actual": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 155
+      },
+      "input_ok": true,
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "149997\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "149997\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 59.698,
+            "peak_rss_mib": 36.836,
+            "rss_method": "peak_wset",
+            "emit_wall_ms": 17.541
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "measurement": {
+            "wall_ms": 59.698,
+            "peak_rss_mib": 36.836,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "149997\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "149997\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 14.388,
+            "peak_rss_mib": 4.758,
+            "rss_method": "peak_wset"
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "measurement": {
+            "wall_ms": 14.388,
+            "peak_rss_mib": 4.758,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "149997\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "149997\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 354.64,
+            "peak_rss_mib": 5.938,
+            "rss_method": "peak_wset"
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "measurement": {
+            "wall_ms": 354.64,
+            "peak_rss_mib": 5.938,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "149997\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "149997\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 13.392,
+            "peak_rss_mib": 3.543,
+            "rss_method": "peak_wset",
+            "build_wall_ms": 1118.908
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "measurement": {
+            "wall_ms": 13.392,
+            "peak_rss_mib": 3.543,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        }
+      },
+      "status": "pass",
+      "path": "tests/conformance_l2_1/execution/long_loop_50000.kenga"
+    },
+    {
+      "id": "execution/mutual_recursion_1000",
+      "category": "execution",
+      "outcome": "run",
+      "description": "mutual recursion depth 1000 (even/odd)",
+      "workload": {
+        "kind": "mutual_recursion_depth",
+        "depth": 1000
+      },
+      "input_expected": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 224
+      },
+      "input_actual": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 224
+      },
+      "input_ok": true,
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "1\n0\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "1\n0\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 67.205,
+            "peak_rss_mib": 36.977,
+            "rss_method": "peak_wset",
+            "emit_wall_ms": 17.702
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "measurement": {
+            "wall_ms": 67.205,
+            "peak_rss_mib": 36.977,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "1\n0\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "1\n0\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 9.7,
+            "peak_rss_mib": 4.828,
+            "rss_method": "peak_wset"
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "measurement": {
+            "wall_ms": 9.7,
+            "peak_rss_mib": 4.828,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "1\n0\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "1\n0\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 29.008,
+            "peak_rss_mib": 5.965,
+            "rss_method": "peak_wset"
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "measurement": {
+            "wall_ms": 29.008,
+            "peak_rss_mib": 5.965,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "1\n0\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "1\n0\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 13.282,
+            "peak_rss_mib": 3.469,
+            "rss_method": "peak_wset",
+            "build_wall_ms": 1130.12
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "measurement": {
+            "wall_ms": 13.282,
+            "peak_rss_mib": 3.469,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        }
+      },
+      "status": "pass",
+      "path": "tests/conformance_l2_1/execution/mutual_recursion_1000.kenga"
+    },
+    {
+      "id": "execution/nested_loops_200x100",
+      "category": "execution",
+      "outcome": "run",
+      "description": "200x100 nested loop with continue and break/continue logic",
+      "workload": {
+        "kind": "nested_loop_iterations",
+        "iterations": 20000
+      },
+      "input_expected": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 303
+      },
+      "input_actual": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 303
+      },
+      "input_ok": true,
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "2950100\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "2950100\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 61.257,
+            "peak_rss_mib": 36.77,
+            "rss_method": "peak_wset",
+            "emit_wall_ms": 17.654
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "measurement": {
+            "wall_ms": 61.257,
+            "peak_rss_mib": 36.77,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "2950100\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "2950100\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 10.293,
+            "peak_rss_mib": 4.199,
+            "rss_method": "peak_wset"
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "measurement": {
+            "wall_ms": 10.293,
+            "peak_rss_mib": 4.199,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "2950100\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "2950100\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 228.65,
+            "peak_rss_mib": 5.938,
+            "rss_method": "peak_wset"
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "measurement": {
+            "wall_ms": 228.65,
+            "peak_rss_mib": 5.938,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "2950100\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "2950100\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 13.471,
+            "peak_rss_mib": 3.449,
+            "rss_method": "peak_wset",
+            "build_wall_ms": 1146.631
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "measurement": {
+            "wall_ms": 13.471,
+            "peak_rss_mib": 3.449,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        }
+      },
+      "status": "pass",
+      "path": "tests/conformance_l2_1/execution/nested_loops_200x100.kenga"
+    },
+    {
+      "id": "execution/recursion_2000",
+      "category": "execution",
+      "outcome": "run",
+      "description": "recursive call depth 2000 with accumulator",
+      "workload": {
+        "kind": "recursion_depth",
+        "depth": 2000
+      },
+      "input_expected": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 164
+      },
+      "input_actual": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 164
+      },
+      "input_ok": true,
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "2000\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "2000\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 64.508,
+            "peak_rss_mib": 36.863,
+            "rss_method": "peak_wset",
+            "emit_wall_ms": 17.985
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "measurement": {
+            "wall_ms": 64.508,
+            "peak_rss_mib": 36.863,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "2000\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "2000\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 9.814,
+            "peak_rss_mib": 4.535,
+            "rss_method": "peak_wset"
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "measurement": {
+            "wall_ms": 9.814,
+            "peak_rss_mib": 4.535,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "2000\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "2000\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 36.771,
+            "peak_rss_mib": 5.973,
+            "rss_method": "peak_wset"
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "measurement": {
+            "wall_ms": 36.771,
+            "peak_rss_mib": 5.973,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "2000\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "2000\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 13.434,
+            "peak_rss_mib": 3.383,
+            "rss_method": "peak_wset",
+            "build_wall_ms": 1132.56
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "measurement": {
+            "wall_ms": 13.434,
+            "peak_rss_mib": 3.383,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        }
+      },
+      "status": "pass",
+      "path": "tests/conformance_l2_1/execution/recursion_2000.kenga"
+    },
+    {
+      "id": "execution/recursion_after_work_error",
+      "category": "execution",
+      "outcome": "runtime_error",
+      "description": "100-deep recursion then controlled i64 div0 runtime error",
+      "workload": {
+        "kind": "recursion_then_div0",
+        "depth": 100
+      },
+      "input_expected": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 150
+      },
+      "input_actual": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 150
+      },
+      "input_ok": true,
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "wasm-run: divide by zero\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "wasm-run: divide by zero\n",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 59.013,
+            "peak_rss_mib": 36.332,
+            "rss_method": "peak_wset",
+            "emit_wall_ms": 17.567
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "measurement": {
+            "wall_ms": 59.013,
+            "peak_rss_mib": 36.332,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga-lite: division by zero\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga-lite: division by zero\n",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 9.802,
+            "peak_rss_mib": 4.754,
+            "rss_method": "peak_wset"
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "measurement": {
+            "wall_ms": 9.802,
+            "peak_rss_mib": 4.754,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga-lite: assert failed\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga-lite: assert failed\n",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 17.745,
+            "peak_rss_mib": 5.965,
+            "rss_method": "peak_wset"
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "measurement": {
+            "wall_ms": 17.745,
+            "peak_rss_mib": 5.965,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: division by zero\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: division by zero\n",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 12.999,
+            "peak_rss_mib": 3.387,
+            "rss_method": "peak_wset",
+            "build_wall_ms": 1002.194
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "measurement": {
+            "wall_ms": 12.999,
+            "peak_rss_mib": 3.387,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        }
+      },
+      "status": "pass",
+      "path": "tests/conformance_l2_1/execution/recursion_after_work_error.kenga"
+    },
+    {
+      "id": "memory/json_array_1000",
+      "category": "memory",
+      "outcome": "run",
+      "description": "1000-element JSON array build/parse/len/access/sum",
+      "workload": {
+        "kind": "json_array_elements",
+        "elements": 1000
+      },
+      "input_expected": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 408
+      },
+      "input_actual": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 408
+      },
+      "input_ok": true,
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "1000\n499500\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "1000\n499500\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 63.659,
+            "peak_rss_mib": 45.898,
+            "rss_method": "peak_wset",
+            "emit_wall_ms": 20.476
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "measurement": {
+            "wall_ms": 63.659,
+            "peak_rss_mib": 45.898,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "1000\n499500\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "1000\n499500\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 272.531,
+            "peak_rss_mib": 8.473,
+            "rss_method": "peak_wset"
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "measurement": {
+            "wall_ms": 272.531,
+            "peak_rss_mib": 8.473,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "1000\n499500\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "1000\n499500\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 335.355,
+            "peak_rss_mib": 10.445,
+            "rss_method": "peak_wset"
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "measurement": {
+            "wall_ms": 335.355,
+            "peak_rss_mib": 10.445,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "1000\n499500\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "1000\n499500\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 26.038,
+            "peak_rss_mib": 8.324,
+            "rss_method": "peak_wset",
+            "build_wall_ms": 1429.704
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "measurement": {
+            "wall_ms": 26.038,
+            "peak_rss_mib": 8.324,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        }
+      },
+      "status": "pass",
+      "path": "tests/conformance_l2_1/memory/json_array_1000.kenga"
+    },
+    {
+      "id": "memory/list_5000",
+      "category": "memory",
+      "outcome": "run",
+      "description": "list growth via 5000 pushes, mutation and full sum",
+      "workload": {
+        "kind": "list_length",
+        "length": 5000
+      },
+      "input_expected": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 304
+      },
+      "input_actual": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 304
+      },
+      "input_ok": true,
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "5000\n12495000\n4999\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "5000\n12495000\n4999\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 79.96,
+            "peak_rss_mib": 133.66,
+            "rss_method": "peak_wset",
+            "emit_wall_ms": 18.172
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "measurement": {
+            "wall_ms": 79.96,
+            "peak_rss_mib": 133.66,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "5000\n12495000\n4999\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "5000\n12495000\n4999\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 9.857,
+            "peak_rss_mib": 4.465,
+            "rss_method": "peak_wset"
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "measurement": {
+            "wall_ms": 9.857,
+            "peak_rss_mib": 4.465,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "5000\n12495000\n4999\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "5000\n12495000\n4999\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 89.255,
+            "peak_rss_mib": 5.957,
+            "rss_method": "peak_wset"
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "measurement": {
+            "wall_ms": 89.255,
+            "peak_rss_mib": 5.957,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "5000\n12495000\n4999\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "5000\n12495000\n4999\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 13.307,
+            "peak_rss_mib": 3.449,
+            "rss_method": "peak_wset",
+            "build_wall_ms": 1156.624
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "measurement": {
+            "wall_ms": 13.307,
+            "peak_rss_mib": 3.449,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        }
+      },
+      "status": "pass",
+      "path": "tests/conformance_l2_1/memory/list_5000.kenga"
+    },
+    {
+      "id": "memory/map_1000",
+      "category": "memory",
+      "outcome": "run",
+      "description": "1000-key map build, get endpoints, update and missing lookup",
+      "workload": {
+        "kind": "map_entries",
+        "entries": 1000
+      },
+      "input_expected": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 421
+      },
+      "input_actual": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 421
+      },
+      "input_ok": true,
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "1000\n1998\n1000\n12345\n0\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "1000\n1998\n1000\n12345\n0\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 63.565,
+            "peak_rss_mib": 38.883,
+            "rss_method": "peak_wset",
+            "emit_wall_ms": 17.685
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "measurement": {
+            "wall_ms": 63.565,
+            "peak_rss_mib": 38.883,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "1000\n1998\n1000\n12345\n0\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "1000\n1998\n1000\n12345\n0\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 17.907,
+            "peak_rss_mib": 4.457,
+            "rss_method": "peak_wset"
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "measurement": {
+            "wall_ms": 17.907,
+            "peak_rss_mib": 4.457,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "1000\n1998\n1000\n12345\n0\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "1000\n1998\n1000\n12345\n0\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 778.312,
+            "peak_rss_mib": 6.355,
+            "rss_method": "peak_wset"
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "measurement": {
+            "wall_ms": 778.312,
+            "peak_rss_mib": 6.355,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "1000\n1998\n1000\n12345\n0\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "1000\n1998\n1000\n12345\n0\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 17.236,
+            "peak_rss_mib": 4.656,
+            "rss_method": "peak_wset",
+            "build_wall_ms": 1191.728
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "measurement": {
+            "wall_ms": 17.236,
+            "peak_rss_mib": 4.656,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        }
+      },
+      "status": "pass",
+      "path": "tests/conformance_l2_1/memory/map_1000.kenga"
+    },
+    {
+      "id": "memory/nested_json_depth_64",
+      "category": "memory",
+      "outcome": "run",
+      "description": "64-deep nested JSON arrays parse and traversal",
+      "workload": {
+        "kind": "json_nesting_depth",
+        "depth": 64
+      },
+      "input_expected": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 354
+      },
+      "input_actual": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 354
+      },
+      "input_ok": true,
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "7\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "7\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 63.345,
+            "peak_rss_mib": 36.996,
+            "rss_method": "peak_wset",
+            "emit_wall_ms": 17.959
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "measurement": {
+            "wall_ms": 63.345,
+            "peak_rss_mib": 36.996,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "7\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "7\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 9.679,
+            "peak_rss_mib": 4.449,
+            "rss_method": "peak_wset"
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "measurement": {
+            "wall_ms": 9.679,
+            "peak_rss_mib": 4.449,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "7\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "7\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 20.585,
+            "peak_rss_mib": 5.949,
+            "rss_method": "peak_wset"
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "measurement": {
+            "wall_ms": 20.585,
+            "peak_rss_mib": 5.949,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "7\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "7\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 13.304,
+            "peak_rss_mib": 3.449,
+            "rss_method": "peak_wset",
+            "build_wall_ms": 1349.426
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "measurement": {
+            "wall_ms": 13.304,
+            "peak_rss_mib": 3.449,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        }
+      },
+      "status": "pass",
+      "path": "tests/conformance_l2_1/memory/nested_json_depth_64.kenga"
+    },
+    {
+      "id": "memory/nested_json_mutation",
+      "category": "memory",
+      "outcome": "run",
+      "description": "nested JSON object/list read, json_set_at mutation and json_eq",
+      "workload": {
+        "kind": "nested_json",
+        "rows": 2,
+        "cols": 2
+      },
+      "input_expected": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 521
+      },
+      "input_actual": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 521
+      },
+      "input_ok": true,
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "1\n2\n1\n9\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "1\n2\n1\n9\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 59.623,
+            "peak_rss_mib": 36.777,
+            "rss_method": "peak_wset",
+            "emit_wall_ms": 20.719
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "measurement": {
+            "wall_ms": 59.623,
+            "peak_rss_mib": 36.777,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "1\n2\n1\n9\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "1\n2\n1\n9\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 9.69,
+            "peak_rss_mib": 4.801,
+            "rss_method": "peak_wset"
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "measurement": {
+            "wall_ms": 9.69,
+            "peak_rss_mib": 4.801,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "1\n2\n1\n9\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "1\n2\n1\n9\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 22.035,
+            "peak_rss_mib": 5.945,
+            "rss_method": "peak_wset"
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "measurement": {
+            "wall_ms": 22.035,
+            "peak_rss_mib": 5.945,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "1\n2\n1\n9\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "1\n2\n1\n9\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 13.654,
+            "peak_rss_mib": 3.547,
+            "rss_method": "peak_wset",
+            "build_wall_ms": 1377.953
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "measurement": {
+            "wall_ms": 13.654,
+            "peak_rss_mib": 3.547,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        }
+      },
+      "status": "pass",
+      "path": "tests/conformance_l2_1/memory/nested_json_mutation.kenga"
+    },
+    {
+      "id": "memory/string_64k",
+      "category": "memory",
+      "outcome": "run",
+      "description": "64 KiB UTF-8 byte string built by doubling; len/ord/slice/equality",
+      "workload": {
+        "kind": "string_bytes",
+        "bytes": 65536
+      },
+      "input_expected": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 295
+      },
+      "input_actual": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 295
+      },
+      "input_ok": true,
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "65536\n97\n98\n1\n100\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "65536\n97\n98\n1\n100\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 59.553,
+            "peak_rss_mib": 37.016,
+            "rss_method": "peak_wset",
+            "emit_wall_ms": 17.783
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "measurement": {
+            "wall_ms": 59.553,
+            "peak_rss_mib": 37.016,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "65536\n97\n98\n1\n100\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "65536\n97\n98\n1\n100\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 9.944,
+            "peak_rss_mib": 4.473,
+            "rss_method": "peak_wset"
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "measurement": {
+            "wall_ms": 9.944,
+            "peak_rss_mib": 4.473,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "65536\n97\n98\n1\n100\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "65536\n97\n98\n1\n100\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 21.432,
+            "peak_rss_mib": 5.945,
+            "rss_method": "peak_wset"
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "measurement": {
+            "wall_ms": 21.432,
+            "peak_rss_mib": 5.945,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "65536\n97\n98\n1\n100\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "65536\n97\n98\n1\n100\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 13.245,
+            "peak_rss_mib": 3.547,
+            "rss_method": "peak_wset",
+            "build_wall_ms": 1063.765
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "measurement": {
+            "wall_ms": 13.245,
+            "peak_rss_mib": 3.547,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        }
+      },
+      "status": "pass",
+      "path": "tests/conformance_l2_1/memory/string_64k.kenga"
+    },
+    {
+      "id": "memory/string_slice_search",
+      "category": "memory",
+      "outcome": "run",
+      "description": "48 KiB string slice/index_of/starts_with/length",
+      "workload": {
+        "kind": "string_bytes",
+        "bytes": 49152
+      },
+      "input_expected": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 366
+      },
+      "input_actual": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 366
+      },
+      "input_ok": true,
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "49152\nabcabc\n2\n1\n30000\n-1\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "49152\nabcabc\n2\n1\n30000\n-1\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 60.739,
+            "peak_rss_mib": 37.078,
+            "rss_method": "peak_wset",
+            "emit_wall_ms": 17.611
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "measurement": {
+            "wall_ms": 60.739,
+            "peak_rss_mib": 37.078,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "49152\nabcabc\n2\n1\n30000\n-1\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "49152\nabcabc\n2\n1\n30000\n-1\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 8.237,
+            "peak_rss_mib": 4.43,
+            "rss_method": "peak_wset"
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "measurement": {
+            "wall_ms": 8.237,
+            "peak_rss_mib": 4.43,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "49152\nabcabc\n2\n1\n30000\n-1\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "49152\nabcabc\n2\n1\n30000\n-1\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 408.428,
+            "peak_rss_mib": 5.938,
+            "rss_method": "peak_wset"
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "measurement": {
+            "wall_ms": 408.428,
+            "peak_rss_mib": 5.938,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "49152\nabcabc\n2\n1\n30000\n-1\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "49152\nabcabc\n2\n1\n30000\n-1\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 14.309,
+            "peak_rss_mib": 4.57,
+            "rss_method": "peak_wset",
+            "build_wall_ms": 1155.09
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "measurement": {
+            "wall_ms": 14.309,
+            "peak_rss_mib": 4.57,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        }
+      },
+      "status": "pass",
+      "path": "tests/conformance_l2_1/memory/string_slice_search.kenga"
+    },
+    {
+      "id": "memory/string_split_1000",
+      "category": "memory",
+      "outcome": "run",
+      "description": "split a 1000-field comma string and inspect boundaries",
+      "workload": {
+        "kind": "split_fields",
+        "fields": 1000
+      },
+      "input_expected": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 330
+      },
+      "input_actual": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 330
+      },
+      "input_ok": true,
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "1000\n0\n500\n999\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "1000\n0\n500\n999\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 67.883,
+            "peak_rss_mib": 45.738,
+            "rss_method": "peak_wset",
+            "emit_wall_ms": 19.763
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "measurement": {
+            "wall_ms": 67.883,
+            "peak_rss_mib": 45.738,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "1000\n0\n500\n999\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "1000\n0\n500\n999\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 279.167,
+            "peak_rss_mib": 8.445,
+            "rss_method": "peak_wset"
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "measurement": {
+            "wall_ms": 279.167,
+            "peak_rss_mib": 8.445,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "1000\n0\n500\n999\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "1000\n0\n500\n999\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 311.436,
+            "peak_rss_mib": 9.719,
+            "rss_method": "peak_wset"
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "measurement": {
+            "wall_ms": 311.436,
+            "peak_rss_mib": 9.719,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "1000\n0\n500\n999\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "1000\n0\n500\n999\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 25.568,
+            "peak_rss_mib": 7.938,
+            "rss_method": "peak_wset",
+            "build_wall_ms": 1181.339
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "measurement": {
+            "wall_ms": 25.568,
+            "peak_rss_mib": 7.938,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        }
+      },
+      "status": "pass",
+      "path": "tests/conformance_l2_1/memory/string_split_1000.kenga"
+    },
+    {
+      "id": "modules/deep_chain_200",
+      "category": "modules",
+      "outcome": "run",
+      "description": "deep import chain 200 modules below resolver depth limit 256",
+      "workload": {
+        "kind": "module_chain",
+        "modules": 200
+      },
+      "input_expected": {
+        "files": 201,
+        "modules": 200,
+        "source_bytes": 22409
+      },
+      "input_actual": {
+        "files": 201,
+        "modules": 200,
+        "source_bytes": 22409
+      },
+      "input_ok": true,
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "200\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "200\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 63.752,
+            "peak_rss_mib": 36.668,
+            "rss_method": "peak_wset",
+            "emit_wall_ms": 133.634
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "measurement": {
+            "wall_ms": 63.752,
+            "peak_rss_mib": 36.668,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "200\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "200\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 30.234,
+            "peak_rss_mib": 5.293,
+            "rss_method": "peak_wset"
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "measurement": {
+            "wall_ms": 30.234,
+            "peak_rss_mib": 5.293,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "200\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "200\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 410.805,
+            "peak_rss_mib": 11.754,
+            "rss_method": "peak_wset"
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "measurement": {
+            "wall_ms": 410.805,
+            "peak_rss_mib": 11.754,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "200\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "200\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 13.143,
+            "peak_rss_mib": 3.547,
+            "rss_method": "peak_wset",
+            "build_wall_ms": 1574.052
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "measurement": {
+            "wall_ms": 13.143,
+            "peak_rss_mib": 3.547,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        }
+      },
+      "status": "pass",
+      "generator": {
+        "kind": "chain",
+        "modules": 200
+      }
+    },
+    {
+      "id": "modules/deep_chain_64",
+      "category": "modules",
+      "outcome": "run",
+      "description": "deep import chain 64 modules, exported wrapper calls across all 4 envs",
+      "workload": {
+        "kind": "module_chain",
+        "modules": 64
+      },
+      "input_expected": {
+        "files": 65,
+        "modules": 64,
+        "source_bytes": 7049
+      },
+      "input_actual": {
+        "files": 65,
+        "modules": 64,
+        "source_bytes": 7049
+      },
+      "input_ok": true,
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "64\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "64\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 63.367,
+            "peak_rss_mib": 36.691,
+            "rss_method": "peak_wset",
+            "emit_wall_ms": 43.593
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "measurement": {
+            "wall_ms": 63.367,
+            "peak_rss_mib": 36.691,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "64\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "64\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 13.927,
+            "peak_rss_mib": 4.441,
+            "rss_method": "peak_wset"
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "measurement": {
+            "wall_ms": 13.927,
+            "peak_rss_mib": 4.441,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "64\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "64\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 85.512,
+            "peak_rss_mib": 7.523,
+            "rss_method": "peak_wset"
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "measurement": {
+            "wall_ms": 85.512,
+            "peak_rss_mib": 7.523,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "64\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "64\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 13.839,
+            "peak_rss_mib": 3.695,
+            "rss_method": "peak_wset",
+            "build_wall_ms": 1214.319
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "measurement": {
+            "wall_ms": 13.839,
+            "peak_rss_mib": 3.695,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        }
+      },
+      "status": "pass",
+      "generator": {
+        "kind": "chain",
+        "modules": 64
+      }
+    },
+    {
+      "id": "modules/diamond_64",
+      "category": "modules",
+      "outcome": "run",
+      "description": "64-node Fibonacci DAG with shared imports deduped; calls edge exports",
+      "workload": {
+        "kind": "module_diamond",
+        "modules": 64
+      },
+      "input_expected": {
+        "files": 65,
+        "modules": 64,
+        "source_bytes": 12383
+      },
+      "input_actual": {
+        "files": 65,
+        "modules": 64,
+        "source_bytes": 12383
+      },
+      "input_ok": true,
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "294\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "294\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 59.638,
+            "peak_rss_mib": 36.914,
+            "rss_method": "peak_wset",
+            "emit_wall_ms": 78.816
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "measurement": {
+            "wall_ms": 59.638,
+            "peak_rss_mib": 36.914,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "294\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "294\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 17.906,
+            "peak_rss_mib": 5.422,
+            "rss_method": "peak_wset"
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "measurement": {
+            "wall_ms": 17.906,
+            "peak_rss_mib": 5.422,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "294\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "294\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 187.33,
+            "peak_rss_mib": 7.719,
+            "rss_method": "peak_wset"
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "measurement": {
+            "wall_ms": 187.33,
+            "peak_rss_mib": 7.719,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "294\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "294\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 12.388,
+            "peak_rss_mib": 3.273,
+            "rss_method": "peak_wset",
+            "build_wall_ms": 1233.402
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "measurement": {
+            "wall_ms": 12.388,
+            "peak_rss_mib": 3.273,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        }
+      },
+      "status": "pass",
+      "generator": {
+        "kind": "diamond",
+        "modules": 64
+      }
+    },
+    {
+      "id": "modules/large_cycle_128",
+      "category": "modules",
+      "outcome": "compile_error",
+      "description": "128-module cycle rejected canonically (L2-MOD-CYCLE)",
+      "workload": {
+        "kind": "module_cycle",
+        "modules": 128
+      },
+      "input_expected": {
+        "files": 129,
+        "modules": 128,
+        "source_bytes": 13474
+      },
+      "input_actual": {
+        "files": 129,
+        "modules": 128,
+        "source_bytes": 13474
+      },
+      "input_ok": true,
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-MOD-CYCLE]: module 'c_127' line 2: circular import involving module 'c_0' (./c_0.kenga)\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-MOD-CYCLE]: module 'c_127' line 2: circular import involving module 'c_0' (./c_0.kenga)\n",
+            "stage": "emit-wasm",
+            "timed_out": false,
+            "wall_ms": 21.673,
+            "peak_rss_mib": 4.801,
+            "rss_method": "peak_wset"
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "measurement": {
+            "wall_ms": 21.673,
+            "peak_rss_mib": 4.801,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-MOD-CYCLE]: module 'c_127' line 2: circular import involving module 'c_0' (./c_0.kenga)\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-MOD-CYCLE]: module 'c_127' line 2: circular import involving module 'c_0' (./c_0.kenga)\n",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 21.997,
+            "peak_rss_mib": 4.789,
+            "rss_method": "peak_wset"
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "measurement": {
+            "wall_ms": 21.997,
+            "peak_rss_mib": 4.789,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-MOD-CYCLE]: module 'c_127' line 2: circular import involving module 'c_0' (./c_0.kenga)\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-MOD-CYCLE]: module 'c_127' line 2: circular import involving module 'c_0' (./c_0.kenga)\n",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 21.997,
+            "peak_rss_mib": 4.824,
+            "rss_method": "peak_wset"
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "measurement": {
+            "wall_ms": 21.997,
+            "peak_rss_mib": 4.824,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-MOD-CYCLE]: module 'c_127' line 2: circular import involving module 'c_0' (./c_0.kenga)\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-MOD-CYCLE]: module 'c_127' line 2: circular import involving module 'c_0' (./c_0.kenga)\n",
+            "stage": "build",
+            "timed_out": false,
+            "wall_ms": 21.882,
+            "peak_rss_mib": 4.812,
+            "rss_method": "peak_wset"
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "measurement": {
+            "wall_ms": 21.882,
+            "peak_rss_mib": 4.812,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        }
+      },
+      "status": "pass",
+      "generator": {
+        "kind": "cycle",
+        "modules": 128
+      }
+    },
+    {
+      "id": "modules/missing_deep_128",
+      "category": "modules",
+      "outcome": "compile_error",
+      "description": "missing module at depth 129 rejected canonically (L2-MOD-MISSING)",
+      "workload": {
+        "kind": "module_chain",
+        "modules": 128
+      },
+      "input_expected": {
+        "files": 129,
+        "modules": 128,
+        "source_bytes": 14235
+      },
+      "input_actual": {
+        "files": 129,
+        "modules": 128,
+        "source_bytes": 14235
+      },
+      "input_ok": true,
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-MOD-MISSING]: module 'm_127' line 2: imported module not found: ./missing.kenga\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-MOD-MISSING]: module 'm_127' line 2: imported module not found: ./missing.kenga\n",
+            "stage": "emit-wasm",
+            "timed_out": false,
+            "wall_ms": 21.225,
+            "peak_rss_mib": 5.5,
+            "rss_method": "peak_wset"
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "measurement": {
+            "wall_ms": 21.225,
+            "peak_rss_mib": 5.5,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-MOD-MISSING]: module 'm_127' line 2: imported module not found: ./missing.kenga\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-MOD-MISSING]: module 'm_127' line 2: imported module not found: ./missing.kenga\n",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 22.002,
+            "peak_rss_mib": 4.926,
+            "rss_method": "peak_wset"
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "measurement": {
+            "wall_ms": 22.002,
+            "peak_rss_mib": 4.926,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-MOD-MISSING]: module 'm_127' line 2: imported module not found: ./missing.kenga\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-MOD-MISSING]: module 'm_127' line 2: imported module not found: ./missing.kenga\n",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 21.054,
+            "peak_rss_mib": 4.824,
+            "rss_method": "peak_wset"
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "measurement": {
+            "wall_ms": 21.054,
+            "peak_rss_mib": 4.824,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-MOD-MISSING]: module 'm_127' line 2: imported module not found: ./missing.kenga\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-MOD-MISSING]: module 'm_127' line 2: imported module not found: ./missing.kenga\n",
+            "stage": "build",
+            "timed_out": false,
+            "wall_ms": 21.59,
+            "peak_rss_mib": 4.809,
+            "rss_method": "peak_wset"
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "measurement": {
+            "wall_ms": 21.59,
+            "peak_rss_mib": 4.809,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        }
+      },
+      "status": "pass",
+      "generator": {
+        "kind": "chain",
+        "modules": 128,
+        "missing": true
+      }
+    },
+    {
+      "id": "modules/over_depth_300",
+      "category": "modules",
+      "outcome": "compile_error",
+      "description": "300-module chain exceeds resolver limit 256 (L2-MOD-DEPTH)",
+      "workload": {
+        "kind": "module_chain",
+        "modules": 300
+      },
+      "input_expected": {
+        "files": 301,
+        "modules": 300,
+        "source_bytes": 33809
+      },
+      "input_actual": {
+        "files": 301,
+        "modules": 300,
+        "source_bytes": 33809
+      },
+      "input_ok": true,
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-MOD-DEPTH]: module 'm_254' line 2: import nesting exceeds limit 256 at './m_255.kenga'\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-MOD-DEPTH]: module 'm_254' line 2: import nesting exceeds limit 256 at './m_255.kenga'\n",
+            "stage": "emit-wasm",
+            "timed_out": false,
+            "wall_ms": 36.154,
+            "peak_rss_mib": 5.625,
+            "rss_method": "peak_wset"
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "measurement": {
+            "wall_ms": 36.154,
+            "peak_rss_mib": 5.625,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-MOD-DEPTH]: module 'm_254' line 2: import nesting exceeds limit 256 at './m_255.kenga'\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-MOD-DEPTH]: module 'm_254' line 2: import nesting exceeds limit 256 at './m_255.kenga'\n",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 38.278,
+            "peak_rss_mib": 5.699,
+            "rss_method": "peak_wset"
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "measurement": {
+            "wall_ms": 38.278,
+            "peak_rss_mib": 5.699,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-MOD-DEPTH]: module 'm_254' line 2: import nesting exceeds limit 256 at './m_255.kenga'\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-MOD-DEPTH]: module 'm_254' line 2: import nesting exceeds limit 256 at './m_255.kenga'\n",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 37.842,
+            "peak_rss_mib": 5.641,
+            "rss_method": "peak_wset"
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "measurement": {
+            "wall_ms": 37.842,
+            "peak_rss_mib": 5.641,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-MOD-DEPTH]: module 'm_254' line 2: import nesting exceeds limit 256 at './m_255.kenga'\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-MOD-DEPTH]: module 'm_254' line 2: import nesting exceeds limit 256 at './m_255.kenga'\n",
+            "stage": "build",
+            "timed_out": false,
+            "wall_ms": 38.252,
+            "peak_rss_mib": 5.648,
+            "rss_method": "peak_wset"
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "measurement": {
+            "wall_ms": 38.252,
+            "peak_rss_mib": 5.648,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        }
+      },
+      "status": "pass",
+      "generator": {
+        "kind": "chain",
+        "modules": 300
+      }
+    },
+    {
+      "id": "modules/repeated_shared_64",
+      "category": "modules",
+      "outcome": "run",
+      "description": "same module imported 64 times (with ./ and ././ paths), deduped",
+      "workload": {
+        "kind": "module_repeated",
+        "modules": 64
+      },
+      "input_expected": {
+        "files": 2,
+        "modules": 1,
+        "source_bytes": 4550
+      },
+      "input_actual": {
+        "files": 2,
+        "modules": 1,
+        "source_bytes": 4550
+      },
+      "input_ok": true,
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "64\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "64\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 59.608,
+            "peak_rss_mib": 36.73,
+            "rss_method": "peak_wset",
+            "emit_wall_ms": 25.697
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "measurement": {
+            "wall_ms": 59.608,
+            "peak_rss_mib": 36.73,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "64\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "64\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 9.347,
+            "peak_rss_mib": 4.363,
+            "rss_method": "peak_wset"
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "measurement": {
+            "wall_ms": 9.347,
+            "peak_rss_mib": 4.363,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "64\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "64\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 50.629,
+            "peak_rss_mib": 6.957,
+            "rss_method": "peak_wset"
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "measurement": {
+            "wall_ms": 50.629,
+            "peak_rss_mib": 6.957,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "64\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "64\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 13.75,
+            "peak_rss_mib": 3.941,
+            "rss_method": "peak_wset",
+            "build_wall_ms": 1244.196
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "measurement": {
+            "wall_ms": 13.75,
+            "peak_rss_mib": 3.941,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        }
+      },
+      "status": "pass",
+      "generator": {
+        "kind": "repeated",
+        "modules": 64
+      }
+    },
+    {
+      "id": "modules/wide_fanout_64",
+      "category": "modules",
+      "outcome": "run",
+      "description": "root imports 64 modules via namespace aliases and calls all",
+      "workload": {
+        "kind": "module_wide",
+        "modules": 64
+      },
+      "input_expected": {
+        "files": 65,
+        "modules": 64,
+        "source_bytes": 7766
+      },
+      "input_actual": {
+        "files": 65,
+        "modules": 64,
+        "source_bytes": 7766
+      },
+      "input_ok": true,
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "2080\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "2080\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 60.452,
+            "peak_rss_mib": 36.73,
+            "rss_method": "peak_wset",
+            "emit_wall_ms": 45.351
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "measurement": {
+            "wall_ms": 60.452,
+            "peak_rss_mib": 36.73,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "2080\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "2080\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 17.363,
+            "peak_rss_mib": 5.312,
+            "rss_method": "peak_wset"
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "measurement": {
+            "wall_ms": 17.363,
+            "peak_rss_mib": 5.312,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "2080\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "2080\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 95.224,
+            "peak_rss_mib": 7.711,
+            "rss_method": "peak_wset"
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "measurement": {
+            "wall_ms": 95.224,
+            "peak_rss_mib": 7.711,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "2080\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "2080\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 13.547,
+            "peak_rss_mib": 3.543,
+            "rss_method": "peak_wset",
+            "build_wall_ms": 1233.184
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "measurement": {
+            "wall_ms": 13.547,
+            "peak_rss_mib": 3.543,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        }
+      },
+      "status": "pass",
+      "generator": {
+        "kind": "wide",
+        "modules": 64
+      }
+    },
+    {
+      "id": "types/boundaries_i64",
+      "category": "types",
+      "outcome": "run",
+      "description": "typed i64 wrap boundaries, INT64_MIN/-1 wrap and modulo signs",
+      "workload": {},
+      "input_expected": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 462
+      },
+      "input_actual": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 462
+      },
+      "input_ok": true,
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "-9223372036854775808\n-2\n-9223372036854775808\n0\n-1\n1\n-9223372036854775807\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "-9223372036854775808\n-2\n-9223372036854775808\n0\n-1\n1\n-9223372036854775807\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 72.014,
+            "peak_rss_mib": 36.668,
+            "rss_method": "peak_wset",
+            "emit_wall_ms": 20.528
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "measurement": {
+            "wall_ms": 72.014,
+            "peak_rss_mib": 36.668,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "-9223372036854775808\n-2\n-9223372036854775808\n0\n-1\n1\n-9223372036854775807\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "-9223372036854775808\n-2\n-9223372036854775808\n0\n-1\n1\n-9223372036854775807\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 9.574,
+            "peak_rss_mib": 4.789,
+            "rss_method": "peak_wset"
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "measurement": {
+            "wall_ms": 9.574,
+            "peak_rss_mib": 4.789,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "-9223372036854775808\n-2\n-9223372036854775808\n0\n-1\n1\n-9223372036854775807\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "-9223372036854775808\n-2\n-9223372036854775808\n0\n-1\n1\n-9223372036854775807\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 22.132,
+            "peak_rss_mib": 5.965,
+            "rss_method": "peak_wset"
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "measurement": {
+            "wall_ms": 22.132,
+            "peak_rss_mib": 5.965,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "-9223372036854775808\n-2\n-9223372036854775808\n0\n-1\n1\n-9223372036854775807\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "-9223372036854775808\n-2\n-9223372036854775808\n0\n-1\n1\n-9223372036854775807\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 13.862,
+            "peak_rss_mib": 4.148,
+            "rss_method": "peak_wset",
+            "build_wall_ms": 1119.81
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "measurement": {
+            "wall_ms": 13.862,
+            "peak_rss_mib": 4.148,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        }
+      },
+      "status": "pass",
+      "path": "tests/conformance_l2_1/types/boundaries_i64.kenga"
+    },
+    {
+      "id": "types/collections_local",
+      "category": "types",
+      "outcome": "run",
+      "description": "local list/map growth, mutation, indexing, map get/set/has",
+      "workload": {},
+      "input_expected": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 555
+      },
+      "input_actual": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 555
+      },
+      "input_ok": true,
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "300\n89779\n99\n100\n101\n1\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "300\n89779\n99\n100\n101\n1\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 62.327,
+            "peak_rss_mib": 37.262,
+            "rss_method": "peak_wset",
+            "emit_wall_ms": 21.695
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "measurement": {
+            "wall_ms": 62.327,
+            "peak_rss_mib": 37.262,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "300\n89779\n99\n100\n101\n1\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "300\n89779\n99\n100\n101\n1\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 9.672,
+            "peak_rss_mib": 4.809,
+            "rss_method": "peak_wset"
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "measurement": {
+            "wall_ms": 9.672,
+            "peak_rss_mib": 4.809,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "300\n89779\n99\n100\n101\n1\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "300\n89779\n99\n100\n101\n1\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 38.148,
+            "peak_rss_mib": 6.008,
+            "rss_method": "peak_wset"
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "measurement": {
+            "wall_ms": 38.148,
+            "peak_rss_mib": 6.008,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "300\n89779\n99\n100\n101\n1\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "300\n89779\n99\n100\n101\n1\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 13.355,
+            "peak_rss_mib": 3.543,
+            "rss_method": "peak_wset",
+            "build_wall_ms": 1240.437
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "measurement": {
+            "wall_ms": 13.355,
+            "peak_rss_mib": 3.543,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        }
+      },
+      "status": "pass",
+      "path": "tests/conformance_l2_1/types/collections_local.kenga"
+    },
+    {
+      "id": "types/complex_expressions",
+      "category": "types",
+      "outcome": "run",
+      "description": "operator precedence, bitwise, ternary and comparisons in typed module",
+      "workload": {},
+      "input_expected": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 346
+      },
+      "input_actual": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 346
+      },
+      "input_ok": true,
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "32\n120\n1\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "32\n120\n1\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 61.216,
+            "peak_rss_mib": 36.828,
+            "rss_method": "peak_wset",
+            "emit_wall_ms": 20.438
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "measurement": {
+            "wall_ms": 61.216,
+            "peak_rss_mib": 36.828,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "32\n120\n1\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "32\n120\n1\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 9.874,
+            "peak_rss_mib": 4.789,
+            "rss_method": "peak_wset"
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "measurement": {
+            "wall_ms": 9.874,
+            "peak_rss_mib": 4.789,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "32\n120\n1\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "32\n120\n1\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 20.372,
+            "peak_rss_mib": 5.953,
+            "rss_method": "peak_wset"
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "measurement": {
+            "wall_ms": 20.372,
+            "peak_rss_mib": 5.953,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "32\n120\n1\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "32\n120\n1\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 13.247,
+            "peak_rss_mib": 3.543,
+            "rss_method": "peak_wset",
+            "build_wall_ms": 1163.212
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "measurement": {
+            "wall_ms": 13.247,
+            "peak_rss_mib": 3.543,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        }
+      },
+      "status": "pass",
+      "path": "tests/conformance_l2_1/types/complex_expressions.kenga"
+    },
+    {
+      "id": "types/dyn_json_typed",
+      "category": "types",
+      "outcome": "run",
+      "description": "typed dyn helpers with JSON parse/field/at/eq/set_at",
+      "workload": {},
+      "input_expected": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 679
+      },
+      "input_actual": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 679
+      },
+      "input_ok": true,
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "42\nkenga\n3\n3\n1\n9\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "42\nkenga\n3\n3\n1\n9\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 63.538,
+            "peak_rss_mib": 37.008,
+            "rss_method": "peak_wset",
+            "emit_wall_ms": 21.694
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "measurement": {
+            "wall_ms": 63.538,
+            "peak_rss_mib": 37.008,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "42\nkenga\n3\n3\n1\n9\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "42\nkenga\n3\n3\n1\n9\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 9.716,
+            "peak_rss_mib": 4.797,
+            "rss_method": "peak_wset"
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "measurement": {
+            "wall_ms": 9.716,
+            "peak_rss_mib": 4.797,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "42\nkenga\n3\n3\n1\n9\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "42\nkenga\n3\n3\n1\n9\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 26.072,
+            "peak_rss_mib": 5.945,
+            "rss_method": "peak_wset"
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "measurement": {
+            "wall_ms": 26.072,
+            "peak_rss_mib": 5.945,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "42\nkenga\n3\n3\n1\n9\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "42\nkenga\n3\n3\n1\n9\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 13.878,
+            "peak_rss_mib": 4.02,
+            "rss_method": "peak_wset",
+            "build_wall_ms": 1384.377
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "measurement": {
+            "wall_ms": 13.878,
+            "peak_rss_mib": 4.02,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        }
+      },
+      "status": "pass",
+      "path": "tests/conformance_l2_1/types/dyn_json_typed.kenga"
+    },
+    {
+      "id": "types/nested_calls",
+      "category": "types",
+      "outcome": "run",
+      "description": "nested calls, i64/f64 explicit widening + round, recursive composition",
+      "workload": {},
+      "input_expected": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 356
+      },
+      "input_actual": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 356
+      },
+      "input_ok": true,
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "36\n14\n677\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "36\n14\n677\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 63.59,
+            "peak_rss_mib": 36.758,
+            "rss_method": "peak_wset",
+            "emit_wall_ms": 17.631
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "measurement": {
+            "wall_ms": 63.59,
+            "peak_rss_mib": 36.758,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "36\n14\n677\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "36\n14\n677\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 9.534,
+            "peak_rss_mib": 4.766,
+            "rss_method": "peak_wset"
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "measurement": {
+            "wall_ms": 9.534,
+            "peak_rss_mib": 4.766,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "36\n14\n677\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "36\n14\n677\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 22.036,
+            "peak_rss_mib": 5.965,
+            "rss_method": "peak_wset"
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "measurement": {
+            "wall_ms": 22.036,
+            "peak_rss_mib": 5.965,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "36\n14\n677\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "36\n14\n677\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 13.316,
+            "peak_rss_mib": 3.547,
+            "rss_method": "peak_wset",
+            "build_wall_ms": 1133.572
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "measurement": {
+            "wall_ms": 13.316,
+            "peak_rss_mib": 3.547,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        }
+      },
+      "status": "pass",
+      "path": "tests/conformance_l2_1/types/nested_calls.kenga"
+    },
+    {
+      "id": "types/recursive_calls",
+      "category": "types",
+      "outcome": "run",
+      "description": "typed fact/fib/gcd/ackermann recursion",
+      "workload": {
+        "kind": "recursion_mix",
+        "ack_m": 2,
+        "ack_n": 3
+      },
+      "input_expected": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 525
+      },
+      "input_actual": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 525
+      },
+      "input_ok": true,
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "479001600\n610\n21\n9\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "479001600\n610\n21\n9\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 60.141,
+            "peak_rss_mib": 36.805,
+            "rss_method": "peak_wset",
+            "emit_wall_ms": 21.792
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "measurement": {
+            "wall_ms": 60.141,
+            "peak_rss_mib": 36.805,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "479001600\n610\n21\n9\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "479001600\n610\n21\n9\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 9.696,
+            "peak_rss_mib": 4.773,
+            "rss_method": "peak_wset"
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "measurement": {
+            "wall_ms": 9.696,
+            "peak_rss_mib": 4.773,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "479001600\n610\n21\n9\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "479001600\n610\n21\n9\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 34.309,
+            "peak_rss_mib": 5.969,
+            "rss_method": "peak_wset"
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "measurement": {
+            "wall_ms": 34.309,
+            "peak_rss_mib": 5.969,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "479001600\n610\n21\n9\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "479001600\n610\n21\n9\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 13.301,
+            "peak_rss_mib": 3.547,
+            "rss_method": "peak_wset",
+            "build_wall_ms": 1172.753
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "measurement": {
+            "wall_ms": 13.301,
+            "peak_rss_mib": 3.547,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        }
+      },
+      "status": "pass",
+      "path": "tests/conformance_l2_1/types/recursive_calls.kenga"
+    },
+    {
+      "id": "types/strings_utf8",
+      "category": "types",
+      "outcome": "run",
+      "description": "typed str functions, UTF-8 byte len/ord/slice, repeat/split/index_of",
+      "workload": {},
+      "input_expected": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 599
+      },
+      "input_actual": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 599
+      },
+      "input_ok": true,
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "12\n24\nПр\nт\n208\n8\n1\n3\nbb\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "12\n24\nПр\nт\n208\n8\n1\n3\nbb\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 59.475,
+            "peak_rss_mib": 36.844,
+            "rss_method": "peak_wset",
+            "emit_wall_ms": 21.795
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "measurement": {
+            "wall_ms": 59.475,
+            "peak_rss_mib": 36.844,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "12\n24\nПр\nт\n208\n8\n1\n3\nbb\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "12\n24\nПр\nт\n208\n8\n1\n3\nbb\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 9.827,
+            "peak_rss_mib": 4.297,
+            "rss_method": "peak_wset"
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "measurement": {
+            "wall_ms": 9.827,
+            "peak_rss_mib": 4.297,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "12\n24\nПр\nт\n208\n8\n1\n3\nbb\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "12\n24\nПр\nт\n208\n8\n1\n3\nbb\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 21.988,
+            "peak_rss_mib": 5.977,
+            "rss_method": "peak_wset"
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "measurement": {
+            "wall_ms": 21.988,
+            "peak_rss_mib": 5.977,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "12\n24\nПр\nт\n208\n8\n1\n3\nbb\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "12\n24\nПр\nт\n208\n8\n1\n3\nbb\n",
+            "stderr": "",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 13.708,
+            "peak_rss_mib": 3.547,
+            "rss_method": "peak_wset",
+            "build_wall_ms": 1207.53
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "measurement": {
+            "wall_ms": 13.708,
+            "peak_rss_mib": 3.547,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        }
+      },
+      "status": "pass",
+      "path": "tests/conformance_l2_1/types/strings_utf8.kenga"
+    },
+    {
+      "id": "types/type_error_nested_call",
+      "category": "types",
+      "outcome": "compile_error",
+      "description": "nested call type error rejected canonically (L2-TYPE-ARG)",
+      "workload": {},
+      "input_expected": {
+        "files": 2,
+        "modules": 1,
+        "source_bytes": 240
+      },
+      "input_actual": {
+        "files": 2,
+        "modules": 1,
+        "source_bytes": 240
+      },
+      "input_ok": true,
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-ARG]: module 'app' line 4: argument 1 of 'twice' expects i64, got str\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-ARG]: module 'app' line 4: argument 1 of 'twice' expects i64, got str\n",
+            "stage": "emit-wasm",
+            "timed_out": false,
+            "wall_ms": 7.41,
+            "peak_rss_mib": 4.062,
+            "rss_method": "peak_wset"
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "measurement": {
+            "wall_ms": 7.41,
+            "peak_rss_mib": 4.062,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-ARG]: module 'app' line 4: argument 1 of 'twice' expects i64, got str\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-ARG]: module 'app' line 4: argument 1 of 'twice' expects i64, got str\n",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 9.959,
+            "peak_rss_mib": 4.367,
+            "rss_method": "peak_wset"
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "measurement": {
+            "wall_ms": 9.959,
+            "peak_rss_mib": 4.367,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-ARG]: module 'app' line 4: argument 1 of 'twice' expects i64, got str\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-ARG]: module 'app' line 4: argument 1 of 'twice' expects i64, got str\n",
+            "stage": "run",
+            "timed_out": false,
+            "wall_ms": 9.712,
+            "peak_rss_mib": 4.227,
+            "rss_method": "peak_wset"
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "measurement": {
+            "wall_ms": 9.712,
+            "peak_rss_mib": 4.227,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-ARG]: module 'app' line 4: argument 1 of 'twice' expects i64, got str\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-ARG]: module 'app' line 4: argument 1 of 'twice' expects i64, got str\n",
+            "stage": "build",
+            "timed_out": false,
+            "wall_ms": 9.738,
+            "peak_rss_mib": 4.238,
+            "rss_method": "peak_wset"
+          },
+          "status": "pass",
+          "ok": true,
+          "budget_ok": true,
+          "measurement": {
+            "wall_ms": 9.738,
+            "peak_rss_mib": 4.238,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          }
+        }
+      },
+      "status": "pass",
+      "path": "tests/conformance_l2_1/types/type_error_nested_call.kenga"
+    }
+  ],
+  "checks": {
+    "all_required_pass": true,
+    "zero_required_fail": true,
+    "zero_required_unsupported": true,
+    "zero_skipped": true,
+    "input_limits_ok": true,
+    "time_and_rss_limits_ok": true,
+    "run_stdout_parity_4env": true,
+    "compile_error_canonical_4env": true,
+    "runtime_error_controlled_4env": true,
+    "overall_ok": true
+  },
+  "summary": {
+    "tests": 32,
+    "required_env_cells": 128,
+    "status_counts": {
+      "pass": 128,
+      "fail": 0,
+      "unsupported": 0,
+      "skipped": 0
+    },
+    "required_fail": 0,
+    "required_unsupported": 0,
+    "input_fail": 0,
+    "budget_fail": 0,
+    "overall_ok": true
+  }
+}

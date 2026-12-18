@@ -1,0 +1,17 @@
+module app;
+fn get_i(d: dyn, k: str) -> i64 { return json_i64(json_field(d, k)); }
+fn get_s(d: dyn, k: str) -> str { return json_str(json_field(d, k)); }
+fn main() -> i64 {
+    let doc: dyn = json_parse("{\"n\":41,\"s\":\"kenga\",\"a\":[1,2,3]}");
+    println(get_i(doc, "n") + 1);
+    println(get_s(doc, "s"));
+    let arr: dyn = json_field(doc, "a");
+    println(json_len(arr));
+    println(json_i64(json_at(arr, 2)));
+    let doc2: dyn = json_parse("{\"s\":\"kenga\",\"n\":41,\"a\":[1,2,3]}");
+    println(json_eq(doc, doc2));
+    let list0: dyn = json_parse("[1,2,3]");
+    let list1: dyn = json_set_at(list0, 1, 9);
+    println(json_i64(json_at(list1, 1)));
+    return 0;
+}

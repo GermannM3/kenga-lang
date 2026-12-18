@@ -1,0 +1,16 @@
+module app;
+fn wrap_add(a: i64, b: i64) -> i64 { return a + b; }
+fn wrap_mul(a: i64, b: i64) -> i64 { return a * b; }
+fn mods(a: i64, b: i64) -> i64 { return a % b; }
+fn main() -> i64 {
+    let hi: i64 = 9223372036854775807;
+    let lo: i64 = -9223372036854775807 - 1;
+    println(wrap_add(hi, 1));
+    println(wrap_mul(hi, 2));
+    println(lo / -1);
+    println(lo % -1);
+    println(mods(-7, 3));
+    println(mods(7, -3));
+    println(lo + 1);
+    return 0;
+}

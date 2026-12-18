@@ -1,0 +1,14 @@
+module app;
+fn main() -> i64 {
+    let a: dyn = json_parse("{\"rows\":[[1,2],[3,4]],\"meta\":{\"ok\":true}}");
+    let rows: dyn = json_field(a, "rows");
+    let meta: dyn = json_field(a, "meta");
+    println(json_i64(json_field(meta, "ok")));
+    println(json_len(rows));
+    let newrow: dyn = json_parse("[9,8]");
+    let rows2: dyn = json_set_at(rows, 1, newrow);
+    println(json_eq(rows2, json_parse("[[1,2],[9,8]]")));
+    let row2: dyn = json_at(rows2, 1);
+    println(json_i64(json_at(row2, 0)));
+    return 0;
+}

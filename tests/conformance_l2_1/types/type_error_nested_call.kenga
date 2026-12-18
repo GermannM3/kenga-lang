@@ -1,0 +1,4 @@
+module app;
+import { combine } from "./fixtures/typed_ops.kenga";
+fn twice(x: i64) -> i64 { return combine(x, x); }
+fn main() -> i64 { return twice("oops"); }

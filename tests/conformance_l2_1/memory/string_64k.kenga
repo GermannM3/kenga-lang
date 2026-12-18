@@ -1,0 +1,12 @@
+module app;
+fn main() -> i64 {
+    let s: str = "ab";
+    let i: i64 = 0;
+    while i < 15 { s = s + s; i = i + 1; }
+    println(len(s));
+    println(ord(slice(s, 0, 1)));
+    println(ord(slice(s, len(s) - 1, len(s))));
+    println(s == s);
+    println(len(slice(s, 100, 200)));
+    return 0;
+}

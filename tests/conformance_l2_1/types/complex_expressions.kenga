@@ -1,0 +1,14 @@
+module app;
+fn calc(a: i64, b: i64) -> i64 {
+    let x: i64 = (a + b) * 3 - (a % 5);
+    let y: i64 = (x & 255) | (b << 2);
+    let z: i64 = (y > 100) ? (y ^ 7) : (y + 1);
+    return z;
+}
+fn main() -> i64 {
+    let t: i64 = calc(7, 4);
+    println(t);
+    println(calc(t % 97, 11));
+    println((1 + 2 * 3 == 7) && (5 % 2 == 1));
+    return 0;
+}

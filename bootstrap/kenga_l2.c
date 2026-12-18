@@ -480,7 +480,12 @@ static L2Import *l2_add_import(L2Module *m, L2Import imp) {
   return &m->imports[m->nimports++];
 }
 
-static L2Module *l2_load_module(const char *raw_path);
+/* Hard resolver depth limit (active module chain including root), so a very
+ * deep import chain fails with a controlled canonical error instead of a C
+ * stack overflow. */
+static int g_l2_depth = 0;
+#define L2_MAX_IMPORT_DEPTH 256
+static L2Module *l2_load_module(const char *raw_path, L2Module *from, int line, const char *spec);
 
 static void l2_parse_import(L2Module *m, int *pos, int start) {
   int line = m->toks[start].line;
@@ -545,10 +550,14 @@ static void l2_parse_import(L2Module *m, int *pos, int start) {
                         "circular import involving module '%s' (%s)", target->name, spec);
       }
       if (!target) {
-        FILE *tf = fopen(key, "rb");
+        FILE *tf;
+        if (g_l2_depth >= L2_MAX_IMPORT_DEPTH) {
+          l2_error_import(m, "L2-MOD-DEPTH", line, "import nesting exceeds limit %d at '%s'", L2_MAX_IMPORT_DEPTH, spec);
+        }
+        tf = fopen(key, "rb");
         if (!tf) l2_error_import(m, "L2-MOD-MISSING", line, "imported module not found: %s", spec);
         fclose(tf);
-        target = l2_load_module(key);
+        target = l2_load_module(key, m, line, spec);
       }
       free(key);
       for (i = 0; i < nnames; i++) {
@@ -585,10 +594,14 @@ static void l2_parse_import(L2Module *m, int *pos, int start) {
                       "circular import involving module '%s' (%s)", target->name, spec);
     }
     if (!target) {
-      FILE *tf = fopen(key, "rb");
+      FILE *tf;
+      if (g_l2_depth >= L2_MAX_IMPORT_DEPTH) {
+        l2_error_import(m, "L2-MOD-DEPTH", line, "import nesting exceeds limit %d at '%s'", L2_MAX_IMPORT_DEPTH, spec);
+      }
+      tf = fopen(key, "rb");
       if (!tf) l2_error_import(m, "L2-MOD-MISSING", line, "imported module not found: %s", spec);
       fclose(tf);
-      target = l2_load_module(key);
+      target = l2_load_module(key, m, line, spec);
     }
     free(key);
     {
@@ -690,7 +703,7 @@ static void l2_parse_function(L2Module *m, int *pos, int exported, int start) {
   m->funcs[m->nfuncs++] = fn;
 }
 
-static L2Module *l2_load_module(const char *raw_path) {
+static L2Module *l2_load_module(const char *raw_path, L2Module *from, int line, const char *spec) {
   char *path = l2_clean_path(raw_path);
   L2Module *m = l2_find_module(path);
   int pos;
@@ -700,8 +713,10 @@ static L2Module *l2_load_module(const char *raw_path) {
     return m;
   }
   m = l2_new_module(path, g_l2_nmods);
+  g_l2_depth++;
   m->src = l2_read_whole(path);
   if (!m->src) {
+    if (from) l2_error_import(from, "L2-MOD-MISSING", line, "imported module not found: %s", spec);
     free(path);
     l2_error_import(NULL, "L2-MOD-MISSING", 0, "cannot load module file");
   }
@@ -742,6 +757,7 @@ static L2Module *l2_load_module(const char *raw_path) {
   /* Mark the module header tokens explicitly (module <name> ;). */
   for (pos = 0; pos < 3 && pos < m->ntoks; pos++) m->skip[pos] = 1;
   m->state = 2;
+  g_l2_depth--;
   free(path);
   return m;
 }
@@ -1821,7 +1837,8 @@ static char *l2_resolve_file(const char *path) {
   free(src);
   g_l2_mods = NULL; g_l2_nmods = 0; g_l2_capmods = 0; g_l2_root = NULL;
   free(g_l2_emitted); g_l2_emitted = NULL; g_l2_emitted_cap = 0;
-  root = l2_load_module(path);
+  g_l2_depth = 0;
+  root = l2_load_module(path, NULL, 0, NULL);
   g_l2_root = root;
   l2_check_all();
   return l2_build_flat(root);

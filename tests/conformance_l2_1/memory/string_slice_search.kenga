@@ -1,0 +1,14 @@
+module app;
+fn main() -> i64 {
+    let s: str = "abc";
+    let i: i64 = 0;
+    while i < 14 { s = s + s; i = i + 1; }
+    println(len(s));
+    let mid: i64 = len(s) / 2;
+    println(slice(s, mid, mid + 6));
+    println(index_of(s, "cab"));
+    println(starts_with(s, "abcabc"));
+    println(len(slice(s, 0, 30000)));
+    println(index_of(s, "zzz"));
+    return 0;
+}

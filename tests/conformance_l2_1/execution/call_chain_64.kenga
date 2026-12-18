@@ -1,0 +1,3 @@
+module app;
+import { step_0 } from "./fixtures/chain.kenga";
+fn main() -> i64 { println(step_0(0)); return 0; }

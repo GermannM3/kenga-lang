@@ -1,0 +1,15 @@
+module app;
+fn main() -> i64 {
+    let s: str = "";
+    let i: i64 = 0;
+    while i < 64 { s = s + "["; i = i + 1; }
+    s = s + "7";
+    i = 0;
+    while i < 64 { s = s + "]"; i = i + 1; }
+    let a: dyn = json_parse(s);
+    let cur: dyn = a;
+    i = 0;
+    while i < 64 { cur = json_at(cur, 0); i = i + 1; }
+    println(json_i64(cur));
+    return 0;
+}

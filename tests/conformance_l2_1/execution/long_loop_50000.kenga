@@ -1,0 +1,8 @@
+module app;
+fn main() -> i64 {
+    let s: i64 = 0;
+    let i: i64 = 0;
+    while i < 50000 { s = s + (i % 7); i = i + 1; }
+    println(s);
+    return 0;
+}

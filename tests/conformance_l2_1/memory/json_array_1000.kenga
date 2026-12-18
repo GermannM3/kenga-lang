@@ -1,0 +1,18 @@
+module app;
+fn main() -> i64 {
+    let s: str = "[";
+    let i: i64 = 0;
+    while i < 1000 {
+        if i > 0 { s = s + ","; }
+        s = s + to_str(i);
+        i = i + 1;
+    }
+    s = s + "]";
+    let a: dyn = json_parse(s);
+    let total: i64 = 0;
+    i = 0;
+    while i < json_len(a) { total = total + json_i64(json_at(a, i)); i = i + 1; }
+    println(json_len(a));
+    println(total);
+    return 0;
+}

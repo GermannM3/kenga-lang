@@ -1,0 +1,1261 @@
+{
+  "schema_version": 1,
+  "gate": "L2.1",
+  "kind": "kenga_language_gate_l2_1_runtime_stress",
+  "note": "32 stress scenarios (8 per axis: modules/types/memory/execution) x 4 envs. Expected exit/stdout/stderr exact per env (CRLF->LF only). Generated module graphs are deterministic temp fixtures; source_bytes/files/modules are checked against manifest input and hard input limits. Per-env wall_ms and peak_rss_mib are enforced; emit/build have separate timeouts.",
+  "environments": [
+    "wasm",
+    "lite",
+    "more",
+    "native"
+  ],
+  "limits": {
+    "wasm": {
+      "wall_ms": 10000,
+      "peak_rss_mib": 256
+    },
+    "lite": {
+      "wall_ms": 10000,
+      "peak_rss_mib": 256
+    },
+    "more": {
+      "wall_ms": 60000,
+      "peak_rss_mib": 512
+    },
+    "native": {
+      "wall_ms": 10000,
+      "peak_rss_mib": 256
+    },
+    "build_timeout_ms": 60000,
+    "emit_timeout_ms": 60000,
+    "max_source_bytes_per_test": 131072,
+    "max_source_files_per_test": 512,
+    "max_generated_modules": 512,
+    "module_depth_limit": 256
+  },
+  "tests": [
+    {
+      "id": "execution/call_chain_64",
+      "category": "execution",
+      "path": "tests/conformance_l2_1/execution/call_chain_64.kenga",
+      "description": "64-function call chain in a module via selective import",
+      "outcome": "run",
+      "workload": {
+        "kind": "module_functions",
+        "functions": 65
+      },
+      "input": {
+        "files": 2,
+        "modules": 1,
+        "source_bytes": 3497
+      },
+      "expected": {
+        "wasm": {
+          "exit": 0,
+          "stdout": "64\n",
+          "stderr": ""
+        },
+        "lite": {
+          "exit": 0,
+          "stdout": "64\n",
+          "stderr": ""
+        },
+        "more": {
+          "exit": 0,
+          "stdout": "64\n",
+          "stderr": ""
+        },
+        "native": {
+          "exit": 0,
+          "stdout": "64\n",
+          "stderr": ""
+        }
+      }
+    },
+    {
+      "id": "execution/call_loop_5000",
+      "category": "execution",
+      "path": "tests/conformance_l2_1/execution/call_loop_5000.kenga",
+      "description": "5000 function calls in a loop",
+      "outcome": "run",
+      "workload": {
+        "kind": "function_call_iterations",
+        "iterations": 5000
+      },
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 206
+      },
+      "expected": {
+        "wasm": {
+          "exit": 0,
+          "stdout": "50001\n",
+          "stderr": ""
+        },
+        "lite": {
+          "exit": 0,
+          "stdout": "50001\n",
+          "stderr": ""
+        },
+        "more": {
+          "exit": 0,
+          "stdout": "50001\n",
+          "stderr": ""
+        },
+        "native": {
+          "exit": 0,
+          "stdout": "50001\n",
+          "stderr": ""
+        }
+      }
+    },
+    {
+      "id": "execution/fib_18",
+      "category": "execution",
+      "path": "tests/conformance_l2_1/execution/fib_18.kenga",
+      "description": "fib(18) recursive call-heavy workload",
+      "outcome": "run",
+      "workload": {
+        "kind": "recursive_fib",
+        "n": 18,
+        "calls_approx": 8361
+      },
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 142
+      },
+      "expected": {
+        "wasm": {
+          "exit": 0,
+          "stdout": "2584\n",
+          "stderr": ""
+        },
+        "lite": {
+          "exit": 0,
+          "stdout": "2584\n",
+          "stderr": ""
+        },
+        "more": {
+          "exit": 0,
+          "stdout": "2584\n",
+          "stderr": ""
+        },
+        "native": {
+          "exit": 0,
+          "stdout": "2584\n",
+          "stderr": ""
+        }
+      }
+    },
+    {
+      "id": "execution/long_loop_50000",
+      "category": "execution",
+      "path": "tests/conformance_l2_1/execution/long_loop_50000.kenga",
+      "description": "50000-iteration arithmetic loop, no data drift",
+      "outcome": "run",
+      "workload": {
+        "kind": "loop_iterations",
+        "iterations": 50000
+      },
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 155
+      },
+      "expected": {
+        "wasm": {
+          "exit": 0,
+          "stdout": "149997\n",
+          "stderr": ""
+        },
+        "lite": {
+          "exit": 0,
+          "stdout": "149997\n",
+          "stderr": ""
+        },
+        "more": {
+          "exit": 0,
+          "stdout": "149997\n",
+          "stderr": ""
+        },
+        "native": {
+          "exit": 0,
+          "stdout": "149997\n",
+          "stderr": ""
+        }
+      }
+    },
+    {
+      "id": "execution/mutual_recursion_1000",
+      "category": "execution",
+      "path": "tests/conformance_l2_1/execution/mutual_recursion_1000.kenga",
+      "description": "mutual recursion depth 1000 (even/odd)",
+      "outcome": "run",
+      "workload": {
+        "kind": "mutual_recursion_depth",
+        "depth": 1000
+      },
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 224
+      },
+      "expected": {
+        "wasm": {
+          "exit": 0,
+          "stdout": "1\n0\n",
+          "stderr": ""
+        },
+        "lite": {
+          "exit": 0,
+          "stdout": "1\n0\n",
+          "stderr": ""
+        },
+        "more": {
+          "exit": 0,
+          "stdout": "1\n0\n",
+          "stderr": ""
+        },
+        "native": {
+          "exit": 0,
+          "stdout": "1\n0\n",
+          "stderr": ""
+        }
+      }
+    },
+    {
+      "id": "execution/nested_loops_200x100",
+      "category": "execution",
+      "path": "tests/conformance_l2_1/execution/nested_loops_200x100.kenga",
+      "description": "200x100 nested loop with continue and break/continue logic",
+      "outcome": "run",
+      "workload": {
+        "kind": "nested_loop_iterations",
+        "iterations": 20000
+      },
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 303
+      },
+      "expected": {
+        "wasm": {
+          "exit": 0,
+          "stdout": "2950100\n",
+          "stderr": ""
+        },
+        "lite": {
+          "exit": 0,
+          "stdout": "2950100\n",
+          "stderr": ""
+        },
+        "more": {
+          "exit": 0,
+          "stdout": "2950100\n",
+          "stderr": ""
+        },
+        "native": {
+          "exit": 0,
+          "stdout": "2950100\n",
+          "stderr": ""
+        }
+      }
+    },
+    {
+      "id": "execution/recursion_2000",
+      "category": "execution",
+      "path": "tests/conformance_l2_1/execution/recursion_2000.kenga",
+      "description": "recursive call depth 2000 with accumulator",
+      "outcome": "run",
+      "workload": {
+        "kind": "recursion_depth",
+        "depth": 2000
+      },
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 164
+      },
+      "expected": {
+        "wasm": {
+          "exit": 0,
+          "stdout": "2000\n",
+          "stderr": ""
+        },
+        "lite": {
+          "exit": 0,
+          "stdout": "2000\n",
+          "stderr": ""
+        },
+        "more": {
+          "exit": 0,
+          "stdout": "2000\n",
+          "stderr": ""
+        },
+        "native": {
+          "exit": 0,
+          "stdout": "2000\n",
+          "stderr": ""
+        }
+      }
+    },
+    {
+      "id": "execution/recursion_after_work_error",
+      "category": "execution",
+      "path": "tests/conformance_l2_1/execution/recursion_after_work_error.kenga",
+      "description": "100-deep recursion then controlled i64 div0 runtime error",
+      "outcome": "runtime_error",
+      "workload": {
+        "kind": "recursion_then_div0",
+        "depth": 100
+      },
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 150
+      },
+      "expected": {
+        "wasm": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "wasm-run: divide by zero\n"
+        },
+        "lite": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga-lite: division by zero\n"
+        },
+        "more": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga-lite: assert failed\n"
+        },
+        "native": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: division by zero\n"
+        }
+      }
+    },
+    {
+      "id": "memory/json_array_1000",
+      "category": "memory",
+      "path": "tests/conformance_l2_1/memory/json_array_1000.kenga",
+      "description": "1000-element JSON array build/parse/len/access/sum",
+      "outcome": "run",
+      "workload": {
+        "kind": "json_array_elements",
+        "elements": 1000
+      },
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 408
+      },
+      "expected": {
+        "wasm": {
+          "exit": 0,
+          "stdout": "1000\n499500\n",
+          "stderr": ""
+        },
+        "lite": {
+          "exit": 0,
+          "stdout": "1000\n499500\n",
+          "stderr": ""
+        },
+        "more": {
+          "exit": 0,
+          "stdout": "1000\n499500\n",
+          "stderr": ""
+        },
+        "native": {
+          "exit": 0,
+          "stdout": "1000\n499500\n",
+          "stderr": ""
+        }
+      }
+    },
+    {
+      "id": "memory/list_5000",
+      "category": "memory",
+      "path": "tests/conformance_l2_1/memory/list_5000.kenga",
+      "description": "list growth via 5000 pushes, mutation and full sum",
+      "outcome": "run",
+      "workload": {
+        "kind": "list_length",
+        "length": 5000
+      },
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 304
+      },
+      "expected": {
+        "wasm": {
+          "exit": 0,
+          "stdout": "5000\n12495000\n4999\n",
+          "stderr": ""
+        },
+        "lite": {
+          "exit": 0,
+          "stdout": "5000\n12495000\n4999\n",
+          "stderr": ""
+        },
+        "more": {
+          "exit": 0,
+          "stdout": "5000\n12495000\n4999\n",
+          "stderr": ""
+        },
+        "native": {
+          "exit": 0,
+          "stdout": "5000\n12495000\n4999\n",
+          "stderr": ""
+        }
+      }
+    },
+    {
+      "id": "memory/map_1000",
+      "category": "memory",
+      "path": "tests/conformance_l2_1/memory/map_1000.kenga",
+      "description": "1000-key map build, get endpoints, update and missing lookup",
+      "outcome": "run",
+      "workload": {
+        "kind": "map_entries",
+        "entries": 1000
+      },
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 421
+      },
+      "expected": {
+        "wasm": {
+          "exit": 0,
+          "stdout": "1000\n1998\n1000\n12345\n0\n",
+          "stderr": ""
+        },
+        "lite": {
+          "exit": 0,
+          "stdout": "1000\n1998\n1000\n12345\n0\n",
+          "stderr": ""
+        },
+        "more": {
+          "exit": 0,
+          "stdout": "1000\n1998\n1000\n12345\n0\n",
+          "stderr": ""
+        },
+        "native": {
+          "exit": 0,
+          "stdout": "1000\n1998\n1000\n12345\n0\n",
+          "stderr": ""
+        }
+      }
+    },
+    {
+      "id": "memory/nested_json_depth_64",
+      "category": "memory",
+      "path": "tests/conformance_l2_1/memory/nested_json_depth_64.kenga",
+      "description": "64-deep nested JSON arrays parse and traversal",
+      "outcome": "run",
+      "workload": {
+        "kind": "json_nesting_depth",
+        "depth": 64
+      },
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 354
+      },
+      "expected": {
+        "wasm": {
+          "exit": 0,
+          "stdout": "7\n",
+          "stderr": ""
+        },
+        "lite": {
+          "exit": 0,
+          "stdout": "7\n",
+          "stderr": ""
+        },
+        "more": {
+          "exit": 0,
+          "stdout": "7\n",
+          "stderr": ""
+        },
+        "native": {
+          "exit": 0,
+          "stdout": "7\n",
+          "stderr": ""
+        }
+      }
+    },
+    {
+      "id": "memory/nested_json_mutation",
+      "category": "memory",
+      "path": "tests/conformance_l2_1/memory/nested_json_mutation.kenga",
+      "description": "nested JSON object/list read, json_set_at mutation and json_eq",
+      "outcome": "run",
+      "workload": {
+        "kind": "nested_json",
+        "rows": 2,
+        "cols": 2
+      },
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 521
+      },
+      "expected": {
+        "wasm": {
+          "exit": 0,
+          "stdout": "1\n2\n1\n9\n",
+          "stderr": ""
+        },
+        "lite": {
+          "exit": 0,
+          "stdout": "1\n2\n1\n9\n",
+          "stderr": ""
+        },
+        "more": {
+          "exit": 0,
+          "stdout": "1\n2\n1\n9\n",
+          "stderr": ""
+        },
+        "native": {
+          "exit": 0,
+          "stdout": "1\n2\n1\n9\n",
+          "stderr": ""
+        }
+      }
+    },
+    {
+      "id": "memory/string_64k",
+      "category": "memory",
+      "path": "tests/conformance_l2_1/memory/string_64k.kenga",
+      "description": "64 KiB UTF-8 byte string built by doubling; len/ord/slice/equality",
+      "outcome": "run",
+      "workload": {
+        "kind": "string_bytes",
+        "bytes": 65536
+      },
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 295
+      },
+      "expected": {
+        "wasm": {
+          "exit": 0,
+          "stdout": "65536\n97\n98\n1\n100\n",
+          "stderr": ""
+        },
+        "lite": {
+          "exit": 0,
+          "stdout": "65536\n97\n98\n1\n100\n",
+          "stderr": ""
+        },
+        "more": {
+          "exit": 0,
+          "stdout": "65536\n97\n98\n1\n100\n",
+          "stderr": ""
+        },
+        "native": {
+          "exit": 0,
+          "stdout": "65536\n97\n98\n1\n100\n",
+          "stderr": ""
+        }
+      }
+    },
+    {
+      "id": "memory/string_slice_search",
+      "category": "memory",
+      "path": "tests/conformance_l2_1/memory/string_slice_search.kenga",
+      "description": "48 KiB string slice/index_of/starts_with/length",
+      "outcome": "run",
+      "workload": {
+        "kind": "string_bytes",
+        "bytes": 49152
+      },
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 366
+      },
+      "expected": {
+        "wasm": {
+          "exit": 0,
+          "stdout": "49152\nabcabc\n2\n1\n30000\n-1\n",
+          "stderr": ""
+        },
+        "lite": {
+          "exit": 0,
+          "stdout": "49152\nabcabc\n2\n1\n30000\n-1\n",
+          "stderr": ""
+        },
+        "more": {
+          "exit": 0,
+          "stdout": "49152\nabcabc\n2\n1\n30000\n-1\n",
+          "stderr": ""
+        },
+        "native": {
+          "exit": 0,
+          "stdout": "49152\nabcabc\n2\n1\n30000\n-1\n",
+          "stderr": ""
+        }
+      }
+    },
+    {
+      "id": "memory/string_split_1000",
+      "category": "memory",
+      "path": "tests/conformance_l2_1/memory/string_split_1000.kenga",
+      "description": "split a 1000-field comma string and inspect boundaries",
+      "outcome": "run",
+      "workload": {
+        "kind": "split_fields",
+        "fields": 1000
+      },
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 330
+      },
+      "expected": {
+        "wasm": {
+          "exit": 0,
+          "stdout": "1000\n0\n500\n999\n",
+          "stderr": ""
+        },
+        "lite": {
+          "exit": 0,
+          "stdout": "1000\n0\n500\n999\n",
+          "stderr": ""
+        },
+        "more": {
+          "exit": 0,
+          "stdout": "1000\n0\n500\n999\n",
+          "stderr": ""
+        },
+        "native": {
+          "exit": 0,
+          "stdout": "1000\n0\n500\n999\n",
+          "stderr": ""
+        }
+      }
+    },
+    {
+      "id": "modules/deep_chain_200",
+      "category": "modules",
+      "generator": {
+        "kind": "chain",
+        "modules": 200
+      },
+      "description": "deep import chain 200 modules below resolver depth limit 256",
+      "outcome": "run",
+      "workload": {
+        "kind": "module_chain",
+        "modules": 200
+      },
+      "input": {
+        "files": 201,
+        "modules": 200,
+        "source_bytes": 22409
+      },
+      "expected": {
+        "wasm": {
+          "exit": 0,
+          "stdout": "200\n",
+          "stderr": ""
+        },
+        "lite": {
+          "exit": 0,
+          "stdout": "200\n",
+          "stderr": ""
+        },
+        "more": {
+          "exit": 0,
+          "stdout": "200\n",
+          "stderr": ""
+        },
+        "native": {
+          "exit": 0,
+          "stdout": "200\n",
+          "stderr": ""
+        }
+      }
+    },
+    {
+      "id": "modules/deep_chain_64",
+      "category": "modules",
+      "generator": {
+        "kind": "chain",
+        "modules": 64
+      },
+      "description": "deep import chain 64 modules, exported wrapper calls across all 4 envs",
+      "outcome": "run",
+      "workload": {
+        "kind": "module_chain",
+        "modules": 64
+      },
+      "input": {
+        "files": 65,
+        "modules": 64,
+        "source_bytes": 7049
+      },
+      "expected": {
+        "wasm": {
+          "exit": 0,
+          "stdout": "64\n",
+          "stderr": ""
+        },
+        "lite": {
+          "exit": 0,
+          "stdout": "64\n",
+          "stderr": ""
+        },
+        "more": {
+          "exit": 0,
+          "stdout": "64\n",
+          "stderr": ""
+        },
+        "native": {
+          "exit": 0,
+          "stdout": "64\n",
+          "stderr": ""
+        }
+      }
+    },
+    {
+      "id": "modules/diamond_64",
+      "category": "modules",
+      "generator": {
+        "kind": "diamond",
+        "modules": 64
+      },
+      "description": "64-node Fibonacci DAG with shared imports deduped; calls edge exports",
+      "outcome": "run",
+      "workload": {
+        "kind": "module_diamond",
+        "modules": 64
+      },
+      "input": {
+        "files": 65,
+        "modules": 64,
+        "source_bytes": 12383
+      },
+      "expected": {
+        "wasm": {
+          "exit": 0,
+          "stdout": "294\n",
+          "stderr": ""
+        },
+        "lite": {
+          "exit": 0,
+          "stdout": "294\n",
+          "stderr": ""
+        },
+        "more": {
+          "exit": 0,
+          "stdout": "294\n",
+          "stderr": ""
+        },
+        "native": {
+          "exit": 0,
+          "stdout": "294\n",
+          "stderr": ""
+        }
+      }
+    },
+    {
+      "id": "modules/large_cycle_128",
+      "category": "modules",
+      "generator": {
+        "kind": "cycle",
+        "modules": 128
+      },
+      "description": "128-module cycle rejected canonically (L2-MOD-CYCLE)",
+      "outcome": "compile_error",
+      "workload": {
+        "kind": "module_cycle",
+        "modules": 128
+      },
+      "input": {
+        "files": 129,
+        "modules": 128,
+        "source_bytes": 13474
+      },
+      "expected": {
+        "wasm": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-MOD-CYCLE]: module 'c_127' line 2: circular import involving module 'c_0' (./c_0.kenga)\n"
+        },
+        "lite": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-MOD-CYCLE]: module 'c_127' line 2: circular import involving module 'c_0' (./c_0.kenga)\n"
+        },
+        "more": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-MOD-CYCLE]: module 'c_127' line 2: circular import involving module 'c_0' (./c_0.kenga)\n"
+        },
+        "native": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-MOD-CYCLE]: module 'c_127' line 2: circular import involving module 'c_0' (./c_0.kenga)\n"
+        }
+      }
+    },
+    {
+      "id": "modules/missing_deep_128",
+      "category": "modules",
+      "generator": {
+        "kind": "chain",
+        "modules": 128,
+        "missing": true
+      },
+      "description": "missing module at depth 129 rejected canonically (L2-MOD-MISSING)",
+      "outcome": "compile_error",
+      "workload": {
+        "kind": "module_chain",
+        "modules": 128
+      },
+      "input": {
+        "files": 129,
+        "modules": 128,
+        "source_bytes": 14235
+      },
+      "expected": {
+        "wasm": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-MOD-MISSING]: module 'm_127' line 2: imported module not found: ./missing.kenga\n"
+        },
+        "lite": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-MOD-MISSING]: module 'm_127' line 2: imported module not found: ./missing.kenga\n"
+        },
+        "more": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-MOD-MISSING]: module 'm_127' line 2: imported module not found: ./missing.kenga\n"
+        },
+        "native": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-MOD-MISSING]: module 'm_127' line 2: imported module not found: ./missing.kenga\n"
+        }
+      }
+    },
+    {
+      "id": "modules/over_depth_300",
+      "category": "modules",
+      "generator": {
+        "kind": "chain",
+        "modules": 300
+      },
+      "description": "300-module chain exceeds resolver limit 256 (L2-MOD-DEPTH)",
+      "outcome": "compile_error",
+      "workload": {
+        "kind": "module_chain",
+        "modules": 300
+      },
+      "input": {
+        "files": 301,
+        "modules": 300,
+        "source_bytes": 33809
+      },
+      "expected": {
+        "wasm": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-MOD-DEPTH]: module 'm_254' line 2: import nesting exceeds limit 256 at './m_255.kenga'\n"
+        },
+        "lite": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-MOD-DEPTH]: module 'm_254' line 2: import nesting exceeds limit 256 at './m_255.kenga'\n"
+        },
+        "more": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-MOD-DEPTH]: module 'm_254' line 2: import nesting exceeds limit 256 at './m_255.kenga'\n"
+        },
+        "native": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-MOD-DEPTH]: module 'm_254' line 2: import nesting exceeds limit 256 at './m_255.kenga'\n"
+        }
+      }
+    },
+    {
+      "id": "modules/repeated_shared_64",
+      "category": "modules",
+      "generator": {
+        "kind": "repeated",
+        "modules": 64
+      },
+      "description": "same module imported 64 times (with ./ and ././ paths), deduped",
+      "outcome": "run",
+      "workload": {
+        "kind": "module_repeated",
+        "modules": 64
+      },
+      "input": {
+        "files": 2,
+        "modules": 1,
+        "source_bytes": 4550
+      },
+      "expected": {
+        "wasm": {
+          "exit": 0,
+          "stdout": "64\n",
+          "stderr": ""
+        },
+        "lite": {
+          "exit": 0,
+          "stdout": "64\n",
+          "stderr": ""
+        },
+        "more": {
+          "exit": 0,
+          "stdout": "64\n",
+          "stderr": ""
+        },
+        "native": {
+          "exit": 0,
+          "stdout": "64\n",
+          "stderr": ""
+        }
+      }
+    },
+    {
+      "id": "modules/wide_fanout_64",
+      "category": "modules",
+      "generator": {
+        "kind": "wide",
+        "modules": 64
+      },
+      "description": "root imports 64 modules via namespace aliases and calls all",
+      "outcome": "run",
+      "workload": {
+        "kind": "module_wide",
+        "modules": 64
+      },
+      "input": {
+        "files": 65,
+        "modules": 64,
+        "source_bytes": 7766
+      },
+      "expected": {
+        "wasm": {
+          "exit": 0,
+          "stdout": "2080\n",
+          "stderr": ""
+        },
+        "lite": {
+          "exit": 0,
+          "stdout": "2080\n",
+          "stderr": ""
+        },
+        "more": {
+          "exit": 0,
+          "stdout": "2080\n",
+          "stderr": ""
+        },
+        "native": {
+          "exit": 0,
+          "stdout": "2080\n",
+          "stderr": ""
+        }
+      }
+    },
+    {
+      "id": "types/boundaries_i64",
+      "category": "types",
+      "path": "tests/conformance_l2_1/types/boundaries_i64.kenga",
+      "description": "typed i64 wrap boundaries, INT64_MIN/-1 wrap and modulo signs",
+      "outcome": "run",
+      "workload": {},
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 462
+      },
+      "expected": {
+        "wasm": {
+          "exit": 0,
+          "stdout": "-9223372036854775808\n-2\n-9223372036854775808\n0\n-1\n1\n-9223372036854775807\n",
+          "stderr": ""
+        },
+        "lite": {
+          "exit": 0,
+          "stdout": "-9223372036854775808\n-2\n-9223372036854775808\n0\n-1\n1\n-9223372036854775807\n",
+          "stderr": ""
+        },
+        "more": {
+          "exit": 0,
+          "stdout": "-9223372036854775808\n-2\n-9223372036854775808\n0\n-1\n1\n-9223372036854775807\n",
+          "stderr": ""
+        },
+        "native": {
+          "exit": 0,
+          "stdout": "-9223372036854775808\n-2\n-9223372036854775808\n0\n-1\n1\n-9223372036854775807\n",
+          "stderr": ""
+        }
+      }
+    },
+    {
+      "id": "types/collections_local",
+      "category": "types",
+      "path": "tests/conformance_l2_1/types/collections_local.kenga",
+      "description": "local list/map growth, mutation, indexing, map get/set/has",
+      "outcome": "run",
+      "workload": {},
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 555
+      },
+      "expected": {
+        "wasm": {
+          "exit": 0,
+          "stdout": "300\n89779\n99\n100\n101\n1\n",
+          "stderr": ""
+        },
+        "lite": {
+          "exit": 0,
+          "stdout": "300\n89779\n99\n100\n101\n1\n",
+          "stderr": ""
+        },
+        "more": {
+          "exit": 0,
+          "stdout": "300\n89779\n99\n100\n101\n1\n",
+          "stderr": ""
+        },
+        "native": {
+          "exit": 0,
+          "stdout": "300\n89779\n99\n100\n101\n1\n",
+          "stderr": ""
+        }
+      }
+    },
+    {
+      "id": "types/complex_expressions",
+      "category": "types",
+      "path": "tests/conformance_l2_1/types/complex_expressions.kenga",
+      "description": "operator precedence, bitwise, ternary and comparisons in typed module",
+      "outcome": "run",
+      "workload": {},
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 346
+      },
+      "expected": {
+        "wasm": {
+          "exit": 0,
+          "stdout": "32\n120\n1\n",
+          "stderr": ""
+        },
+        "lite": {
+          "exit": 0,
+          "stdout": "32\n120\n1\n",
+          "stderr": ""
+        },
+        "more": {
+          "exit": 0,
+          "stdout": "32\n120\n1\n",
+          "stderr": ""
+        },
+        "native": {
+          "exit": 0,
+          "stdout": "32\n120\n1\n",
+          "stderr": ""
+        }
+      }
+    },
+    {
+      "id": "types/dyn_json_typed",
+      "category": "types",
+      "path": "tests/conformance_l2_1/types/dyn_json_typed.kenga",
+      "description": "typed dyn helpers with JSON parse/field/at/eq/set_at",
+      "outcome": "run",
+      "workload": {},
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 679
+      },
+      "expected": {
+        "wasm": {
+          "exit": 0,
+          "stdout": "42\nkenga\n3\n3\n1\n9\n",
+          "stderr": ""
+        },
+        "lite": {
+          "exit": 0,
+          "stdout": "42\nkenga\n3\n3\n1\n9\n",
+          "stderr": ""
+        },
+        "more": {
+          "exit": 0,
+          "stdout": "42\nkenga\n3\n3\n1\n9\n",
+          "stderr": ""
+        },
+        "native": {
+          "exit": 0,
+          "stdout": "42\nkenga\n3\n3\n1\n9\n",
+          "stderr": ""
+        }
+      }
+    },
+    {
+      "id": "types/nested_calls",
+      "category": "types",
+      "path": "tests/conformance_l2_1/types/nested_calls.kenga",
+      "description": "nested calls, i64/f64 explicit widening + round, recursive composition",
+      "outcome": "run",
+      "workload": {},
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 356
+      },
+      "expected": {
+        "wasm": {
+          "exit": 0,
+          "stdout": "36\n14\n677\n",
+          "stderr": ""
+        },
+        "lite": {
+          "exit": 0,
+          "stdout": "36\n14\n677\n",
+          "stderr": ""
+        },
+        "more": {
+          "exit": 0,
+          "stdout": "36\n14\n677\n",
+          "stderr": ""
+        },
+        "native": {
+          "exit": 0,
+          "stdout": "36\n14\n677\n",
+          "stderr": ""
+        }
+      }
+    },
+    {
+      "id": "types/recursive_calls",
+      "category": "types",
+      "path": "tests/conformance_l2_1/types/recursive_calls.kenga",
+      "description": "typed fact/fib/gcd/ackermann recursion",
+      "outcome": "run",
+      "workload": {
+        "kind": "recursion_mix",
+        "ack_m": 2,
+        "ack_n": 3
+      },
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 525
+      },
+      "expected": {
+        "wasm": {
+          "exit": 0,
+          "stdout": "479001600\n610\n21\n9\n",
+          "stderr": ""
+        },
+        "lite": {
+          "exit": 0,
+          "stdout": "479001600\n610\n21\n9\n",
+          "stderr": ""
+        },
+        "more": {
+          "exit": 0,
+          "stdout": "479001600\n610\n21\n9\n",
+          "stderr": ""
+        },
+        "native": {
+          "exit": 0,
+          "stdout": "479001600\n610\n21\n9\n",
+          "stderr": ""
+        }
+      }
+    },
+    {
+      "id": "types/strings_utf8",
+      "category": "types",
+      "path": "tests/conformance_l2_1/types/strings_utf8.kenga",
+      "description": "typed str functions, UTF-8 byte len/ord/slice, repeat/split/index_of",
+      "outcome": "run",
+      "workload": {},
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 599
+      },
+      "expected": {
+        "wasm": {
+          "exit": 0,
+          "stdout": "12\n24\nПр\nт\n208\n8\n1\n3\nbb\n",
+          "stderr": ""
+        },
+        "lite": {
+          "exit": 0,
+          "stdout": "12\n24\nПр\nт\n208\n8\n1\n3\nbb\n",
+          "stderr": ""
+        },
+        "more": {
+          "exit": 0,
+          "stdout": "12\n24\nПр\nт\n208\n8\n1\n3\nbb\n",
+          "stderr": ""
+        },
+        "native": {
+          "exit": 0,
+          "stdout": "12\n24\nПр\nт\n208\n8\n1\n3\nbb\n",
+          "stderr": ""
+        }
+      }
+    },
+    {
+      "id": "types/type_error_nested_call",
+      "category": "types",
+      "path": "tests/conformance_l2_1/types/type_error_nested_call.kenga",
+      "description": "nested call type error rejected canonically (L2-TYPE-ARG)",
+      "outcome": "compile_error",
+      "workload": {},
+      "input": {
+        "files": 2,
+        "modules": 1,
+        "source_bytes": 240
+      },
+      "expected": {
+        "wasm": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TYPE-ARG]: module 'app' line 4: argument 1 of 'twice' expects i64, got str\n"
+        },
+        "lite": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TYPE-ARG]: module 'app' line 4: argument 1 of 'twice' expects i64, got str\n"
+        },
+        "more": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TYPE-ARG]: module 'app' line 4: argument 1 of 'twice' expects i64, got str\n"
+        },
+        "native": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TYPE-ARG]: module 'app' line 4: argument 1 of 'twice' expects i64, got str\n"
+        }
+      }
+    }
+  ]
+}

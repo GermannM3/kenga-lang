@@ -1,0 +1,20 @@
+module app;
+fn repeat2(s: str) -> str { return s + s; }
+fn byte_len(s: str) -> i64 { return len(s); }
+fn head4(s: str) -> str { return slice(s, 0, 4); }
+fn tail2(s: str) -> str { return slice(s, len(s) - 2, len(s)); }
+fn main() -> i64 {
+    let s: str = "Привет";
+    let t: str = repeat2(s);
+    println(byte_len(s));
+    println(byte_len(t));
+    println(head4(s));
+    println(tail2(t));
+    println(ord(s));
+    println(index_of(t, "ет"));
+    println(starts_with(t, "Пр"));
+    let parts: list = split("aa,bb,cc", ",");
+    println(len(parts));
+    println(parts[1]);
+    return 0;
+}

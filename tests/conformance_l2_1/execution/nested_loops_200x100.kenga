@@ -1,0 +1,16 @@
+module app;
+fn main() -> i64 {
+    let acc: i64 = 0;
+    let i: i64 = 0;
+    while i < 200 {
+        let j: i64 = 0;
+        while j < 100 {
+            if j == 50 { j += 1; continue; }
+            acc = acc + i + j;
+            j += 1;
+        }
+        i += 1;
+    }
+    println(acc);
+    return 0;
+}

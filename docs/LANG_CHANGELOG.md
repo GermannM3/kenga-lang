@@ -1,5 +1,11 @@
 # Kenga Language Changelog
 
+## 2026-12-18 (Gate L2.1 — Runtime Stress)
+
+Gate L2.1 выполнен: `tests/conformance_l2_1/` (24 committed сценария + 8 детерминированно генерируемых module-graph сценариев; всего 32 теста, 128/128 обязательных test×env pass, 0 fail/unsupported/skipped, `input_limits_ok`, `time_and_rss_limits_ok`, `run_stdout_parity_4env`, `compile_error_canonical_4env`, `runtime_error_controlled_4env` — true); `scripts/language_gate_l2_1.py`, `scripts/language_gate_l2_1_manifest.json`, `docs/KENGA_L2_1_RUNTIME_STRESS.md`, `docs/LANGUAGE_GATE_L2_1.md`, `docs/LANGUAGE_GATE_L2_1_REPORT.json`, CI job `language-gate-l2-1`, OOP-ADR `docs/ADR_OOP_DESIGN.md`.
+
+L2.0 заморожен тегом `language-gate-l2.0` на `000a38e`. В L2.1 добавлен жёсткий предел активной цепочки импортов **256** и каноническая ошибка `L2-MOD-DEPTH` (защита резолвера от переполнения C-стека); исправлены найденные стресс-тестами WASM-дефекты: поддержка ternary `?:` в `kenga/emit/wasm.kenga`, wrap-семантика `INT64_MIN / -1` и `% -1` через runtime-хелперы (деление на ноль по-прежнему trap). OOP в L2.1 не реализовывался: ADR рекомендует после L2.2 только уровень «методы на struct + инкапсуляция», без классического наследования, traits/интерфейсы — позже.
+
 ## 2026-12-18 (Gate L2.0 — Module & Type Contract)
 
 Gate L2.0 выполнен: `tests/conformance_l2/` (29 тестов, 116/116 обязательных test×env pass, 0 fail, 0 unsupported, 0 skipped; оба проверяемых свойства — `run_stdout_parity_4env` и `compile_error_canonical_4env` — true); `scripts/language_gate_l2.py`, `scripts/language_gate_l2_manifest.json`, `docs/KENGA_L2_MODULE_TYPE_CONTRACT.md`, `docs/LANGUAGE_GATE_L2.md`, `docs/LANGUAGE_GATE_L2_REPORT.json`, CI job `language-gate-l2`.

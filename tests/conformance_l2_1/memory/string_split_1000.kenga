@@ -1,0 +1,16 @@
+module app;
+fn main() -> i64 {
+    let s: str = "";
+    let i: i64 = 0;
+    while i < 1000 {
+        if i > 0 { s = s + ","; }
+        s = s + to_str(i);
+        i = i + 1;
+    }
+    let parts: list = split(s, ",");
+    println(len(parts));
+    println(parts[0]);
+    println(parts[500]);
+    println(parts[999]);
+    return 0;
+}
