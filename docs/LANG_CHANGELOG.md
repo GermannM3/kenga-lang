@@ -1,5 +1,11 @@
 # Kenga Language Changelog
 
+## 2026-12-18 (Gate L2.0 — Module & Type Contract)
+
+Gate L2.0 выполнен: `tests/conformance_l2/` (29 тестов, 116/116 обязательных test×env pass, 0 fail, 0 unsupported, 0 skipped; оба проверяемых свойства — `run_stdout_parity_4env` и `compile_error_canonical_4env` — true); `scripts/language_gate_l2.py`, `scripts/language_gate_l2_manifest.json`, `docs/KENGA_L2_MODULE_TYPE_CONTRACT.md`, `docs/LANGUAGE_GATE_L2.md`, `docs/LANGUAGE_GATE_L2_REPORT.json`, CI job `language-gate-l2`.
+
+Добавлен явно включаемый L2-слой (`module <name>;`): `export fn`, `import "path" as alias`, `import { name as local } from "path"`, вызовы `alias::name`, относительное разрешение путей, дедупликация модулей, запрет циклов, приватность неэкспортированных функций, манглинг функций не-root модулей, канонические ошибки компиляции `kenga: compile error[L2-...]` до запуска backend’а на всех 4 средах. Контракт типов L2.0: `i64/f64/str/list/map/dyn`, обязательные аннотации сигнатур, проверка аргументов/арности/возвратов/let/присваиваний/операторов/условий, запрет неявных преобразований на границах, явные `round`/числовые выражения; `dyn` и элементы коллекций — постепенные типы. Legacy-файлы без `module`-заголовка не затронуты; self-host fixpoint и L0/L1 сохранены. L1-артефакты заморожены тегом `language-gate-l1` на `8a407b2`.
+
 ## 2026-12-18 (Gate L1 — Core Semantics)
 
 Gate L1 выполнен: `tests/conformance/{core,types,functions,control_flow,strings,collections,errors,runtime}/` (18 тестов, 71/71 обязательных test×env pass, 1 optional unsupported — WASM для platform-only `argc/getenv`, не pass); `scripts/language_gate_l1.py`, `scripts/language_gate_l1_manifest.json`, `docs/KENGA_CORE_SEMANTICS.md`, `docs/LANGUAGE_GATE_L1.md`, `docs/LANGUAGE_GATE_L1_REPORT.json`, CI job `language-gate-l1`.

@@ -1,0 +1,4 @@
+module app;
+import { add as local } from "./fixtures/math.kenga";
+fn local(x: i64) -> i64 { return x; }
+fn main() -> i64 { return local(1); }

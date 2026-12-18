@@ -1,0 +1,3 @@
+module app;
+import "./fixtures/not_module.kenga" as old;
+fn main() -> i64 { return old::old_style(1); }

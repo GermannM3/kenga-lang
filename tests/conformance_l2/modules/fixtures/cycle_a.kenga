@@ -1,0 +1,3 @@
+module cyc_a;
+import "./cycle_b.kenga" as b;
+export fn fa(x: i64) -> i64 { return b::fb(x) + 1; }

@@ -1,0 +1,2418 @@
+{
+  "schema_version": 1,
+  "gate": "L2.0",
+  "kind": "kenga_language_gate_l2",
+  "environment": {
+    "platform": "Windows-11-10.0.26100-SP0",
+    "python": "3.14.2",
+    "node": "v24.18.0"
+  },
+  "method": {
+    "expected_actual_status_per_env": true,
+    "normalize": "CRLF->LF only",
+    "compile_errors": "canonical shared front-end (host preflight) exact exit/stdout/stderr per env",
+    "runs": "identical normalized stdout across all four environments",
+    "unsupported": "never counted as pass; no optional cells in L2.0"
+  },
+  "tests": [
+    {
+      "id": "errors/type_arg",
+      "category": "errors",
+      "path": "tests/conformance_l2/errors/type_arg.kenga",
+      "outcome": "compile_error",
+      "description": "module export call argument type mismatch (canonical compile error)",
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-ARG]: module 'app' line 3: argument 1 of 'm::add' expects i64, got str\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-ARG]: module 'app' line 3: argument 1 of 'm::add' expects i64, got str\n",
+            "stage": "emit-wasm",
+            "wall_ms": 9.509,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-ARG]: module 'app' line 3: argument 1 of 'm::add' expects i64, got str\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-ARG]: module 'app' line 3: argument 1 of 'm::add' expects i64, got str\n",
+            "stage": "run",
+            "wall_ms": 6.259,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-ARG]: module 'app' line 3: argument 1 of 'm::add' expects i64, got str\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-ARG]: module 'app' line 3: argument 1 of 'm::add' expects i64, got str\n",
+            "stage": "run",
+            "wall_ms": 6.182,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-ARG]: module 'app' line 3: argument 1 of 'm::add' expects i64, got str\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-ARG]: module 'app' line 3: argument 1 of 'm::add' expects i64, got str\n",
+            "stage": "build",
+            "wall_ms": 6.125,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "errors/type_arity",
+      "category": "errors",
+      "path": "tests/conformance_l2/errors/type_arity.kenga",
+      "outcome": "compile_error",
+      "description": "module export call arity mismatch (canonical compile error)",
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-ARITY]: module 'app' line 3: function 'm::add' expects 2 argument(s), got 1\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-ARITY]: module 'app' line 3: function 'm::add' expects 2 argument(s), got 1\n",
+            "stage": "emit-wasm",
+            "wall_ms": 6.712,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-ARITY]: module 'app' line 3: function 'm::add' expects 2 argument(s), got 1\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-ARITY]: module 'app' line 3: function 'm::add' expects 2 argument(s), got 1\n",
+            "stage": "run",
+            "wall_ms": 5.886,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-ARITY]: module 'app' line 3: function 'm::add' expects 2 argument(s), got 1\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-ARITY]: module 'app' line 3: function 'm::add' expects 2 argument(s), got 1\n",
+            "stage": "run",
+            "wall_ms": 6.562,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-ARITY]: module 'app' line 3: function 'm::add' expects 2 argument(s), got 1\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-ARITY]: module 'app' line 3: function 'm::add' expects 2 argument(s), got 1\n",
+            "stage": "build",
+            "wall_ms": 6.046,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "errors/type_assign",
+      "category": "errors",
+      "path": "tests/conformance_l2/errors/type_assign.kenga",
+      "outcome": "compile_error",
+      "description": "typed variable assignment mismatch (canonical compile error)",
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-ASSIGN]: module 'app' line 2: assignment to 'x' expects i64, got str\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-ASSIGN]: module 'app' line 2: assignment to 'x' expects i64, got str\n",
+            "stage": "emit-wasm",
+            "wall_ms": 6.2,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-ASSIGN]: module 'app' line 2: assignment to 'x' expects i64, got str\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-ASSIGN]: module 'app' line 2: assignment to 'x' expects i64, got str\n",
+            "stage": "run",
+            "wall_ms": 6.314,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-ASSIGN]: module 'app' line 2: assignment to 'x' expects i64, got str\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-ASSIGN]: module 'app' line 2: assignment to 'x' expects i64, got str\n",
+            "stage": "run",
+            "wall_ms": 6.3,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-ASSIGN]: module 'app' line 2: assignment to 'x' expects i64, got str\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-ASSIGN]: module 'app' line 2: assignment to 'x' expects i64, got str\n",
+            "stage": "build",
+            "wall_ms": 5.981,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "errors/type_dyn_return",
+      "category": "errors",
+      "path": "tests/conformance_l2/errors/type_dyn_return.kenga",
+      "outcome": "compile_error",
+      "description": "explicit dyn cannot implicitly return as i64 (canonical compile error)",
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-RETURN]: module 'app' line 2: return type mismatch in 'bad': expected i64, got dyn\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-RETURN]: module 'app' line 2: return type mismatch in 'bad': expected i64, got dyn\n",
+            "stage": "emit-wasm",
+            "wall_ms": 6.638,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-RETURN]: module 'app' line 2: return type mismatch in 'bad': expected i64, got dyn\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-RETURN]: module 'app' line 2: return type mismatch in 'bad': expected i64, got dyn\n",
+            "stage": "run",
+            "wall_ms": 6.104,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-RETURN]: module 'app' line 2: return type mismatch in 'bad': expected i64, got dyn\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-RETURN]: module 'app' line 2: return type mismatch in 'bad': expected i64, got dyn\n",
+            "stage": "run",
+            "wall_ms": 6.497,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-RETURN]: module 'app' line 2: return type mismatch in 'bad': expected i64, got dyn\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-RETURN]: module 'app' line 2: return type mismatch in 'bad': expected i64, got dyn\n",
+            "stage": "build",
+            "wall_ms": 5.92,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "errors/type_let",
+      "category": "errors",
+      "path": "tests/conformance_l2/errors/type_let.kenga",
+      "outcome": "compile_error",
+      "description": "typed let initializer mismatch (canonical compile error)",
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-LET]: module 'app' line 2: variable 'x' expects i64, got str\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-LET]: module 'app' line 2: variable 'x' expects i64, got str\n",
+            "stage": "emit-wasm",
+            "wall_ms": 6.213,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-LET]: module 'app' line 2: variable 'x' expects i64, got str\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-LET]: module 'app' line 2: variable 'x' expects i64, got str\n",
+            "stage": "run",
+            "wall_ms": 5.948,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-LET]: module 'app' line 2: variable 'x' expects i64, got str\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-LET]: module 'app' line 2: variable 'x' expects i64, got str\n",
+            "stage": "run",
+            "wall_ms": 5.958,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-LET]: module 'app' line 2: variable 'x' expects i64, got str\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-LET]: module 'app' line 2: variable 'x' expects i64, got str\n",
+            "stage": "build",
+            "wall_ms": 6.25,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "errors/type_main",
+      "category": "errors",
+      "path": "tests/conformance_l2/errors/type_main.kenga",
+      "outcome": "compile_error",
+      "description": "main must be fn main() -> i64 (canonical compile error)",
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-MOD-MAIN]: module 'app' line 1: 'main' must have signature fn main() -> i64\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-MOD-MAIN]: module 'app' line 1: 'main' must have signature fn main() -> i64\n",
+            "stage": "emit-wasm",
+            "wall_ms": 5.819,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-MOD-MAIN]: module 'app' line 1: 'main' must have signature fn main() -> i64\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-MOD-MAIN]: module 'app' line 1: 'main' must have signature fn main() -> i64\n",
+            "stage": "run",
+            "wall_ms": 6.626,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-MOD-MAIN]: module 'app' line 1: 'main' must have signature fn main() -> i64\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-MOD-MAIN]: module 'app' line 1: 'main' must have signature fn main() -> i64\n",
+            "stage": "run",
+            "wall_ms": 5.874,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-MOD-MAIN]: module 'app' line 1: 'main' must have signature fn main() -> i64\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-MOD-MAIN]: module 'app' line 1: 'main' must have signature fn main() -> i64\n",
+            "stage": "build",
+            "wall_ms": 6.312,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "errors/type_missing_return",
+      "category": "errors",
+      "path": "tests/conformance_l2/errors/type_missing_return.kenga",
+      "outcome": "compile_error",
+      "description": "non-void function without return rejected (canonical compile error)",
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-RETURN]: module 'app' line 2: function 'bad' must return a value of type i64\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-RETURN]: module 'app' line 2: function 'bad' must return a value of type i64\n",
+            "stage": "emit-wasm",
+            "wall_ms": 5.915,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-RETURN]: module 'app' line 2: function 'bad' must return a value of type i64\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-RETURN]: module 'app' line 2: function 'bad' must return a value of type i64\n",
+            "stage": "run",
+            "wall_ms": 6.596,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-RETURN]: module 'app' line 2: function 'bad' must return a value of type i64\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-RETURN]: module 'app' line 2: function 'bad' must return a value of type i64\n",
+            "stage": "run",
+            "wall_ms": 5.929,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-RETURN]: module 'app' line 2: function 'bad' must return a value of type i64\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-RETURN]: module 'app' line 2: function 'bad' must return a value of type i64\n",
+            "stage": "build",
+            "wall_ms": 6.5,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "errors/type_no_implicit_i64_f64",
+      "category": "errors",
+      "path": "tests/conformance_l2/errors/type_no_implicit_i64_f64.kenga",
+      "outcome": "compile_error",
+      "description": "no implicit i64 -> f64 conversion (canonical compile error)",
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-LET]: module 'app' line 3: variable 'x' expects f64, got i64\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-LET]: module 'app' line 3: variable 'x' expects f64, got i64\n",
+            "stage": "emit-wasm",
+            "wall_ms": 6.181,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-LET]: module 'app' line 3: variable 'x' expects f64, got i64\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-LET]: module 'app' line 3: variable 'x' expects f64, got i64\n",
+            "stage": "run",
+            "wall_ms": 6.875,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-LET]: module 'app' line 3: variable 'x' expects f64, got i64\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-LET]: module 'app' line 3: variable 'x' expects f64, got i64\n",
+            "stage": "run",
+            "wall_ms": 5.964,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-LET]: module 'app' line 3: variable 'x' expects f64, got i64\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-LET]: module 'app' line 3: variable 'x' expects f64, got i64\n",
+            "stage": "build",
+            "wall_ms": 6.207,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "errors/type_op",
+      "category": "errors",
+      "path": "tests/conformance_l2/errors/type_op.kenga",
+      "outcome": "compile_error",
+      "description": "binary operator operand type mismatch (canonical compile error)",
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-OP]: module 'app' line 2: operator '+' cannot combine i64 and str\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-OP]: module 'app' line 2: operator '+' cannot combine i64 and str\n",
+            "stage": "emit-wasm",
+            "wall_ms": 6.034,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-OP]: module 'app' line 2: operator '+' cannot combine i64 and str\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-OP]: module 'app' line 2: operator '+' cannot combine i64 and str\n",
+            "stage": "run",
+            "wall_ms": 6.098,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-OP]: module 'app' line 2: operator '+' cannot combine i64 and str\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-OP]: module 'app' line 2: operator '+' cannot combine i64 and str\n",
+            "stage": "run",
+            "wall_ms": 6.237,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-OP]: module 'app' line 2: operator '+' cannot combine i64 and str\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-OP]: module 'app' line 2: operator '+' cannot combine i64 and str\n",
+            "stage": "build",
+            "wall_ms": 6.299,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "errors/type_return",
+      "category": "errors",
+      "path": "tests/conformance_l2/errors/type_return.kenga",
+      "outcome": "compile_error",
+      "description": "function return type mismatch (canonical compile error)",
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-RETURN]: module 'app' line 2: return type mismatch in 'bad': expected i64, got str\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-RETURN]: module 'app' line 2: return type mismatch in 'bad': expected i64, got str\n",
+            "stage": "emit-wasm",
+            "wall_ms": 6.639,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-RETURN]: module 'app' line 2: return type mismatch in 'bad': expected i64, got str\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-RETURN]: module 'app' line 2: return type mismatch in 'bad': expected i64, got str\n",
+            "stage": "run",
+            "wall_ms": 6.252,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-RETURN]: module 'app' line 2: return type mismatch in 'bad': expected i64, got str\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-RETURN]: module 'app' line 2: return type mismatch in 'bad': expected i64, got str\n",
+            "stage": "run",
+            "wall_ms": 6.364,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-RETURN]: module 'app' line 2: return type mismatch in 'bad': expected i64, got str\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-RETURN]: module 'app' line 2: return type mismatch in 'bad': expected i64, got str\n",
+            "stage": "build",
+            "wall_ms": 5.875,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "errors/type_sig_missing",
+      "category": "errors",
+      "path": "tests/conformance_l2/errors/type_sig_missing.kenga",
+      "outcome": "compile_error",
+      "description": "missing explicit parameter type (canonical compile error)",
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-SIG]: module 'app' line 2: parameter 'x' of 'f' requires an explicit type\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-SIG]: module 'app' line 2: parameter 'x' of 'f' requires an explicit type\n",
+            "stage": "emit-wasm",
+            "wall_ms": 6.499,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-SIG]: module 'app' line 2: parameter 'x' of 'f' requires an explicit type\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-SIG]: module 'app' line 2: parameter 'x' of 'f' requires an explicit type\n",
+            "stage": "run",
+            "wall_ms": 5.815,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-SIG]: module 'app' line 2: parameter 'x' of 'f' requires an explicit type\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-SIG]: module 'app' line 2: parameter 'x' of 'f' requires an explicit type\n",
+            "stage": "run",
+            "wall_ms": 6.439,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-SIG]: module 'app' line 2: parameter 'x' of 'f' requires an explicit type\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-SIG]: module 'app' line 2: parameter 'x' of 'f' requires an explicit type\n",
+            "stage": "build",
+            "wall_ms": 5.924,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "errors/type_unknown_fn",
+      "category": "errors",
+      "path": "tests/conformance_l2/errors/type_unknown_fn.kenga",
+      "outcome": "compile_error",
+      "description": "unknown function call (canonical compile error)",
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-UNKNOWN]: module 'app' line 2: unknown function 'no_such_fn'\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-UNKNOWN]: module 'app' line 2: unknown function 'no_such_fn'\n",
+            "stage": "emit-wasm",
+            "wall_ms": 6.929,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-UNKNOWN]: module 'app' line 2: unknown function 'no_such_fn'\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-UNKNOWN]: module 'app' line 2: unknown function 'no_such_fn'\n",
+            "stage": "run",
+            "wall_ms": 5.865,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-UNKNOWN]: module 'app' line 2: unknown function 'no_such_fn'\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-UNKNOWN]: module 'app' line 2: unknown function 'no_such_fn'\n",
+            "stage": "run",
+            "wall_ms": 6.256,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-UNKNOWN]: module 'app' line 2: unknown function 'no_such_fn'\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-UNKNOWN]: module 'app' line 2: unknown function 'no_such_fn'\n",
+            "stage": "build",
+            "wall_ms": 5.798,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "errors/type_unknown_ident",
+      "category": "errors",
+      "path": "tests/conformance_l2/errors/type_unknown_ident.kenga",
+      "outcome": "compile_error",
+      "description": "unknown identifier (canonical compile error)",
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-UNKNOWN]: module 'app' line 2: unknown identifier 'no_such_name'\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-UNKNOWN]: module 'app' line 2: unknown identifier 'no_such_name'\n",
+            "stage": "emit-wasm",
+            "wall_ms": 6.171,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-UNKNOWN]: module 'app' line 2: unknown identifier 'no_such_name'\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-UNKNOWN]: module 'app' line 2: unknown identifier 'no_such_name'\n",
+            "stage": "run",
+            "wall_ms": 5.845,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-UNKNOWN]: module 'app' line 2: unknown identifier 'no_such_name'\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-UNKNOWN]: module 'app' line 2: unknown identifier 'no_such_name'\n",
+            "stage": "run",
+            "wall_ms": 6.039,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-UNKNOWN]: module 'app' line 2: unknown identifier 'no_such_name'\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-UNKNOWN]: module 'app' line 2: unknown identifier 'no_such_name'\n",
+            "stage": "build",
+            "wall_ms": 5.98,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "modules/alias_conflict",
+      "category": "modules",
+      "path": "tests/conformance_l2/modules/alias_conflict.kenga",
+      "outcome": "compile_error",
+      "description": "imported name conflicts with local function (canonical compile error)",
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-MOD-ALIAS]: module 'app' line 2: imported name 'local' conflicts with a function in module 'app'\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-MOD-ALIAS]: module 'app' line 2: imported name 'local' conflicts with a function in module 'app'\n",
+            "stage": "emit-wasm",
+            "wall_ms": 5.951,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-MOD-ALIAS]: module 'app' line 2: imported name 'local' conflicts with a function in module 'app'\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-MOD-ALIAS]: module 'app' line 2: imported name 'local' conflicts with a function in module 'app'\n",
+            "stage": "run",
+            "wall_ms": 6.386,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-MOD-ALIAS]: module 'app' line 2: imported name 'local' conflicts with a function in module 'app'\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-MOD-ALIAS]: module 'app' line 2: imported name 'local' conflicts with a function in module 'app'\n",
+            "stage": "run",
+            "wall_ms": 5.874,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-MOD-ALIAS]: module 'app' line 2: imported name 'local' conflicts with a function in module 'app'\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-MOD-ALIAS]: module 'app' line 2: imported name 'local' conflicts with a function in module 'app'\n",
+            "stage": "build",
+            "wall_ms": 6.377,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "modules/basic_namespace",
+      "category": "modules",
+      "path": "tests/conformance_l2/modules/basic_namespace.kenga",
+      "outcome": "run",
+      "description": "namespace import, exported/private functions, recursion, strings across 4 envs",
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "42\n24\n720\nhi kenga\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "42\n24\n720\nhi kenga\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 65.845,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "42\n24\n720\nhi kenga\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "42\n24\n720\nhi kenga\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 6.124,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "42\n24\n720\nhi kenga\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "42\n24\n720\nhi kenga\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 19.414,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "42\n24\n720\nhi kenga\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "42\n24\n720\nhi kenga\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 12.275,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "modules/circular_import",
+      "category": "modules",
+      "path": "tests/conformance_l2/modules/circular_import.kenga",
+      "outcome": "compile_error",
+      "description": "circular module import rejected (canonical compile error)",
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-MOD-CYCLE]: module 'cyc_b' line 2: circular import involving module 'cyc_a' (./cycle_a.kenga)\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-MOD-CYCLE]: module 'cyc_b' line 2: circular import involving module 'cyc_a' (./cycle_a.kenga)\n",
+            "stage": "emit-wasm",
+            "wall_ms": 6.335,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-MOD-CYCLE]: module 'cyc_b' line 2: circular import involving module 'cyc_a' (./cycle_a.kenga)\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-MOD-CYCLE]: module 'cyc_b' line 2: circular import involving module 'cyc_a' (./cycle_a.kenga)\n",
+            "stage": "run",
+            "wall_ms": 6.546,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-MOD-CYCLE]: module 'cyc_b' line 2: circular import involving module 'cyc_a' (./cycle_a.kenga)\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-MOD-CYCLE]: module 'cyc_b' line 2: circular import involving module 'cyc_a' (./cycle_a.kenga)\n",
+            "stage": "run",
+            "wall_ms": 6.55,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-MOD-CYCLE]: module 'cyc_b' line 2: circular import involving module 'cyc_a' (./cycle_a.kenga)\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-MOD-CYCLE]: module 'cyc_b' line 2: circular import involving module 'cyc_a' (./cycle_a.kenga)\n",
+            "stage": "build",
+            "wall_ms": 6.946,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "modules/duplicate_alias",
+      "category": "modules",
+      "path": "tests/conformance_l2/modules/duplicate_alias.kenga",
+      "outcome": "compile_error",
+      "description": "duplicate module alias rejected (canonical compile error)",
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-MOD-ALIAS]: module 'app' line 2: duplicate module alias 'm'\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-MOD-ALIAS]: module 'app' line 2: duplicate module alias 'm'\n",
+            "stage": "emit-wasm",
+            "wall_ms": 6.426,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-MOD-ALIAS]: module 'app' line 2: duplicate module alias 'm'\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-MOD-ALIAS]: module 'app' line 2: duplicate module alias 'm'\n",
+            "stage": "run",
+            "wall_ms": 6.767,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-MOD-ALIAS]: module 'app' line 2: duplicate module alias 'm'\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-MOD-ALIAS]: module 'app' line 2: duplicate module alias 'm'\n",
+            "stage": "run",
+            "wall_ms": 6.917,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-MOD-ALIAS]: module 'app' line 2: duplicate module alias 'm'\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-MOD-ALIAS]: module 'app' line 2: duplicate module alias 'm'\n",
+            "stage": "build",
+            "wall_ms": 6.632,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "modules/duplicate_export",
+      "category": "modules",
+      "path": "tests/conformance_l2/modules/duplicate_export.kenga",
+      "outcome": "compile_error",
+      "description": "duplicate function/export in module rejected (canonical compile error)",
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-MOD-DUP]: module 'duplicate' line 3: duplicate function 'f'\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-MOD-DUP]: module 'duplicate' line 3: duplicate function 'f'\n",
+            "stage": "emit-wasm",
+            "wall_ms": 6.104,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-MOD-DUP]: module 'duplicate' line 3: duplicate function 'f'\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-MOD-DUP]: module 'duplicate' line 3: duplicate function 'f'\n",
+            "stage": "run",
+            "wall_ms": 6.371,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-MOD-DUP]: module 'duplicate' line 3: duplicate function 'f'\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-MOD-DUP]: module 'duplicate' line 3: duplicate function 'f'\n",
+            "stage": "run",
+            "wall_ms": 6.076,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-MOD-DUP]: module 'duplicate' line 3: duplicate function 'f'\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-MOD-DUP]: module 'duplicate' line 3: duplicate function 'f'\n",
+            "stage": "build",
+            "wall_ms": 7.032,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "modules/import_non_module_file",
+      "category": "modules",
+      "path": "tests/conformance_l2/modules/import_non_module_file.kenga",
+      "outcome": "compile_error",
+      "description": "imported file without module header rejected (canonical compile error)",
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-MOD-HEADER]: module '?': module file lacks a 'module <name>;' header\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-MOD-HEADER]: module '?': module file lacks a 'module <name>;' header\n",
+            "stage": "emit-wasm",
+            "wall_ms": 6.277,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-MOD-HEADER]: module '?': module file lacks a 'module <name>;' header\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-MOD-HEADER]: module '?': module file lacks a 'module <name>;' header\n",
+            "stage": "run",
+            "wall_ms": 6.787,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-MOD-HEADER]: module '?': module file lacks a 'module <name>;' header\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-MOD-HEADER]: module '?': module file lacks a 'module <name>;' header\n",
+            "stage": "run",
+            "wall_ms": 7.051,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-MOD-HEADER]: module '?': module file lacks a 'module <name>;' header\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-MOD-HEADER]: module '?': module file lacks a 'module <name>;' header\n",
+            "stage": "build",
+            "wall_ms": 6.492,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "modules/legacy_import_rejected",
+      "category": "modules",
+      "path": "tests/conformance_l2/modules/legacy_import_rejected.kenga",
+      "outcome": "compile_error",
+      "description": "legacy flat import disallowed in L2 module files (canonical compile error)",
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-MOD-SYNTAX]: module 'app' line 2: legacy import is not allowed in module files; use 'import \"path\" as alias' or 'import { name } from \"path\"'\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-MOD-SYNTAX]: module 'app' line 2: legacy import is not allowed in module files; use 'import \"path\" as alias' or 'import { name } from \"path\"'\n",
+            "stage": "emit-wasm",
+            "wall_ms": 6.091,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-MOD-SYNTAX]: module 'app' line 2: legacy import is not allowed in module files; use 'import \"path\" as alias' or 'import { name } from \"path\"'\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-MOD-SYNTAX]: module 'app' line 2: legacy import is not allowed in module files; use 'import \"path\" as alias' or 'import { name } from \"path\"'\n",
+            "stage": "run",
+            "wall_ms": 7.023,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-MOD-SYNTAX]: module 'app' line 2: legacy import is not allowed in module files; use 'import \"path\" as alias' or 'import { name } from \"path\"'\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-MOD-SYNTAX]: module 'app' line 2: legacy import is not allowed in module files; use 'import \"path\" as alias' or 'import { name } from \"path\"'\n",
+            "stage": "run",
+            "wall_ms": 6.312,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-MOD-SYNTAX]: module 'app' line 2: legacy import is not allowed in module files; use 'import \"path\" as alias' or 'import { name } from \"path\"'\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-MOD-SYNTAX]: module 'app' line 2: legacy import is not allowed in module files; use 'import \"path\" as alias' or 'import { name } from \"path\"'\n",
+            "stage": "build",
+            "wall_ms": 6.852,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "modules/missing_module",
+      "category": "modules",
+      "path": "tests/conformance_l2/modules/missing_module.kenga",
+      "outcome": "compile_error",
+      "description": "missing imported module rejected (canonical compile error)",
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-MOD-MISSING]: module 'app' line 2: imported module not found: ./fixtures/does_not_exist.kenga\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-MOD-MISSING]: module 'app' line 2: imported module not found: ./fixtures/does_not_exist.kenga\n",
+            "stage": "emit-wasm",
+            "wall_ms": 6.403,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-MOD-MISSING]: module 'app' line 2: imported module not found: ./fixtures/does_not_exist.kenga\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-MOD-MISSING]: module 'app' line 2: imported module not found: ./fixtures/does_not_exist.kenga\n",
+            "stage": "run",
+            "wall_ms": 6.948,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-MOD-MISSING]: module 'app' line 2: imported module not found: ./fixtures/does_not_exist.kenga\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-MOD-MISSING]: module 'app' line 2: imported module not found: ./fixtures/does_not_exist.kenga\n",
+            "stage": "run",
+            "wall_ms": 6.196,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-MOD-MISSING]: module 'app' line 2: imported module not found: ./fixtures/does_not_exist.kenga\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-MOD-MISSING]: module 'app' line 2: imported module not found: ./fixtures/does_not_exist.kenga\n",
+            "stage": "build",
+            "wall_ms": 6.534,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "modules/nested_graph",
+      "category": "modules",
+      "path": "tests/conformance_l2/modules/nested_graph.kenga",
+      "outcome": "run",
+      "description": "two-level module graph, dedupe + module-qualified calls across 4 envs",
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "10\nhi a/hi b\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "10\nhi a/hi b\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 64.223,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "10\nhi a/hi b\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "10\nhi a/hi b\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 6.259,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "10\nhi a/hi b\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "10\nhi a/hi b\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 20.849,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "10\nhi a/hi b\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "10\nhi a/hi b\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 11.307,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "modules/private_member",
+      "category": "modules",
+      "path": "tests/conformance_l2/modules/private_member.kenga",
+      "outcome": "compile_error",
+      "description": "non-exported module member rejected (canonical compile error)",
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-MOD-EXPORT]: module 'app' line 3: module 'math' has no exported function 'helper'\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-MOD-EXPORT]: module 'app' line 3: module 'math' has no exported function 'helper'\n",
+            "stage": "emit-wasm",
+            "wall_ms": 6.692,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-MOD-EXPORT]: module 'app' line 3: module 'math' has no exported function 'helper'\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-MOD-EXPORT]: module 'app' line 3: module 'math' has no exported function 'helper'\n",
+            "stage": "run",
+            "wall_ms": 5.983,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-MOD-EXPORT]: module 'app' line 3: module 'math' has no exported function 'helper'\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-MOD-EXPORT]: module 'app' line 3: module 'math' has no exported function 'helper'\n",
+            "stage": "run",
+            "wall_ms": 6.095,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-MOD-EXPORT]: module 'app' line 3: module 'math' has no exported function 'helper'\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-MOD-EXPORT]: module 'app' line 3: module 'math' has no exported function 'helper'\n",
+            "stage": "build",
+            "wall_ms": 5.919,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "modules/private_unqualified",
+      "category": "modules",
+      "path": "tests/conformance_l2/modules/private_unqualified.kenga",
+      "outcome": "compile_error",
+      "description": "private helper not visible unqualified (canonical compile error)",
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-UNKNOWN]: module 'app' line 3: unknown function 'helper'\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-UNKNOWN]: module 'app' line 3: unknown function 'helper'\n",
+            "stage": "emit-wasm",
+            "wall_ms": 6.348,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-UNKNOWN]: module 'app' line 3: unknown function 'helper'\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-UNKNOWN]: module 'app' line 3: unknown function 'helper'\n",
+            "stage": "run",
+            "wall_ms": 5.89,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-UNKNOWN]: module 'app' line 3: unknown function 'helper'\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-UNKNOWN]: module 'app' line 3: unknown function 'helper'\n",
+            "stage": "run",
+            "wall_ms": 6.488,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-UNKNOWN]: module 'app' line 3: unknown function 'helper'\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-UNKNOWN]: module 'app' line 3: unknown function 'helper'\n",
+            "stage": "build",
+            "wall_ms": 6.068,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "modules/selective_alias",
+      "category": "modules",
+      "path": "tests/conformance_l2/modules/selective_alias.kenga",
+      "outcome": "run",
+      "description": "namespace + selective import same module deduped, aliases across 4 envs",
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "15\n40\n9\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "15\n40\n9\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 63.677,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "15\n40\n9\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "15\n40\n9\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 6.779,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "15\n40\n9\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "15\n40\n9\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 19.275,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "15\n40\n9\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "15\n40\n9\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 11.408,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "modules/unknown_alias",
+      "category": "modules",
+      "path": "tests/conformance_l2/modules/unknown_alias.kenga",
+      "outcome": "compile_error",
+      "description": "unknown module alias rejected (canonical compile error)",
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-MOD-ALIAS]: module 'app' line 2: unknown module alias 'ghost'\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-MOD-ALIAS]: module 'app' line 2: unknown module alias 'ghost'\n",
+            "stage": "emit-wasm",
+            "wall_ms": 5.862,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-MOD-ALIAS]: module 'app' line 2: unknown module alias 'ghost'\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-MOD-ALIAS]: module 'app' line 2: unknown module alias 'ghost'\n",
+            "stage": "run",
+            "wall_ms": 6.287,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-MOD-ALIAS]: module 'app' line 2: unknown module alias 'ghost'\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-MOD-ALIAS]: module 'app' line 2: unknown module alias 'ghost'\n",
+            "stage": "run",
+            "wall_ms": 5.821,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-MOD-ALIAS]: module 'app' line 2: unknown module alias 'ghost'\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-MOD-ALIAS]: module 'app' line 2: unknown module alias 'ghost'\n",
+            "stage": "build",
+            "wall_ms": 6.07,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "types/collections_local",
+      "category": "types",
+      "path": "tests/conformance_l2/types/collections_local.kenga",
+      "outcome": "run",
+      "description": "typed list/map locals, mutation, indexing, map get/set/has across 4 envs",
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "4\n14\n19\n30\n1\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "4\n14\n19\n30\n1\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 62.991,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "4\n14\n19\n30\n1\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "4\n14\n19\n30\n1\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 6.013,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "4\n14\n19\n30\n1\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "4\n14\n19\n30\n1\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 19.309,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "4\n14\n19\n30\n1\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "4\n14\n19\n30\n1\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 11.276,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "types/dyn_boundary",
+      "category": "types",
+      "path": "tests/conformance_l2/types/dyn_boundary.kenga",
+      "outcome": "run",
+      "description": "explicit dyn JSON accessors + typed module calls across 4 envs",
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "42\nok\n17\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "42\nok\n17\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 61.585,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "42\nok\n17\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "42\nok\n17\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 6.163,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "42\nok\n17\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "42\nok\n17\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 21.819,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "42\nok\n17\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "42\nok\n17\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 11.116,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "types/typed_modules",
+      "category": "types",
+      "path": "tests/conformance_l2/types/typed_modules.kenga",
+      "outcome": "run",
+      "description": "i64/f64/str module signatures, recursion, rounding/widening, UTF-8 across 4 envs",
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "50\n4\n9\nabc\n12\nП\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "50\n4\n9\nabc\n12\nП\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 60.234,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "50\n4\n9\nabc\n12\nП\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "50\n4\n9\nabc\n12\nП\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 6.411,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "50\n4\n9\nabc\n12\nП\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "50\n4\n9\nabc\n12\nП\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 21.505,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "50\n4\n9\nabc\n12\nП\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "50\n4\n9\nabc\n12\nП\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 11.39,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        }
+      },
+      "status": "pass"
+    }
+  ],
+  "checks": {
+    "all_required_pass": true,
+    "zero_required_fail": true,
+    "zero_required_unsupported": true,
+    "run_stdout_parity_4env": true,
+    "compile_error_canonical_4env": true,
+    "overall_ok": true
+  },
+  "summary": {
+    "tests": 29,
+    "required_env_cells": 116,
+    "status_counts": {
+      "pass": 116,
+      "fail": 0,
+      "unsupported": 0,
+      "skipped": 0
+    },
+    "required_fail": 0,
+    "required_unsupported": 0,
+    "overall_ok": true
+  }
+}

@@ -1,0 +1,9 @@
+module typed;
+
+export fn norm(x: i64) -> i64 { return x * x + 1; }
+export fn average(a: f64, b: f64) -> f64 { return (a + b) / 2.0; }
+export fn rounding(x: f64) -> i64 { return round(x); }
+export fn widen(x: i64) -> f64 { return x * 1.0; }
+export fn join3(a: str, b: str, c: str) -> str { return a + b + c; }
+export fn typed_len(s: str) -> i64 { return len(s); }
+export fn utf8_head(s: str) -> str { return slice(s, 0, 2); }

@@ -44,26 +44,41 @@ int main(int argc, char **argv) {
     int lite = 0;
     const char *file;
     const char *more;
+    char *l2src;
+    char *l2tmp = NULL;
     if (strcmp(argv[2], "--lite") == 0 && argc >= 4) { lite = 1; ai = 3; }
     if (ai >= argc) { cli_usage(); return 2; }
     file = argv[ai];
-    if (!lite && !is_host_kenga(file) && (more = find_more_path()) != NULL) {
-      static char *abuf[64];
-      int n = 0;
-      int i;
-      abuf[n++] = (char *)more;
-      abuf[n++] = (char *)file;
-      for (i = ai + 1; i < argc && n < 63; i++) abuf[n++] = argv[i];
-      g_kargc = n;
-      g_kargv = abuf;
-      src = load_with_imports(more, 0);
-    } else {
+    l2src = l2_resolve_file(file);
+    if (l2src != NULL && lite) {
       g_kargc = argc - ai;
       g_kargv = argv + ai;
-      src = load_with_imports(file, 0);
+      src = l2src;
+    } else {
+      if (l2src != NULL) {
+        l2tmp = l2_write_temp(l2src);
+        free(l2src);
+        file = l2tmp;
+      }
+      if (!lite && !is_host_kenga(file) && (more = find_more_path()) != NULL) {
+        static char *abuf[64];
+        int n = 0;
+        int i;
+        abuf[n++] = (char *)more;
+        abuf[n++] = (char *)file;
+        for (i = ai + 1; i < argc && n < 63; i++) abuf[n++] = argv[i];
+        g_kargc = n;
+        g_kargv = abuf;
+        src = load_with_imports(more, 0);
+      } else {
+        g_kargc = argc - ai;
+        g_kargv = argv + ai;
+        src = load_with_imports(file, 0);
+      }
     }
     r = run_lite(src);
     free(src);
+    if (l2tmp != NULL) l2_remove_temp(l2tmp);
     if (r != 0) return (int)r;
     return 0;
   }
@@ -82,6 +97,8 @@ int main(int argc, char **argv) {
     const char *lc;
     static char *abuf[4];
     char *src;
+    char *l2src;
+    char *l2tmp = NULL;
     int64_t r;
     int i;
     if (strcmp(argv[2], "--kv") == 0) { kv = 1; ai = 3; }
@@ -89,6 +106,12 @@ int main(int argc, char **argv) {
     in_path = argv[ai];
     for (i = ai + 1; i < argc; i++) {
       if (strcmp(argv[i], "-o") == 0 && i + 1 < argc) out_path = argv[++i];
+    }
+    l2src = l2_resolve_file(in_path);
+    if (l2src != NULL) {
+      l2tmp = l2_write_temp(l2src);
+      free(l2src);
+      in_path = l2tmp;
     }
     if (!kv) { char *fs = read_file(in_path); kv = src_wants_kv(fs); free(fs); }
     lc = kv ? find_kenga_file("kenga/emit/lower_kv.kenga", "kenga\\emit\\lower_kv.kenga")
@@ -102,6 +125,7 @@ int main(int argc, char **argv) {
     src = load_with_imports(lc, 0);
     r = run_lite(src);
     free(src);
+    if (l2tmp != NULL) l2_remove_temp(l2tmp);
     return (int)r;
   }
   if (argc >= 3 && strcmp(argv[1], "emit-wasm") == 0) {
@@ -111,12 +135,20 @@ int main(int argc, char **argv) {
     const char *we;
     static char *abuf[4];
     char *src;
+    char *l2src;
+    char *l2tmp = NULL;
     int64_t r;
     int i;
     if (ai >= argc) { cli_usage(); return 2; }
     in_path = argv[ai];
     for (i = ai + 1; i < argc; i++) {
       if (strcmp(argv[i], "-o") == 0 && i + 1 < argc) out_path = argv[++i];
+    }
+    l2src = l2_resolve_file(in_path);
+    if (l2src != NULL) {
+      l2tmp = l2_write_temp(l2src);
+      free(l2src);
+      in_path = l2tmp;
     }
     we = find_kenga_file("kenga/emit/wasm.kenga", "kenga\\emit\\wasm.kenga");
     if (!we) we = find_kenga_file("wasm.kenga", "wasm.kenga");
@@ -129,6 +161,7 @@ int main(int argc, char **argv) {
     src = load_with_imports(we, 0);
     r = run_lite(src);
     free(src);
+    if (l2tmp != NULL) l2_remove_temp(l2tmp);
     return (int)r;
   }
   if (argc >= 3 && strcmp(argv[1], "build") == 0) {
@@ -138,6 +171,8 @@ int main(int argc, char **argv) {
     const char *lc;
     static char *abuf[4];
     char *src;
+    char *l2src;
+    char *l2tmp = NULL;
     char cfile[1024];
     char cmd[4096];
     int64_t r;
@@ -147,6 +182,12 @@ int main(int argc, char **argv) {
     in_path = argv[ai];
     for (i = ai + 1; i < argc; i++) {
       if (strcmp(argv[i], "-o") == 0 && i + 1 < argc) exe = argv[++i];
+    }
+    l2src = l2_resolve_file(in_path);
+    if (l2src != NULL) {
+      l2tmp = l2_write_temp(l2src);
+      free(l2src);
+      in_path = l2tmp;
     }
     if (!kv) { char *fs = read_file(in_path); kv = src_wants_kv(fs); free(fs); }
     lc = kv ? find_kenga_file("kenga/emit/lower_kv.kenga", "kenga\\emit\\lower_kv.kenga")
@@ -161,6 +202,7 @@ int main(int argc, char **argv) {
     src = load_with_imports(lc, 0);
     r = run_lite(src);
     free(src);
+    if (l2tmp != NULL) l2_remove_temp(l2tmp);
     if (r != 0) return (int)r;
 #ifdef _WIN32
     snprintf(cmd, sizeof cmd, "gcc -O2 -std=c99 -Ibootstrap/generated \"%s\" -o \"%s.exe\" -lm 2>nul", cfile, exe);

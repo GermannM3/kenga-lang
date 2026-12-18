@@ -1,0 +1,3 @@
+module app;
+import "./fixtures/does_not_exist.kenga" as m;
+fn main() -> i64 { return 0; }

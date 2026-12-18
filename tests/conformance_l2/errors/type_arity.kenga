@@ -1,0 +1,3 @@
+module app;
+import "../modules/fixtures/math.kenga" as m;
+fn main() -> i64 { return m::add(1); }

@@ -508,4 +508,6 @@ static Value k_json_str_c(Value v) {
 #include "generated/rt_selftest.inc.c"
 
 
+#include "kenga_l2.c"
+
 #include "generated/rt_cli.inc.c"

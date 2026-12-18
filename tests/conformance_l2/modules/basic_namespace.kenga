@@ -1,0 +1,10 @@
+module app;
+import "./fixtures/math.kenga" as m;
+
+fn main() -> i64 {
+    println(m::add(20, 22));
+    println(m::mul(3, 4));
+    println(m::fact(6));
+    println(m::greeting("kenga"));
+    return 0;
+}

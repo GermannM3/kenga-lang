@@ -161,6 +161,20 @@ jobs:
       - name: "Gate L1: Core Semantics conformance (18 tests x 4 envs, exact errors, unsupported not pass)"
         run: python3 scripts/language_gate_l1.py --json-out "$RUNNER_TEMP/LANGUAGE_GATE_L1_REPORT.json"
 
+  language-gate-l2:
+    name: language-gate-l2
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: "Build kenga-lite"
+        run: |
+          mkdir -p bootstrap/bin
+          cc -O2 -std=c99 bootstrap/kenga_lite.c -lm -o bootstrap/bin/kenga-lite
+
+      - name: "Gate L2.0: Module & Type Contract (29 tests x 4 envs, canonical compile errors, run parity)"
+        run: python3 scripts/language_gate_l2.py --json-out "$RUNNER_TEMP/LANGUAGE_GATE_L2_REPORT.json"
+
   living-research:
     name: living-research
     if: github.event_name == 'workflow_dispatch'

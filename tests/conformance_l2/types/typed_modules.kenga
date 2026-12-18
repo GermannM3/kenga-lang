@@ -1,0 +1,12 @@
+module app;
+import "../modules/fixtures/typed.kenga" as t;
+
+fn main() -> i64 {
+    println(t::norm(7));
+    println(t::rounding(t::average(3.0, 4.0)));
+    println(t::rounding(t::widen(9)));
+    println(t::join3("a", "b", "c"));
+    println(t::typed_len("Привет"));
+    println(t::utf8_head("Привет"));
+    return 0;
+}

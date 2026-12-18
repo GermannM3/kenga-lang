@@ -265,6 +265,8 @@ Experience Intelligence (Stage 5.x) и Native Model (M1–M3-B) сюда не в
    `examples/selfhost/bc_files.kenga` / `telegram_bot.kenga` без сети) с
    воспроизводимым stdout/файловым результатом в CI.
 
+**Статус L2.0 (Module & Type Contract) на 2026-12-18: ВЫПОЛНЕН** — `docs/KENGA_L2_MODULE_TYPE_CONTRACT.md`, `tests/conformance_l2/` (29 тестов, 116/116 обязательных test×env pass, 0 fail/unsupported/skipped; 23 канонические ошибки компиляции одинаковы на wasm/lite/more/native, 6 программ дают одинаковый stdout), `scripts/language_gate_l2.py`, `docs/LANGUAGE_GATE_L2_REPORT.json`, CI job `language-gate-l2`. Включён явный `module`-слой: `export fn`, пространство имён `import ... as`, выборочный импорт `import { ... } from`, относительное разрешение путей, дедупликация, запрет циклов, приватность, манглинг функций не-root модулей; статический контракт сигнатур/аннотаций `i64/f64/str/list/map/dyn` с каноническими ошибками до backend’а. Legacy-файлы не затронуты; L1 заморожен тегом `language-gate-l1` (`8a407b2`).
+
 **Статус L1 (Core Semantics) на 2026-12-18: ВЫПОЛНЕН** — `docs/KENGA_CORE_SEMANTICS.md`, `tests/conformance/` (18 тестов, 71/71 обязательных test×env pass; 1 optional WASM unsupported для platform-only argc/getenv, не pass), `scripts/language_gate_l1.py`, `docs/LANGUAGE_GATE_L1_REPORT.json`, CI job `language-gate-l1`. Покрыты типы/i64 wrap/f64 IEEE/UTF-8 байтовые строки/функции/циклы/коллекции/JSON/точные runtime и compile ошибки по средам; исправлены div0 в lite/more/native, WASM OOB/non-finite JSON, JSON NaN/Inf во всех средах, duplicate-local в одном блоке.
 
 **Статус L0 на 2026-12-18: ВЫПОЛНЕН** (`scripts/language_gate_l0.py`,
@@ -297,6 +299,10 @@ native (включая `kenga build --kv`), 7/7 сценариев `examples/lan
 - `docs/LANG_CHANGELOG.md` — история изменений языка
 - `scripts/language_gate_l0.py`, `scripts/language-gate-l0.sh/.cmd`,
   `docs/LANGUAGE_GATE_L0.md`, `docs/LANGUAGE_GATE_L0_REPORT.json`
+- `scripts/language_gate_l2.py`, `scripts/language-gate-l2.sh/.cmd`,
+  `docs/KENGA_L2_MODULE_TYPE_CONTRACT.md`, `docs/LANGUAGE_GATE_L2.md`,
+  `docs/LANGUAGE_GATE_L2_REPORT.json` (`tests/conformance_l2/`, CI job
+  `language-gate-l2`)
 - `scripts/selfhost-proof.sh/.cmd`, `scripts/wasm-smoke.sh/.cmd`,
   `scripts/wasm-run.mjs`, `scripts/bench_nn.py`, `scripts/bench_ref.py`,
   `scripts/bench_qdot_ref.c`

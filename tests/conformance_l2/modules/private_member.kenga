@@ -1,0 +1,3 @@
+module app;
+import "./fixtures/math.kenga" as m;
+fn main() -> i64 { return m::helper(2); }

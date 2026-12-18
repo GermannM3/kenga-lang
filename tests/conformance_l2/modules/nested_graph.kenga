@@ -1,0 +1,8 @@
+module app;
+import "./fixtures/facade.kenga" as f;
+
+fn main() -> i64 {
+    println(f::twice_add(2, 3));
+    println(f::greet_both("a", "b"));
+    return 0;
+}

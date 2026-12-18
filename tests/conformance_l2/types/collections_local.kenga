@@ -1,0 +1,21 @@
+module app;
+
+fn main() -> i64 {
+    let xs = [1, 2, 3];
+    xs = push(xs, 4);
+    xs[0] = 10;
+    println(len(xs));
+    println(xs[0] + xs[3]);
+    let s: i64 = 0;
+    let i: i64 = 0;
+    while i < len(xs) { s = s + xs[i]; i = i + 1; }
+    println(s);
+    let m = map_new();
+    m = map_set(m, "a", 10);
+    m = map_set(m, "b", 20);
+    let a: i64 = map_get(m, "a");
+    let b: i64 = map_get(m, "b");
+    println(a + b);
+    println(map_has(m, "b"));
+    return 0;
+}

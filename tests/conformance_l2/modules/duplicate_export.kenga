@@ -1,0 +1,3 @@
+module app;
+import "./fixtures/duplicate.kenga" as d;
+fn main() -> i64 { return d::f(1); }

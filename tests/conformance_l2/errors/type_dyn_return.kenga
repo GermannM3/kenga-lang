@@ -1,0 +1,3 @@
+module app;
+fn bad(v: dyn) -> i64 { return v; }
+fn main() -> i64 { return bad(json_parse("1")); }

@@ -1,0 +1,10 @@
+module app;
+import "./fixtures/math.kenga" as m;
+import { add as plus, mul as times } from "./fixtures/math.kenga";
+
+fn main() -> i64 {
+    println(plus(7, 8));
+    println(times(5, 4));
+    println(m::add(plus(1, 2), times(1, 3)));
+    return 0;
+}

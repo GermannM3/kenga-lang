@@ -94,3 +94,16 @@ canonical JSON-вывод WASM/lite/more-VM совпадает; raw-байты �
 loopback HTTP через `curl`. Подтверждено Gate L0: 10 эталонных программ
 (WASM/lite/more/native) и `examples/language/l0_tool.kenga`; см.
 `docs/LANGUAGE_GATE_L0.md` и `docs/LANGUAGE_GATE_L0_REPORT.json`.
+
+## Gate L2.0 update (2026-12-18)
+
+Явно включаемый модульно-типовой слой (`module <name>;`): `export fn`,
+`import "path" as alias`, `import { name as local } from "path"` и вызовы
+`alias::name` работают на всех 4 средах через общий front-end
+`bootstrap/kenga_l2.c` до backend’а; относительные пути, дедупликация,
+запрет циклов, приватность экспортов, манглинг не-root функций, канонические
+ошибки `kenga: compile error[L2-...]` и контракт сигнатур/типов
+`i64/f64/str/list/map/dyn`. Legacy-файлы без `module`-заголовка не затронуты.
+29 тестов, 116/116 обязательных test×env pass; см. `docs/LANGUAGE_GATE_L2.md`
+и `docs/LANGUAGE_GATE_L2_REPORT.json`. `list`-параметры в WASM остаются
+неподдерживаемыми (известная дыра, не pass).

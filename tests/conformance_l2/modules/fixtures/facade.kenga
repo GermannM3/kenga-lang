@@ -1,0 +1,6 @@
+module facade;
+import "./math.kenga" as math;
+import { add as plus } from "./math.kenga";
+
+export fn twice_add(a: i64, b: i64) -> i64 { return math::add(plus(a, b), a + b); }
+export fn greet_both(a: str, b: str) -> str { return math::greeting(a) + "/" + math::greeting(b); }

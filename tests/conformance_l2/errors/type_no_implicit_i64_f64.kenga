@@ -1,0 +1,3 @@
+module app;
+import "../modules/fixtures/typed.kenga" as t;
+fn main() -> i64 { let x: f64 = 1; return t::rounding(x); }
