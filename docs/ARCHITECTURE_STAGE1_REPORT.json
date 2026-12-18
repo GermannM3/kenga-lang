@@ -1,0 +1,561 @@
+{
+  "schema_version": 1,
+  "gate": "ARCHITECTURE-STAGE1",
+  "kind": "kenga_architecture_stage1",
+  "environment": {
+    "platform": "Windows-11-10.0.26100-SP0",
+    "python": "3.14.2",
+    "node": "v24.18.0"
+  },
+  "method": {
+    "ir": "kenga-lite emit-ir -> kenga-ir schema 1 (module/declarations/layouts/methods/expression spans)",
+    "fixtures": "golden byte equality + deterministic double emit + strict JSON schema + byte-offset span invariants",
+    "diagnostics": "emit-ir errors match compile error path and manifest canonical stderr",
+    "corpus": "emit-ir dual-run over every path-bearing test in L2/L2.1/L2.2/OOP-A manifests; compile errors match gate expectations",
+    "regression": "all L0-OOP-A gates + selfhost-proof.sh fixpoint + wasm-smoke.sh",
+    "limits": "IR size seconds, frontend source bytes, resolver duplicate baseline and regression budgets"
+  },
+  "limits": {
+    "ir_timeout_ms": 10000,
+    "max_ir_bytes": 262144,
+    "max_ir_seconds": 30,
+    "max_kenga_l2_c_bytes": 112000,
+    "max_kenga_lite_c_bytes": 25000,
+    "max_module_resolver_defs_in_kenga": 4,
+    "max_ir_peak_rss_mib": 512,
+    "regression_timeout_ms": 900000,
+    "selfhost_timeout_ms": 300000,
+    "wasm_smoke_timeout_ms": 300000
+  },
+  "fixtures": [
+    {
+      "id": "oop_nested",
+      "path": "tests/conformance_oop_a/positive/nested_access_assign.kenga",
+      "dialect": "module",
+      "ok": true,
+      "emit": {
+        "exit": 0,
+        "wall_ms": 9.898,
+        "peak_rss_mib": null,
+        "timed_out": false,
+        "stderr": ""
+      },
+      "ir_bytes": 7451,
+      "deterministic": true,
+      "size_ok": true,
+      "schema_ok": true,
+      "golden": "tests/architecture_stage1/golden/oop_nested.ir.json",
+      "golden_match": true,
+      "budget_ok": true
+    },
+    {
+      "id": "oop_private",
+      "path": "tests/conformance_oop_a/positive/private_inside.kenga",
+      "dialect": "module",
+      "ok": true,
+      "emit": {
+        "exit": 0,
+        "wall_ms": 19.326,
+        "peak_rss_mib": null,
+        "timed_out": false,
+        "stderr": ""
+      },
+      "ir_bytes": 5848,
+      "deterministic": true,
+      "size_ok": true,
+      "schema_ok": true,
+      "golden": "tests/architecture_stage1/golden/oop_private.ir.json",
+      "golden_match": true,
+      "budget_ok": true
+    },
+    {
+      "id": "l2_real_indexer",
+      "path": "tests/apps_l2_2/file_indexer/main.kenga",
+      "dialect": "module",
+      "ok": true,
+      "emit": {
+        "exit": 0,
+        "wall_ms": 7.271,
+        "peak_rss_mib": null,
+        "timed_out": false,
+        "stderr": ""
+      },
+      "ir_bytes": 37974,
+      "deterministic": true,
+      "size_ok": true,
+      "schema_ok": true,
+      "golden": "tests/architecture_stage1/golden/l2_real_indexer.ir.json",
+      "golden_match": true,
+      "budget_ok": true
+    },
+    {
+      "id": "l2_nested_graph",
+      "path": "tests/conformance_l2/modules/nested_graph.kenga",
+      "dialect": "module",
+      "ok": true,
+      "emit": {
+        "exit": 0,
+        "wall_ms": 9.439,
+        "peak_rss_mib": null,
+        "timed_out": false,
+        "stderr": ""
+      },
+      "ir_bytes": 8055,
+      "deterministic": true,
+      "size_ok": true,
+      "schema_ok": true,
+      "golden": "tests/architecture_stage1/golden/l2_nested_graph.ir.json",
+      "golden_match": true,
+      "budget_ok": true
+    },
+    {
+      "id": "legacy",
+      "path": "tests/conformance/types/i64_bounds.kenga",
+      "dialect": "legacy",
+      "ok": true,
+      "emit": {
+        "exit": 0,
+        "wall_ms": 7.766,
+        "peak_rss_mib": null,
+        "timed_out": false,
+        "stderr": ""
+      },
+      "ir_bytes": 210,
+      "deterministic": true,
+      "size_ok": true,
+      "schema_ok": true,
+      "golden": "tests/architecture_stage1/golden/legacy.ir.json",
+      "golden_match": true,
+      "budget_ok": true
+    }
+  ],
+  "error_cases": [
+    {
+      "id": "oop_private_field",
+      "path": "tests/conformance_oop_a/errors/private_field.kenga",
+      "code": "OOP-PRIVATE-FIELD",
+      "ok": true,
+      "no_output_file": true,
+      "emit_ir": {
+        "exit": 1,
+        "stderr": "kenga: compile error[OOP-PRIVATE-FIELD]: module 'app' line 3: field 'hidden' of struct 'Vault' is private\n"
+      },
+      "compile_lite": {
+        "exit": 1,
+        "stderr": "kenga: compile error[OOP-PRIVATE-FIELD]: module 'app' line 3: field 'hidden' of struct 'Vault' is private\n"
+      },
+      "diagnostics_match_prefix": true
+    },
+    {
+      "id": "l2_type_arg",
+      "path": "tests/conformance_l2/errors/type_arg.kenga",
+      "code": "L2-TYPE-ARG",
+      "ok": true,
+      "no_output_file": true,
+      "emit_ir": {
+        "exit": 1,
+        "stderr": "kenga: compile error[L2-TYPE-ARG]: module 'app' line 3: argument 1 of 'm::add' expects i64, got str\n"
+      },
+      "compile_lite": {
+        "exit": 1,
+        "stderr": "kenga: compile error[L2-TYPE-ARG]: module 'app' line 3: argument 1 of 'm::add' expects i64, got str\n"
+      },
+      "diagnostics_match_prefix": true
+    }
+  ],
+  "schema_negative_cases": [
+    {
+      "id": "bad_format",
+      "base": "oop_nested",
+      "mutation": "bad_format",
+      "expect": "format",
+      "errors": [
+        "format: expected 'kenga-ir'"
+      ],
+      "ok": true
+    },
+    {
+      "id": "bad_schema_version",
+      "base": "oop_nested",
+      "mutation": "bad_schema_version",
+      "expect": "schema_version",
+      "errors": [
+        "schema_version: expected 1"
+      ],
+      "ok": true
+    },
+    {
+      "id": "span_end_out_of_bounds",
+      "base": "oop_nested",
+      "mutation": "span_oob",
+      "expect": "span",
+      "errors": [
+        "modules[1].structs[0].fields[0].span: span [35,718) out of bounds for 668 bytes"
+      ],
+      "ok": true
+    },
+    {
+      "id": "span_line_mismatch",
+      "base": "oop_nested",
+      "mutation": "span_line",
+      "expect": "line",
+      "errors": [
+        "modules[1].structs[0].fields[0].span: span line 3 != actual line 2 at byte 35"
+      ],
+      "ok": true
+    },
+    {
+      "id": "leaf_layout_mismatch",
+      "base": "oop_nested",
+      "mutation": "leaf_count",
+      "expect": "leaf",
+      "errors": [
+        "modules[1].structs[0].fields[0]: leaf_count runs past leaves array",
+        "modules[1].structs[0].fields[1]: leaf layout not contiguous (first_leaf 1, expected 7)"
+      ],
+      "ok": true
+    },
+    {
+      "id": "dangling_import",
+      "base": "oop_nested",
+      "mutation": "import_target",
+      "expect": "import",
+      "errors": [
+        "modules[0].imports[0]: import target_id 999 does not reference a module"
+      ],
+      "ok": true
+    },
+    {
+      "id": "unknown_expression_scope",
+      "base": "oop_nested",
+      "mutation": "expr_scope",
+      "expect": "expression",
+      "errors": [
+        "modules[0].expressions[0]: expression scope '__no_such_scope' is not a function/method in this module"
+      ],
+      "ok": true
+    },
+    {
+      "id": "expression_outside_body",
+      "base": "oop_nested",
+      "mutation": "expr_outside",
+      "expect": "expression",
+      "errors": [
+        "modules[0].expressions[0]: expression span [0,6) is outside owning scope body [67,238)"
+      ],
+      "ok": true
+    },
+    {
+      "id": "duplicate_backend_symbol",
+      "base": "oop_nested",
+      "mutation": "dup_backend",
+      "expect": "duplicate",
+      "errors": [
+        "modules[1].functions[1]: duplicate backend symbol '__l2m_1_make_outer'",
+        "modules[1].expressions[0]: expression span [593,594) is outside owning scope body [654,667)",
+        "modules[1].expressions[1]: expression span [599,600) is outside owning scope body [654,667)",
+        "modules[1].expressions[2]: expression span [607,608) is outside owning scope body [654,667)",
+        "modules[1].expressions[3]: expression span [571,610) is outside owning scope body [654,667)",
+        "modules[1].expressions[4]: expression scope '__l2m_1_copy_outer' is not a function/method in this module"
+      ],
+      "ok": true
+    },
+    {
+      "id": "method_owner_missing",
+      "base": "oop_nested",
+      "mutation": "method_owner",
+      "expect": "method",
+      "errors": [
+        "modules[1].methods[0]: method owner struct 'NoSuchStruct' does not exist in its module",
+        "modules[1].methods[0]: method first parameter must be self: NoSuchStruct"
+      ],
+      "ok": true
+    }
+  ],
+  "corpus": {
+    "cases": 92,
+    "unique_paths": 92,
+    "failures": [],
+    "per_manifest": {
+      "scripts/language_gate_l2_manifest.json": {
+        "manifest": "scripts/language_gate_l2_manifest.json",
+        "tests": 29,
+        "with_path": 29,
+        "skipped_generated": 0
+      },
+      "scripts/language_gate_l2_1_manifest.json": {
+        "manifest": "scripts/language_gate_l2_1_manifest.json",
+        "tests": 32,
+        "with_path": 24,
+        "skipped_generated": 8
+      },
+      "scripts/language_gate_l2_2_manifest.json": {
+        "manifest": "scripts/language_gate_l2_2_manifest.json",
+        "tests": 22,
+        "with_path": 22,
+        "skipped_generated": 0
+      },
+      "scripts/language_gate_oop_a_manifest.json": {
+        "manifest": "scripts/language_gate_oop_a_manifest.json",
+        "tests": 31,
+        "with_path": 31,
+        "skipped_generated": 0
+      }
+    },
+    "stats": {
+      "ir_ok": 48,
+      "error_ok": 44,
+      "fail": 0
+    },
+    "ok": true
+  },
+  "regression": {
+    "gates": {
+      "language-gate-l0": {
+        "ok": true,
+        "exit": 0,
+        "wall_ms": 25218.365,
+        "summary": {
+          "programs": 10,
+          "programs_ok": 10,
+          "tool_scenarios": 7,
+          "tool_scenarios_ok": 7,
+          "overall_ok": true
+        }
+      },
+      "language-gate-l1": {
+        "ok": true,
+        "exit": 0,
+        "wall_ms": 21802.118,
+        "summary": {
+          "tests": 18,
+          "required_env_cells": 71,
+          "status_counts": {
+            "pass": 71,
+            "fail": 0,
+            "unsupported": 1,
+            "skipped": 0
+          },
+          "required_fail": 0,
+          "required_unsupported": 0,
+          "overall_ok": true
+        }
+      },
+      "language-gate-l2": {
+        "ok": true,
+        "exit": 0,
+        "wall_ms": 8604.336,
+        "summary": {
+          "tests": 29,
+          "required_env_cells": 116,
+          "status_counts": {
+            "pass": 116,
+            "fail": 0,
+            "unsupported": 0,
+            "skipped": 0
+          },
+          "required_fail": 0,
+          "required_unsupported": 0,
+          "overall_ok": true
+        }
+      },
+      "language-gate-l2-1": {
+        "ok": true,
+        "exit": 0,
+        "wall_ms": 43310.0,
+        "summary": {
+          "tests": 32,
+          "required_env_cells": 128,
+          "status_counts": {
+            "pass": 128,
+            "fail": 0,
+            "unsupported": 0,
+            "skipped": 0
+          },
+          "required_fail": 0,
+          "required_unsupported": 0,
+          "input_fail": 0,
+          "budget_fail": 0,
+          "overall_ok": true
+        }
+      },
+      "language-gate-l2-2": {
+        "ok": true,
+        "exit": 0,
+        "wall_ms": 40926.182,
+        "summary": {
+          "projects": 4,
+          "scenarios": 22,
+          "required_env_cells": 70,
+          "optional_unsupported_cells": 18,
+          "status_counts": {
+            "pass": 70,
+            "fail": 0,
+            "unsupported": 18,
+            "skipped": 0
+          },
+          "required_fail": 0,
+          "required_unsupported": 0,
+          "required_skipped": 0,
+          "optional_fail": 0,
+          "input_fail": 0,
+          "budget_fail": 0,
+          "file_fail": 0,
+          "failed_cells": [],
+          "overall_ok": true
+        }
+      },
+      "language-gate-oop-a": {
+        "ok": true,
+        "exit": 0,
+        "wall_ms": 15710.492,
+        "summary": {
+          "tests": 31,
+          "positive": 11,
+          "negative": 20,
+          "required_env_cells": 124,
+          "status_counts": {
+            "pass": 124,
+            "fail": 0,
+            "unsupported": 0,
+            "skipped": 0
+          },
+          "required_fail": 0,
+          "input_fail": 0,
+          "budget_fail": 0,
+          "failed_cells": [],
+          "overall_ok": true
+        }
+      }
+    },
+    "selfhost": {
+      "ok": true,
+      "exit": 0,
+      "wall_ms": 83230.219,
+      "fixpoint_bytes": 480599
+    },
+    "wasm_smoke": {
+      "ok": true,
+      "exit": 0,
+      "wall_ms": 7284.568
+    },
+    "skipped": false,
+    "ok": true
+  },
+  "metrics": {
+    "frontend_source": {
+      "bootstrap/kenga_l2.c": {
+        "bytes": 102549,
+        "lines": 2786
+      },
+      "bootstrap/kenga_lite.c": {
+        "bytes": 19481,
+        "lines": 513
+      }
+    },
+    "module_resolver_defs_in_kenga": [
+      "kenga/compiler/more.kenga",
+      "kenga/emit/bc_src_c.kenga",
+      "kenga/emit/lower_c.kenga",
+      "kenga/emit/lower_kv.kenga"
+    ],
+    "module_resolver_def_count": 4,
+    "backend_entrypoints": {
+      "compile_lite": [
+        "kenga/compiler/lite.kenga",
+        "kenga/compiler/more.kenga"
+      ],
+      "lower_program": [
+        "kenga/emit/lower_c.kenga",
+        "kenga/emit/lower_kv.kenga"
+      ],
+      "compile_source": [
+        "kenga/emit/wasm.kenga"
+      ]
+    },
+    "ir_sizes": {
+      "oop_nested": {
+        "ir_bytes": 7451,
+        "module_source_bytes": 907,
+        "ratio": 8.215
+      },
+      "oop_private": {
+        "ir_bytes": 5848,
+        "module_source_bytes": 833,
+        "ratio": 7.0204
+      },
+      "l2_real_indexer": {
+        "ir_bytes": 37974,
+        "module_source_bytes": 3645,
+        "ratio": 10.4181
+      },
+      "l2_nested_graph": {
+        "ir_bytes": 8055,
+        "module_source_bytes": 764,
+        "ratio": 10.5432
+      },
+      "legacy": {
+        "ir_bytes": 210,
+        "module_source_bytes": 0,
+        "ratio": 0.0
+      }
+    },
+    "total_fixture_ir_bytes": 59538,
+    "total_fixture_module_source_bytes": 6149,
+    "max_fixture_ir_wall_ms": 19.326,
+    "corpus_cases": 92,
+    "corpus_failures": 0,
+    "source_budget_checks": {
+      "kenga_l2_c_bytes": {
+        "actual": 102549,
+        "max": 112000,
+        "ok": true
+      },
+      "kenga_lite_c_bytes": {
+        "actual": 19481,
+        "max": 25000,
+        "ok": true
+      },
+      "module_resolver_defs_in_kenga": {
+        "actual": 4,
+        "max": 4,
+        "ok": true
+      }
+    }
+  },
+  "checks": {
+    "ir_fixtures_emit_ok": true,
+    "ir_schema_consistent": true,
+    "ir_spans_valid": true,
+    "ir_deterministic": true,
+    "ir_golden_match": true,
+    "ir_size_time_limits_ok": true,
+    "ir_legacy_fallback_ok": true,
+    "ir_diagnostics_canonical": true,
+    "schema_validator_negative_cases": true,
+    "corpus_ir_dual_run_ok": true,
+    "corpus_compile_errors_match_gates": true,
+    "source_budget_ok": true,
+    "duplicate_frontends_baseline_ok": true,
+    "regression_gates_pass": true,
+    "selfhost_fixpoint_ok": true,
+    "wasm_smoke_ok": true,
+    "overall_ok": true
+  },
+  "summary": {
+    "counts": {
+      "fixtures": 5,
+      "fixtures_passed": 5,
+      "error_cases": 2,
+      "error_cases_passed": 2,
+      "schema_negative_cases": 10,
+      "schema_negative_passed": 10,
+      "corpus_cases": 92,
+      "corpus_failed": 0,
+      "corpus_compile_error_cases": 44
+    },
+    "regression_skipped": false,
+    "overall_ok": true,
+    "report": "docs\\ARCHITECTURE_STAGE1_REPORT.json"
+  }
+}

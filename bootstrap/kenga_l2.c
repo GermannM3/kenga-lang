@@ -35,6 +35,8 @@ enum { L2_TOK_IDENT = 0, L2_TOK_NUM = 1, L2_TOK_STR = 2, L2_TOK_PUNCT = 3, L2_TO
 typedef struct {
   int kind;
   int line;
+  int start; /* byte offset in source */
+  int end;
   char *text;
 } L2Tok;
 
@@ -50,6 +52,8 @@ typedef struct {
   int body_l;
   int body_r;
   int line;
+  int decl_start;
+  int decl_end;
 } L2Func;
 
 typedef struct {
@@ -60,6 +64,8 @@ typedef struct {
   L2Module *target;
   L2Func *target_func;
   int line;
+  int span_start;
+  int span_end;
 } L2Import;
 
 typedef struct { int start, end; char *text; } L2Edit; /* replace tokens [start,end) */
@@ -71,6 +77,7 @@ typedef struct {
   L2Module *owner;
   int first_leaf;
   int leaf_count;
+  int span_start;
 } L2SField;
 typedef struct {
   char *backend;
@@ -87,6 +94,8 @@ struct L2Struct {
   L2Leaf *leaves;
   int nleaves;
   int flatten_state;
+  int decl_start;
+  int decl_end;
 };
 typedef struct {
   char *name;
@@ -95,6 +104,8 @@ typedef struct {
   L2Module *mod;
   L2Func sig;
   char *backend;
+  int span_start;
+  int span_end;
 } L2Method;
 
 struct L2Module {
@@ -129,6 +140,21 @@ static L2Struct **g_oop_structs = NULL;
 static int g_oop_nstructs = 0, g_oop_capstructs = 0;
 static L2Method *g_oop_methods = NULL;
 static int g_oop_nmethods = 0, g_oop_capmethods = 0;
+typedef struct {
+  int module_id;
+  int start_tok;
+  int end_tok;
+  L2Type type;
+  int kind; /* 0 function, 1 method */
+  char *scope;
+} L2IrExpr;
+static L2IrExpr *g_ir_exprs = NULL;
+static int g_ir_nexprs = 0, g_ir_capexprs = 0;
+static int g_ir_collect = 0;
+static char *g_ir_scope = NULL;
+static int g_ir_scope_kind = 0;
+static int g_ir_scope_mod = -1;
+static char *l2_xstrdup(const char *s);
 #define L2_TY_STRUCT_BASE 1000
 #define L2_IS_STRUCT_TY(t) ((t) >= L2_TY_STRUCT_BASE)
 #define L2_STRUCT_ID(t) ((t) - L2_TY_STRUCT_BASE)
@@ -148,6 +174,30 @@ static const char *l2_type_name(L2Type t) {
     return "struct";
   }
   return "?";
+}
+
+static void l2_ir_note_expr(L2Module *m, int start_tok, int end_tok, L2Type ty) {
+  L2IrExpr *e;
+  if (!g_ir_collect || !g_ir_scope || !m || g_ir_scope_mod != m->id) return;
+  if (end_tok <= start_tok || start_tok < 0 || end_tok > m->ntoks) return;
+  if (g_ir_nexprs > 0) {
+    L2IrExpr *last = &g_ir_exprs[g_ir_nexprs - 1];
+    if (last->module_id == m->id && last->start_tok == start_tok && last->end_tok == end_tok &&
+        last->type == ty && last->kind == g_ir_scope_kind && strcmp(last->scope, g_ir_scope) == 0) return;
+  }
+  if (g_ir_nexprs >= g_ir_capexprs) {
+    int nc = g_ir_capexprs ? g_ir_capexprs * 2 : 256;
+    g_ir_exprs = (L2IrExpr *)realloc(g_ir_exprs, (size_t)nc * sizeof(L2IrExpr));
+    if (!g_ir_exprs) { fprintf(stderr, "kenga: out of memory\n"); exit(1); }
+    g_ir_capexprs = nc;
+  }
+  e = &g_ir_exprs[g_ir_nexprs++];
+  e->module_id = m->id;
+  e->start_tok = start_tok;
+  e->end_tok = end_tok;
+  e->type = ty;
+  e->kind = g_ir_scope_kind;
+  e->scope = l2_xstrdup(g_ir_scope);
 }
 
 static void l2_error_at(L2Module *m, int tok, const char *code, const char *fmt, ...) {
@@ -341,6 +391,12 @@ static L2Tok *l2_add_tok(L2Module *m, int kind, int line, const char *txt, size_
   t = &m->toks[m->ntoks++];
   t->kind = kind;
   t->line = line;
+  {
+    size_t srclen = strlen(m->src);
+    if (len > 0 && txt >= m->src && txt <= m->src + srclen) t->start = (int)(txt - m->src);
+    else t->start = (int)srclen;
+    t->end = t->start + (int)len;
+  }
   t->text = l2_xstrndup(txt, len);
   return t;
 }
@@ -669,7 +725,7 @@ static void l2_parse_struct_decl(L2Module *m, int *pos, int exported, int start)
   if (l2_tok_is(m, *pos, "}")) l2_error_at(m, *pos, "OOP-SYNTAX", "struct '%s' must have at least one field", name);
   while (1) {
     int priv = 0;
-    int ftok; char *fname; L2Type fty;
+    int ftok; char *fname; L2Type fty; int fspan = *pos;
     if (l2_tok_is(m, *pos, "private")) { priv = 1; (*pos)++; }
     fname = l2_expect_ident(m, pos, "OOP-SYNTAX", "field name");
     if (l2_field_find(st, fname)) l2_error_at(m, *pos - 1, "OOP-DUP-FIELD", "duplicate field '%s' in struct '%s'", fname, name);
@@ -683,12 +739,14 @@ static void l2_parse_struct_decl(L2Module *m, int *pos, int exported, int start)
     st->fields[st->nfields].name = fname; st->fields[st->nfields].type = fty;
     st->fields[st->nfields].private_ = priv; st->fields[st->nfields].owner = m;
     st->fields[st->nfields].first_leaf = 0; st->fields[st->nfields].leaf_count = 0;
+    st->fields[st->nfields].span_start = fspan;
     st->nfields++;
     if (l2_tok_is(m, *pos, ",")) { (*pos)++; continue; }
     break;
   }
   l2_expect_tok(m, pos, "}", "OOP-SYNTAX");
   if (l2_tok_is(m, *pos, ";")) (*pos)++;
+  st->decl_start = start; st->decl_end = *pos;
   l2_struct_flatten(m, st, start);
   {
     char *out = NULL; size_t len = 0, cap = 0; char tmp[128];
@@ -772,6 +830,7 @@ static void l2_parse_impl(L2Module *m, int *pos, int start) {
     }
     if (close_i < 0) l2_error_at(m, open_i, "OOP-SYNTAX", "unterminated method '%s'", mn);
     meth.sig.body_l = open_i; meth.sig.body_r = close_i; meth.sig.line = m->toks[mstart].line;
+    meth.span_start = mstart; meth.span_end = close_i + 1;
     {
       char b[64]; snprintf(b, sizeof(b), "__oop_m_%d_%s", l2_struct_id(st), mn);
       meth.backend = l2_xstrdup(b);
@@ -903,6 +962,8 @@ static void l2_parse_import(L2Module *m, int *pos, int start) {
         imp.sel_local = locals[i];
         imp.target = target;
         imp.line = line;
+        imp.span_start = start;
+        imp.span_end = *pos;
         l2_add_import(m, imp);
       }
       free(names);
@@ -946,6 +1007,8 @@ static void l2_parse_import(L2Module *m, int *pos, int start) {
       imp.ns_alias = alias;
       imp.target = target;
       imp.line = line;
+      imp.span_start = start;
+      imp.span_end = *pos;
       l2_add_import(m, imp);
     }
   }
@@ -1029,6 +1092,8 @@ static void l2_parse_function(L2Module *m, int *pos, int exported, int start) {
   fn.nparams = nparams;
   fn.body_l = body_l;
   fn.body_r = body_r;
+  fn.decl_start = start;
+  fn.decl_end = body_l;
   if (m->nfuncs >= m->cap_funcs) {
     int nc = m->cap_funcs ? m->cap_funcs * 2 : 8;
     m->funcs = (L2Func *)realloc(m->funcs, (size_t)nc * sizeof(L2Func));
@@ -1188,6 +1253,18 @@ static L2Import *l2_import_local(L2Module *m, const char *local) {
 }
 
 static L2Type l2_expr(L2P *p);
+static L2Type l2_expr_or(L2P *p);
+static L2Type l2_expr_and(L2P *p);
+static L2Type l2_expr_bitor(L2P *p);
+static L2Type l2_expr_bitxor(L2P *p);
+static L2Type l2_expr_bitand(L2P *p);
+static L2Type l2_expr_eq(L2P *p);
+static L2Type l2_expr_rel(L2P *p);
+static L2Type l2_expr_shift(L2P *p);
+static L2Type l2_expr_add(L2P *p);
+static L2Type l2_expr_mul(L2P *p);
+static L2Type l2_expr_unary(L2P *p);
+static L2Type l2_expr_postfix(L2P *p);
 
 typedef struct {
   L2Type types[32];
@@ -1684,7 +1761,7 @@ static L2Type l2_expr_primary(L2P *p) {
   return L2_TY_UNKNOWN;
 }
 
-static L2Type l2_expr_postfix(L2P *p) {
+static L2Type l2_expr_postfix_i(L2P *p) {
   L2Type ty = l2_expr_primary(p);
   while (l2_p_is(p, "[")) {
     L2Type idx;
@@ -1699,7 +1776,7 @@ static L2Type l2_expr_postfix(L2P *p) {
   return ty;
 }
 
-static L2Type l2_expr_unary(L2P *p) {
+static L2Type l2_expr_unary_i(L2P *p) {
   if (l2_p_is(p, "-")) {
     L2Type t;
     p->pos++;
@@ -1720,7 +1797,7 @@ static L2Type l2_expr_unary(L2P *p) {
   return l2_expr_postfix(p);
 }
 
-static L2Type l2_expr_mul(L2P *p) {
+static L2Type l2_expr_mul_i(L2P *p) {
   L2Type l = l2_expr_unary(p);
   while (l2_p_is(p, "*") || l2_p_is(p, "/") || l2_p_is(p, "%")) {
     const char *op = p->m->toks[p->pos].text;
@@ -1751,7 +1828,7 @@ static L2Type l2_expr_mul(L2P *p) {
   return l;
 }
 
-static L2Type l2_expr_add(L2P *p) {
+static L2Type l2_expr_add_i(L2P *p) {
   L2Type l = l2_expr_mul(p);
   while (l2_p_is(p, "+") || l2_p_is(p, "-")) {
     const char *op = p->m->toks[p->pos].text;
@@ -1775,7 +1852,7 @@ static L2Type l2_expr_add(L2P *p) {
   return l;
 }
 
-static L2Type l2_expr_shift(L2P *p) {
+static L2Type l2_expr_shift_i(L2P *p) {
   L2Type l = l2_expr_add(p);
   while (l2_p_is(p, "<<") || l2_p_is(p, ">>")) {
     const char *op = p->m->toks[p->pos].text;
@@ -1792,7 +1869,7 @@ static L2Type l2_expr_shift(L2P *p) {
   return l;
 }
 
-static L2Type l2_expr_rel(L2P *p) {
+static L2Type l2_expr_rel_i(L2P *p) {
   L2Type l = l2_expr_shift(p);
   while (l2_p_is(p, "<") || l2_p_is(p, "<=") || l2_p_is(p, ">") || l2_p_is(p, ">=")) {
     const char *op = p->m->toks[p->pos].text;
@@ -1812,7 +1889,7 @@ static L2Type l2_expr_rel(L2P *p) {
   return l;
 }
 
-static L2Type l2_expr_eq(L2P *p) {
+static L2Type l2_expr_eq_i(L2P *p) {
   L2Type l = l2_expr_rel(p);
   while (l2_p_is(p, "==") || l2_p_is(p, "!=")) {
     const char *op = p->m->toks[p->pos].text;
@@ -1828,7 +1905,7 @@ static L2Type l2_expr_eq(L2P *p) {
   return l;
 }
 
-static L2Type l2_expr_bitand(L2P *p) {
+static L2Type l2_expr_bitand_i(L2P *p) {
   L2Type l = l2_expr_eq(p);
   while (l2_p_is(p, "&")) {
     L2Type r;
@@ -1844,7 +1921,7 @@ static L2Type l2_expr_bitand(L2P *p) {
   return l;
 }
 
-static L2Type l2_expr_bitxor(L2P *p) {
+static L2Type l2_expr_bitxor_i(L2P *p) {
   L2Type l = l2_expr_bitand(p);
   while (l2_p_is(p, "^")) {
     L2Type r;
@@ -1860,7 +1937,7 @@ static L2Type l2_expr_bitxor(L2P *p) {
   return l;
 }
 
-static L2Type l2_expr_bitor(L2P *p) {
+static L2Type l2_expr_bitor_i(L2P *p) {
   L2Type l = l2_expr_bitxor(p);
   while (l2_p_is(p, "|")) {
     L2Type r;
@@ -1876,7 +1953,7 @@ static L2Type l2_expr_bitor(L2P *p) {
   return l;
 }
 
-static L2Type l2_expr_and(L2P *p) {
+static L2Type l2_expr_and_i(L2P *p) {
   L2Type l = l2_expr_bitor(p);
   while (l2_p_is(p, "&&")) {
     L2Type r;
@@ -1892,7 +1969,7 @@ static L2Type l2_expr_and(L2P *p) {
   return l;
 }
 
-static L2Type l2_expr_or(L2P *p) {
+static L2Type l2_expr_or_i(L2P *p) {
   L2Type l = l2_expr_and(p);
   while (l2_p_is(p, "||")) {
     L2Type r;
@@ -1908,7 +1985,7 @@ static L2Type l2_expr_or(L2P *p) {
   return l;
 }
 
-static L2Type l2_expr(L2P *p) {
+static L2Type l2_expr_i(L2P *p) {
   L2Type l = l2_expr_or(p);
   if (l2_p_is(p, "?")) {
     L2Type a, b;
@@ -1923,6 +2000,27 @@ static L2Type l2_expr(L2P *p) {
   }
   return l;
 }
+
+static L2Type l2_ir_expr_ret(L2Module *m, int st, int en, L2Type t) {
+  l2_ir_note_expr(m, st, en, t);
+  return t;
+}
+#define L2_IR_WRAP_EXPR(name, inner) \
+  static L2Type name(L2P *p) { int st = p->pos; L2Type t = inner(p); return l2_ir_expr_ret(p->m, st, p->pos, t); }
+L2_IR_WRAP_EXPR(l2_expr_postfix, l2_expr_postfix_i)
+L2_IR_WRAP_EXPR(l2_expr_unary, l2_expr_unary_i)
+L2_IR_WRAP_EXPR(l2_expr_mul, l2_expr_mul_i)
+L2_IR_WRAP_EXPR(l2_expr_add, l2_expr_add_i)
+L2_IR_WRAP_EXPR(l2_expr_shift, l2_expr_shift_i)
+L2_IR_WRAP_EXPR(l2_expr_rel, l2_expr_rel_i)
+L2_IR_WRAP_EXPR(l2_expr_eq, l2_expr_eq_i)
+L2_IR_WRAP_EXPR(l2_expr_bitand, l2_expr_bitand_i)
+L2_IR_WRAP_EXPR(l2_expr_bitxor, l2_expr_bitxor_i)
+L2_IR_WRAP_EXPR(l2_expr_bitor, l2_expr_bitor_i)
+L2_IR_WRAP_EXPR(l2_expr_and, l2_expr_and_i)
+L2_IR_WRAP_EXPR(l2_expr_or, l2_expr_or_i)
+L2_IR_WRAP_EXPR(l2_expr, l2_expr_i)
+#undef L2_IR_WRAP_EXPR
 
 static int l2_is_assign_op(const char *s) {
   return strcmp(s, "=") == 0 || strcmp(s, "+=") == 0 || strcmp(s, "-=") == 0 ||
@@ -2274,6 +2372,7 @@ static void l2_check_module_symbols(L2Module *m) {
   }
 }
 
+static char *l2_mangle(L2Module *m, const char *name);
 static void l2_check_all(void) {
   int mi, fi;
   L2Func *mainf = NULL;
@@ -2285,10 +2384,17 @@ static void l2_check_all(void) {
   }
   for (mi = 0; mi < g_l2_nmods; mi++) {
     L2Module *m = g_l2_mods[mi];
-    for (fi = 0; fi < m->nfuncs; fi++) l2_check_func_body(m, &m->funcs[fi]);
+    for (fi = 0; fi < m->nfuncs; fi++) {
+      char *sc = l2_mangle(m, m->funcs[fi].name);
+      g_ir_scope = sc; g_ir_scope_kind = 0; g_ir_scope_mod = m->id;
+      l2_check_func_body(m, &m->funcs[fi]);
+      free(sc); g_ir_scope = NULL; g_ir_scope_mod = -1;
+    }
   }
   for (mi = 0; mi < g_oop_nmethods; mi++) {
+    g_ir_scope = g_oop_methods[mi].backend; g_ir_scope_kind = 1; g_ir_scope_mod = g_oop_methods[mi].mod->id;
     l2_check_func_body(g_oop_methods[mi].mod, &g_oop_methods[mi].sig);
+    g_ir_scope = NULL; g_ir_scope_mod = -1;
   }
 }
 
@@ -2437,6 +2543,184 @@ static char *l2_build_flat(L2Module *root) {
 }
 
 /* Public entry: return flattened source if path is an L2 module file, else NULL. */
+
+static void l2_ir_str(L2Buf *b, const char *s) {
+  l2_buf_add(b, "\"");
+  while (s && *s) {
+    char c = *s++;
+    if (c == '"') l2_buf_add(b, "\\\"");
+    else if (c == '\\') l2_buf_add(b, "\\\\");
+    else if (c == '\n') l2_buf_add(b, "\\n");
+    else if (c == '\r') l2_buf_add(b, "\\r");
+    else if (c == '\t') l2_buf_add(b, "\\t");
+    else if ((unsigned char)c < 32) { char tmp[8]; snprintf(tmp, sizeof(tmp), "\\u%04x", (unsigned char)c); l2_buf_add(b, tmp); }
+    else { char tmp[2]; tmp[0] = c; tmp[1] = 0; l2_buf_add(b, tmp); }
+  }
+  l2_buf_add(b, "\"");
+}
+static void l2_ir_num(L2Buf *b, long long n) {
+  char tmp[64]; snprintf(tmp, sizeof(tmp), "%lld", n); l2_buf_add(b, tmp);
+}
+static void l2_ir_key(L2Buf *b, const char *k) { l2_ir_str(b, k); l2_buf_add(b, ":"); }
+static void l2_ir_span(L2Buf *b, L2Module *m, int start_tok, int end_tok) {
+  int st = start_tok, en = end_tok - 1;
+  if (st < 0 || st >= m->ntoks) st = 0;
+  if (en < st || en >= m->ntoks) en = st;
+  l2_buf_add(b, "{\"line\":"); l2_ir_num(b, m->toks[st].line);
+  l2_buf_add(b, ",\"start\":"); l2_ir_num(b, m->toks[st].start);
+  l2_buf_add(b, ",\"end\":"); l2_ir_num(b, m->toks[en].end); l2_buf_add(b, "}");
+}
+static void l2_ir_type_params(L2Buf *b, L2Module *m, L2Func *f) {
+  int i;
+  l2_buf_add(b, "{\"params\":[");
+  for (i = 0; i < f->nparams; i++) {
+    if (i) l2_buf_add(b, ",");
+    l2_buf_add(b, "{\"name\":"); l2_ir_str(b, f->pnames[i]);
+    l2_buf_add(b, ",\"type\":"); l2_ir_str(b, l2_type_name(f->ptypes[i]));
+    l2_buf_add(b, "}");
+  }
+  l2_buf_add(b, "],\"return\":"); l2_ir_str(b, l2_type_name(f->ret));
+  l2_buf_add(b, "}");
+}
+static int l2_ir_cap_flag(L2Module *m, const char *name) {
+  int i;
+  for (i = 0; i < m->ntoks; i++) if (m->toks[i].kind == L2_TOK_IDENT && strcmp(m->toks[i].text, name) == 0) return 1;
+  return 0;
+}
+static void l2_ir_module(L2Buf *b, L2Module *m, int first_mod) {
+  int i, first; int cap_argv, cap_files, cap_env, cap_net, cap_time;
+  if (!first_mod) l2_buf_add(b, ",");
+  l2_buf_add(b, "{\"id\":"); l2_ir_num(b, m->id);
+  l2_buf_add(b, ",\"name\":"); l2_ir_str(b, m->name);
+  l2_buf_add(b, ",\"path\":"); l2_ir_str(b, m->path);
+  l2_buf_add(b, ",\"source_bytes\":"); l2_ir_num(b, (long long)strlen(m->src));
+  l2_buf_add(b, ",\"span\":"); l2_ir_span(b, m, 0, 3);
+  l2_buf_add(b, ",\"capabilities\":[");
+  cap_argv = l2_ir_cap_flag(m, "argc") || l2_ir_cap_flag(m, "arg");
+  cap_files = l2_ir_cap_flag(m, "read_file") || l2_ir_cap_flag(m, "write_file") || l2_ir_cap_flag(m, "append_file") || l2_ir_cap_flag(m, "file_exists") || l2_ir_cap_flag(m, "read_line");
+  cap_env = l2_ir_cap_flag(m, "getenv");
+  cap_net = l2_ir_cap_flag(m, "http_request");
+  cap_time = l2_ir_cap_flag(m, "now_ms") || l2_ir_cap_flag(m, "sleep_ms");
+  first = 1;
+  if (cap_argv) { if (!first) l2_buf_add(b, ","); l2_buf_add(b, "\"argv\""); first = 0; }
+  if (cap_files) { if (!first) l2_buf_add(b, ","); l2_buf_add(b, "\"files\""); first = 0; }
+  if (cap_env) { if (!first) l2_buf_add(b, ","); l2_buf_add(b, "\"env\""); first = 0; }
+  if (cap_net) { if (!first) l2_buf_add(b, ","); l2_buf_add(b, "\"network\""); first = 0; }
+  if (cap_time) { if (!first) l2_buf_add(b, ","); l2_buf_add(b, "\"time\""); first = 0; }
+  l2_buf_add(b, "],\"imports\":[");
+  for (i = 0; i < m->nimports; i++) {
+    L2Import *imp = &m->imports[i];
+    if (i) l2_buf_add(b, ",");
+    l2_buf_add(b, "{\"kind\":");
+    l2_ir_str(b, imp->ns_alias ? "namespace" : "selective");
+    l2_buf_add(b, ",\"spec\":"); l2_ir_str(b, imp->spec);
+    l2_buf_add(b, ",\"target_id\":"); l2_ir_num(b, imp->target->id);
+    l2_buf_add(b, ",\"alias\":"); if (imp->ns_alias) l2_ir_str(b, imp->ns_alias); else l2_buf_add(b, "null");
+    l2_buf_add(b, ",\"name\":"); if (imp->sel_name) l2_ir_str(b, imp->sel_name); else l2_buf_add(b, "null");
+    l2_buf_add(b, ",\"local\":"); if (imp->sel_local) l2_ir_str(b, imp->sel_local); else l2_buf_add(b, "null");
+    l2_buf_add(b, ",\"span\":"); l2_ir_span(b, m, imp->span_start, imp->span_end);
+    l2_buf_add(b, "}");
+  }
+  l2_buf_add(b, "],\"structs\":[");
+  first = 1;
+  for (i = 0; i < g_oop_nstructs; i++) {
+    L2Struct *st = g_oop_structs[i]; int j;
+    if (st->mod != m) continue;
+    if (!first) l2_buf_add(b, ","); first = 0;
+    l2_buf_add(b, "{\"id\":"); l2_ir_num(b, i);
+    l2_buf_add(b, ",\"name\":"); l2_ir_str(b, st->name);
+    l2_buf_add(b, ",\"exported\":"); l2_buf_add(b, st->exported ? "true" : "false");
+    l2_buf_add(b, ",\"decl_span\":"); l2_ir_span(b, m, st->decl_start, st->decl_end);
+    l2_buf_add(b, ",\"fields\":[");
+    for (j = 0; j < st->nfields; j++) {
+      L2SField *f = &st->fields[j];
+      if (j) l2_buf_add(b, ",");
+      l2_buf_add(b, "{\"name\":"); l2_ir_str(b, f->name);
+      l2_buf_add(b, ",\"type\":"); l2_ir_str(b, l2_type_name(f->type));
+      l2_buf_add(b, ",\"private\":"); l2_buf_add(b, f->private_ ? "true" : "false");
+      l2_buf_add(b, ",\"first_leaf\":"); l2_ir_num(b, f->first_leaf);
+      l2_buf_add(b, ",\"leaf_count\":"); l2_ir_num(b, f->leaf_count);
+      l2_buf_add(b, ",\"span\":"); l2_ir_span(b, m, f->span_start, f->span_start + 1);
+      l2_buf_add(b, "}");
+    }
+    l2_buf_add(b, "],\"leaves\":[");
+    for (j = 0; j < st->nleaves; j++) {
+      if (j) l2_buf_add(b, ",");
+      l2_buf_add(b, "{\"name\":"); l2_ir_str(b, st->leaves[j].backend);
+      l2_buf_add(b, ",\"type\":"); l2_ir_str(b, l2_type_name(st->leaves[j].type)); l2_buf_add(b, "}");
+    }
+    l2_buf_add(b, "]}");
+  }
+  l2_buf_add(b, "],\"functions\":[");
+  for (i = 0; i < m->nfuncs; i++) {
+    L2Func *f = &m->funcs[i]; char *mg;
+    if (i) l2_buf_add(b, ",");
+    l2_buf_add(b, "{\"name\":"); l2_ir_str(b, f->name);
+    l2_buf_add(b, ",\"exported\":"); l2_buf_add(b, f->exported ? "true" : "false");
+    mg = l2_mangle(m, f->name);
+    l2_buf_add(b, ",\"backend\":"); l2_ir_str(b, mg); free(mg);
+    l2_buf_add(b, ",\"signature\":"); l2_ir_type_params(b, m, f);
+    l2_buf_add(b, ",\"decl_span\":"); l2_ir_span(b, m, f->decl_start, f->decl_end);
+    l2_buf_add(b, ",\"body_span\":"); l2_ir_span(b, m, f->body_l, f->body_r + 1);
+    l2_buf_add(b, "}");
+  }
+  l2_buf_add(b, "],\"methods\":[");
+  first = 1;
+  for (i = 0; i < g_oop_nmethods; i++) {
+    L2Method *meth = &g_oop_methods[i];
+    if (meth->mod != m) continue;
+    if (!first) l2_buf_add(b, ","); first = 0;
+    l2_buf_add(b, "{\"name\":"); l2_ir_str(b, meth->name);
+    l2_buf_add(b, ",\"exported\":"); l2_buf_add(b, meth->exported ? "true" : "false");
+    l2_buf_add(b, ",\"owner_struct\":"); l2_ir_str(b, meth->owner->name);
+    l2_buf_add(b, ",\"owner_struct_id\":"); l2_ir_num(b, l2_struct_id(meth->owner));
+    l2_buf_add(b, ",\"backend\":"); l2_ir_str(b, meth->backend);
+    l2_buf_add(b, ",\"signature\":"); l2_ir_type_params(b, m, &meth->sig);
+    l2_buf_add(b, ",\"header_span\":"); l2_ir_span(b, m, meth->span_start, meth->sig.body_l + 1);
+    l2_buf_add(b, ",\"body_span\":"); l2_ir_span(b, m, meth->sig.body_l, meth->sig.body_r + 1);
+    l2_buf_add(b, "}");
+  }
+  l2_buf_add(b, "],\"expressions\":[");
+  first = 1;
+  for (i = 0; i < g_ir_nexprs; i++) {
+    L2IrExpr *e = &g_ir_exprs[i];
+    if (e->module_id != m->id) continue;
+    if (!first) l2_buf_add(b, ","); first = 0;
+    l2_buf_add(b, "{\"scope\":"); l2_ir_str(b, e->scope);
+    l2_buf_add(b, ",\"kind\":"); l2_ir_str(b, e->kind ? "method" : "function");
+    l2_buf_add(b, ",\"module_id\":"); l2_ir_num(b, e->module_id);
+    l2_buf_add(b, ",\"type\":"); l2_ir_str(b, l2_type_name(e->type));
+    l2_buf_add(b, ",\"span\":"); l2_ir_span(b, m, e->start_tok, e->end_tok);
+    l2_buf_add(b, "}");
+  }
+  l2_buf_add(b, "]}");
+}
+
+static char *l2_emit_ir_file(const char *path) {
+  char *src, *out; L2Buf b; int i, first;
+  src = l2_read_whole(path);
+  if (!src) return NULL;
+  if (!l2_is_module_source(src)) {
+    free(src);
+    return l2_xstrdup("{\"format\":\"kenga-ir\",\"schema_version\":1,\"stage\":\"1.0\",\"dialect\":\"legacy\",\"spans\":\"byte_offsets\",\"root_module_id\":null,\"diagnostics\":{\"strict\":true,\"canonical_error_prefix\":\"kenga: compile error\"},\"modules\":[]}\n");
+  }
+  free(src);
+  g_l2_mods = NULL; g_l2_nmods = 0; g_l2_capmods = 0; g_l2_root = NULL;
+  g_oop_structs = NULL; g_oop_nstructs = 0; g_oop_capstructs = 0;
+  g_oop_methods = NULL; g_oop_nmethods = 0; g_oop_capmethods = 0;
+  g_l2_depth = 0;
+  g_ir_nexprs = 0; g_ir_collect = 1; g_ir_scope = NULL; g_ir_scope_mod = -1;
+  g_l2_root = l2_load_module(path, NULL, 0, NULL);
+  l2_check_all();
+  g_ir_collect = 0;
+  memset(&b, 0, sizeof(b)); l2_buf_add(&b, "");
+  l2_buf_add(&b, "{\"format\":\"kenga-ir\",\"schema_version\":1,\"stage\":\"1.0\",\"dialect\":\"module\",\"spans\":\"byte_offsets\",\"root_module_id\":"); l2_ir_num(&b, g_l2_root->id);
+  l2_buf_add(&b, ",\"diagnostics\":{\"strict\":true,\"canonical_error_prefix\":\"kenga: compile error\"},\"modules\":[");
+  for (i = 0; i < g_l2_nmods; i++) { first = (i == 0); l2_ir_module(&b, g_l2_mods[i], first); }
+  l2_buf_add(&b, "]}\n");
+  out = b.buf; return out;
+}
+
 static char *l2_resolve_file(const char *path) {
   char *src;
   L2Module *root;

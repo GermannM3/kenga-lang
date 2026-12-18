@@ -10,6 +10,7 @@ static void cli_usage(void) {
   printf("  kenga eval '<src>'         evaluate expression source\n");
   printf("  kenga emit-c [--kv] <in> [-o out.c]   Kenga -> C99\n");
   printf("  kenga emit-wasm <in> [-o out.hex]   Kenga -> WebAssembly hex (no C)\n");
+  printf("  kenga emit-ir <in> [-o out.json]   Kenga L2/OOP-A -> typed IR JSON\n");
   printf("  kenga build <in> [-o exe]      Kenga -> native binary\n");
   printf("  kenga chat [mind.km] [--script file]\n");
   printf("  kenga demo                 run examples/showcase.kenga\n");
@@ -163,6 +164,26 @@ int main(int argc, char **argv) {
     free(src);
     if (l2tmp != NULL) l2_remove_temp(l2tmp);
     return (int)r;
+  }
+  if (argc >= 3 && strcmp(argv[1], "emit-ir") == 0) {
+    int ai = 2;
+    const char *in_path;
+    const char *out_path = "out.ir.json";
+    char *ir;
+    FILE *f;
+    int i;
+    if (ai >= argc) { cli_usage(); return 2; }
+    in_path = argv[ai];
+    for (i = ai + 1; i < argc; i++) {
+      if (strcmp(argv[i], "-o") == 0 && i + 1 < argc) out_path = argv[++i];
+    }
+    ir = l2_emit_ir_file(in_path);
+    if (!ir) { fprintf(stderr, "kenga emit-ir: cannot read %s\n", in_path); return 1; }
+    f = fopen(out_path, "wb");
+    if (!f) { free(ir); fprintf(stderr, "kenga emit-ir: cannot write %s\n", out_path); return 1; }
+    fputs(ir, f); fclose(f); free(ir);
+    printf("wrote %s\n", out_path);
+    return 0;
   }
   if (argc >= 3 && strcmp(argv[1], "build") == 0) {
     int kv = 0, ai = 2;

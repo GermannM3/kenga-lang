@@ -1,0 +1,291 @@
+{
+  "schema_version": 1,
+  "stage": "1.0",
+  "kind": "kenga_architecture_stage1",
+  "ir_format": "kenga-ir",
+  "ir_schema_version": 1,
+  "note": "Stage 1 typed IR baseline: module/import/type/struct/function/method declarations, flattened OOP-A layouts, privacy/method metadata, capability annotations and expression footprints (scope, inferred type, byte-offset span) with canonical diagnostics; legacy sources emit the legacy fallback envelope. Golden snapshots + schema negative cases + dual-run IR corpus over all existing L2/OOP-A manifests + L0-OOP-A/selfhost/wasm regression.",
+  "fixtures": [
+    {
+      "id": "oop_nested",
+      "path": "tests/conformance_oop_a/positive/nested_access_assign.kenga",
+      "dialect": "module",
+      "modules": [
+        "app",
+        "geom"
+      ],
+      "capabilities": {
+        "app": [],
+        "geom": []
+      },
+      "structs": {
+        "geom": {
+          "Inner": {
+            "fields": {
+              "a": {
+                "type": "i64",
+                "private": false,
+                "leaf_count": 1
+              },
+              "b": {
+                "type": "i64",
+                "private": false,
+                "leaf_count": 1
+              }
+            },
+            "leaves": [
+              "i64",
+              "i64"
+            ]
+          },
+          "Outer": {
+            "fields": {
+              "p": {
+                "type": "Inner",
+                "private": false,
+                "leaf_count": 2
+              },
+              "n": {
+                "type": "i64",
+                "private": false,
+                "leaf_count": 1
+              }
+            },
+            "leaves": [
+              "i64",
+              "i64",
+              "i64"
+            ]
+          }
+        }
+      },
+      "methods": {
+        "geom": {
+          "sum": {
+            "owner": "Inner",
+            "exported": true
+          },
+          "total": {
+            "owner": "Outer",
+            "exported": true
+          },
+          "scaled": {
+            "owner": "Outer",
+            "exported": true
+          },
+          "sum_inner": {
+            "owner": "Outer",
+            "exported": true
+          },
+          "plus": {
+            "owner": "Outer",
+            "exported": true
+          }
+        }
+      },
+      "expressions": {
+        "app": 14,
+        "geom": 21
+      }
+    },
+    {
+      "id": "oop_private",
+      "path": "tests/conformance_oop_a/positive/private_inside.kenga",
+      "dialect": "module",
+      "modules": [
+        "app",
+        "secret"
+      ],
+      "structs": {
+        "secret": {
+          "Vault": {
+            "fields": {
+              "hidden": {
+                "type": "i64",
+                "private": true,
+                "leaf_count": 1
+              },
+              "public_value": {
+                "type": "i64",
+                "private": false,
+                "leaf_count": 1
+              }
+            },
+            "leaves": [
+              "i64",
+              "i64"
+            ]
+          }
+        }
+      },
+      "methods": {
+        "secret": {
+          "hidden_value": {
+            "owner": "Vault",
+            "exported": false
+          },
+          "reveal": {
+            "owner": "Vault",
+            "exported": true
+          },
+          "make_public": {
+            "owner": "Vault",
+            "exported": true
+          },
+          "bump": {
+            "owner": "Vault",
+            "exported": true
+          }
+        }
+      },
+      "expressions": {
+        "app": 18,
+        "secret": 11
+      }
+    },
+    {
+      "id": "l2_real_indexer",
+      "path": "tests/apps_l2_2/file_indexer/main.kenga",
+      "dialect": "module",
+      "modules": [
+        "index_main",
+        "index_core",
+        "index_tokens"
+      ],
+      "capabilities": {
+        "index_main": [
+          "argv",
+          "files"
+        ],
+        "index_core": [],
+        "index_tokens": []
+      },
+      "expressions": {
+        "index_main": 105,
+        "index_core": 38,
+        "index_tokens": 162
+      }
+    },
+    {
+      "id": "l2_nested_graph",
+      "path": "tests/conformance_l2/modules/nested_graph.kenga",
+      "dialect": "module",
+      "modules": [
+        "app",
+        "facade",
+        "math"
+      ],
+      "capabilities": {
+        "app": [],
+        "facade": [],
+        "math": []
+      },
+      "expressions": {
+        "app": 9,
+        "facade": 13,
+        "math": 23
+      }
+    },
+    {
+      "id": "legacy",
+      "path": "tests/conformance/types/i64_bounds.kenga",
+      "dialect": "legacy",
+      "modules": [],
+      "expressions": {}
+    }
+  ],
+  "error_cases": [
+    {
+      "id": "oop_private_field",
+      "path": "tests/conformance_oop_a/errors/private_field.kenga",
+      "code": "OOP-PRIVATE-FIELD",
+      "stderr": "kenga: compile error[OOP-PRIVATE-FIELD]: module 'app' line 3: field 'hidden' of struct 'Vault' is private\n"
+    },
+    {
+      "id": "l2_type_arg",
+      "path": "tests/conformance_l2/errors/type_arg.kenga",
+      "code": "L2-TYPE-ARG",
+      "stderr": "kenga: compile error[L2-TYPE-ARG]: module 'app' line 3: argument 1 of 'm::add' expects i64, got str\n"
+    }
+  ],
+  "corpus_manifests": [
+    "scripts/language_gate_l2_manifest.json",
+    "scripts/language_gate_l2_1_manifest.json",
+    "scripts/language_gate_l2_2_manifest.json",
+    "scripts/language_gate_oop_a_manifest.json"
+  ],
+  "limits": {
+    "ir_timeout_ms": 10000,
+    "max_ir_bytes": 262144,
+    "max_ir_seconds": 30,
+    "max_kenga_l2_c_bytes": 112000,
+    "max_kenga_lite_c_bytes": 25000,
+    "max_module_resolver_defs_in_kenga": 4,
+    "max_ir_peak_rss_mib": 512,
+    "regression_timeout_ms": 900000,
+    "selfhost_timeout_ms": 300000,
+    "wasm_smoke_timeout_ms": 300000
+  },
+  "schema_negative_cases": [
+    {
+      "id": "bad_format",
+      "base": "oop_nested",
+      "mutation": "bad_format",
+      "expect": "format"
+    },
+    {
+      "id": "bad_schema_version",
+      "base": "oop_nested",
+      "mutation": "bad_schema_version",
+      "expect": "schema_version"
+    },
+    {
+      "id": "span_end_out_of_bounds",
+      "base": "oop_nested",
+      "mutation": "span_oob",
+      "expect": "span"
+    },
+    {
+      "id": "span_line_mismatch",
+      "base": "oop_nested",
+      "mutation": "span_line",
+      "expect": "line"
+    },
+    {
+      "id": "leaf_layout_mismatch",
+      "base": "oop_nested",
+      "mutation": "leaf_count",
+      "expect": "leaf"
+    },
+    {
+      "id": "dangling_import",
+      "base": "oop_nested",
+      "mutation": "import_target",
+      "expect": "import"
+    },
+    {
+      "id": "unknown_expression_scope",
+      "base": "oop_nested",
+      "mutation": "expr_scope",
+      "expect": "expression"
+    },
+    {
+      "id": "expression_outside_body",
+      "base": "oop_nested",
+      "mutation": "expr_outside",
+      "expect": "expression"
+    },
+    {
+      "id": "duplicate_backend_symbol",
+      "base": "oop_nested",
+      "mutation": "dup_backend",
+      "expect": "duplicate"
+    },
+    {
+      "id": "method_owner_missing",
+      "base": "oop_nested",
+      "mutation": "method_owner",
+      "expect": "method"
+    }
+  ]
+}

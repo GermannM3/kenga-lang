@@ -217,6 +217,20 @@ jobs:
       - name: "Gate OOP-A: Struct Methods (31 tests x 4 envs, private/nested/value-copy/cross-module, canonical OOP errors)"
         run: python3 scripts/language_gate_oop_a.py --json-out "$RUNNER_TEMP/LANGUAGE_GATE_OOP_A_REPORT.json"
 
+  architecture-stage1:
+    name: architecture-stage1
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: "Build kenga-lite"
+        run: |
+          mkdir -p bootstrap/bin
+          cc -O2 -std=c99 bootstrap/kenga_lite.c -lm -o bootstrap/bin/kenga-lite
+
+      - name: "Stage 1 Typed IR baseline (schema/spans/golden/diagnostics/92-path dual-run + L0-OOP-A/selfhost fixpoint/WASM smoke)"
+        run: python3 scripts/architecture_stage1.py --json-out "$RUNNER_TEMP/ARCHITECTURE_STAGE1_REPORT.json"
+
   living-research:
     name: living-research
     if: github.event_name == 'workflow_dispatch'
