@@ -35,7 +35,7 @@
     {
       "id": "positive/list_cross_module",
       "category": "positive",
-      "path": "D:/kenga-lang/tests/conformance_stage2_collections/positive/list_cross_module.kenga",
+      "path": "tests/conformance_stage2_collections/positive/list_cross_module.kenga",
       "outcome": "run",
       "description": "typed collection positive parity: list_cross_module",
       "optional_envs": [
@@ -75,7 +75,7 @@
     {
       "id": "positive/list_funcs_for_in",
       "category": "positive",
-      "path": "D:/kenga-lang/tests/conformance_stage2_collections/positive/list_funcs_for_in.kenga",
+      "path": "tests/conformance_stage2_collections/positive/list_funcs_for_in.kenga",
       "outcome": "run",
       "description": "typed collection positive parity: list_funcs_for_in",
       "optional_envs": [
@@ -115,7 +115,7 @@
     {
       "id": "positive/list_i64_ops",
       "category": "positive",
-      "path": "D:/kenga-lang/tests/conformance_stage2_collections/positive/list_i64_ops.kenga",
+      "path": "tests/conformance_stage2_collections/positive/list_i64_ops.kenga",
       "outcome": "run",
       "description": "typed collection positive parity: list_i64_ops",
       "input": {
@@ -152,7 +152,7 @@
     {
       "id": "positive/list_str_f64",
       "category": "positive",
-      "path": "D:/kenga-lang/tests/conformance_stage2_collections/positive/list_str_f64.kenga",
+      "path": "tests/conformance_stage2_collections/positive/list_str_f64.kenga",
       "outcome": "run",
       "description": "typed collection positive parity: list_str_f64",
       "input": {
@@ -189,7 +189,7 @@
     {
       "id": "positive/map_i64_str",
       "category": "positive",
-      "path": "D:/kenga-lang/tests/conformance_stage2_collections/positive/map_i64_str.kenga",
+      "path": "tests/conformance_stage2_collections/positive/map_i64_str.kenga",
       "outcome": "run",
       "description": "typed collection positive parity: map_i64_str",
       "input": {
@@ -226,7 +226,7 @@
     {
       "id": "positive/map_str_i64",
       "category": "positive",
-      "path": "D:/kenga-lang/tests/conformance_stage2_collections/positive/map_str_i64.kenga",
+      "path": "tests/conformance_stage2_collections/positive/map_str_i64.kenga",
       "outcome": "run",
       "description": "typed collection positive parity: map_str_i64",
       "input": {
@@ -263,7 +263,7 @@
     {
       "id": "positive/typed_collections_cross_module",
       "category": "positive",
-      "path": "D:/kenga-lang/tests/conformance_stage2_collections/positive/typed_collections_cross_module.kenga",
+      "path": "tests/conformance_stage2_collections/positive/typed_collections_cross_module.kenga",
       "outcome": "run",
       "description": "typed collection positive parity: typed_collections_cross_module",
       "input": {
@@ -300,7 +300,7 @@
     {
       "id": "positive/typed_collections_while",
       "category": "positive",
-      "path": "D:/kenga-lang/tests/conformance_stage2_collections/positive/typed_collections_while.kenga",
+      "path": "tests/conformance_stage2_collections/positive/typed_collections_while.kenga",
       "outcome": "run",
       "description": "typed collection positive parity: typed_collections_while",
       "input": {
@@ -337,7 +337,7 @@
     {
       "id": "errors/for_in_typed_map",
       "category": "errors",
-      "path": "D:/kenga-lang/tests/conformance_stage2_collections/errors/for_in_typed_map.kenga",
+      "path": "tests/conformance_stage2_collections/errors/for_in_typed_map.kenga",
       "outcome": "compile_error",
       "description": "canonical typed collection error: for_in_typed_map",
       "input": {
@@ -375,7 +375,7 @@
     {
       "id": "errors/generic_arg_untyped",
       "category": "errors",
-      "path": "D:/kenga-lang/tests/conformance_stage2_collections/errors/generic_arg_untyped.kenga",
+      "path": "tests/conformance_stage2_collections/errors/generic_arg_untyped.kenga",
       "outcome": "compile_error",
       "description": "canonical typed collection error: generic_arg_untyped",
       "input": {
@@ -413,7 +413,7 @@
     {
       "id": "errors/generic_arity_extra",
       "category": "errors",
-      "path": "D:/kenga-lang/tests/conformance_stage2_collections/errors/generic_arity_extra.kenga",
+      "path": "tests/conformance_stage2_collections/errors/generic_arity_extra.kenga",
       "outcome": "compile_error",
       "description": "canonical typed collection error: generic_arity_extra",
       "input": {
@@ -451,7 +451,7 @@
     {
       "id": "errors/generic_arity_missing",
       "category": "errors",
-      "path": "D:/kenga-lang/tests/conformance_stage2_collections/errors/generic_arity_missing.kenga",
+      "path": "tests/conformance_stage2_collections/errors/generic_arity_missing.kenga",
       "outcome": "compile_error",
       "description": "canonical typed collection error: generic_arity_missing",
       "input": {
@@ -489,7 +489,7 @@
     {
       "id": "errors/generic_map_key_f64",
       "category": "errors",
-      "path": "D:/kenga-lang/tests/conformance_stage2_collections/errors/generic_map_key_f64.kenga",
+      "path": "tests/conformance_stage2_collections/errors/generic_map_key_f64.kenga",
       "outcome": "compile_error",
       "description": "canonical typed collection error: generic_map_key_f64",
       "input": {
@@ -527,7 +527,7 @@
     {
       "id": "errors/index_assign_wrong_elem",
       "category": "errors",
-      "path": "D:/kenga-lang/tests/conformance_stage2_collections/errors/index_assign_wrong_elem.kenga",
+      "path": "tests/conformance_stage2_collections/errors/index_assign_wrong_elem.kenga",
       "outcome": "compile_error",
       "description": "canonical typed collection error: index_assign_wrong_elem",
       "input": {
@@ -565,7 +565,7 @@
     {
       "id": "errors/index_wrong_type",
       "category": "errors",
-      "path": "D:/kenga-lang/tests/conformance_stage2_collections/errors/index_wrong_type.kenga",
+      "path": "tests/conformance_stage2_collections/errors/index_wrong_type.kenga",
       "outcome": "compile_error",
       "description": "canonical typed collection error: index_wrong_type",
       "input": {
@@ -603,7 +603,7 @@
     {
       "id": "errors/let_typed_list_mismatch",
       "category": "errors",
-      "path": "D:/kenga-lang/tests/conformance_stage2_collections/errors/let_typed_list_mismatch.kenga",
+      "path": "tests/conformance_stage2_collections/errors/let_typed_list_mismatch.kenga",
       "outcome": "compile_error",
       "description": "canonical typed collection error: let_typed_list_mismatch",
       "input": {
@@ -641,7 +641,7 @@
     {
       "id": "errors/list_arg_mismatch",
       "category": "errors",
-      "path": "D:/kenga-lang/tests/conformance_stage2_collections/errors/list_arg_mismatch.kenga",
+      "path": "tests/conformance_stage2_collections/errors/list_arg_mismatch.kenga",
       "outcome": "compile_error",
       "description": "canonical typed collection error: list_arg_mismatch",
       "input": {
@@ -679,7 +679,7 @@
     {
       "id": "errors/list_new_missing_args",
       "category": "errors",
-      "path": "D:/kenga-lang/tests/conformance_stage2_collections/errors/list_new_missing_args.kenga",
+      "path": "tests/conformance_stage2_collections/errors/list_new_missing_args.kenga",
       "outcome": "compile_error",
       "description": "canonical typed collection error: list_new_missing_args",
       "input": {
@@ -717,7 +717,7 @@
     {
       "id": "errors/map_get_wrong_key",
       "category": "errors",
-      "path": "D:/kenga-lang/tests/conformance_stage2_collections/errors/map_get_wrong_key.kenga",
+      "path": "tests/conformance_stage2_collections/errors/map_get_wrong_key.kenga",
       "outcome": "compile_error",
       "description": "canonical typed collection error: map_get_wrong_key",
       "input": {
@@ -755,7 +755,7 @@
     {
       "id": "errors/map_has_wrong_key",
       "category": "errors",
-      "path": "D:/kenga-lang/tests/conformance_stage2_collections/errors/map_has_wrong_key.kenga",
+      "path": "tests/conformance_stage2_collections/errors/map_has_wrong_key.kenga",
       "outcome": "compile_error",
       "description": "canonical typed collection error: map_has_wrong_key",
       "input": {
@@ -793,7 +793,7 @@
     {
       "id": "errors/map_index_assign",
       "category": "errors",
-      "path": "D:/kenga-lang/tests/conformance_stage2_collections/errors/map_index_assign.kenga",
+      "path": "tests/conformance_stage2_collections/errors/map_index_assign.kenga",
       "outcome": "compile_error",
       "description": "canonical typed collection error: map_index_assign",
       "input": {
@@ -831,7 +831,7 @@
     {
       "id": "errors/map_index_read",
       "category": "errors",
-      "path": "D:/kenga-lang/tests/conformance_stage2_collections/errors/map_index_read.kenga",
+      "path": "tests/conformance_stage2_collections/errors/map_index_read.kenga",
       "outcome": "compile_error",
       "description": "canonical typed collection error: map_index_read",
       "input": {
@@ -869,7 +869,7 @@
     {
       "id": "errors/map_new_missing_args",
       "category": "errors",
-      "path": "D:/kenga-lang/tests/conformance_stage2_collections/errors/map_new_missing_args.kenga",
+      "path": "tests/conformance_stage2_collections/errors/map_new_missing_args.kenga",
       "outcome": "compile_error",
       "description": "canonical typed collection error: map_new_missing_args",
       "input": {
@@ -907,7 +907,7 @@
     {
       "id": "errors/map_set_wrong_key",
       "category": "errors",
-      "path": "D:/kenga-lang/tests/conformance_stage2_collections/errors/map_set_wrong_key.kenga",
+      "path": "tests/conformance_stage2_collections/errors/map_set_wrong_key.kenga",
       "outcome": "compile_error",
       "description": "canonical typed collection error: map_set_wrong_key",
       "input": {
@@ -945,7 +945,7 @@
     {
       "id": "errors/map_set_wrong_value",
       "category": "errors",
-      "path": "D:/kenga-lang/tests/conformance_stage2_collections/errors/map_set_wrong_value.kenga",
+      "path": "tests/conformance_stage2_collections/errors/map_set_wrong_value.kenga",
       "outcome": "compile_error",
       "description": "canonical typed collection error: map_set_wrong_value",
       "input": {
@@ -983,7 +983,7 @@
     {
       "id": "errors/push_wrong_elem",
       "category": "errors",
-      "path": "D:/kenga-lang/tests/conformance_stage2_collections/errors/push_wrong_elem.kenga",
+      "path": "tests/conformance_stage2_collections/errors/push_wrong_elem.kenga",
       "outcome": "compile_error",
       "description": "canonical typed collection error: push_wrong_elem",
       "input": {
@@ -1021,7 +1021,7 @@
     {
       "id": "errors/return_wrong_list",
       "category": "errors",
-      "path": "D:/kenga-lang/tests/conformance_stage2_collections/errors/return_wrong_list.kenga",
+      "path": "tests/conformance_stage2_collections/errors/return_wrong_list.kenga",
       "outcome": "compile_error",
       "description": "canonical typed collection error: return_wrong_list",
       "input": {
@@ -1059,7 +1059,7 @@
     {
       "id": "errors/typed_list_to_untyped",
       "category": "errors",
-      "path": "D:/kenga-lang/tests/conformance_stage2_collections/errors/typed_list_to_untyped.kenga",
+      "path": "tests/conformance_stage2_collections/errors/typed_list_to_untyped.kenga",
       "outcome": "compile_error",
       "description": "canonical typed collection error: typed_list_to_untyped",
       "input": {
@@ -1097,7 +1097,7 @@
     {
       "id": "errors/untyped_list_to_typed",
       "category": "errors",
-      "path": "D:/kenga-lang/tests/conformance_stage2_collections/errors/untyped_list_to_typed.kenga",
+      "path": "tests/conformance_stage2_collections/errors/untyped_list_to_typed.kenga",
       "outcome": "compile_error",
       "description": "canonical typed collection error: untyped_list_to_typed",
       "input": {
