@@ -401,6 +401,7 @@ def main():
     input_fail = 0
     budget_fail = 0
     file_fail = 0
+    failed_cells = []
     source_ok_all = True
     artifacts_ok_all = True
     try:
@@ -501,6 +502,13 @@ def main():
                 if status != "pass":
                     required_fail += 1
                     entry_rec["status"] = "fail"
+                    failed_cells.append({
+                        "id": tid, "env": env, "expected": exp,
+                        "actual_exit": act["exit"], "actual_stdout": act["stdout"],
+                        "actual_stderr": act["stderr"], "stage": act["stage"],
+                        "budget_ok": b_ok, "budget_reason": b_reason,
+                        "file_check": file_check,
+                    })
                 env_rec = {
                     "required": True, "expected": exp, "actual": act, "status": status,
                     "ok": status == "pass", "budget_ok": b_ok, "budget_reason": b_reason,
@@ -600,6 +608,7 @@ def main():
         "input_fail": input_fail,
         "budget_fail": budget_fail,
         "file_fail": file_fail,
+        "failed_cells": failed_cells,
         "overall_ok": checks["overall_ok"],
     }
     # project source summary for report
