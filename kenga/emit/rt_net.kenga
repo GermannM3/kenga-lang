@@ -414,7 +414,7 @@ fn main() -> i64 {
     s = s + "  argv[n++] = (char *)url;\n";
     s = s + "  argv[n++] = NULL;\n";
     s = s + "  pid = fork();\n";
-    s = s + "  if (pid == 0) { execvp(\"curl\", argv); _exit(127); }\n";
+    s = s + "  if (pid == 0) { freopen(\"/dev/null\", \"w\", stderr); execvp(\"curl\", argv); _exit(127); }\n";
     s = s + "  if (pid < 0) { unlink(outp); unlink(inp); return xstrdup(\"ERR: fork\"); }\n";
     s = s + "  waitpid(pid, &st, 0);\n";
     s = s + "  if (!WIFEXITED(st) || WEXITSTATUS(st) != 0) {\n";

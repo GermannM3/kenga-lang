@@ -205,8 +205,8 @@
             "stderr": "kenga-lite: assert failed\n",
             "stage": "emit-wasm",
             "timed_out": false,
-            "wall_ms": 53.903,
-            "peak_rss_mib": 5.645
+            "wall_ms": 26.435,
+            "peak_rss_mib": 5.852
           },
           "status": "unsupported",
           "ok": true
@@ -224,8 +224,8 @@
             "stderr": "",
             "stage": "run",
             "timed_out": false,
-            "wall_ms": 14.621,
-            "peak_rss_mib": 4.832,
+            "wall_ms": 7.582,
+            "peak_rss_mib": 4.113,
             "rss_method": "peak_wset",
             "artifact": {
               "kind": "interpreted",
@@ -244,8 +244,8 @@
           ],
           "file_check": null,
           "measurement": {
-            "wall_ms": 14.621,
-            "peak_rss_mib": 4.832,
+            "wall_ms": 7.582,
+            "peak_rss_mib": 4.113,
             "rss_method": "peak_wset",
             "timed_out": false
           }
@@ -263,8 +263,8 @@
             "stderr": "",
             "stage": "run",
             "timed_out": false,
-            "wall_ms": 97.799,
-            "peak_rss_mib": 6.246,
+            "wall_ms": 33.658,
+            "peak_rss_mib": 6.105,
             "rss_method": "peak_wset",
             "artifact": {
               "kind": "interpreted",
@@ -283,8 +283,8 @@
           ],
           "file_check": null,
           "measurement": {
-            "wall_ms": 97.799,
-            "peak_rss_mib": 6.246,
+            "wall_ms": 33.658,
+            "peak_rss_mib": 6.105,
             "rss_method": "peak_wset",
             "timed_out": false
           }
@@ -302,10 +302,10 @@
             "stderr": "",
             "stage": "run",
             "timed_out": false,
-            "wall_ms": 21.611,
-            "peak_rss_mib": 4.535,
+            "wall_ms": 13.319,
+            "peak_rss_mib": 3.406,
             "rss_method": "peak_wset",
-            "build_wall_ms": 2395.757,
+            "build_wall_ms": 1330.973,
             "artifact": {
               "kind": "native_exe",
               "bytes": 111307
@@ -322,8 +322,8 @@
           ],
           "file_check": null,
           "measurement": {
-            "wall_ms": 21.611,
-            "peak_rss_mib": 4.535,
+            "wall_ms": 13.319,
+            "peak_rss_mib": 3.406,
             "rss_method": "peak_wset",
             "timed_out": false
           }
@@ -373,8 +373,8 @@
             "stderr": "kenga-lite: assert failed\n",
             "stage": "emit-wasm",
             "timed_out": false,
-            "wall_ms": 43.62,
-            "peak_rss_mib": 5.633
+            "wall_ms": 20.119,
+            "peak_rss_mib": 5.641
           },
           "status": "unsupported",
           "ok": true
@@ -392,8 +392,8 @@
             "stderr": "",
             "stage": "run",
             "timed_out": false,
-            "wall_ms": 17.463,
-            "peak_rss_mib": 4.801,
+            "wall_ms": 9.268,
+            "peak_rss_mib": 4.301,
             "rss_method": "peak_wset",
             "artifact": {
               "kind": "interpreted",
@@ -409,8 +409,8 @@
           "args": [],
           "file_check": null,
           "measurement": {
-            "wall_ms": 17.463,
-            "peak_rss_mib": 4.801,
+            "wall_ms": 9.268,
+            "peak_rss_mib": 4.301,
             "rss_method": "peak_wset",
             "timed_out": false
           }
@@ -428,8 +428,8 @@
             "stderr": "",
             "stage": "run",
             "timed_out": false,
-            "wall_ms": 72.401,
-            "peak_rss_mib": 6.254,
+            "wall_ms": 32.694,
+            "peak_rss_mib": 6.227,
             "rss_method": "peak_wset",
             "artifact": {
               "kind": "interpreted",
@@ -445,8 +445,8 @@
           "args": [],
           "file_check": null,
           "measurement": {
-            "wall_ms": 72.401,
-            "peak_rss_mib": 6.254,
+            "wall_ms": 32.694,
+            "peak_rss_mib": 6.227,
             "rss_method": "peak_wset",
             "timed_out": false
           }
@@ -464,10 +464,10 @@
             "stderr": "",
             "stage": "run",
             "timed_out": false,
-            "wall_ms": 33.777,
-            "peak_rss_mib": 4.547,
+            "wall_ms": 13.377,
+            "peak_rss_mib": 3.516,
             "rss_method": "peak_wset",
-            "build_wall_ms": 2313.222,
+            "build_wall_ms": 1331.262,
             "artifact": {
               "kind": "native_exe",
               "bytes": 111315
@@ -481,8 +481,8 @@
           "args": [],
           "file_check": null,
           "measurement": {
-            "wall_ms": 33.777,
-            "peak_rss_mib": 4.547,
+            "wall_ms": 13.377,
+            "peak_rss_mib": 3.516,
             "rss_method": "peak_wset",
             "timed_out": false
           }
@@ -531,10 +531,10 @@
             "stderr": "",
             "stage": "run",
             "timed_out": false,
-            "wall_ms": 93.464,
-            "peak_rss_mib": 36.809,
+            "wall_ms": 59.566,
+            "peak_rss_mib": 36.82,
             "rss_method": "peak_wset",
-            "emit_wall_ms": 57.212,
+            "emit_wall_ms": 23.885,
             "artifact": {
               "kind": "wasm",
               "bytes": 8982
@@ -548,8 +548,8 @@
           "args": [],
           "file_check": null,
           "measurement": {
-            "wall_ms": 93.464,
-            "peak_rss_mib": 36.809,
+            "wall_ms": 59.566,
+            "peak_rss_mib": 36.82,
             "rss_method": "peak_wset",
             "timed_out": false
           }
@@ -567,8 +567,8 @@
             "stderr": "",
             "stage": "run",
             "timed_out": false,
-            "wall_ms": 9.84,
-            "peak_rss_mib": 3.418,
+            "wall_ms": 9.416,
+            "peak_rss_mib": 4.324,
             "rss_method": "peak_wset",
             "artifact": {
               "kind": "interpreted",
@@ -584,8 +584,8 @@
           "args": [],
           "file_check": null,
           "measurement": {
-            "wall_ms": 9.84,
-            "peak_rss_mib": 3.418,
+            "wall_ms": 9.416,
+            "peak_rss_mib": 4.324,
             "rss_method": "peak_wset",
             "timed_out": false
           }
@@ -603,8 +603,8 @@
             "stderr": "",
             "stage": "run",
             "timed_out": false,
-            "wall_ms": 53.577,
-            "peak_rss_mib": 6.156,
+            "wall_ms": 32.149,
+            "peak_rss_mib": 6.137,
             "rss_method": "peak_wset",
             "artifact": {
               "kind": "interpreted",
@@ -620,8 +620,8 @@
           "args": [],
           "file_check": null,
           "measurement": {
-            "wall_ms": 53.577,
-            "peak_rss_mib": 6.156,
+            "wall_ms": 32.149,
+            "peak_rss_mib": 6.137,
             "rss_method": "peak_wset",
             "timed_out": false
           }
@@ -639,10 +639,10 @@
             "stderr": "",
             "stage": "run",
             "timed_out": false,
-            "wall_ms": 17.581,
-            "peak_rss_mib": 4.25,
+            "wall_ms": 27.235,
+            "peak_rss_mib": 3.547,
             "rss_method": "peak_wset",
-            "build_wall_ms": 2188.3,
+            "build_wall_ms": 1307.607,
             "artifact": {
               "kind": "native_exe",
               "bytes": 110792
@@ -656,8 +656,8 @@
           "args": [],
           "file_check": null,
           "measurement": {
-            "wall_ms": 17.581,
-            "peak_rss_mib": 4.25,
+            "wall_ms": 27.235,
+            "peak_rss_mib": 3.547,
             "rss_method": "peak_wset",
             "timed_out": false
           }
@@ -710,8 +710,8 @@
             "stderr": "kenga-lite: assert failed\n",
             "stage": "emit-wasm",
             "timed_out": false,
-            "wall_ms": 40.813,
-            "peak_rss_mib": 6.051
+            "wall_ms": 21.548,
+            "peak_rss_mib": 5.633
           },
           "status": "unsupported",
           "ok": true
@@ -729,8 +729,8 @@
             "stderr": "",
             "stage": "run",
             "timed_out": false,
-            "wall_ms": 10.42,
-            "peak_rss_mib": 4.324,
+            "wall_ms": 7.178,
+            "peak_rss_mib": 3.371,
             "rss_method": "peak_wset",
             "artifact": {
               "kind": "interpreted",
@@ -749,8 +749,8 @@
           ],
           "file_check": null,
           "measurement": {
-            "wall_ms": 10.42,
-            "peak_rss_mib": 4.324,
+            "wall_ms": 7.178,
+            "peak_rss_mib": 3.371,
             "rss_method": "peak_wset",
             "timed_out": false
           }
@@ -768,8 +768,8 @@
             "stderr": "",
             "stage": "run",
             "timed_out": false,
-            "wall_ms": 64.751,
-            "peak_rss_mib": 6.277,
+            "wall_ms": 38.803,
+            "peak_rss_mib": 6.199,
             "rss_method": "peak_wset",
             "artifact": {
               "kind": "interpreted",
@@ -788,8 +788,8 @@
           ],
           "file_check": null,
           "measurement": {
-            "wall_ms": 64.751,
-            "peak_rss_mib": 6.277,
+            "wall_ms": 38.803,
+            "peak_rss_mib": 6.199,
             "rss_method": "peak_wset",
             "timed_out": false
           }
@@ -807,10 +807,10 @@
             "stderr": "",
             "stage": "run",
             "timed_out": false,
-            "wall_ms": 17.638,
-            "peak_rss_mib": 2.57,
+            "wall_ms": 25.006,
+            "peak_rss_mib": 3.98,
             "rss_method": "peak_wset",
-            "build_wall_ms": 2233.201,
+            "build_wall_ms": 1371.549,
             "artifact": {
               "kind": "native_exe",
               "bytes": 111308
@@ -827,8 +827,8 @@
           ],
           "file_check": null,
           "measurement": {
-            "wall_ms": 17.638,
-            "peak_rss_mib": 2.57,
+            "wall_ms": 25.006,
+            "peak_rss_mib": 3.98,
             "rss_method": "peak_wset",
             "timed_out": false
           }
@@ -881,8 +881,8 @@
             "stderr": "kenga-lite: assert failed\n",
             "stage": "emit-wasm",
             "timed_out": false,
-            "wall_ms": 43.262,
-            "peak_rss_mib": 5.641
+            "wall_ms": 21.034,
+            "peak_rss_mib": 5.637
           },
           "status": "unsupported",
           "ok": true
@@ -900,8 +900,8 @@
             "stderr": "",
             "stage": "run",
             "timed_out": false,
-            "wall_ms": 11.98,
-            "peak_rss_mib": 4.359,
+            "wall_ms": 9.492,
+            "peak_rss_mib": 4.348,
             "rss_method": "peak_wset",
             "artifact": {
               "kind": "interpreted",
@@ -920,8 +920,8 @@
           ],
           "file_check": null,
           "measurement": {
-            "wall_ms": 11.98,
-            "peak_rss_mib": 4.359,
+            "wall_ms": 9.492,
+            "peak_rss_mib": 4.348,
             "rss_method": "peak_wset",
             "timed_out": false
           }
@@ -939,8 +939,8 @@
             "stderr": "",
             "stage": "run",
             "timed_out": false,
-            "wall_ms": 73.509,
-            "peak_rss_mib": 6.262,
+            "wall_ms": 34.041,
+            "peak_rss_mib": 6.125,
             "rss_method": "peak_wset",
             "artifact": {
               "kind": "interpreted",
@@ -959,8 +959,8 @@
           ],
           "file_check": null,
           "measurement": {
-            "wall_ms": 73.509,
-            "peak_rss_mib": 6.262,
+            "wall_ms": 34.041,
+            "peak_rss_mib": 6.125,
             "rss_method": "peak_wset",
             "timed_out": false
           }
@@ -978,10 +978,10 @@
             "stderr": "",
             "stage": "run",
             "timed_out": false,
-            "wall_ms": 17.956,
-            "peak_rss_mib": 4.551,
+            "wall_ms": 24.96,
+            "peak_rss_mib": 3.66,
             "rss_method": "peak_wset",
-            "build_wall_ms": 2281.203,
+            "build_wall_ms": 1334.53,
             "artifact": {
               "kind": "native_exe",
               "bytes": 111316
@@ -998,8 +998,8 @@
           ],
           "file_check": null,
           "measurement": {
-            "wall_ms": 17.956,
-            "peak_rss_mib": 4.551,
+            "wall_ms": 24.96,
+            "peak_rss_mib": 3.66,
             "rss_method": "peak_wset",
             "timed_out": false
           }
@@ -1051,8 +1051,8 @@
             "stderr": "kenga-lite: assert failed\n",
             "stage": "emit-wasm",
             "timed_out": false,
-            "wall_ms": 31.998,
-            "peak_rss_mib": 5.637
+            "wall_ms": 21.125,
+            "peak_rss_mib": 5.613
           },
           "status": "unsupported",
           "ok": true
@@ -1070,8 +1070,8 @@
             "stderr": "",
             "stage": "run",
             "timed_out": false,
-            "wall_ms": 9.848,
-            "peak_rss_mib": 4.035,
+            "wall_ms": 9.328,
+            "peak_rss_mib": 4.184,
             "rss_method": "peak_wset",
             "artifact": {
               "kind": "interpreted",
@@ -1089,8 +1089,8 @@
           ],
           "file_check": null,
           "measurement": {
-            "wall_ms": 9.848,
-            "peak_rss_mib": 4.035,
+            "wall_ms": 9.328,
+            "peak_rss_mib": 4.184,
             "rss_method": "peak_wset",
             "timed_out": false
           }
@@ -1108,8 +1108,8 @@
             "stderr": "",
             "stage": "run",
             "timed_out": false,
-            "wall_ms": 64.959,
-            "peak_rss_mib": 6.238,
+            "wall_ms": 33.294,
+            "peak_rss_mib": 6.051,
             "rss_method": "peak_wset",
             "artifact": {
               "kind": "interpreted",
@@ -1127,8 +1127,8 @@
           ],
           "file_check": null,
           "measurement": {
-            "wall_ms": 64.959,
-            "peak_rss_mib": 6.238,
+            "wall_ms": 33.294,
+            "peak_rss_mib": 6.051,
             "rss_method": "peak_wset",
             "timed_out": false
           }
@@ -1146,10 +1146,10 @@
             "stderr": "",
             "stage": "run",
             "timed_out": false,
-            "wall_ms": 29.333,
-            "peak_rss_mib": 4.547,
+            "wall_ms": 24.949,
+            "peak_rss_mib": 3.547,
             "rss_method": "peak_wset",
-            "build_wall_ms": 2027.655,
+            "build_wall_ms": 1338.103,
             "artifact": {
               "kind": "native_exe",
               "bytes": 111318
@@ -1165,8 +1165,8 @@
           ],
           "file_check": null,
           "measurement": {
-            "wall_ms": 29.333,
-            "peak_rss_mib": 4.547,
+            "wall_ms": 24.949,
+            "peak_rss_mib": 3.547,
             "rss_method": "peak_wset",
             "timed_out": false
           }
@@ -1220,8 +1220,8 @@
             "stderr": "kenga-lite: assert failed\n",
             "stage": "emit-wasm",
             "timed_out": false,
-            "wall_ms": 36.408,
-            "peak_rss_mib": 5.945
+            "wall_ms": 24.788,
+            "peak_rss_mib": 5.848
           },
           "status": "unsupported",
           "ok": true
@@ -1239,8 +1239,8 @@
             "stderr": "",
             "stage": "run",
             "timed_out": false,
-            "wall_ms": 9.947,
-            "peak_rss_mib": 4.25,
+            "wall_ms": 9.552,
+            "peak_rss_mib": 4.316,
             "rss_method": "peak_wset",
             "artifact": {
               "kind": "interpreted",
@@ -1254,8 +1254,8 @@
           "budget_reason": "ok",
           "data_bytes": 226,
           "args": [
-            "C:\\Users\\Admin\\AppData\\Local\\Temp\\kenga_l2_2_opj5_m3q\\scenarios\\file_indexer_index_ok\\lite\\manifest.txt",
-            "C:\\Users\\Admin\\AppData\\Local\\Temp\\kenga_l2_2_opj5_m3q\\scenarios\\file_indexer_index_ok\\lite\\report.txt",
+            "C:\\Users\\Admin\\AppData\\Local\\Temp\\kenga_l2_2_j49cegai\\scenarios\\file_indexer_index_ok\\lite\\manifest.txt",
+            "C:\\Users\\Admin\\AppData\\Local\\Temp\\kenga_l2_2_j49cegai\\scenarios\\file_indexer_index_ok\\lite\\report.txt",
             "beta"
           ],
           "file_check": {
@@ -1266,8 +1266,8 @@
             "matches_golden": true
           },
           "measurement": {
-            "wall_ms": 9.947,
-            "peak_rss_mib": 4.25,
+            "wall_ms": 9.552,
+            "peak_rss_mib": 4.316,
             "rss_method": "peak_wset",
             "timed_out": false
           }
@@ -1285,8 +1285,8 @@
             "stderr": "",
             "stage": "run",
             "timed_out": false,
-            "wall_ms": 85.124,
-            "peak_rss_mib": 7.207,
+            "wall_ms": 60.267,
+            "peak_rss_mib": 7.199,
             "rss_method": "peak_wset",
             "artifact": {
               "kind": "interpreted",
@@ -1300,8 +1300,8 @@
           "budget_reason": "ok",
           "data_bytes": 226,
           "args": [
-            "C:\\Users\\Admin\\AppData\\Local\\Temp\\kenga_l2_2_opj5_m3q\\scenarios\\file_indexer_index_ok\\more\\manifest.txt",
-            "C:\\Users\\Admin\\AppData\\Local\\Temp\\kenga_l2_2_opj5_m3q\\scenarios\\file_indexer_index_ok\\more\\report.txt",
+            "C:\\Users\\Admin\\AppData\\Local\\Temp\\kenga_l2_2_j49cegai\\scenarios\\file_indexer_index_ok\\more\\manifest.txt",
+            "C:\\Users\\Admin\\AppData\\Local\\Temp\\kenga_l2_2_j49cegai\\scenarios\\file_indexer_index_ok\\more\\report.txt",
             "beta"
           ],
           "file_check": {
@@ -1312,8 +1312,8 @@
             "matches_golden": true
           },
           "measurement": {
-            "wall_ms": 85.124,
-            "peak_rss_mib": 7.207,
+            "wall_ms": 60.267,
+            "peak_rss_mib": 7.199,
             "rss_method": "peak_wset",
             "timed_out": false
           }
@@ -1331,10 +1331,10 @@
             "stderr": "",
             "stage": "run",
             "timed_out": false,
-            "wall_ms": 30.274,
-            "peak_rss_mib": 3.449,
+            "wall_ms": 25.066,
+            "peak_rss_mib": 3.684,
             "rss_method": "peak_wset",
-            "build_wall_ms": 2097.997,
+            "build_wall_ms": 1444.594,
             "artifact": {
               "kind": "native_exe",
               "bytes": 117797
@@ -1346,8 +1346,8 @@
           "budget_reason": "ok",
           "data_bytes": 230,
           "args": [
-            "C:\\Users\\Admin\\AppData\\Local\\Temp\\kenga_l2_2_opj5_m3q\\scenarios\\file_indexer_index_ok\\native\\manifest.txt",
-            "C:\\Users\\Admin\\AppData\\Local\\Temp\\kenga_l2_2_opj5_m3q\\scenarios\\file_indexer_index_ok\\native\\report.txt",
+            "C:\\Users\\Admin\\AppData\\Local\\Temp\\kenga_l2_2_j49cegai\\scenarios\\file_indexer_index_ok\\native\\manifest.txt",
+            "C:\\Users\\Admin\\AppData\\Local\\Temp\\kenga_l2_2_j49cegai\\scenarios\\file_indexer_index_ok\\native\\report.txt",
             "beta"
           ],
           "file_check": {
@@ -1358,8 +1358,8 @@
             "matches_golden": true
           },
           "measurement": {
-            "wall_ms": 30.274,
-            "peak_rss_mib": 3.449,
+            "wall_ms": 25.066,
+            "peak_rss_mib": 3.684,
             "rss_method": "peak_wset",
             "timed_out": false
           }
@@ -1409,7 +1409,7 @@
             "stderr": "kenga-lite: assert failed\n",
             "stage": "emit-wasm",
             "timed_out": false,
-            "wall_ms": 39.602,
+            "wall_ms": 25.536,
             "peak_rss_mib": 5.871
           },
           "status": "unsupported",
@@ -1428,8 +1428,8 @@
             "stderr": "",
             "stage": "run",
             "timed_out": false,
-            "wall_ms": 8.814,
-            "peak_rss_mib": 4.223,
+            "wall_ms": 9.815,
+            "peak_rss_mib": 4.539,
             "rss_method": "peak_wset",
             "artifact": {
               "kind": "interpreted",
@@ -1445,8 +1445,8 @@
           "args": [],
           "file_check": null,
           "measurement": {
-            "wall_ms": 8.814,
-            "peak_rss_mib": 4.223,
+            "wall_ms": 9.815,
+            "peak_rss_mib": 4.539,
             "rss_method": "peak_wset",
             "timed_out": false
           }
@@ -1464,8 +1464,8 @@
             "stderr": "",
             "stage": "run",
             "timed_out": false,
-            "wall_ms": 88.584,
-            "peak_rss_mib": 7.254,
+            "wall_ms": 56.894,
+            "peak_rss_mib": 7.258,
             "rss_method": "peak_wset",
             "artifact": {
               "kind": "interpreted",
@@ -1481,8 +1481,8 @@
           "args": [],
           "file_check": null,
           "measurement": {
-            "wall_ms": 88.584,
-            "peak_rss_mib": 7.254,
+            "wall_ms": 56.894,
+            "peak_rss_mib": 7.258,
             "rss_method": "peak_wset",
             "timed_out": false
           }
@@ -1500,10 +1500,10 @@
             "stderr": "",
             "stage": "run",
             "timed_out": false,
-            "wall_ms": 17.944,
-            "peak_rss_mib": 4.543,
+            "wall_ms": 26.499,
+            "peak_rss_mib": 3.543,
             "rss_method": "peak_wset",
-            "build_wall_ms": 2101.851,
+            "build_wall_ms": 1434.287,
             "artifact": {
               "kind": "native_exe",
               "bytes": 117801
@@ -1517,8 +1517,8 @@
           "args": [],
           "file_check": null,
           "measurement": {
-            "wall_ms": 17.944,
-            "peak_rss_mib": 4.543,
+            "wall_ms": 26.499,
+            "peak_rss_mib": 3.543,
             "rss_method": "peak_wset",
             "timed_out": false
           }
@@ -1572,8 +1572,8 @@
             "stderr": "kenga-lite: assert failed\n",
             "stage": "emit-wasm",
             "timed_out": false,
-            "wall_ms": 34.063,
-            "peak_rss_mib": 6.441
+            "wall_ms": 24.98,
+            "peak_rss_mib": 5.895
           },
           "status": "unsupported",
           "ok": true
@@ -1591,8 +1591,8 @@
             "stderr": "",
             "stage": "run",
             "timed_out": false,
-            "wall_ms": 8.634,
-            "peak_rss_mib": 3.363,
+            "wall_ms": 9.709,
+            "peak_rss_mib": 4.359,
             "rss_method": "peak_wset",
             "artifact": {
               "kind": "interpreted",
@@ -1606,14 +1606,14 @@
           "budget_reason": "ok",
           "data_bytes": 116,
           "args": [
-            "C:\\Users\\Admin\\AppData\\Local\\Temp\\kenga_l2_2_opj5_m3q\\scenarios\\file_indexer_missing_data_file\\lite\\manifest_missing.txt",
-            "C:\\Users\\Admin\\AppData\\Local\\Temp\\kenga_l2_2_opj5_m3q\\scenarios\\file_indexer_missing_data_file\\lite\\report.txt",
+            "C:\\Users\\Admin\\AppData\\Local\\Temp\\kenga_l2_2_j49cegai\\scenarios\\file_indexer_missing_data_file\\lite\\manifest_missing.txt",
+            "C:\\Users\\Admin\\AppData\\Local\\Temp\\kenga_l2_2_j49cegai\\scenarios\\file_indexer_missing_data_file\\lite\\report.txt",
             "beta"
           ],
           "file_check": null,
           "measurement": {
-            "wall_ms": 8.634,
-            "peak_rss_mib": 3.363,
+            "wall_ms": 9.709,
+            "peak_rss_mib": 4.359,
             "rss_method": "peak_wset",
             "timed_out": false
           }
@@ -1631,8 +1631,8 @@
             "stderr": "",
             "stage": "run",
             "timed_out": false,
-            "wall_ms": 85.101,
-            "peak_rss_mib": 7.246,
+            "wall_ms": 53.897,
+            "peak_rss_mib": 7.168,
             "rss_method": "peak_wset",
             "artifact": {
               "kind": "interpreted",
@@ -1646,14 +1646,14 @@
           "budget_reason": "ok",
           "data_bytes": 116,
           "args": [
-            "C:\\Users\\Admin\\AppData\\Local\\Temp\\kenga_l2_2_opj5_m3q\\scenarios\\file_indexer_missing_data_file\\more\\manifest_missing.txt",
-            "C:\\Users\\Admin\\AppData\\Local\\Temp\\kenga_l2_2_opj5_m3q\\scenarios\\file_indexer_missing_data_file\\more\\report.txt",
+            "C:\\Users\\Admin\\AppData\\Local\\Temp\\kenga_l2_2_j49cegai\\scenarios\\file_indexer_missing_data_file\\more\\manifest_missing.txt",
+            "C:\\Users\\Admin\\AppData\\Local\\Temp\\kenga_l2_2_j49cegai\\scenarios\\file_indexer_missing_data_file\\more\\report.txt",
             "beta"
           ],
           "file_check": null,
           "measurement": {
-            "wall_ms": 85.101,
-            "peak_rss_mib": 7.246,
+            "wall_ms": 53.897,
+            "peak_rss_mib": 7.168,
             "rss_method": "peak_wset",
             "timed_out": false
           }
@@ -1671,10 +1671,10 @@
             "stderr": "",
             "stage": "run",
             "timed_out": false,
-            "wall_ms": 29.642,
-            "peak_rss_mib": 4.219,
+            "wall_ms": 26.47,
+            "peak_rss_mib": 4.559,
             "rss_method": "peak_wset",
-            "build_wall_ms": 2151.077,
+            "build_wall_ms": 1436.349,
             "artifact": {
               "kind": "native_exe",
               "bytes": 117806
@@ -1686,14 +1686,14 @@
           "budget_reason": "ok",
           "data_bytes": 118,
           "args": [
-            "C:\\Users\\Admin\\AppData\\Local\\Temp\\kenga_l2_2_opj5_m3q\\scenarios\\file_indexer_missing_data_file\\native\\manifest_missing.txt",
-            "C:\\Users\\Admin\\AppData\\Local\\Temp\\kenga_l2_2_opj5_m3q\\scenarios\\file_indexer_missing_data_file\\native\\report.txt",
+            "C:\\Users\\Admin\\AppData\\Local\\Temp\\kenga_l2_2_j49cegai\\scenarios\\file_indexer_missing_data_file\\native\\manifest_missing.txt",
+            "C:\\Users\\Admin\\AppData\\Local\\Temp\\kenga_l2_2_j49cegai\\scenarios\\file_indexer_missing_data_file\\native\\report.txt",
             "beta"
           ],
           "file_check": null,
           "measurement": {
-            "wall_ms": 29.642,
-            "peak_rss_mib": 4.219,
+            "wall_ms": 26.47,
+            "peak_rss_mib": 4.559,
             "rss_method": "peak_wset",
             "timed_out": false
           }
@@ -1747,8 +1747,8 @@
             "stderr": "kenga-lite: assert failed\n",
             "stage": "emit-wasm",
             "timed_out": false,
-            "wall_ms": 41.19,
-            "peak_rss_mib": 5.949
+            "wall_ms": 27.864,
+            "peak_rss_mib": 6.102
           },
           "status": "unsupported",
           "ok": true
@@ -1766,8 +1766,8 @@
             "stderr": "",
             "stage": "run",
             "timed_out": false,
-            "wall_ms": 10.059,
-            "peak_rss_mib": 4.105,
+            "wall_ms": 9.356,
+            "peak_rss_mib": 4.34,
             "rss_method": "peak_wset",
             "artifact": {
               "kind": "interpreted",
@@ -1781,14 +1781,14 @@
           "budget_reason": "ok",
           "data_bytes": 0,
           "args": [
-            "C:\\Users\\Admin\\AppData\\Local\\Temp\\kenga_l2_2_opj5_m3q\\scenarios\\file_indexer_missing_manifest\\lite\\absent_manifest.txt",
-            "C:\\Users\\Admin\\AppData\\Local\\Temp\\kenga_l2_2_opj5_m3q\\scenarios\\file_indexer_missing_manifest\\lite\\report.txt",
+            "C:\\Users\\Admin\\AppData\\Local\\Temp\\kenga_l2_2_j49cegai\\scenarios\\file_indexer_missing_manifest\\lite\\absent_manifest.txt",
+            "C:\\Users\\Admin\\AppData\\Local\\Temp\\kenga_l2_2_j49cegai\\scenarios\\file_indexer_missing_manifest\\lite\\report.txt",
             "beta"
           ],
           "file_check": null,
           "measurement": {
-            "wall_ms": 10.059,
-            "peak_rss_mib": 4.105,
+            "wall_ms": 9.356,
+            "peak_rss_mib": 4.34,
             "rss_method": "peak_wset",
             "timed_out": false
           }
@@ -1806,8 +1806,8 @@
             "stderr": "",
             "stage": "run",
             "timed_out": false,
-            "wall_ms": 76.766,
-            "peak_rss_mib": 7.203,
+            "wall_ms": 53.599,
+            "peak_rss_mib": 7.227,
             "rss_method": "peak_wset",
             "artifact": {
               "kind": "interpreted",
@@ -1821,14 +1821,14 @@
           "budget_reason": "ok",
           "data_bytes": 0,
           "args": [
-            "C:\\Users\\Admin\\AppData\\Local\\Temp\\kenga_l2_2_opj5_m3q\\scenarios\\file_indexer_missing_manifest\\more\\absent_manifest.txt",
-            "C:\\Users\\Admin\\AppData\\Local\\Temp\\kenga_l2_2_opj5_m3q\\scenarios\\file_indexer_missing_manifest\\more\\report.txt",
+            "C:\\Users\\Admin\\AppData\\Local\\Temp\\kenga_l2_2_j49cegai\\scenarios\\file_indexer_missing_manifest\\more\\absent_manifest.txt",
+            "C:\\Users\\Admin\\AppData\\Local\\Temp\\kenga_l2_2_j49cegai\\scenarios\\file_indexer_missing_manifest\\more\\report.txt",
             "beta"
           ],
           "file_check": null,
           "measurement": {
-            "wall_ms": 76.766,
-            "peak_rss_mib": 7.203,
+            "wall_ms": 53.599,
+            "peak_rss_mib": 7.227,
             "rss_method": "peak_wset",
             "timed_out": false
           }
@@ -1846,10 +1846,10 @@
             "stderr": "",
             "stage": "run",
             "timed_out": false,
-            "wall_ms": 31.535,
-            "peak_rss_mib": 4.668,
+            "wall_ms": 13.467,
+            "peak_rss_mib": 3.551,
             "rss_method": "peak_wset",
-            "build_wall_ms": 2124.2,
+            "build_wall_ms": 1486.712,
             "artifact": {
               "kind": "native_exe",
               "bytes": 117805
@@ -1861,14 +1861,14 @@
           "budget_reason": "ok",
           "data_bytes": 0,
           "args": [
-            "C:\\Users\\Admin\\AppData\\Local\\Temp\\kenga_l2_2_opj5_m3q\\scenarios\\file_indexer_missing_manifest\\native\\absent_manifest.txt",
-            "C:\\Users\\Admin\\AppData\\Local\\Temp\\kenga_l2_2_opj5_m3q\\scenarios\\file_indexer_missing_manifest\\native\\report.txt",
+            "C:\\Users\\Admin\\AppData\\Local\\Temp\\kenga_l2_2_j49cegai\\scenarios\\file_indexer_missing_manifest\\native\\absent_manifest.txt",
+            "C:\\Users\\Admin\\AppData\\Local\\Temp\\kenga_l2_2_j49cegai\\scenarios\\file_indexer_missing_manifest\\native\\report.txt",
             "beta"
           ],
           "file_check": null,
           "measurement": {
-            "wall_ms": 31.535,
-            "peak_rss_mib": 4.668,
+            "wall_ms": 13.467,
+            "peak_rss_mib": 3.551,
             "rss_method": "peak_wset",
             "timed_out": false
           }
@@ -1917,10 +1917,10 @@
             "stderr": "",
             "stage": "run",
             "timed_out": false,
-            "wall_ms": 77.219,
-            "peak_rss_mib": 36.82,
+            "wall_ms": 59.654,
+            "peak_rss_mib": 36.84,
             "rss_method": "peak_wset",
-            "emit_wall_ms": 44.641,
+            "emit_wall_ms": 33.342,
             "artifact": {
               "kind": "wasm",
               "bytes": 9364
@@ -1934,8 +1934,8 @@
           "args": [],
           "file_check": null,
           "measurement": {
-            "wall_ms": 77.219,
-            "peak_rss_mib": 36.82,
+            "wall_ms": 59.654,
+            "peak_rss_mib": 36.84,
             "rss_method": "peak_wset",
             "timed_out": false
           }
@@ -1953,8 +1953,8 @@
             "stderr": "",
             "stage": "run",
             "timed_out": false,
-            "wall_ms": 10.321,
-            "peak_rss_mib": 4.223,
+            "wall_ms": 9.283,
+            "peak_rss_mib": 4.328,
             "rss_method": "peak_wset",
             "artifact": {
               "kind": "interpreted",
@@ -1970,8 +1970,8 @@
           "args": [],
           "file_check": null,
           "measurement": {
-            "wall_ms": 10.321,
-            "peak_rss_mib": 4.223,
+            "wall_ms": 9.283,
+            "peak_rss_mib": 4.328,
             "rss_method": "peak_wset",
             "timed_out": false
           }
@@ -1989,8 +1989,8 @@
             "stderr": "",
             "stage": "run",
             "timed_out": false,
-            "wall_ms": 73.393,
-            "peak_rss_mib": 6.965,
+            "wall_ms": 48.389,
+            "peak_rss_mib": 6.711,
             "rss_method": "peak_wset",
             "artifact": {
               "kind": "interpreted",
@@ -2006,8 +2006,8 @@
           "args": [],
           "file_check": null,
           "measurement": {
-            "wall_ms": 73.393,
-            "peak_rss_mib": 6.965,
+            "wall_ms": 48.389,
+            "peak_rss_mib": 6.711,
             "rss_method": "peak_wset",
             "timed_out": false
           }
@@ -2025,10 +2025,10 @@
             "stderr": "",
             "stage": "run",
             "timed_out": false,
-            "wall_ms": 14.27,
-            "peak_rss_mib": 3.129,
+            "wall_ms": 12.687,
+            "peak_rss_mib": 3.438,
             "rss_method": "peak_wset",
-            "build_wall_ms": 1881.697,
+            "build_wall_ms": 1337.857,
             "artifact": {
               "kind": "native_exe",
               "bytes": 112342
@@ -2042,8 +2042,8 @@
           "args": [],
           "file_check": null,
           "measurement": {
-            "wall_ms": 14.27,
-            "peak_rss_mib": 3.129,
+            "wall_ms": 12.687,
+            "peak_rss_mib": 3.438,
             "rss_method": "peak_wset",
             "timed_out": false
           }
@@ -2096,8 +2096,8 @@
             "stderr": "kenga-lite: assert failed\n",
             "stage": "emit-wasm",
             "timed_out": false,
-            "wall_ms": 32.023,
-            "peak_rss_mib": 5.664
+            "wall_ms": 20.935,
+            "peak_rss_mib": 5.621
           },
           "status": "unsupported",
           "ok": true
@@ -2115,8 +2115,8 @@
             "stderr": "",
             "stage": "run",
             "timed_out": false,
-            "wall_ms": 2047.171,
-            "peak_rss_mib": 8.117,
+            "wall_ms": 2077.278,
+            "peak_rss_mib": 8.629,
             "rss_method": "peak_wset",
             "artifact": {
               "kind": "interpreted",
@@ -2131,12 +2131,12 @@
           "data_bytes": 0,
           "args": [
             "GET",
-            "http://127.0.0.1:62422/nope"
+            "http://127.0.0.1:61995/nope"
           ],
           "file_check": null,
           "measurement": {
-            "wall_ms": 2047.171,
-            "peak_rss_mib": 8.117,
+            "wall_ms": 2077.278,
+            "peak_rss_mib": 8.629,
             "rss_method": "peak_wset",
             "timed_out": false
           }
@@ -2154,8 +2154,8 @@
             "stderr": "",
             "stage": "run",
             "timed_out": false,
-            "wall_ms": 2121.057,
-            "peak_rss_mib": 10.324,
+            "wall_ms": 2087.695,
+            "peak_rss_mib": 10.262,
             "rss_method": "peak_wset",
             "artifact": {
               "kind": "interpreted",
@@ -2170,12 +2170,12 @@
           "data_bytes": 0,
           "args": [
             "GET",
-            "http://127.0.0.1:62422/nope"
+            "http://127.0.0.1:61995/nope"
           ],
           "file_check": null,
           "measurement": {
-            "wall_ms": 2121.057,
-            "peak_rss_mib": 10.324,
+            "wall_ms": 2087.695,
+            "peak_rss_mib": 10.262,
             "rss_method": "peak_wset",
             "timed_out": false
           }
@@ -2193,10 +2193,10 @@
             "stderr": "",
             "stage": "run",
             "timed_out": false,
-            "wall_ms": 2078.05,
-            "peak_rss_mib": 4.625,
+            "wall_ms": 2088.324,
+            "peak_rss_mib": 5.113,
             "rss_method": "peak_wset",
-            "build_wall_ms": 2247.664,
+            "build_wall_ms": 1536.484,
             "artifact": {
               "kind": "native_exe",
               "bytes": 139059
@@ -2209,12 +2209,12 @@
           "data_bytes": 0,
           "args": [
             "GET",
-            "http://127.0.0.1:62422/nope"
+            "http://127.0.0.1:61995/nope"
           ],
           "file_check": null,
           "measurement": {
-            "wall_ms": 2078.05,
-            "peak_rss_mib": 4.625,
+            "wall_ms": 2088.324,
+            "peak_rss_mib": 5.113,
             "rss_method": "peak_wset",
             "timed_out": false
           }
@@ -2267,8 +2267,8 @@
             "stderr": "kenga-lite: assert failed\n",
             "stage": "emit-wasm",
             "timed_out": false,
-            "wall_ms": 24.096,
-            "peak_rss_mib": 5.66
+            "wall_ms": 20.978,
+            "peak_rss_mib": 5.637
           },
           "status": "unsupported",
           "ok": true
@@ -2286,8 +2286,8 @@
             "stderr": "",
             "stage": "run",
             "timed_out": false,
-            "wall_ms": 24.879,
-            "peak_rss_mib": 8.777,
+            "wall_ms": 19.984,
+            "peak_rss_mib": 8.199,
             "rss_method": "peak_wset",
             "artifact": {
               "kind": "interpreted",
@@ -2302,12 +2302,12 @@
           "data_bytes": 0,
           "args": [
             "GET",
-            "http://127.0.0.1:62421/ping"
+            "http://127.0.0.1:61994/ping"
           ],
           "file_check": null,
           "measurement": {
-            "wall_ms": 24.879,
-            "peak_rss_mib": 8.777,
+            "wall_ms": 19.984,
+            "peak_rss_mib": 8.199,
             "rss_method": "peak_wset",
             "timed_out": false
           }
@@ -2325,8 +2325,8 @@
             "stderr": "",
             "stage": "run",
             "timed_out": false,
-            "wall_ms": 60.422,
-            "peak_rss_mib": 10.426,
+            "wall_ms": 56.793,
+            "peak_rss_mib": 10.438,
             "rss_method": "peak_wset",
             "artifact": {
               "kind": "interpreted",
@@ -2341,12 +2341,12 @@
           "data_bytes": 0,
           "args": [
             "GET",
-            "http://127.0.0.1:62421/ping"
+            "http://127.0.0.1:61994/ping"
           ],
           "file_check": null,
           "measurement": {
-            "wall_ms": 60.422,
-            "peak_rss_mib": 10.426,
+            "wall_ms": 56.793,
+            "peak_rss_mib": 10.438,
             "rss_method": "peak_wset",
             "timed_out": false
           }
@@ -2364,10 +2364,10 @@
             "stderr": "",
             "stage": "run",
             "timed_out": false,
-            "wall_ms": 62.718,
-            "peak_rss_mib": 5.125,
+            "wall_ms": 52.506,
+            "peak_rss_mib": 4.625,
             "rss_method": "peak_wset",
-            "build_wall_ms": 1863.707,
+            "build_wall_ms": 1505.056,
             "artifact": {
               "kind": "native_exe",
               "bytes": 139055
@@ -2380,12 +2380,12 @@
           "data_bytes": 0,
           "args": [
             "GET",
-            "http://127.0.0.1:62421/ping"
+            "http://127.0.0.1:61994/ping"
           ],
           "file_check": null,
           "measurement": {
-            "wall_ms": 62.718,
-            "peak_rss_mib": 5.125,
+            "wall_ms": 52.506,
+            "peak_rss_mib": 4.625,
             "rss_method": "peak_wset",
             "timed_out": false
           }
@@ -2437,8 +2437,8 @@
             "stderr": "kenga-lite: assert failed\n",
             "stage": "emit-wasm",
             "timed_out": false,
-            "wall_ms": 23.775,
-            "peak_rss_mib": 6.082
+            "wall_ms": 20.983,
+            "peak_rss_mib": 5.637
           },
           "status": "unsupported",
           "ok": true
@@ -2456,8 +2456,8 @@
             "stderr": "",
             "stage": "run",
             "timed_out": false,
-            "wall_ms": 9.853,
-            "peak_rss_mib": 4.375,
+            "wall_ms": 9.453,
+            "peak_rss_mib": 4.492,
             "rss_method": "peak_wset",
             "artifact": {
               "kind": "interpreted",
@@ -2475,8 +2475,8 @@
           ],
           "file_check": null,
           "measurement": {
-            "wall_ms": 9.853,
-            "peak_rss_mib": 4.375,
+            "wall_ms": 9.453,
+            "peak_rss_mib": 4.492,
             "rss_method": "peak_wset",
             "timed_out": false
           }
@@ -2494,8 +2494,8 @@
             "stderr": "",
             "stage": "run",
             "timed_out": false,
-            "wall_ms": 48.914,
-            "peak_rss_mib": 6.383,
+            "wall_ms": 44.32,
+            "peak_rss_mib": 6.516,
             "rss_method": "peak_wset",
             "artifact": {
               "kind": "interpreted",
@@ -2513,8 +2513,8 @@
           ],
           "file_check": null,
           "measurement": {
-            "wall_ms": 48.914,
-            "peak_rss_mib": 6.383,
+            "wall_ms": 44.32,
+            "peak_rss_mib": 6.516,
             "rss_method": "peak_wset",
             "timed_out": false
           }
@@ -2532,10 +2532,10 @@
             "stderr": "",
             "stage": "run",
             "timed_out": false,
-            "wall_ms": 14.248,
-            "peak_rss_mib": 3.449,
+            "wall_ms": 25.594,
+            "peak_rss_mib": 3.547,
             "rss_method": "peak_wset",
-            "build_wall_ms": 1869.419,
+            "build_wall_ms": 1522.664,
             "artifact": {
               "kind": "native_exe",
               "bytes": 139059
@@ -2551,8 +2551,8 @@
           ],
           "file_check": null,
           "measurement": {
-            "wall_ms": 14.248,
-            "peak_rss_mib": 3.449,
+            "wall_ms": 25.594,
+            "peak_rss_mib": 3.547,
             "rss_method": "peak_wset",
             "timed_out": false
           }
@@ -2605,8 +2605,8 @@
             "stderr": "kenga-lite: assert failed\n",
             "stage": "emit-wasm",
             "timed_out": false,
-            "wall_ms": 25.185,
-            "peak_rss_mib": 5.668
+            "wall_ms": 24.88,
+            "peak_rss_mib": 5.633
           },
           "status": "unsupported",
           "ok": true
@@ -2624,8 +2624,8 @@
             "stderr": "",
             "stage": "run",
             "timed_out": false,
-            "wall_ms": 8.719,
-            "peak_rss_mib": 4.223,
+            "wall_ms": 9.385,
+            "peak_rss_mib": 4.332,
             "rss_method": "peak_wset",
             "artifact": {
               "kind": "interpreted",
@@ -2640,12 +2640,12 @@
           "data_bytes": 0,
           "args": [
             "POST",
-            "http://127.0.0.1:62421/echo"
+            "http://127.0.0.1:61994/echo"
           ],
           "file_check": null,
           "measurement": {
-            "wall_ms": 8.719,
-            "peak_rss_mib": 4.223,
+            "wall_ms": 9.385,
+            "peak_rss_mib": 4.332,
             "rss_method": "peak_wset",
             "timed_out": false
           }
@@ -2663,8 +2663,8 @@
             "stderr": "",
             "stage": "run",
             "timed_out": false,
-            "wall_ms": 42.389,
-            "peak_rss_mib": 6.535,
+            "wall_ms": 42.566,
+            "peak_rss_mib": 6.531,
             "rss_method": "peak_wset",
             "artifact": {
               "kind": "interpreted",
@@ -2679,12 +2679,12 @@
           "data_bytes": 0,
           "args": [
             "POST",
-            "http://127.0.0.1:62421/echo"
+            "http://127.0.0.1:61994/echo"
           ],
           "file_check": null,
           "measurement": {
-            "wall_ms": 42.389,
-            "peak_rss_mib": 6.535,
+            "wall_ms": 42.566,
+            "peak_rss_mib": 6.531,
             "rss_method": "peak_wset",
             "timed_out": false
           }
@@ -2702,10 +2702,10 @@
             "stderr": "",
             "stage": "run",
             "timed_out": false,
-            "wall_ms": 14.139,
-            "peak_rss_mib": 3.449,
+            "wall_ms": 13.159,
+            "peak_rss_mib": 3.469,
             "rss_method": "peak_wset",
-            "build_wall_ms": 1832.325,
+            "build_wall_ms": 1570.023,
             "artifact": {
               "kind": "native_exe",
               "bytes": 139059
@@ -2718,12 +2718,12 @@
           "data_bytes": 0,
           "args": [
             "POST",
-            "http://127.0.0.1:62421/echo"
+            "http://127.0.0.1:61994/echo"
           ],
           "file_check": null,
           "measurement": {
-            "wall_ms": 14.139,
-            "peak_rss_mib": 3.449,
+            "wall_ms": 13.159,
+            "peak_rss_mib": 3.469,
             "rss_method": "peak_wset",
             "timed_out": false
           }
@@ -2772,10 +2772,10 @@
             "stderr": "",
             "stage": "run",
             "timed_out": false,
-            "wall_ms": 76.849,
-            "peak_rss_mib": 36.797,
+            "wall_ms": 60.258,
+            "peak_rss_mib": 36.973,
             "rss_method": "peak_wset",
-            "emit_wall_ms": 37.215,
+            "emit_wall_ms": 29.077,
             "artifact": {
               "kind": "wasm",
               "bytes": 9076
@@ -2789,8 +2789,8 @@
           "args": [],
           "file_check": null,
           "measurement": {
-            "wall_ms": 76.849,
-            "peak_rss_mib": 36.797,
+            "wall_ms": 60.258,
+            "peak_rss_mib": 36.973,
             "rss_method": "peak_wset",
             "timed_out": false
           }
@@ -2808,7 +2808,7 @@
             "stderr": "",
             "stage": "run",
             "timed_out": false,
-            "wall_ms": 9.738,
+            "wall_ms": 9.264,
             "peak_rss_mib": 4.336,
             "rss_method": "peak_wset",
             "artifact": {
@@ -2825,7 +2825,7 @@
           "args": [],
           "file_check": null,
           "measurement": {
-            "wall_ms": 9.738,
+            "wall_ms": 9.264,
             "peak_rss_mib": 4.336,
             "rss_method": "peak_wset",
             "timed_out": false
@@ -2844,8 +2844,8 @@
             "stderr": "",
             "stage": "run",
             "timed_out": false,
-            "wall_ms": 45.993,
-            "peak_rss_mib": 6.254,
+            "wall_ms": 37.88,
+            "peak_rss_mib": 6.25,
             "rss_method": "peak_wset",
             "artifact": {
               "kind": "interpreted",
@@ -2861,8 +2861,8 @@
           "args": [],
           "file_check": null,
           "measurement": {
-            "wall_ms": 45.993,
-            "peak_rss_mib": 6.254,
+            "wall_ms": 37.88,
+            "peak_rss_mib": 6.25,
             "rss_method": "peak_wset",
             "timed_out": false
           }
@@ -2880,10 +2880,10 @@
             "stderr": "",
             "stage": "run",
             "timed_out": false,
-            "wall_ms": 14.387,
-            "peak_rss_mib": 3.445,
+            "wall_ms": 23.928,
+            "peak_rss_mib": 3.449,
             "rss_method": "peak_wset",
-            "build_wall_ms": 1851.686,
+            "build_wall_ms": 1458.461,
             "artifact": {
               "kind": "native_exe",
               "bytes": 135455
@@ -2897,8 +2897,8 @@
           "args": [],
           "file_check": null,
           "measurement": {
-            "wall_ms": 14.387,
-            "peak_rss_mib": 3.445,
+            "wall_ms": 23.928,
+            "peak_rss_mib": 3.449,
             "rss_method": "peak_wset",
             "timed_out": false
           }
@@ -2952,8 +2952,8 @@
             "stderr": "kenga-lite: assert failed\n",
             "stage": "emit-wasm",
             "timed_out": false,
-            "wall_ms": 28.706,
-            "peak_rss_mib": 5.66
+            "wall_ms": 19.534,
+            "peak_rss_mib": 5.617
           },
           "status": "unsupported",
           "ok": true
@@ -2971,8 +2971,8 @@
             "stderr": "",
             "stage": "run",
             "timed_out": false,
-            "wall_ms": 21.975,
-            "peak_rss_mib": 8.32,
+            "wall_ms": 21.627,
+            "peak_rss_mib": 8.758,
             "rss_method": "peak_wset",
             "artifact": {
               "kind": "interpreted",
@@ -2987,13 +2987,13 @@
           "data_bytes": 0,
           "args": [
             "POST",
-            "http://127.0.0.1:62421/echo",
+            "http://127.0.0.1:61994/echo",
             "hello-l22"
           ],
           "file_check": null,
           "measurement": {
-            "wall_ms": 21.975,
-            "peak_rss_mib": 8.32,
+            "wall_ms": 21.627,
+            "peak_rss_mib": 8.758,
             "rss_method": "peak_wset",
             "timed_out": false
           }
@@ -3011,8 +3011,8 @@
             "stderr": "",
             "stage": "run",
             "timed_out": false,
-            "wall_ms": 60.662,
-            "peak_rss_mib": 10.414,
+            "wall_ms": 50.198,
+            "peak_rss_mib": 10.277,
             "rss_method": "peak_wset",
             "artifact": {
               "kind": "interpreted",
@@ -3027,13 +3027,13 @@
           "data_bytes": 0,
           "args": [
             "POST",
-            "http://127.0.0.1:62421/echo",
+            "http://127.0.0.1:61994/echo",
             "hello-l22"
           ],
           "file_check": null,
           "measurement": {
-            "wall_ms": 60.662,
-            "peak_rss_mib": 10.414,
+            "wall_ms": 50.198,
+            "peak_rss_mib": 10.277,
             "rss_method": "peak_wset",
             "timed_out": false
           }
@@ -3051,10 +3051,10 @@
             "stderr": "",
             "stage": "run",
             "timed_out": false,
-            "wall_ms": 75.985,
-            "peak_rss_mib": 4.668,
+            "wall_ms": 67.52,
+            "peak_rss_mib": 4.648,
             "rss_method": "peak_wset",
-            "build_wall_ms": 1852.224,
+            "build_wall_ms": 1499.808,
             "artifact": {
               "kind": "native_exe",
               "bytes": 139056
@@ -3067,13 +3067,13 @@
           "data_bytes": 0,
           "args": [
             "POST",
-            "http://127.0.0.1:62421/echo",
+            "http://127.0.0.1:61994/echo",
             "hello-l22"
           ],
           "file_check": null,
           "measurement": {
-            "wall_ms": 75.985,
-            "peak_rss_mib": 4.668,
+            "wall_ms": 67.52,
+            "peak_rss_mib": 4.648,
             "rss_method": "peak_wset",
             "timed_out": false
           }
@@ -3125,8 +3125,8 @@
             "stderr": "kenga-lite: assert failed\n",
             "stage": "emit-wasm",
             "timed_out": false,
-            "wall_ms": 19.965,
-            "peak_rss_mib": 5.648
+            "wall_ms": 19.626,
+            "peak_rss_mib": 5.602
           },
           "status": "unsupported",
           "ok": true
@@ -3144,8 +3144,8 @@
             "stderr": "",
             "stage": "run",
             "timed_out": false,
-            "wall_ms": 8.924,
-            "peak_rss_mib": 4.328,
+            "wall_ms": 7.546,
+            "peak_rss_mib": 3.82,
             "rss_method": "peak_wset",
             "artifact": {
               "kind": "interpreted",
@@ -3159,12 +3159,12 @@
           "budget_reason": "ok",
           "data_bytes": 65,
           "args": [
-            "C:\\Users\\Admin\\AppData\\Local\\Temp\\kenga_l2_2_opj5_m3q\\scenarios\\json_analyzer_file_summary\\lite\\input.json"
+            "C:\\Users\\Admin\\AppData\\Local\\Temp\\kenga_l2_2_j49cegai\\scenarios\\json_analyzer_file_summary\\lite\\input.json"
           ],
           "file_check": null,
           "measurement": {
-            "wall_ms": 8.924,
-            "peak_rss_mib": 4.328,
+            "wall_ms": 7.546,
+            "peak_rss_mib": 3.82,
             "rss_method": "peak_wset",
             "timed_out": false
           }
@@ -3182,8 +3182,8 @@
             "stderr": "",
             "stage": "run",
             "timed_out": false,
-            "wall_ms": 37.457,
-            "peak_rss_mib": 6.105,
+            "wall_ms": 33.679,
+            "peak_rss_mib": 6.137,
             "rss_method": "peak_wset",
             "artifact": {
               "kind": "interpreted",
@@ -3197,12 +3197,12 @@
           "budget_reason": "ok",
           "data_bytes": 65,
           "args": [
-            "C:\\Users\\Admin\\AppData\\Local\\Temp\\kenga_l2_2_opj5_m3q\\scenarios\\json_analyzer_file_summary\\more\\input.json"
+            "C:\\Users\\Admin\\AppData\\Local\\Temp\\kenga_l2_2_j49cegai\\scenarios\\json_analyzer_file_summary\\more\\input.json"
           ],
           "file_check": null,
           "measurement": {
-            "wall_ms": 37.457,
-            "peak_rss_mib": 6.105,
+            "wall_ms": 33.679,
+            "peak_rss_mib": 6.137,
             "rss_method": "peak_wset",
             "timed_out": false
           }
@@ -3220,10 +3220,10 @@
             "stderr": "",
             "stage": "run",
             "timed_out": false,
-            "wall_ms": 17.991,
-            "peak_rss_mib": 4.688,
+            "wall_ms": 13.331,
+            "peak_rss_mib": 3.488,
             "rss_method": "peak_wset",
-            "build_wall_ms": 1803.376,
+            "build_wall_ms": 1453.762,
             "artifact": {
               "kind": "native_exe",
               "bytes": 135470
@@ -3235,12 +3235,12 @@
           "budget_reason": "ok",
           "data_bytes": 65,
           "args": [
-            "C:\\Users\\Admin\\AppData\\Local\\Temp\\kenga_l2_2_opj5_m3q\\scenarios\\json_analyzer_file_summary\\native\\input.json"
+            "C:\\Users\\Admin\\AppData\\Local\\Temp\\kenga_l2_2_j49cegai\\scenarios\\json_analyzer_file_summary\\native\\input.json"
           ],
           "file_check": null,
           "measurement": {
-            "wall_ms": 17.991,
-            "peak_rss_mib": 4.688,
+            "wall_ms": 13.331,
+            "peak_rss_mib": 3.488,
             "rss_method": "peak_wset",
             "timed_out": false
           }
@@ -3292,8 +3292,8 @@
             "stderr": "kenga-lite: assert failed\n",
             "stage": "emit-wasm",
             "timed_out": false,
-            "wall_ms": 21.192,
-            "peak_rss_mib": 5.656
+            "wall_ms": 20.23,
+            "peak_rss_mib": 5.875
           },
           "status": "unsupported",
           "ok": true
@@ -3311,8 +3311,8 @@
             "stderr": "kenga-lite: json_parse: expected string\n",
             "stage": "run",
             "timed_out": false,
-            "wall_ms": 8.752,
-            "peak_rss_mib": 4.234,
+            "wall_ms": 7.429,
+            "peak_rss_mib": 4.051,
             "rss_method": "peak_wset",
             "artifact": {
               "kind": "interpreted",
@@ -3326,12 +3326,12 @@
           "budget_reason": "ok",
           "data_bytes": 4,
           "args": [
-            "C:\\Users\\Admin\\AppData\\Local\\Temp\\kenga_l2_2_opj5_m3q\\scenarios\\json_analyzer_invalid_json\\lite\\bad.json"
+            "C:\\Users\\Admin\\AppData\\Local\\Temp\\kenga_l2_2_j49cegai\\scenarios\\json_analyzer_invalid_json\\lite\\bad.json"
           ],
           "file_check": null,
           "measurement": {
-            "wall_ms": 8.752,
-            "peak_rss_mib": 4.234,
+            "wall_ms": 7.429,
+            "peak_rss_mib": 4.051,
             "rss_method": "peak_wset",
             "timed_out": false
           }
@@ -3349,7 +3349,7 @@
             "stderr": "kenga-lite: assert failed\n",
             "stage": "run",
             "timed_out": false,
-            "wall_ms": 36.546,
+            "wall_ms": 32.041,
             "peak_rss_mib": 6.609,
             "rss_method": "peak_wset",
             "artifact": {
@@ -3364,11 +3364,11 @@
           "budget_reason": "ok",
           "data_bytes": 4,
           "args": [
-            "C:\\Users\\Admin\\AppData\\Local\\Temp\\kenga_l2_2_opj5_m3q\\scenarios\\json_analyzer_invalid_json\\more\\bad.json"
+            "C:\\Users\\Admin\\AppData\\Local\\Temp\\kenga_l2_2_j49cegai\\scenarios\\json_analyzer_invalid_json\\more\\bad.json"
           ],
           "file_check": null,
           "measurement": {
-            "wall_ms": 36.546,
+            "wall_ms": 32.041,
             "peak_rss_mib": 6.609,
             "rss_method": "peak_wset",
             "timed_out": false
@@ -3387,10 +3387,10 @@
             "stderr": "kenga: json_parse: expected string\n",
             "stage": "run",
             "timed_out": false,
-            "wall_ms": 31.529,
-            "peak_rss_mib": 4.664,
+            "wall_ms": 27.184,
+            "peak_rss_mib": 3.602,
             "rss_method": "peak_wset",
-            "build_wall_ms": 1704.619,
+            "build_wall_ms": 1472.479,
             "artifact": {
               "kind": "native_exe",
               "bytes": 135470
@@ -3402,12 +3402,12 @@
           "budget_reason": "ok",
           "data_bytes": 4,
           "args": [
-            "C:\\Users\\Admin\\AppData\\Local\\Temp\\kenga_l2_2_opj5_m3q\\scenarios\\json_analyzer_invalid_json\\native\\bad.json"
+            "C:\\Users\\Admin\\AppData\\Local\\Temp\\kenga_l2_2_j49cegai\\scenarios\\json_analyzer_invalid_json\\native\\bad.json"
           ],
           "file_check": null,
           "measurement": {
-            "wall_ms": 31.529,
-            "peak_rss_mib": 4.664,
+            "wall_ms": 27.184,
+            "peak_rss_mib": 3.602,
             "rss_method": "peak_wset",
             "timed_out": false
           }
@@ -3457,8 +3457,8 @@
             "stderr": "kenga-lite: assert failed\n",
             "stage": "emit-wasm",
             "timed_out": false,
-            "wall_ms": 19.808,
-            "peak_rss_mib": 5.637
+            "wall_ms": 20.717,
+            "peak_rss_mib": 5.895
           },
           "status": "unsupported",
           "ok": true
@@ -3476,8 +3476,8 @@
             "stderr": "",
             "stage": "run",
             "timed_out": false,
-            "wall_ms": 9.48,
-            "peak_rss_mib": 4.219,
+            "wall_ms": 9.478,
+            "peak_rss_mib": 4.309,
             "rss_method": "peak_wset",
             "artifact": {
               "kind": "interpreted",
@@ -3493,8 +3493,8 @@
           "args": [],
           "file_check": null,
           "measurement": {
-            "wall_ms": 9.48,
-            "peak_rss_mib": 4.219,
+            "wall_ms": 9.478,
+            "peak_rss_mib": 4.309,
             "rss_method": "peak_wset",
             "timed_out": false
           }
@@ -3512,8 +3512,8 @@
             "stderr": "",
             "stage": "run",
             "timed_out": false,
-            "wall_ms": 38.395,
-            "peak_rss_mib": 6.195,
+            "wall_ms": 33.95,
+            "peak_rss_mib": 6.176,
             "rss_method": "peak_wset",
             "artifact": {
               "kind": "interpreted",
@@ -3529,8 +3529,8 @@
           "args": [],
           "file_check": null,
           "measurement": {
-            "wall_ms": 38.395,
-            "peak_rss_mib": 6.195,
+            "wall_ms": 33.95,
+            "peak_rss_mib": 6.176,
             "rss_method": "peak_wset",
             "timed_out": false
           }
@@ -3548,10 +3548,10 @@
             "stderr": "",
             "stage": "run",
             "timed_out": false,
-            "wall_ms": 27.413,
-            "peak_rss_mib": 3.062,
+            "wall_ms": 24.21,
+            "peak_rss_mib": 3.543,
             "rss_method": "peak_wset",
-            "build_wall_ms": 1742.022,
+            "build_wall_ms": 1449.752,
             "artifact": {
               "kind": "native_exe",
               "bytes": 135469
@@ -3565,8 +3565,8 @@
           "args": [],
           "file_check": null,
           "measurement": {
-            "wall_ms": 27.413,
-            "peak_rss_mib": 3.062,
+            "wall_ms": 24.21,
+            "peak_rss_mib": 3.543,
             "rss_method": "peak_wset",
             "timed_out": false
           }
@@ -3618,8 +3618,8 @@
             "stderr": "kenga-lite: assert failed\n",
             "stage": "emit-wasm",
             "timed_out": false,
-            "wall_ms": 19.526,
-            "peak_rss_mib": 5.652
+            "wall_ms": 20.37,
+            "peak_rss_mib": 5.891
           },
           "status": "unsupported",
           "ok": true
@@ -3637,8 +3637,8 @@
             "stderr": "",
             "stage": "run",
             "timed_out": false,
-            "wall_ms": 10.02,
-            "peak_rss_mib": 4.305,
+            "wall_ms": 6.857,
+            "peak_rss_mib": 2.57,
             "rss_method": "peak_wset",
             "artifact": {
               "kind": "interpreted",
@@ -3652,12 +3652,12 @@
           "budget_reason": "ok",
           "data_bytes": 0,
           "args": [
-            "C:\\Users\\Admin\\AppData\\Local\\Temp\\kenga_l2_2_opj5_m3q\\scenarios\\json_analyzer_missing_file\\lite\\absent.json"
+            "C:\\Users\\Admin\\AppData\\Local\\Temp\\kenga_l2_2_j49cegai\\scenarios\\json_analyzer_missing_file\\lite\\absent.json"
           ],
           "file_check": null,
           "measurement": {
-            "wall_ms": 10.02,
-            "peak_rss_mib": 4.305,
+            "wall_ms": 6.857,
+            "peak_rss_mib": 2.57,
             "rss_method": "peak_wset",
             "timed_out": false
           }
@@ -3675,8 +3675,8 @@
             "stderr": "",
             "stage": "run",
             "timed_out": false,
-            "wall_ms": 37.318,
-            "peak_rss_mib": 6.117,
+            "wall_ms": 29.712,
+            "peak_rss_mib": 5.988,
             "rss_method": "peak_wset",
             "artifact": {
               "kind": "interpreted",
@@ -3690,12 +3690,12 @@
           "budget_reason": "ok",
           "data_bytes": 0,
           "args": [
-            "C:\\Users\\Admin\\AppData\\Local\\Temp\\kenga_l2_2_opj5_m3q\\scenarios\\json_analyzer_missing_file\\more\\absent.json"
+            "C:\\Users\\Admin\\AppData\\Local\\Temp\\kenga_l2_2_j49cegai\\scenarios\\json_analyzer_missing_file\\more\\absent.json"
           ],
           "file_check": null,
           "measurement": {
-            "wall_ms": 37.318,
-            "peak_rss_mib": 6.117,
+            "wall_ms": 29.712,
+            "peak_rss_mib": 5.988,
             "rss_method": "peak_wset",
             "timed_out": false
           }
@@ -3713,10 +3713,10 @@
             "stderr": "",
             "stage": "run",
             "timed_out": false,
-            "wall_ms": 14.345,
-            "peak_rss_mib": 3.547,
+            "wall_ms": 13.717,
+            "peak_rss_mib": 3.551,
             "rss_method": "peak_wset",
-            "build_wall_ms": 1749.098,
+            "build_wall_ms": 1445.012,
             "artifact": {
               "kind": "native_exe",
               "bytes": 135470
@@ -3728,12 +3728,12 @@
           "budget_reason": "ok",
           "data_bytes": 0,
           "args": [
-            "C:\\Users\\Admin\\AppData\\Local\\Temp\\kenga_l2_2_opj5_m3q\\scenarios\\json_analyzer_missing_file\\native\\absent.json"
+            "C:\\Users\\Admin\\AppData\\Local\\Temp\\kenga_l2_2_j49cegai\\scenarios\\json_analyzer_missing_file\\native\\absent.json"
           ],
           "file_check": null,
           "measurement": {
-            "wall_ms": 14.345,
-            "peak_rss_mib": 3.547,
+            "wall_ms": 13.717,
+            "peak_rss_mib": 3.551,
             "rss_method": "peak_wset",
             "timed_out": false
           }
@@ -3782,10 +3782,10 @@
             "stderr": "",
             "stage": "run",
             "timed_out": false,
-            "wall_ms": 69.92,
-            "peak_rss_mib": 36.828,
+            "wall_ms": 63.568,
+            "peak_rss_mib": 36.867,
             "rss_method": "peak_wset",
-            "emit_wall_ms": 24.471,
+            "emit_wall_ms": 25.781,
             "artifact": {
               "kind": "wasm",
               "bytes": 8815
@@ -3799,8 +3799,8 @@
           "args": [],
           "file_check": null,
           "measurement": {
-            "wall_ms": 69.92,
-            "peak_rss_mib": 36.828,
+            "wall_ms": 63.568,
+            "peak_rss_mib": 36.867,
             "rss_method": "peak_wset",
             "timed_out": false
           }
@@ -3818,8 +3818,8 @@
             "stderr": "",
             "stage": "run",
             "timed_out": false,
-            "wall_ms": 9.692,
-            "peak_rss_mib": 4.215,
+            "wall_ms": 9.309,
+            "peak_rss_mib": 4.371,
             "rss_method": "peak_wset",
             "artifact": {
               "kind": "interpreted",
@@ -3835,8 +3835,8 @@
           "args": [],
           "file_check": null,
           "measurement": {
-            "wall_ms": 9.692,
-            "peak_rss_mib": 4.215,
+            "wall_ms": 9.309,
+            "peak_rss_mib": 4.371,
             "rss_method": "peak_wset",
             "timed_out": false
           }
@@ -3854,8 +3854,8 @@
             "stderr": "",
             "stage": "run",
             "timed_out": false,
-            "wall_ms": 40.719,
-            "peak_rss_mib": 6.016,
+            "wall_ms": 31.554,
+            "peak_rss_mib": 6.043,
             "rss_method": "peak_wset",
             "artifact": {
               "kind": "interpreted",
@@ -3871,8 +3871,8 @@
           "args": [],
           "file_check": null,
           "measurement": {
-            "wall_ms": 40.719,
-            "peak_rss_mib": 6.016,
+            "wall_ms": 31.554,
+            "peak_rss_mib": 6.043,
             "rss_method": "peak_wset",
             "timed_out": false
           }
@@ -3890,10 +3890,10 @@
             "stderr": "",
             "stage": "run",
             "timed_out": false,
-            "wall_ms": 25.852,
-            "peak_rss_mib": 3.25,
+            "wall_ms": 27.072,
+            "peak_rss_mib": 3.547,
             "rss_method": "peak_wset",
-            "build_wall_ms": 1667.779,
+            "build_wall_ms": 1424.052,
             "artifact": {
               "kind": "native_exe",
               "bytes": 134047
@@ -3907,8 +3907,8 @@
           "args": [],
           "file_check": null,
           "measurement": {
-            "wall_ms": 25.852,
-            "peak_rss_mib": 3.25,
+            "wall_ms": 27.072,
+            "peak_rss_mib": 3.547,
             "rss_method": "peak_wset",
             "timed_out": false
           }
@@ -3998,6 +3998,7 @@
     "input_fail": 0,
     "budget_fail": 0,
     "file_fail": 0,
+    "failed_cells": [],
     "overall_ok": true
   }
 }
