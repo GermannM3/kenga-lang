@@ -1,0 +1,8 @@
+module app;
+fn main() -> i64 {
+    let m: Map<str, i64> = map_new<str, i64>();
+    for k in m {
+        println(k);
+    }
+    return 0;
+}

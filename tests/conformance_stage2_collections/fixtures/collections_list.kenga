@@ -1,0 +1,19 @@
+module collist;
+
+export fn make_list(n: i64) -> List<i64> {
+    let xs: List<i64> = list_new<i64>();
+    let i: i64 = 0;
+    while i < n {
+        xs = push(xs, i + 1);
+        i = i + 1;
+    }
+    return xs;
+}
+
+export fn sum_list(xs: List<i64>) -> i64 {
+    let s: i64 = 0;
+    for x in xs {
+        s = s + x;
+    }
+    return s;
+}

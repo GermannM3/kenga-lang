@@ -1,0 +1,1136 @@
+{
+  "schema_version": 1,
+  "gate": "STAGE2-COLLECTIONS",
+  "kind": "kenga_language_gate_stage2_collections",
+  "note": "Stage 2 typed collections vertical slice: List<T>/Map<K,V> generic type syntax, explicit typed constructors list_new<T>()/map_new<K,V>() lowering to existing list/map runtime, static element/key/value type contracts, typed indexing/slice and for-in; canonical L2-TYPE-GENERIC-*/L2-TYPE-COL-* errors on all 4 envs; legacy untyped list/map unchanged. List params/returns and typed for-in are explicitly unsupported on WASM MVP (never counted as pass).",
+  "environments": [
+    "wasm",
+    "lite",
+    "more",
+    "native"
+  ],
+  "limits": {
+    "wasm": {
+      "wall_ms": 10000,
+      "peak_rss_mib": 256
+    },
+    "lite": {
+      "wall_ms": 10000,
+      "peak_rss_mib": 256
+    },
+    "more": {
+      "wall_ms": 60000,
+      "peak_rss_mib": 512
+    },
+    "native": {
+      "wall_ms": 10000,
+      "peak_rss_mib": 256
+    },
+    "build_timeout_ms": 60000,
+    "emit_timeout_ms": 60000,
+    "max_source_bytes_per_test": 131072,
+    "max_source_files_per_test": 32
+  },
+  "tests": [
+    {
+      "id": "positive/list_cross_module",
+      "category": "positive",
+      "path": "D:/kenga-lang/tests/conformance_stage2_collections/positive/list_cross_module.kenga",
+      "outcome": "run",
+      "description": "typed collection positive parity: list_cross_module",
+      "optional_envs": [
+        "wasm"
+      ],
+      "capability": "WASM MVP lacks list params/returns and for-in over list; explicit unsupported, never pass",
+      "input": {
+        "files": 2,
+        "modules": 1,
+        "source_bytes": 548,
+        "has_struct": 0,
+        "has_impl": 0,
+        "has_collection": 1
+      },
+      "expected": {
+        "wasm": {
+          "unsupported": true,
+          "capability": "WASM MVP lacks list params/returns and for-in over list; explicit unsupported, never pass"
+        },
+        "lite": {
+          "exit": 0,
+          "stdout": "5\n3\n15\n",
+          "stderr": ""
+        },
+        "more": {
+          "exit": 0,
+          "stdout": "5\n3\n15\n",
+          "stderr": ""
+        },
+        "native": {
+          "exit": 0,
+          "stdout": "5\n3\n15\n",
+          "stderr": ""
+        }
+      }
+    },
+    {
+      "id": "positive/list_funcs_for_in",
+      "category": "positive",
+      "path": "D:/kenga-lang/tests/conformance_stage2_collections/positive/list_funcs_for_in.kenga",
+      "outcome": "run",
+      "description": "typed collection positive parity: list_funcs_for_in",
+      "optional_envs": [
+        "wasm"
+      ],
+      "capability": "WASM MVP lacks list params/returns and for-in over list; explicit unsupported, never pass",
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 419,
+        "has_struct": 0,
+        "has_impl": 0,
+        "has_collection": 1
+      },
+      "expected": {
+        "wasm": {
+          "unsupported": true,
+          "capability": "WASM MVP lacks list params/returns and for-in over list; explicit unsupported, never pass"
+        },
+        "lite": {
+          "exit": 0,
+          "stdout": "4\n18\n",
+          "stderr": ""
+        },
+        "more": {
+          "exit": 0,
+          "stdout": "4\n18\n",
+          "stderr": ""
+        },
+        "native": {
+          "exit": 0,
+          "stdout": "4\n18\n",
+          "stderr": ""
+        }
+      }
+    },
+    {
+      "id": "positive/list_i64_ops",
+      "category": "positive",
+      "path": "D:/kenga-lang/tests/conformance_stage2_collections/positive/list_i64_ops.kenga",
+      "outcome": "run",
+      "description": "typed collection positive parity: list_i64_ops",
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 508,
+        "has_struct": 0,
+        "has_impl": 0,
+        "has_collection": 1
+      },
+      "expected": {
+        "wasm": {
+          "exit": 0,
+          "stdout": "4\n0\n9\n100\n115\n2\n106\n",
+          "stderr": ""
+        },
+        "lite": {
+          "exit": 0,
+          "stdout": "4\n0\n9\n100\n115\n2\n106\n",
+          "stderr": ""
+        },
+        "more": {
+          "exit": 0,
+          "stdout": "4\n0\n9\n100\n115\n2\n106\n",
+          "stderr": ""
+        },
+        "native": {
+          "exit": 0,
+          "stdout": "4\n0\n9\n100\n115\n2\n106\n",
+          "stderr": ""
+        }
+      }
+    },
+    {
+      "id": "positive/list_str_f64",
+      "category": "positive",
+      "path": "D:/kenga-lang/tests/conformance_stage2_collections/positive/list_str_f64.kenga",
+      "outcome": "run",
+      "description": "typed collection positive parity: list_str_f64",
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 421,
+        "has_struct": 0,
+        "has_impl": 0,
+        "has_collection": 1
+      },
+      "expected": {
+        "wasm": {
+          "exit": 0,
+          "stdout": "2\nalpha\ngamma\n4\n",
+          "stderr": ""
+        },
+        "lite": {
+          "exit": 0,
+          "stdout": "2\nalpha\ngamma\n4\n",
+          "stderr": ""
+        },
+        "more": {
+          "exit": 0,
+          "stdout": "2\nalpha\ngamma\n4\n",
+          "stderr": ""
+        },
+        "native": {
+          "exit": 0,
+          "stdout": "2\nalpha\ngamma\n4\n",
+          "stderr": ""
+        }
+      }
+    },
+    {
+      "id": "positive/map_i64_str",
+      "category": "positive",
+      "path": "D:/kenga-lang/tests/conformance_stage2_collections/positive/map_i64_str.kenga",
+      "outcome": "run",
+      "description": "typed collection positive parity: map_i64_str",
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 324,
+        "has_struct": 0,
+        "has_impl": 0,
+        "has_collection": 1
+      },
+      "expected": {
+        "wasm": {
+          "exit": 0,
+          "stdout": "2\n1\n0\nSEVEN\nnine\n",
+          "stderr": ""
+        },
+        "lite": {
+          "exit": 0,
+          "stdout": "2\n1\n0\nSEVEN\nnine\n",
+          "stderr": ""
+        },
+        "more": {
+          "exit": 0,
+          "stdout": "2\n1\n0\nSEVEN\nnine\n",
+          "stderr": ""
+        },
+        "native": {
+          "exit": 0,
+          "stdout": "2\n1\n0\nSEVEN\nnine\n",
+          "stderr": ""
+        }
+      }
+    },
+    {
+      "id": "positive/map_str_i64",
+      "category": "positive",
+      "path": "D:/kenga-lang/tests/conformance_stage2_collections/positive/map_str_i64.kenga",
+      "outcome": "run",
+      "description": "typed collection positive parity: map_str_i64",
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 472,
+        "has_struct": 0,
+        "has_impl": 0,
+        "has_collection": 1
+      },
+      "expected": {
+        "wasm": {
+          "exit": 0,
+          "stdout": "2\n1\n0\n15\n20\n35\n",
+          "stderr": ""
+        },
+        "lite": {
+          "exit": 0,
+          "stdout": "2\n1\n0\n15\n20\n35\n",
+          "stderr": ""
+        },
+        "more": {
+          "exit": 0,
+          "stdout": "2\n1\n0\n15\n20\n35\n",
+          "stderr": ""
+        },
+        "native": {
+          "exit": 0,
+          "stdout": "2\n1\n0\n15\n20\n35\n",
+          "stderr": ""
+        }
+      }
+    },
+    {
+      "id": "positive/typed_collections_cross_module",
+      "category": "positive",
+      "path": "D:/kenga-lang/tests/conformance_stage2_collections/positive/typed_collections_cross_module.kenga",
+      "outcome": "run",
+      "description": "typed collection positive parity: typed_collections_cross_module",
+      "input": {
+        "files": 2,
+        "modules": 1,
+        "source_bytes": 486,
+        "has_struct": 0,
+        "has_impl": 0,
+        "has_collection": 1
+      },
+      "expected": {
+        "wasm": {
+          "exit": 0,
+          "stdout": "42\n42\n1\n",
+          "stderr": ""
+        },
+        "lite": {
+          "exit": 0,
+          "stdout": "42\n42\n1\n",
+          "stderr": ""
+        },
+        "more": {
+          "exit": 0,
+          "stdout": "42\n42\n1\n",
+          "stderr": ""
+        },
+        "native": {
+          "exit": 0,
+          "stdout": "42\n42\n1\n",
+          "stderr": ""
+        }
+      }
+    },
+    {
+      "id": "positive/typed_collections_while",
+      "category": "positive",
+      "path": "D:/kenga-lang/tests/conformance_stage2_collections/positive/typed_collections_while.kenga",
+      "outcome": "run",
+      "description": "typed collection positive parity: typed_collections_while",
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 703,
+        "has_struct": 0,
+        "has_impl": 0,
+        "has_collection": 1
+      },
+      "expected": {
+        "wasm": {
+          "exit": 0,
+          "stdout": "aa\nbb\ncc\n2\nbb\n15\n9\n",
+          "stderr": ""
+        },
+        "lite": {
+          "exit": 0,
+          "stdout": "aa\nbb\ncc\n2\nbb\n15\n9\n",
+          "stderr": ""
+        },
+        "more": {
+          "exit": 0,
+          "stdout": "aa\nbb\ncc\n2\nbb\n15\n9\n",
+          "stderr": ""
+        },
+        "native": {
+          "exit": 0,
+          "stdout": "aa\nbb\ncc\n2\nbb\n15\n9\n",
+          "stderr": ""
+        }
+      }
+    },
+    {
+      "id": "errors/for_in_typed_map",
+      "category": "errors",
+      "path": "D:/kenga-lang/tests/conformance_stage2_collections/errors/for_in_typed_map.kenga",
+      "outcome": "compile_error",
+      "description": "canonical typed collection error: for_in_typed_map",
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 138,
+        "has_struct": 0,
+        "has_impl": 0,
+        "has_collection": 1
+      },
+      "expected": {
+        "wasm": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TYPE-ARG]: module 'app' line 4: for-in expects list, got Map<str, i64>\n"
+        },
+        "lite": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TYPE-ARG]: module 'app' line 4: for-in expects list, got Map<str, i64>\n"
+        },
+        "more": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TYPE-ARG]: module 'app' line 4: for-in expects list, got Map<str, i64>\n"
+        },
+        "native": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TYPE-ARG]: module 'app' line 4: for-in expects list, got Map<str, i64>\n"
+        }
+      },
+      "error_code": "L2-TYPE-ARG"
+    },
+    {
+      "id": "errors/generic_arg_untyped",
+      "category": "errors",
+      "path": "D:/kenga-lang/tests/conformance_stage2_collections/errors/generic_arg_untyped.kenga",
+      "outcome": "compile_error",
+      "description": "canonical typed collection error: generic_arg_untyped",
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 90,
+        "has_struct": 0,
+        "has_impl": 0,
+        "has_collection": 1
+      },
+      "expected": {
+        "wasm": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TYPE-GENERIC-ARG]: module 'app' line 3: type 'list' is not allowed as List type argument\n"
+        },
+        "lite": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TYPE-GENERIC-ARG]: module 'app' line 3: type 'list' is not allowed as List type argument\n"
+        },
+        "more": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TYPE-GENERIC-ARG]: module 'app' line 3: type 'list' is not allowed as List type argument\n"
+        },
+        "native": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TYPE-GENERIC-ARG]: module 'app' line 3: type 'list' is not allowed as List type argument\n"
+        }
+      },
+      "error_code": "L2-TYPE-GENERIC-ARG"
+    },
+    {
+      "id": "errors/generic_arity_extra",
+      "category": "errors",
+      "path": "D:/kenga-lang/tests/conformance_stage2_collections/errors/generic_arity_extra.kenga",
+      "outcome": "compile_error",
+      "description": "canonical typed collection error: generic_arity_extra",
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 93,
+        "has_struct": 0,
+        "has_impl": 0,
+        "has_collection": 1
+      },
+      "expected": {
+        "wasm": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TYPE-GENERIC-ARITY]: module 'app' line 3: expected '>' closing generic type arguments\n"
+        },
+        "lite": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TYPE-GENERIC-ARITY]: module 'app' line 3: expected '>' closing generic type arguments\n"
+        },
+        "more": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TYPE-GENERIC-ARITY]: module 'app' line 3: expected '>' closing generic type arguments\n"
+        },
+        "native": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TYPE-GENERIC-ARITY]: module 'app' line 3: expected '>' closing generic type arguments\n"
+        }
+      },
+      "error_code": "L2-TYPE-GENERIC-ARITY"
+    },
+    {
+      "id": "errors/generic_arity_missing",
+      "category": "errors",
+      "path": "D:/kenga-lang/tests/conformance_stage2_collections/errors/generic_arity_missing.kenga",
+      "outcome": "compile_error",
+      "description": "canonical typed collection error: generic_arity_missing",
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 83,
+        "has_struct": 0,
+        "has_impl": 0,
+        "has_collection": 1
+      },
+      "expected": {
+        "wasm": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TYPE-GENERIC-ARITY]: module 'app' line 3: generic type 'List' requires 1 type argument(s)\n"
+        },
+        "lite": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TYPE-GENERIC-ARITY]: module 'app' line 3: generic type 'List' requires 1 type argument(s)\n"
+        },
+        "more": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TYPE-GENERIC-ARITY]: module 'app' line 3: generic type 'List' requires 1 type argument(s)\n"
+        },
+        "native": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TYPE-GENERIC-ARITY]: module 'app' line 3: generic type 'List' requires 1 type argument(s)\n"
+        }
+      },
+      "error_code": "L2-TYPE-GENERIC-ARITY"
+    },
+    {
+      "id": "errors/generic_map_key_f64",
+      "category": "errors",
+      "path": "D:/kenga-lang/tests/conformance_stage2_collections/errors/generic_map_key_f64.kenga",
+      "outcome": "compile_error",
+      "description": "canonical typed collection error: generic_map_key_f64",
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 95,
+        "has_struct": 0,
+        "has_impl": 0,
+        "has_collection": 1
+      },
+      "expected": {
+        "wasm": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TYPE-GENERIC-ARG]: module 'app' line 3: Map key type must be i64 or str, got f64\n"
+        },
+        "lite": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TYPE-GENERIC-ARG]: module 'app' line 3: Map key type must be i64 or str, got f64\n"
+        },
+        "more": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TYPE-GENERIC-ARG]: module 'app' line 3: Map key type must be i64 or str, got f64\n"
+        },
+        "native": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TYPE-GENERIC-ARG]: module 'app' line 3: Map key type must be i64 or str, got f64\n"
+        }
+      },
+      "error_code": "L2-TYPE-GENERIC-ARG"
+    },
+    {
+      "id": "errors/index_assign_wrong_elem",
+      "category": "errors",
+      "path": "D:/kenga-lang/tests/conformance_stage2_collections/errors/index_assign_wrong_elem.kenga",
+      "outcome": "compile_error",
+      "description": "canonical typed collection error: index_assign_wrong_elem",
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 130,
+        "has_struct": 0,
+        "has_impl": 0,
+        "has_collection": 1
+      },
+      "expected": {
+        "wasm": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TYPE-COL-ELEM]: module 'app' line 5: assignment to 'xs' index expects i64, got str\n"
+        },
+        "lite": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TYPE-COL-ELEM]: module 'app' line 5: assignment to 'xs' index expects i64, got str\n"
+        },
+        "more": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TYPE-COL-ELEM]: module 'app' line 5: assignment to 'xs' index expects i64, got str\n"
+        },
+        "native": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TYPE-COL-ELEM]: module 'app' line 5: assignment to 'xs' index expects i64, got str\n"
+        }
+      },
+      "error_code": "L2-TYPE-COL-ELEM"
+    },
+    {
+      "id": "errors/index_wrong_type",
+      "category": "errors",
+      "path": "D:/kenga-lang/tests/conformance_stage2_collections/errors/index_wrong_type.kenga",
+      "outcome": "compile_error",
+      "description": "canonical typed collection error: index_wrong_type",
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 114,
+        "has_struct": 0,
+        "has_impl": 0,
+        "has_collection": 1
+      },
+      "expected": {
+        "wasm": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TYPE-ARG]: module 'app' line 4: index expects i64, got str\n"
+        },
+        "lite": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TYPE-ARG]: module 'app' line 4: index expects i64, got str\n"
+        },
+        "more": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TYPE-ARG]: module 'app' line 4: index expects i64, got str\n"
+        },
+        "native": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TYPE-ARG]: module 'app' line 4: index expects i64, got str\n"
+        }
+      },
+      "error_code": "L2-TYPE-ARG"
+    },
+    {
+      "id": "errors/let_typed_list_mismatch",
+      "category": "errors",
+      "path": "D:/kenga-lang/tests/conformance_stage2_collections/errors/let_typed_list_mismatch.kenga",
+      "outcome": "compile_error",
+      "description": "canonical typed collection error: let_typed_list_mismatch",
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 81,
+        "has_struct": 0,
+        "has_impl": 0,
+        "has_collection": 1
+      },
+      "expected": {
+        "wasm": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TYPE-LET]: module 'app' line 3: variable 'n' expects i64, got List<i64>\n"
+        },
+        "lite": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TYPE-LET]: module 'app' line 3: variable 'n' expects i64, got List<i64>\n"
+        },
+        "more": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TYPE-LET]: module 'app' line 3: variable 'n' expects i64, got List<i64>\n"
+        },
+        "native": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TYPE-LET]: module 'app' line 3: variable 'n' expects i64, got List<i64>\n"
+        }
+      },
+      "error_code": "L2-TYPE-LET"
+    },
+    {
+      "id": "errors/list_arg_mismatch",
+      "category": "errors",
+      "path": "D:/kenga-lang/tests/conformance_stage2_collections/errors/list_arg_mismatch.kenga",
+      "outcome": "compile_error",
+      "description": "canonical typed collection error: list_arg_mismatch",
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 161,
+        "has_struct": 0,
+        "has_impl": 0,
+        "has_collection": 1
+      },
+      "expected": {
+        "wasm": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TYPE-ARG]: module 'app' line 5: argument 1 of 'take' expects List<i64>, got List<str>\n"
+        },
+        "lite": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TYPE-ARG]: module 'app' line 5: argument 1 of 'take' expects List<i64>, got List<str>\n"
+        },
+        "more": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TYPE-ARG]: module 'app' line 5: argument 1 of 'take' expects List<i64>, got List<str>\n"
+        },
+        "native": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TYPE-ARG]: module 'app' line 5: argument 1 of 'take' expects List<i64>, got List<str>\n"
+        }
+      },
+      "error_code": "L2-TYPE-ARG"
+    },
+    {
+      "id": "errors/list_new_missing_args",
+      "category": "errors",
+      "path": "D:/kenga-lang/tests/conformance_stage2_collections/errors/list_new_missing_args.kenga",
+      "outcome": "compile_error",
+      "description": "canonical typed collection error: list_new_missing_args",
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 83,
+        "has_struct": 0,
+        "has_impl": 0,
+        "has_collection": 1
+      },
+      "expected": {
+        "wasm": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TYPE-GENERIC-ARITY]: module 'app' line 3: list_new requires 1 explicit type argument(s)\n"
+        },
+        "lite": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TYPE-GENERIC-ARITY]: module 'app' line 3: list_new requires 1 explicit type argument(s)\n"
+        },
+        "more": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TYPE-GENERIC-ARITY]: module 'app' line 3: list_new requires 1 explicit type argument(s)\n"
+        },
+        "native": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TYPE-GENERIC-ARITY]: module 'app' line 3: list_new requires 1 explicit type argument(s)\n"
+        }
+      },
+      "error_code": "L2-TYPE-GENERIC-ARITY"
+    },
+    {
+      "id": "errors/map_get_wrong_key",
+      "category": "errors",
+      "path": "D:/kenga-lang/tests/conformance_stage2_collections/errors/map_get_wrong_key.kenga",
+      "outcome": "compile_error",
+      "description": "canonical typed collection error: map_get_wrong_key",
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 127,
+        "has_struct": 0,
+        "has_impl": 0,
+        "has_collection": 1
+      },
+      "expected": {
+        "wasm": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TYPE-COL-KEY]: module 'app' line 4: map_get on Map<str, i64> expects str key, got i64\n"
+        },
+        "lite": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TYPE-COL-KEY]: module 'app' line 4: map_get on Map<str, i64> expects str key, got i64\n"
+        },
+        "more": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TYPE-COL-KEY]: module 'app' line 4: map_get on Map<str, i64> expects str key, got i64\n"
+        },
+        "native": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TYPE-COL-KEY]: module 'app' line 4: map_get on Map<str, i64> expects str key, got i64\n"
+        }
+      },
+      "error_code": "L2-TYPE-COL-KEY"
+    },
+    {
+      "id": "errors/map_has_wrong_key",
+      "category": "errors",
+      "path": "D:/kenga-lang/tests/conformance_stage2_collections/errors/map_has_wrong_key.kenga",
+      "outcome": "compile_error",
+      "description": "canonical typed collection error: map_has_wrong_key",
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 125,
+        "has_struct": 0,
+        "has_impl": 0,
+        "has_collection": 1
+      },
+      "expected": {
+        "wasm": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TYPE-COL-KEY]: module 'app' line 4: map_has on Map<i64, str> expects i64 key, got str\n"
+        },
+        "lite": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TYPE-COL-KEY]: module 'app' line 4: map_has on Map<i64, str> expects i64 key, got str\n"
+        },
+        "more": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TYPE-COL-KEY]: module 'app' line 4: map_has on Map<i64, str> expects i64 key, got str\n"
+        },
+        "native": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TYPE-COL-KEY]: module 'app' line 4: map_has on Map<i64, str> expects i64 key, got str\n"
+        }
+      },
+      "error_code": "L2-TYPE-COL-KEY"
+    },
+    {
+      "id": "errors/map_index_assign",
+      "category": "errors",
+      "path": "D:/kenga-lang/tests/conformance_stage2_collections/errors/map_index_assign.kenga",
+      "outcome": "compile_error",
+      "description": "canonical typed collection error: map_index_assign",
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 109,
+        "has_struct": 0,
+        "has_impl": 0,
+        "has_collection": 1
+      },
+      "expected": {
+        "wasm": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TYPE-COL-ARG]: module 'app' line 4: typed Map<str, i64> must be updated with map_set, not []\n"
+        },
+        "lite": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TYPE-COL-ARG]: module 'app' line 4: typed Map<str, i64> must be updated with map_set, not []\n"
+        },
+        "more": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TYPE-COL-ARG]: module 'app' line 4: typed Map<str, i64> must be updated with map_set, not []\n"
+        },
+        "native": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TYPE-COL-ARG]: module 'app' line 4: typed Map<str, i64> must be updated with map_set, not []\n"
+        }
+      },
+      "error_code": "L2-TYPE-COL-ARG"
+    },
+    {
+      "id": "errors/map_index_read",
+      "category": "errors",
+      "path": "D:/kenga-lang/tests/conformance_stage2_collections/errors/map_index_read.kenga",
+      "outcome": "compile_error",
+      "description": "canonical typed collection error: map_index_read",
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 118,
+        "has_struct": 0,
+        "has_impl": 0,
+        "has_collection": 1
+      },
+      "expected": {
+        "wasm": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TYPE-COL-ARG]: module 'app' line 4: typed Map<str, i64> must be read with map_get, not []\n"
+        },
+        "lite": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TYPE-COL-ARG]: module 'app' line 4: typed Map<str, i64> must be read with map_get, not []\n"
+        },
+        "more": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TYPE-COL-ARG]: module 'app' line 4: typed Map<str, i64> must be read with map_get, not []\n"
+        },
+        "native": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TYPE-COL-ARG]: module 'app' line 4: typed Map<str, i64> must be read with map_get, not []\n"
+        }
+      },
+      "error_code": "L2-TYPE-COL-ARG"
+    },
+    {
+      "id": "errors/map_new_missing_args",
+      "category": "errors",
+      "path": "D:/kenga-lang/tests/conformance_stage2_collections/errors/map_new_missing_args.kenga",
+      "outcome": "compile_error",
+      "description": "canonical typed collection error: map_new_missing_args",
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 90,
+        "has_struct": 0,
+        "has_impl": 0,
+        "has_collection": 1
+      },
+      "expected": {
+        "wasm": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TYPE-GENERIC-ARITY]: module 'app' line 3: map_new requires exactly 2 type arguments\n"
+        },
+        "lite": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TYPE-GENERIC-ARITY]: module 'app' line 3: map_new requires exactly 2 type arguments\n"
+        },
+        "more": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TYPE-GENERIC-ARITY]: module 'app' line 3: map_new requires exactly 2 type arguments\n"
+        },
+        "native": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TYPE-GENERIC-ARITY]: module 'app' line 3: map_new requires exactly 2 type arguments\n"
+        }
+      },
+      "error_code": "L2-TYPE-GENERIC-ARITY"
+    },
+    {
+      "id": "errors/map_set_wrong_key",
+      "category": "errors",
+      "path": "D:/kenga-lang/tests/conformance_stage2_collections/errors/map_set_wrong_key.kenga",
+      "outcome": "compile_error",
+      "description": "canonical typed collection error: map_set_wrong_key",
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 121,
+        "has_struct": 0,
+        "has_impl": 0,
+        "has_collection": 1
+      },
+      "expected": {
+        "wasm": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TYPE-COL-KEY]: module 'app' line 4: map_set on Map<str, i64> expects str key, got i64\n"
+        },
+        "lite": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TYPE-COL-KEY]: module 'app' line 4: map_set on Map<str, i64> expects str key, got i64\n"
+        },
+        "more": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TYPE-COL-KEY]: module 'app' line 4: map_set on Map<str, i64> expects str key, got i64\n"
+        },
+        "native": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TYPE-COL-KEY]: module 'app' line 4: map_set on Map<str, i64> expects str key, got i64\n"
+        }
+      },
+      "error_code": "L2-TYPE-COL-KEY"
+    },
+    {
+      "id": "errors/map_set_wrong_value",
+      "category": "errors",
+      "path": "D:/kenga-lang/tests/conformance_stage2_collections/errors/map_set_wrong_value.kenga",
+      "outcome": "compile_error",
+      "description": "canonical typed collection error: map_set_wrong_value",
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 128,
+        "has_struct": 0,
+        "has_impl": 0,
+        "has_collection": 1
+      },
+      "expected": {
+        "wasm": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TYPE-COL-VALUE]: module 'app' line 4: map_set on Map<str, i64> expects i64 value, got str\n"
+        },
+        "lite": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TYPE-COL-VALUE]: module 'app' line 4: map_set on Map<str, i64> expects i64 value, got str\n"
+        },
+        "more": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TYPE-COL-VALUE]: module 'app' line 4: map_set on Map<str, i64> expects i64 value, got str\n"
+        },
+        "native": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TYPE-COL-VALUE]: module 'app' line 4: map_set on Map<str, i64> expects i64 value, got str\n"
+        }
+      },
+      "error_code": "L2-TYPE-COL-VALUE"
+    },
+    {
+      "id": "errors/push_wrong_elem",
+      "category": "errors",
+      "path": "D:/kenga-lang/tests/conformance_stage2_collections/errors/push_wrong_elem.kenga",
+      "outcome": "compile_error",
+      "description": "canonical typed collection error: push_wrong_elem",
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 115,
+        "has_struct": 0,
+        "has_impl": 0,
+        "has_collection": 1
+      },
+      "expected": {
+        "wasm": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TYPE-COL-ELEM]: module 'app' line 4: push to List<i64> expects i64 element, got str\n"
+        },
+        "lite": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TYPE-COL-ELEM]: module 'app' line 4: push to List<i64> expects i64 element, got str\n"
+        },
+        "more": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TYPE-COL-ELEM]: module 'app' line 4: push to List<i64> expects i64 element, got str\n"
+        },
+        "native": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TYPE-COL-ELEM]: module 'app' line 4: push to List<i64> expects i64 element, got str\n"
+        }
+      },
+      "error_code": "L2-TYPE-COL-ELEM"
+    },
+    {
+      "id": "errors/return_wrong_list",
+      "category": "errors",
+      "path": "D:/kenga-lang/tests/conformance_stage2_collections/errors/return_wrong_list.kenga",
+      "outcome": "compile_error",
+      "description": "canonical typed collection error: return_wrong_list",
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 166,
+        "has_struct": 0,
+        "has_impl": 0,
+        "has_collection": 1
+      },
+      "expected": {
+        "wasm": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TYPE-RETURN]: module 'app' line 4: return type mismatch in 'bad': expected List<i64>, got List<str>\n"
+        },
+        "lite": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TYPE-RETURN]: module 'app' line 4: return type mismatch in 'bad': expected List<i64>, got List<str>\n"
+        },
+        "more": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TYPE-RETURN]: module 'app' line 4: return type mismatch in 'bad': expected List<i64>, got List<str>\n"
+        },
+        "native": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TYPE-RETURN]: module 'app' line 4: return type mismatch in 'bad': expected List<i64>, got List<str>\n"
+        }
+      },
+      "error_code": "L2-TYPE-RETURN"
+    },
+    {
+      "id": "errors/typed_list_to_untyped",
+      "category": "errors",
+      "path": "D:/kenga-lang/tests/conformance_stage2_collections/errors/typed_list_to_untyped.kenga",
+      "outcome": "compile_error",
+      "description": "canonical typed collection error: typed_list_to_untyped",
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 83,
+        "has_struct": 0,
+        "has_impl": 0,
+        "has_collection": 1
+      },
+      "expected": {
+        "wasm": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TYPE-LET]: module 'app' line 3: variable 'xs' expects list, got List<i64>\n"
+        },
+        "lite": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TYPE-LET]: module 'app' line 3: variable 'xs' expects list, got List<i64>\n"
+        },
+        "more": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TYPE-LET]: module 'app' line 3: variable 'xs' expects list, got List<i64>\n"
+        },
+        "native": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TYPE-LET]: module 'app' line 3: variable 'xs' expects list, got List<i64>\n"
+        }
+      },
+      "error_code": "L2-TYPE-LET"
+    },
+    {
+      "id": "errors/untyped_list_to_typed",
+      "category": "errors",
+      "path": "D:/kenga-lang/tests/conformance_stage2_collections/errors/untyped_list_to_typed.kenga",
+      "outcome": "compile_error",
+      "description": "canonical typed collection error: untyped_list_to_typed",
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 132,
+        "has_struct": 0,
+        "has_impl": 0,
+        "has_collection": 1
+      },
+      "expected": {
+        "wasm": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TYPE-LET]: module 'app' line 4: variable 'ys' expects List<i64>, got list\n"
+        },
+        "lite": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TYPE-LET]: module 'app' line 4: variable 'ys' expects List<i64>, got list\n"
+        },
+        "more": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TYPE-LET]: module 'app' line 4: variable 'ys' expects List<i64>, got list\n"
+        },
+        "native": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TYPE-LET]: module 'app' line 4: variable 'ys' expects List<i64>, got list\n"
+        }
+      },
+      "error_code": "L2-TYPE-LET"
+    }
+  ]
+}

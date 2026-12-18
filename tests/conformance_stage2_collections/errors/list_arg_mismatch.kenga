@@ -1,0 +1,7 @@
+module app;
+fn take(xs: List<i64>) -> i64 { return len(xs); }
+fn main() -> i64 {
+    let xs: List<str> = list_new<str>();
+    println(take(xs));
+    return 0;
+}

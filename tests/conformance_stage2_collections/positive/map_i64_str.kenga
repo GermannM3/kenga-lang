@@ -1,0 +1,14 @@
+module app;
+
+fn main() -> i64 {
+    let m: Map<i64, str> = map_new<i64, str>();
+    m = map_set(m, 7, "seven");
+    m = map_set(m, 9, "nine");
+    m = map_set(m, 7, "SEVEN");
+    println(len(m));
+    println(map_has(m, 9));
+    println(map_has(m, 8));
+    println(map_get(m, 7));
+    println(map_get(m, 9));
+    return 0;
+}

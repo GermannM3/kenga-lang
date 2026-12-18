@@ -1,0 +1,17 @@
+module app;
+
+fn main() -> i64 {
+    let words: List<str> = list_new<str>();
+    words = push(words, "alpha");
+    words = push(words, "beta");
+    words[1] = "gamma";
+    println(len(words));
+    println(words[0]);
+    println(words[1]);
+    let nums: List<f64> = list_new<f64>();
+    nums = push(nums, 1.5);
+    nums = push(nums, 2.25);
+    let total: f64 = nums[0] + nums[1];
+    println(round(total));
+    return 0;
+}

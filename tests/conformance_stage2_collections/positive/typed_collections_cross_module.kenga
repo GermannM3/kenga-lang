@@ -1,0 +1,10 @@
+module app;
+import "../fixtures/collections_map.kenga" as cm;
+
+fn main() -> i64 {
+    let m: Map<str, i64> = map_new<str, i64>();
+    println(cm::put_get(m, "k", 42));
+    println(cm::get_val(m, "k"));
+    println(map_has(m, "k"));
+    return 0;
+}

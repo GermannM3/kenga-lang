@@ -1,0 +1,10 @@
+module colmap;
+
+export fn get_val(m: Map<str, i64>, k: str) -> i64 {
+    return map_get(m, k);
+}
+
+export fn put_get(m: Map<str, i64>, k: str, v: i64) -> i64 {
+    let next: Map<str, i64> = map_set(m, k, v);
+    return map_get(next, k);
+}

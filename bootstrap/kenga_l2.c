@@ -1,25 +1,12 @@
-/* Kenga Gate L2.0 front-end: module resolver + signature/type contract.
- *
- * Opt-in: a source file whose first non-comment token is `module` is an L2
- * module file. Files without that header keep the legacy dialect untouched.
- *
- * This file is included by bootstrap/kenga_lite.c. It is a self-contained C99
- * translation pass: resolve `import ... as` / `import { ... } from`, detect
- * cycles, enforce export visibility, check explicit function/let types and
- * emit one flattened source string for any existing backend (lite/more/wasm/
- * lower_c/lower_kv). Syntax:
- *   module name;
- *   import "./mod.kenga" as m;
- *   import { f, g as h } from "./mod.kenga";
- *   export fn f(a: i64) -> i64 { ... }
- *   m::f(1, 2); h(3, 4);
- */
+/* Kenga L2/OOP-A/Stage2 front-end: modules, typed IR, OOP-A struct/methods and
+ * typed collections; non-module sources untouched. Included by kenga_lite.c. */
 #ifndef KENGA_L2_FRONTEND_INCLUDED
 #define KENGA_L2_FRONTEND_INCLUDED
 
 #include <stdarg.h>
 
-typedef enum {
+typedef int L2Type;
+enum {
   L2_TY_UNKNOWN = 0,
   L2_TY_I64,
   L2_TY_F64,
@@ -28,7 +15,7 @@ typedef enum {
   L2_TY_MAP,
   L2_TY_DYN,
   L2_TY_VOID
-} L2Type;
+};
 
 enum { L2_TOK_IDENT = 0, L2_TOK_NUM = 1, L2_TOK_STR = 2, L2_TOK_PUNCT = 3, L2_TOK_EOF = 4 };
 
@@ -155,9 +142,26 @@ static char *g_ir_scope = NULL;
 static int g_ir_scope_kind = 0;
 static int g_ir_scope_mod = -1;
 static char *l2_xstrdup(const char *s);
+static void l2_edit_add(L2Module *m, int start, int end, const char *text);
+typedef struct {
+  char *name;
+  int kind; /* 0 List, 1 Map */
+  L2Type a;
+  L2Type b;
+} L2GType;
+static L2GType *g_l2_gtypes = NULL;
+static int g_l2_ngtypes = 0, g_l2_capgtypes = 0;
 #define L2_TY_STRUCT_BASE 1000
-#define L2_IS_STRUCT_TY(t) ((t) >= L2_TY_STRUCT_BASE)
+#define L2_TY_GTYPE_BASE 50000
+#define L2_IS_STRUCT_TY(t) ((t) >= L2_TY_STRUCT_BASE && (t) < L2_TY_GTYPE_BASE)
 #define L2_STRUCT_ID(t) ((t) - L2_TY_STRUCT_BASE)
+#define L2_IS_GTYPE(t) ((t) >= L2_TY_GTYPE_BASE)
+static int l2_gtype_id(L2Type t) { return t - L2_TY_GTYPE_BASE; }
+static int l2_gtype_kind(L2Type t) { int i = l2_gtype_id(t); return (i >= 0 && i < g_l2_ngtypes) ? g_l2_gtypes[i].kind : -1; }
+static L2Type l2_gtype_a(L2Type t) { int i = l2_gtype_id(t); return (i >= 0 && i < g_l2_ngtypes) ? g_l2_gtypes[i].a : L2_TY_UNKNOWN; }
+static L2Type l2_gtype_b(L2Type t) { int i = l2_gtype_id(t); return (i >= 0 && i < g_l2_ngtypes) ? g_l2_gtypes[i].b : L2_TY_UNKNOWN; }
+static int l2_is_list_ty(L2Type t) { return t == L2_TY_LIST || (L2_IS_GTYPE(t) && l2_gtype_kind(t) == 0); }
+static int l2_is_map_ty(L2Type t) { return t == L2_TY_MAP || (L2_IS_GTYPE(t) && l2_gtype_kind(t) == 1); }
 
 static const char *l2_type_name(L2Type t) {
   if (t == L2_TY_I64) return "i64";
@@ -168,12 +172,47 @@ static const char *l2_type_name(L2Type t) {
   if (t == L2_TY_DYN) return "dyn";
   if (t == L2_TY_VOID) return "void";
   if (t == L2_TY_UNKNOWN) return "unknown";
+  if (L2_IS_GTYPE(t)) {
+    int gid = l2_gtype_id(t);
+    if (gid >= 0 && gid < g_l2_ngtypes) return g_l2_gtypes[gid].name;
+    return "?";
+  }
   if (L2_IS_STRUCT_TY(t)) {
     int sid = L2_STRUCT_ID(t);
     if (sid >= 0 && sid < g_oop_nstructs) return g_oop_structs[sid]->name;
     return "struct";
   }
   return "?";
+}
+static const char *l2_backend_type_name(L2Type t) {
+  if (L2_IS_GTYPE(t)) return l2_gtype_kind(t) == 0 ? "list" : "map";
+  return l2_type_name(t);
+}
+static void l2_types_reset(void) { g_l2_ngtypes = 0; }
+static L2Type l2_make_gtype(int kind, L2Type a, L2Type b) {
+  int i;
+  const char *an = l2_type_name(a), *bn = l2_type_name(b);
+  size_t len = (size_t)strlen(an) + (kind ? (size_t)strlen(bn) + 8 : 7);
+  char *nm;
+  for (i = 0; i < g_l2_ngtypes; i++) {
+    if (g_l2_gtypes[i].kind == kind && g_l2_gtypes[i].a == a && (kind == 0 || g_l2_gtypes[i].b == b))
+      return L2_TY_GTYPE_BASE + i;
+  }
+  if (g_l2_ngtypes >= g_l2_capgtypes) {
+    int nc = g_l2_capgtypes ? g_l2_capgtypes * 2 : 16;
+    g_l2_gtypes = (L2GType *)realloc(g_l2_gtypes, (size_t)nc * sizeof(L2GType));
+    if (!g_l2_gtypes) { fprintf(stderr, "kenga: out of memory\n"); exit(1); }
+    g_l2_capgtypes = nc;
+  }
+  nm = (char *)malloc(len + 1);
+  if (!nm) { fprintf(stderr, "kenga: out of memory\n"); exit(1); }
+  if (kind == 0) snprintf(nm, len + 1, "List<%s>", an);
+  else snprintf(nm, len + 1, "Map<%s, %s>", an, bn);
+  g_l2_gtypes[g_l2_ngtypes].name = nm;
+  g_l2_gtypes[g_l2_ngtypes].kind = kind;
+  g_l2_gtypes[g_l2_ngtypes].a = a;
+  g_l2_gtypes[g_l2_ngtypes].b = b;
+  return L2_TY_GTYPE_BASE + g_l2_ngtypes++;
 }
 
 static void l2_ir_note_expr(L2Module *m, int start_tok, int end_tok, L2Type ty) {
@@ -538,6 +577,79 @@ static L2Type l2_type_from_name(L2Module *m, int tokpos, const char *name) {
   return L2_TY_UNKNOWN;
 }
 
+typedef struct {
+  L2Module *m;
+  int *pos;
+  int pending_gt;
+  const char *code;
+} L2TypeReader;
+
+static int l2_valid_generic_arg(L2Type t) {
+  if (t == L2_TY_I64 || t == L2_TY_F64 || t == L2_TY_STR || t == L2_TY_DYN) return 1;
+  if (L2_IS_STRUCT_TY(t) || L2_IS_GTYPE(t)) return 1;
+  return 0;
+}
+static int l2_valid_map_key(L2Type t) { return t == L2_TY_I64 || t == L2_TY_STR; }
+static void l2_tr_expect_gt(L2TypeReader *tr) {
+  L2Module *m = tr->m;
+  int *pos = tr->pos;
+  if (tr->pending_gt > 0) { tr->pending_gt--; return; }
+  if (l2_tok_is(m, *pos, ">")) { (*pos)++; return; }
+  if (l2_tok_is(m, *pos, ">>")) { (*pos)++; tr->pending_gt++; return; }
+  l2_error_at(m, *pos < m->ntoks ? *pos : -1, "L2-TYPE-GENERIC-ARITY", "expected '>' closing generic type arguments");
+}
+static L2Type l2_parse_type_tr(L2TypeReader *tr, int depth) {
+  L2Module *m = tr->m;
+  int *pos = tr->pos;
+  int tok;
+  char *name;
+  if (depth > 8) l2_error_at(m, *pos < m->ntoks ? *pos : -1, tr->code, "generic type nesting exceeds limit 8");
+  if (*pos >= m->ntoks || m->toks[*pos].kind != L2_TOK_IDENT)
+    l2_error_at(m, *pos < m->ntoks ? *pos : -1, tr->code, "expected type");
+  tok = *pos;
+  name = m->toks[tok].text;
+  (*pos)++;
+  if (strcmp(name, "List") == 0 || strcmp(name, "Map") == 0) {
+    int is_list = (name[0] == 'L');
+    L2Type a, b = 0;
+    if (!l2_tok_is(m, *pos, "<"))
+      l2_error_at(m, tok, "L2-TYPE-GENERIC-ARITY", "generic type '%s' requires %d type argument(s)", name, is_list ? 1 : 2);
+    (*pos)++;
+    a = l2_parse_type_tr(tr, depth + 1);
+    if (!l2_valid_generic_arg(a))
+      l2_error_at(m, tok, "L2-TYPE-GENERIC-ARG", "type '%s' is not allowed as %s type argument", l2_type_name(a), name);
+    if (is_list) {
+      l2_tr_expect_gt(tr);
+      return l2_make_gtype(0, a, 0);
+    }
+    if (!l2_tok_is(m, *pos, ","))
+      l2_error_at(m, tok, "L2-TYPE-GENERIC-ARITY", "generic type 'Map' requires 2 type argument(s), got 1");
+    (*pos)++;
+    b = l2_parse_type_tr(tr, depth + 1);
+    if (!l2_valid_generic_arg(b))
+      l2_error_at(m, tok, "L2-TYPE-GENERIC-ARG", "type '%s' is not allowed as Map value type", l2_type_name(b));
+    l2_tr_expect_gt(tr);
+    if (!l2_valid_map_key(a))
+      l2_error_at(m, tok, "L2-TYPE-GENERIC-ARG", "Map key type must be i64 or str, got %s", l2_type_name(a));
+    return l2_make_gtype(1, a, b);
+  }
+  return l2_type_from_name(m, tok, name);
+}
+static L2Type l2_parse_type_edit(L2Module *m, int *pos, const char *code, int add_edit) {
+  L2TypeReader tr;
+  L2Type t;
+  int start = *pos;
+  tr.m = m; tr.pos = pos; tr.pending_gt = 0; tr.code = code;
+  t = l2_parse_type_tr(&tr, 0);
+  if (tr.pending_gt != 0)
+    l2_error_at(m, *pos < m->ntoks ? *pos : -1, "L2-TYPE-GENERIC-ARITY", "unexpected extra '>' in generic type");
+  if (add_edit && L2_IS_GTYPE(t)) l2_edit_add(m, start, *pos, l2_backend_type_name(t));
+  return t;
+}
+static L2Type l2_parse_type(L2Module *m, int *pos, const char *code) {
+  return l2_parse_type_edit(m, pos, code, 0);
+}
+
 static void l2_expect_tok(L2Module *m, int *pos, const char *want, const char *code) {
   if (!l2_tok_is(m, *pos, want)) {
     l2_error_at(m, *pos, code, "expected '%s', got '%s'", want,
@@ -732,9 +844,8 @@ static void l2_parse_struct_decl(L2Module *m, int *pos, int exported, int start)
     if (!l2_tok_is(m, *pos, ":")) l2_error_at(m, *pos, "OOP-FIELD-TYPE", "field '%s' requires an explicit type", fname);
     (*pos)++;
     if (*pos >= m->ntoks || m->toks[*pos].kind != L2_TOK_IDENT) l2_error_at(m, *pos, "OOP-FIELD-TYPE", "expected type for field '%s'", fname);
-    ftok = *pos;
-    fty = l2_type_from_name(m, ftok, m->toks[ftok].text);
-    (*pos)++;
+    ftok = *pos; (void)ftok;
+    fty = l2_parse_type(m, pos, "OOP-FIELD-TYPE");
     st->fields = (L2SField *)realloc(st->fields, (size_t)(st->nfields + 1) * sizeof(L2SField));
     st->fields[st->nfields].name = fname; st->fields[st->nfields].type = fty;
     st->fields[st->nfields].private_ = priv; st->fields[st->nfields].owner = m;
@@ -755,7 +866,7 @@ static void l2_parse_struct_decl(L2Module *m, int *pos, int exported, int start)
     l2_sappend(&out, &len, &cap, " {");
     for (i = 0; i < st->nleaves; i++) {
       if (i) l2_sappend(&out, &len, &cap, ",");
-      snprintf(tmp, sizeof(tmp), " %s: %s", st->leaves[i].backend, l2_type_name(st->leaves[i].type));
+      snprintf(tmp, sizeof(tmp), " %s: %s", st->leaves[i].backend, l2_backend_type_name(st->leaves[i].type));
       l2_sappend(&out, &len, &cap, tmp);
     }
     l2_sappend(&out, &len, &cap, " }");
@@ -795,9 +906,9 @@ static void l2_parse_impl(L2Module *m, int *pos, int start) {
         if (!l2_tok_is(m, *pos, ":")) l2_error_at(m, *pos, "OOP-METHOD-SIG", "parameter '%s' requires explicit type", pn);
         (*pos)++;
         if (*pos >= m->ntoks || m->toks[*pos].kind != L2_TOK_IDENT) l2_error_at(m, *pos, "OOP-METHOD-SIG", "expected parameter type");
-        ptok = *pos;
+        ptok = *pos; (void)ptok;
         {
-          L2Type pty = l2_type_from_name(m, ptok, m->toks[ptok].text);
+          L2Type pty = l2_parse_type(m, pos, "OOP-METHOD-SIG");
           int k;
           for (k = 0; k < meth.sig.nparams; k++) if (strcmp(meth.sig.pnames[k], pn) == 0)
             l2_error_at(m, mstart, "OOP-DUP-FIELD", "duplicate parameter '%s'", pn);
@@ -806,7 +917,6 @@ static void l2_parse_impl(L2Module *m, int *pos, int start) {
           meth.sig.pnames[meth.sig.nparams] = pn; meth.sig.ptypes[meth.sig.nparams] = pty;
           meth.sig.nparams++;
         }
-        (*pos)++;
         if (l2_tok_is(m, *pos, ",")) { (*pos)++; continue; }
         break;
       }
@@ -819,8 +929,7 @@ static void l2_parse_impl(L2Module *m, int *pos, int start) {
     if (!l2_tok_is(m, *pos, "->")) l2_error_at(m, *pos, "OOP-METHOD-SIG", "method '%s' requires explicit return type", mn);
     (*pos)++;
     if (*pos >= m->ntoks || m->toks[*pos].kind != L2_TOK_IDENT) l2_error_at(m, *pos, "OOP-METHOD-SIG", "expected return type for method '%s'", mn);
-    meth.sig.ret = l2_type_from_name(m, *pos, m->toks[*pos].text);
-    (*pos)++;
+    meth.sig.ret = l2_parse_type(m, pos, "OOP-METHOD-SIG");
     if (!l2_tok_is(m, *pos, "{")) l2_error_at(m, *pos, "OOP-SYNTAX", "expected '{' for method '%s'", mn);
     open_i = *pos; depth = 0; close_i = -1;
     while (*pos < m->ntoks) {
@@ -844,10 +953,10 @@ static void l2_parse_impl(L2Module *m, int *pos, int start) {
     l2_sappend(&hdr, &hlen, &hcap, "fn "); l2_sappend(&hdr, &hlen, &hcap, meth.backend); l2_sappend(&hdr, &hlen, &hcap, "(");
     for (i = 0; i < meth.sig.nparams; i++) {
       char tmp[256]; if (i) l2_sappend(&hdr, &hlen, &hcap, ", ");
-      snprintf(tmp, sizeof(tmp), "%s: %s", meth.sig.pnames[i], l2_type_name(meth.sig.ptypes[i]));
+      snprintf(tmp, sizeof(tmp), "%s: %s", meth.sig.pnames[i], l2_backend_type_name(meth.sig.ptypes[i]));
       l2_sappend(&hdr, &hlen, &hcap, tmp);
     }
-    l2_sappend(&hdr, &hlen, &hcap, ") -> "); l2_sappend(&hdr, &hlen, &hcap, l2_type_name(meth.sig.ret));
+    l2_sappend(&hdr, &hlen, &hcap, ") -> "); l2_sappend(&hdr, &hlen, &hcap, l2_backend_type_name(meth.sig.ret));
     l2_sappend(&hdr, &hlen, &hcap, " {");
     l2_edit_add(m, mstart, open_i + 1, hdr);
     free(hdr);
@@ -1042,8 +1151,7 @@ static void l2_parse_function(L2Module *m, int *pos, int exported, int start) {
       if (*pos >= m->ntoks || m->toks[*pos].kind != L2_TOK_IDENT) {
         l2_error_at(m, *pos, "L2-TYPE-SIG", "expected type for parameter '%s'", pn);
       }
-      pt = l2_type_from_name(m, *pos, m->toks[*pos].text);
-      (*pos)++;
+      pt = l2_parse_type_edit(m, pos, "L2-TYPE-SIG", 1);
       for (i = 0; i < nparams; i++) {
         if (strcmp(pnames[i], pn) == 0) {
           l2_error_at(m, start, "L2-MOD-DUP", "duplicate parameter '%s' in function '%s'", pn, fn.name);
@@ -1070,8 +1178,7 @@ static void l2_parse_function(L2Module *m, int *pos, int exported, int start) {
   if (*pos >= m->ntoks || m->toks[*pos].kind != L2_TOK_IDENT) {
     l2_error_at(m, *pos, "L2-TYPE-SIG", "expected return type for function '%s'", fn.name);
   }
-  fn.ret = l2_type_from_name(m, *pos, m->toks[*pos].text);
-  (*pos)++;
+  fn.ret = l2_parse_type_edit(m, pos, "L2-TYPE-SIG", 1);
   if (!l2_tok_is(m, *pos, "{")) {
     l2_error_at(m, *pos, "L2-MOD-SYNTAX", "expected '{' for function '%s'", fn.name);
   }
@@ -1324,7 +1431,7 @@ static L2Type l2_check_builtin(L2P *p, const char *name, L2Args *a) {
   }
   if (strcmp(name, "len") == 0) {
     if (a->n != 1) l2_p_fail(p, "L2-TYPE-ARITY", "function 'len' expects 1 argument(s), got %d", a->n);
-    if (!(a->types[0] == L2_TY_STR || a->types[0] == L2_TY_LIST || a->types[0] == L2_TY_MAP ||
+    if (!(a->types[0] == L2_TY_STR || l2_is_list_ty(a->types[0]) || l2_is_map_ty(a->types[0]) ||
           a->types[0] == L2_TY_DYN || a->types[0] == L2_TY_UNKNOWN)) {
       l2_p_fail(p, "L2-TYPE-ARG", "argument 1 of 'len' expects str/list/map, got %s", l2_type_name(a->types[0]));
     }
@@ -1332,14 +1439,22 @@ static L2Type l2_check_builtin(L2P *p, const char *name, L2Args *a) {
   }
   if (strcmp(name, "push") == 0) {
     if (a->n != 2) l2_p_fail(p, "L2-TYPE-ARITY", "function 'push' expects 2 argument(s), got %d", a->n);
-    if (!(a->types[0] == L2_TY_LIST || a->types[0] == L2_TY_UNKNOWN)) {
+    if (!(l2_is_list_ty(a->types[0]) || a->types[0] == L2_TY_UNKNOWN)) {
       l2_p_fail(p, "L2-TYPE-ARG", "argument 1 of 'push' expects list, got %s", l2_type_name(a->types[0]));
+    }
+    if (L2_IS_GTYPE(a->types[0]) && l2_gtype_kind(a->types[0]) == 0) {
+      L2Type elem = l2_gtype_a(a->types[0]);
+      if (!l2_compat(a->types[1], elem)) {
+        l2_p_fail(p, "L2-TYPE-COL-ELEM", "push to %s expects %s element, got %s",
+                  l2_type_name(a->types[0]), l2_type_name(elem), l2_type_name(a->types[1]));
+      }
+      return a->types[0];
     }
     return L2_TY_LIST;
   }
   if (strcmp(name, "slice") == 0) {
     if (a->n != 3) l2_p_fail(p, "L2-TYPE-ARITY", "function 'slice' expects 3 argument(s), got %d", a->n);
-    if (!(a->types[0] == L2_TY_STR || a->types[0] == L2_TY_LIST || a->types[0] == L2_TY_UNKNOWN)) {
+    if (!(a->types[0] == L2_TY_STR || l2_is_list_ty(a->types[0]) || a->types[0] == L2_TY_UNKNOWN)) {
       l2_p_fail(p, "L2-TYPE-ARG", "argument 1 of 'slice' expects str/list, got %s", l2_type_name(a->types[0]));
     }
     if (!l2_compat(a->types[1], L2_TY_I64) || !l2_compat(a->types[2], L2_TY_I64)) {
@@ -1387,22 +1502,49 @@ static L2Type l2_check_builtin(L2P *p, const char *name, L2Args *a) {
   }
   if (strcmp(name, "map_set") == 0) {
     if (a->n != 3) l2_p_fail(p, "L2-TYPE-ARITY", "function 'map_set' expects 3 argument(s), got %d", a->n);
-    if (!(a->types[0] == L2_TY_MAP || a->types[0] == L2_TY_UNKNOWN || a->types[0] == L2_TY_DYN)) {
+    if (!(l2_is_map_ty(a->types[0]) || a->types[0] == L2_TY_UNKNOWN || a->types[0] == L2_TY_DYN)) {
       l2_p_fail(p, "L2-TYPE-ARG", "argument 1 of 'map_set' expects map, got %s", l2_type_name(a->types[0]));
+    }
+    if (L2_IS_GTYPE(a->types[0]) && l2_gtype_kind(a->types[0]) == 1) {
+      L2Type kt = l2_gtype_a(a->types[0]), vt = l2_gtype_b(a->types[0]);
+      if (!l2_compat(a->types[1], kt)) {
+        l2_p_fail(p, "L2-TYPE-COL-KEY", "map_set on %s expects %s key, got %s",
+                  l2_type_name(a->types[0]), l2_type_name(kt), l2_type_name(a->types[1]));
+      }
+      if (!l2_compat(a->types[2], vt)) {
+        l2_p_fail(p, "L2-TYPE-COL-VALUE", "map_set on %s expects %s value, got %s",
+                  l2_type_name(a->types[0]), l2_type_name(vt), l2_type_name(a->types[2]));
+      }
+      return a->types[0];
     }
     return L2_TY_MAP;
   }
   if (strcmp(name, "map_get") == 0) {
     if (a->n != 2) l2_p_fail(p, "L2-TYPE-ARITY", "function 'map_get' expects 2 argument(s), got %d", a->n);
-    if (!(a->types[0] == L2_TY_MAP || a->types[0] == L2_TY_UNKNOWN || a->types[0] == L2_TY_DYN)) {
+    if (!(l2_is_map_ty(a->types[0]) || a->types[0] == L2_TY_UNKNOWN || a->types[0] == L2_TY_DYN)) {
       l2_p_fail(p, "L2-TYPE-ARG", "argument 1 of 'map_get' expects map, got %s", l2_type_name(a->types[0]));
+    }
+    if (L2_IS_GTYPE(a->types[0]) && l2_gtype_kind(a->types[0]) == 1) {
+      L2Type kt = l2_gtype_a(a->types[0]);
+      if (!l2_compat(a->types[1], kt)) {
+        l2_p_fail(p, "L2-TYPE-COL-KEY", "map_get on %s expects %s key, got %s",
+                  l2_type_name(a->types[0]), l2_type_name(kt), l2_type_name(a->types[1]));
+      }
+      return l2_gtype_b(a->types[0]);
     }
     return L2_TY_UNKNOWN;
   }
   if (strcmp(name, "map_has") == 0) {
     if (a->n != 2) l2_p_fail(p, "L2-TYPE-ARITY", "function 'map_has' expects 2 argument(s), got %d", a->n);
-    if (!(a->types[0] == L2_TY_MAP || a->types[0] == L2_TY_UNKNOWN || a->types[0] == L2_TY_DYN)) {
+    if (!(l2_is_map_ty(a->types[0]) || a->types[0] == L2_TY_UNKNOWN || a->types[0] == L2_TY_DYN)) {
       l2_p_fail(p, "L2-TYPE-ARG", "argument 1 of 'map_has' expects map, got %s", l2_type_name(a->types[0]));
+    }
+    if (L2_IS_GTYPE(a->types[0]) && l2_gtype_kind(a->types[0]) == 1) {
+      L2Type kt = l2_gtype_a(a->types[0]);
+      if (!l2_compat(a->types[1], kt)) {
+        l2_p_fail(p, "L2-TYPE-COL-KEY", "map_has on %s expects %s key, got %s",
+                  l2_type_name(a->types[0]), l2_type_name(kt), l2_type_name(a->types[1]));
+      }
     }
     return L2_TY_I64;
   }
@@ -1514,10 +1656,9 @@ static void l2_expr_struct_lit_body(L2P *p, L2Struct *st, L2Leaf *ctx, int ctxn,
       L2Struct *ist;
       if (p->pos >= p->end || m->toks[p->pos].kind != L2_TOK_IDENT) l2_p_fail(p, "OOP-FIELD-TYPE", "nested field '%s' requires struct literal", fn);
       {
-        int tt = l2_type_from_name(m, p->pos, m->toks[p->pos].text);
+        int tt = l2_parse_type(m, &p->pos, "OOP-FIELD-TYPE");
         if (tt != f->type) l2_p_fail(p, "OOP-FIELD-TYPE", "field '%s' expects %s, got %s", fn, l2_type_name(f->type), l2_type_name(tt));
       }
-      p->pos++;
       l2_p_expect(p, "{", "OOP-SYNTAX");
       inner_start = p->pos;
       l2_edit_add(m, label_pos, inner_start, "");
@@ -1688,6 +1829,43 @@ static L2Type l2_expr_primary(L2P *p) {
         p->pos++;
         return L2_TY_I64;
       }
+      if (strcmp(name, "list_new") == 0 || (strcmp(name, "map_new") == 0 && l2_tok_is(m, p->pos + 1, "<"))) {
+        int is_list = (strcmp(name, "list_new") == 0);
+        int ctor_start = p->pos;
+        int cpos = p->pos + 1;
+        L2TypeReader tr;
+        L2Type a, b = 0, made;
+        tr.m = m; tr.pos = &cpos; tr.pending_gt = 0; tr.code = "L2-TYPE-GENERIC-ARITY";
+        if (!l2_tok_is(m, cpos, "<"))
+          l2_p_fail(p, "L2-TYPE-GENERIC-ARITY", "%s requires %d explicit type argument(s)", name, is_list ? 1 : 2);
+        cpos++;
+        a = l2_parse_type_tr(&tr, 1);
+        if (!l2_valid_generic_arg(a))
+          l2_p_fail(p, "L2-TYPE-GENERIC-ARG", "type '%s' is not allowed as %s type argument", l2_type_name(a), name);
+        if (is_list) {
+          l2_tr_expect_gt(&tr);
+          made = l2_make_gtype(0, a, 0);
+        } else {
+          if (!l2_tok_is(m, cpos, ","))
+            l2_p_fail(p, "L2-TYPE-GENERIC-ARITY", "map_new requires exactly 2 type arguments");
+          cpos++;
+          b = l2_parse_type_tr(&tr, 1);
+          if (!l2_valid_generic_arg(b))
+            l2_p_fail(p, "L2-TYPE-GENERIC-ARG", "type '%s' is not allowed as Map value type", l2_type_name(b));
+          l2_tr_expect_gt(&tr);
+          if (!l2_valid_map_key(a))
+            l2_p_fail(p, "L2-TYPE-GENERIC-ARG", "Map key type must be i64 or str, got %s", l2_type_name(a));
+          made = l2_make_gtype(1, a, b);
+        }
+        if (tr.pending_gt != 0)
+          l2_p_fail(p, "L2-TYPE-GENERIC-ARITY", "unexpected extra '>' in %s type arguments", name);
+        if (!l2_tok_is(m, cpos, "(") || !l2_tok_is(m, cpos + 1, ")"))
+          l2_p_fail(p, "L2-MOD-SYNTAX", "%s type arguments must be followed by '()'", name);
+        cpos += 2;
+        l2_edit_add(m, ctor_start, cpos, is_list ? "[]" : "map_new()");
+        p->pos = cpos;
+        return made;
+      }
       if (l2_tok_is(m, p->pos + 1, "{")) {
         L2Struct *lst = l2_struct_by_name(name);
         if (lst) {
@@ -1769,7 +1947,10 @@ static L2Type l2_expr_postfix_i(L2P *p) {
     idx = l2_expr(p);
     l2_p_expect(p, "]", "L2-MOD-SYNTAX");
     if (!l2_compat(idx, L2_TY_I64)) l2_p_fail(p, "L2-TYPE-ARG", "index expects i64, got %s", l2_type_name(idx));
-    if (ty == L2_TY_STR) ty = L2_TY_STR;
+    if (L2_IS_GTYPE(ty) && l2_gtype_kind(ty) == 0) ty = l2_gtype_a(ty);
+    else if (L2_IS_GTYPE(ty) && l2_gtype_kind(ty) == 1)
+      l2_p_fail(p, "L2-TYPE-COL-ARG", "typed %s must be read with map_get, not []", l2_type_name(ty));
+    else if (ty == L2_TY_STR) ty = L2_TY_STR;
     else if (ty == L2_TY_LIST || ty == L2_TY_MAP || ty == L2_TY_DYN || ty == L2_TY_UNKNOWN) ty = L2_TY_UNKNOWN;
     else l2_p_fail(p, "L2-TYPE-OP", "cannot index value of type %s", l2_type_name(ty));
   }
@@ -2101,9 +2282,20 @@ static int l2_try_assignment(L2P *p) {
     if (var && !indexed && strcmp(op, "=") == 0 && L2_IS_STRUCT_TY(var->type)) l2_wrap_copy(m, var->type, rs, re);
     if (!var) l2_p_fail(p, "L2-TYPE-UNKNOWN", "unknown identifier '%s'", base_name);
     if (indexed) {
-      if (!(var->type == L2_TY_LIST || var->type == L2_TY_MAP || var->type == L2_TY_STR ||
+      if (!(l2_is_list_ty(var->type) || l2_is_map_ty(var->type) || var->type == L2_TY_STR ||
             var->type == L2_TY_UNKNOWN || var->type == L2_TY_DYN)) {
         l2_p_fail(p, "L2-TYPE-OP", "cannot index-assign value of type %s", l2_type_name(var->type));
+      }
+      if (L2_IS_GTYPE(var->type) && l2_gtype_kind(var->type) == 0) {
+        L2Type elem = l2_gtype_a(var->type);
+        if (!l2_compat(rhs, elem)) {
+          l2_p_fail(p, "L2-TYPE-COL-ELEM", "assignment to '%s' index expects %s, got %s",
+                    base_name, l2_type_name(elem), l2_type_name(rhs));
+        }
+        if (strcmp(op, "=") != 0) l2_p_fail(p, "L2-TYPE-COL-OP", "indexed assignment on %s only supports '='", l2_type_name(var->type));
+      }
+      if (L2_IS_GTYPE(var->type) && l2_gtype_kind(var->type) == 1) {
+        l2_p_fail(p, "L2-TYPE-COL-ARG", "typed %s must be updated with map_set, not []", l2_type_name(var->type));
       }
       if (var->type == L2_TY_STR && !l2_compat(rhs, L2_TY_STR)) {
         l2_p_fail(p, "L2-TYPE-ASSIGN", "assignment to '%s' index expects str, got %s", base_name, l2_type_name(rhs));
@@ -2176,8 +2368,7 @@ static void l2_stmt(L2P *p) {
       if (p->pos >= p->end || m->toks[p->pos].kind != L2_TOK_IDENT) {
         l2_p_fail(p, "L2-TYPE-LET", "expected type for variable '%s'", name);
       }
-      ann = l2_type_from_name(m, p->pos, m->toks[p->pos].text);
-      p->pos++;
+      ann = l2_parse_type_edit(m, &p->pos, "L2-TYPE-LET", 1);
       has_ann = 1;
     }
     l2_p_expect(p, "=", "L2-MOD-SYNTAX");
@@ -2263,10 +2454,14 @@ static void l2_stmt(L2P *p) {
       }
       l2_var_add(p, vn, L2_TY_I64);
     } else {
-      if (!(start == L2_TY_LIST || start == L2_TY_DYN || start == L2_TY_UNKNOWN)) {
-        l2_p_fail(p, "L2-TYPE-ARG", "for-in expects list, got %s", l2_type_name(start));
+      if (L2_IS_GTYPE(start) && l2_gtype_kind(start) == 0) {
+        l2_var_add(p, vn, l2_gtype_a(start));
+      } else {
+        if (!(start == L2_TY_LIST || start == L2_TY_DYN || start == L2_TY_UNKNOWN)) {
+          l2_p_fail(p, "L2-TYPE-ARG", "for-in expects list, got %s", l2_type_name(start));
+        }
+        l2_var_add(p, vn, L2_TY_UNKNOWN);
       }
-      l2_var_add(p, vn, L2_TY_UNKNOWN);
     }
     free(vn);
     l2_p_expect(p, "{", "L2-MOD-SYNTAX");
@@ -2709,6 +2904,7 @@ static char *l2_emit_ir_file(const char *path) {
   g_oop_structs = NULL; g_oop_nstructs = 0; g_oop_capstructs = 0;
   g_oop_methods = NULL; g_oop_nmethods = 0; g_oop_capmethods = 0;
   g_l2_depth = 0;
+  l2_types_reset();
   g_ir_nexprs = 0; g_ir_collect = 1; g_ir_scope = NULL; g_ir_scope_mod = -1;
   g_l2_root = l2_load_module(path, NULL, 0, NULL);
   l2_check_all();
@@ -2737,6 +2933,7 @@ static char *l2_resolve_file(const char *path) {
   g_oop_methods = NULL; g_oop_nmethods = 0; g_oop_capmethods = 0;
   free(g_l2_emitted); g_l2_emitted = NULL; g_l2_emitted_cap = 0;
   g_l2_depth = 0;
+  l2_types_reset();
   root = l2_load_module(path, NULL, 0, NULL);
   g_l2_root = root;
   l2_check_all();

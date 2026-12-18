@@ -1,0 +1,5 @@
+module app;
+fn main() -> i64 {
+    let xs: List<i64> = list_new();
+    return 0;
+}

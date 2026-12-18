@@ -1,0 +1,9 @@
+module app;
+fn bad() -> List<i64> {
+    let xs: List<str> = list_new<str>();
+    return xs;
+}
+fn main() -> i64 {
+    let xs: List<i64> = bad();
+    return len(xs);
+}

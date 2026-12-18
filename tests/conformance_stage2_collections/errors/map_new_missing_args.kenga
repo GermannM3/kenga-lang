@@ -1,0 +1,5 @@
+module app;
+fn main() -> i64 {
+    let m: Map<str, i64> = map_new<str>();
+    return 0;
+}

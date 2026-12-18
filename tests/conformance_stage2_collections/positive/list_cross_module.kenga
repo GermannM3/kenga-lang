@@ -1,0 +1,10 @@
+module app;
+import "../fixtures/collections_list.kenga" as cl;
+
+fn main() -> i64 {
+    let xs: List<i64> = cl::make_list(5);
+    println(len(xs));
+    println(xs[2]);
+    println(cl::sum_list(xs));
+    return 0;
+}
