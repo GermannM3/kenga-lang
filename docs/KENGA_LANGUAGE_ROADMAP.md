@@ -265,6 +265,8 @@ Experience Intelligence (Stage 5.x) и Native Model (M1–M3-B) сюда не в
    `examples/selfhost/bc_files.kenga` / `telegram_bot.kenga` без сети) с
    воспроизводимым stdout/файловым результатом в CI.
 
+**Статус L1 (Core Semantics) на 2026-12-18: ВЫПОЛНЕН** — `docs/KENGA_CORE_SEMANTICS.md`, `tests/conformance/` (18 тестов, 71/71 обязательных test×env pass; 1 optional WASM unsupported для platform-only argc/getenv, не pass), `scripts/language_gate_l1.py`, `docs/LANGUAGE_GATE_L1_REPORT.json`, CI job `language-gate-l1`. Покрыты типы/i64 wrap/f64 IEEE/UTF-8 байтовые строки/функции/циклы/коллекции/JSON/точные runtime и compile ошибки по средам; исправлены div0 в lite/more/native, WASM OOB/non-finite JSON, JSON NaN/Inf во всех средах, duplicate-local в одном блоке.
+
 **Статус L0 на 2026-12-18: ВЫПОЛНЕН** (`scripts/language_gate_l0.py`,
 `docs/LANGUAGE_GATE_L0.md`, `docs/LANGUAGE_GATE_L0_REPORT.json`, CI job
 `language-gate-l0`). 10/10 программ дали одинаковый stdout на WASM/lite/more/

@@ -1,0 +1,1532 @@
+{
+  "schema_version": 1,
+  "gate": "L1",
+  "kind": "kenga_language_gate_l1",
+  "environment": {
+    "platform": "Windows-11-10.0.26100-SP0",
+    "python": "3.14.2",
+    "node": "v24.18.0"
+  },
+  "method": {
+    "expected_actual_status_per_env": true,
+    "normalize": "CRLF->LF only",
+    "errors": "exact exit/stdout/stderr per environment from manifest (no generic-only matching)",
+    "unsupported": "never counted as pass; optional platform-only env only"
+  },
+  "tests": [
+    {
+      "id": "core/arith_control",
+      "category": "core",
+      "path": "tests/conformance/core/arith_control.kenga",
+      "outcome": "run",
+      "description": "i64 arithmetic, while, for-step, compound assignment, assert",
+      "optional_envs": [],
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "10\n4\n21\n2\n1\n10\n20\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "10\n4\n21\n2\n1\n10\n20\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 61.506,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "10\n4\n21\n2\n1\n10\n20\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "10\n4\n21\n2\n1\n10\n20\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 8.61,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "10\n4\n21\n2\n1\n10\n20\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "10\n4\n21\n2\n1\n10\n20\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 18.296,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "10\n4\n21\n2\n1\n10\n20\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "10\n4\n21\n2\n1\n10\n20\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 11.75,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "types/i64_bounds",
+      "category": "types",
+      "path": "tests/conformance/types/i64_bounds.kenga",
+      "outcome": "run",
+      "description": "i64 two's-complement wrap, MIN/MAX, integer division/mod signs",
+      "optional_envs": [],
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "9223372036854775807\n-9223372036854775808\n-9223372036854775808\n9223372036854775807\n-3\n-1\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "9223372036854775807\n-9223372036854775808\n-9223372036854775808\n9223372036854775807\n-3\n-1\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 61.513,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "9223372036854775807\n-9223372036854775808\n-9223372036854775808\n9223372036854775807\n-3\n-1\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "9223372036854775807\n-9223372036854775808\n-9223372036854775808\n9223372036854775807\n-3\n-1\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 7.905,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "9223372036854775807\n-9223372036854775808\n-9223372036854775808\n9223372036854775807\n-3\n-1\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "9223372036854775807\n-9223372036854775808\n-9223372036854775808\n9223372036854775807\n-3\n-1\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 16.274,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "9223372036854775807\n-9223372036854775808\n-9223372036854775808\n9223372036854775807\n-3\n-1\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "9223372036854775807\n-9223372036854775808\n-9223372036854775808\n9223372036854775807\n-3\n-1\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 11.486,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "types/f64_ieee",
+      "category": "types",
+      "path": "tests/conformance/types/f64_ieee.kenga",
+      "outcome": "run",
+      "description": "IEEE NaN/Inf comparisons and finite f64 arithmetic",
+      "optional_envs": [],
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "0\n1\n1\n1\n3.75\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "0\n1\n1\n1\n3.75\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 59.947,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "0\n1\n1\n1\n3.75\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "0\n1\n1\n1\n3.75\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 8.354,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "0\n1\n1\n1\n3.75\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "0\n1\n1\n1\n3.75\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 16.102,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "0\n1\n1\n1\n3.75\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "0\n1\n1\n1\n3.75\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 11.164,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "strings/utf8_bytes",
+      "category": "strings",
+      "path": "tests/conformance/strings/utf8_bytes.kenga",
+      "outcome": "run",
+      "description": "byte-oriented UTF-8 len/ord/slice/empty string",
+      "optional_envs": [],
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "12\n208\n1\n1\n0\n1\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "12\n208\n1\n1\n0\n1\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 60.256,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "12\n208\n1\n1\n0\n1\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "12\n208\n1\n1\n0\n1\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 8.07,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "12\n208\n1\n1\n0\n1\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "12\n208\n1\n1\n0\n1\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 16.777,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "12\n208\n1\n1\n0\n1\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "12\n208\n1\n1\n0\n1\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 24.325,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "strings/concat_split",
+      "category": "strings",
+      "path": "tests/conformance/strings/concat_split.kenga",
+      "outcome": "run",
+      "description": "byte string concat/compare/index_of/starts_with/split",
+      "optional_envs": [],
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "abcd\n4\n1\n2\n1\n3\nb\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "abcd\n4\n1\n2\n1\n3\nb\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 63.12,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "abcd\n4\n1\n2\n1\n3\nb\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "abcd\n4\n1\n2\n1\n3\nb\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 8.02,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "abcd\n4\n1\n2\n1\n3\nb\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "abcd\n4\n1\n2\n1\n3\nb\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 17.59,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "abcd\n4\n1\n2\n1\n3\nb\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "abcd\n4\n1\n2\n1\n3\nb\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 25.004,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "collections/list_map",
+      "category": "collections",
+      "path": "tests/conformance/collections/list_map.kenga",
+      "outcome": "run",
+      "description": "list push/index/len + map set/get/has/len/missing",
+      "optional_envs": [],
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "4\n3\n2\n1\n7\nhi\n\n8\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "4\n3\n2\n1\n7\nhi\n\n8\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 60.453,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "4\n3\n2\n1\n7\nhi\n\n8\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "4\n3\n2\n1\n7\nhi\n\n8\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 9.029,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "4\n3\n2\n1\n7\nhi\n\n8\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "4\n3\n2\n1\n7\nhi\n\n8\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 18.205,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "4\n3\n2\n1\n7\nhi\n\n8\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "4\n3\n2\n1\n7\nhi\n\n8\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 23.65,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "collections/json_nested",
+      "category": "collections",
+      "path": "tests/conformance/collections/json_nested.kenga",
+      "outcome": "run",
+      "description": "JSON nested field/array/bool/null/raw UTF-8/missing",
+      "optional_envs": [],
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "core\n3\n1\n2\nb\nПривет\n0\nnull\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "core\n3\n1\n2\nb\nПривет\n0\nnull\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 62.002,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "core\n3\n1\n2\nb\nПривет\n0\nnull\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "core\n3\n1\n2\nb\nПривет\n0\nnull\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 8.185,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "core\n3\n1\n2\nb\nПривет\n0\nnull\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "core\n3\n1\n2\nb\nПривет\n0\nnull\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 20.62,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "core\n3\n1\n2\nb\nПривет\n0\nnull\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "core\n3\n1\n2\nb\nПривет\n0\nnull\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 23.487,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "collections/json_eq_set",
+      "category": "collections",
+      "path": "tests/conformance/collections/json_eq_set.kenga",
+      "outcome": "run",
+      "description": "json_eq deep unordered objects, json_set_at, map update",
+      "optional_envs": [],
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "1\n[1,9,3]\n{\"a\":1,\"b\":5}\n1\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "1\n[1,9,3]\n{\"a\":1,\"b\":5}\n1\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 63.792,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "1\n[1,9,3]\n{\"a\":1,\"b\":5}\n1\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "1\n[1,9,3]\n{\"a\":1,\"b\":5}\n1\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 8.149,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "1\n[1,9,3]\n{\"a\":1,\"b\":5}\n1\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "1\n[1,9,3]\n{\"a\":1,\"b\":5}\n1\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 18.835,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "1\n[1,9,3]\n{\"a\":1,\"b\":5}\n1\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "1\n[1,9,3]\n{\"a\":1,\"b\":5}\n1\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 11.563,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "functions/recursion",
+      "category": "functions",
+      "path": "tests/conformance/functions/recursion.kenga",
+      "outcome": "run",
+      "description": "recursion, params/returns, loop accumulation",
+      "optional_envs": [],
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "55\n5\n10\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "55\n5\n10\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 67.87,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "55\n5\n10\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "55\n5\n10\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 7.971,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "55\n5\n10\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "55\n5\n10\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 17.915,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "55\n5\n10\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "55\n5\n10\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 22.738,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "control_flow/nested_loops",
+      "category": "control_flow",
+      "path": "tests/conformance/control_flow/nested_loops.kenga",
+      "outcome": "run",
+      "description": "nested while/for, break/continue, step",
+      "optional_envs": [],
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "4\n63\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "4\n63\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 61.213,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "4\n63\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "4\n63\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 7.86,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "4\n63\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "4\n63\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 18.364,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "4\n63\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "4\n63\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 24.22,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "runtime/state_machine",
+      "category": "runtime",
+      "path": "tests/conformance/runtime/state_machine.kenga",
+      "outcome": "run",
+      "description": "while state machine + map snapshot/JSON encode",
+      "optional_envs": [],
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "done\n5\n{\"count\":5}\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "done\n5\n{\"count\":5}\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 59.873,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "done\n5\n{\"count\":5}\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "done\n5\n{\"count\":5}\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 9.297,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "done\n5\n{\"count\":5}\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "done\n5\n{\"count\":5}\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 19.91,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "done\n5\n{\"count\":5}\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "done\n5\n{\"count\":5}\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 11.287,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "errors/div_zero",
+      "category": "errors",
+      "path": "tests/conformance/errors/div_zero.kenga",
+      "outcome": "runtime_error",
+      "description": "i64 division by zero runtime error exact per env",
+      "optional_envs": [],
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "wasm-run: divide by zero\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "wasm-run: divide by zero\n",
+            "stage": "run",
+            "wall_ms": 56.82,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga-lite: division by zero\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga-lite: division by zero\n",
+            "stage": "run",
+            "wall_ms": 8.138,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga-lite: assert failed\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga-lite: assert failed\n",
+            "stage": "run",
+            "wall_ms": 15.302,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: division by zero\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: division by zero\n",
+            "stage": "run",
+            "wall_ms": 22.898,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "errors/index_oob",
+      "category": "errors",
+      "path": "tests/conformance/errors/index_oob.kenga",
+      "outcome": "runtime_error",
+      "description": "typed list OOB runtime error exact per env (WASM trap)",
+      "optional_envs": [],
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "wasm-run: unreachable\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "wasm-run: unreachable\n",
+            "stage": "run",
+            "wall_ms": 66.402,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga-lite: index out of bounds\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga-lite: index out of bounds\n",
+            "stage": "run",
+            "wall_ms": 8.005,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga-lite: index out of bounds\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga-lite: index out of bounds\n",
+            "stage": "run",
+            "wall_ms": 16.021,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: index oob\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: index oob\n",
+            "stage": "run",
+            "wall_ms": 25.947,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "errors/invalid_json",
+      "category": "errors",
+      "path": "tests/conformance/errors/invalid_json.kenga",
+      "outcome": "runtime_error",
+      "description": "invalid json_parse runtime error exact per env",
+      "optional_envs": [],
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "wasm-run: unreachable\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "wasm-run: unreachable\n",
+            "stage": "run",
+            "wall_ms": 59.837,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga-lite: json_parse: expected string\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga-lite: json_parse: expected string\n",
+            "stage": "run",
+            "wall_ms": 8.538,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga-lite: assert failed\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga-lite: assert failed\n",
+            "stage": "run",
+            "wall_ms": 15.265,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: json_parse: expected string\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: json_parse: expected string\n",
+            "stage": "run",
+            "wall_ms": 11.5,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "errors/json_nonfinite",
+      "category": "errors",
+      "path": "tests/conformance/errors/json_nonfinite.kenga",
+      "outcome": "runtime_error",
+      "description": "json_encode NaN/Inf runtime error exact per env",
+      "optional_envs": [],
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "wasm-run: unreachable\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "wasm-run: unreachable\n",
+            "stage": "run",
+            "wall_ms": 59.238,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga-lite: json_encode: non-finite float\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga-lite: json_encode: non-finite float\n",
+            "stage": "run",
+            "wall_ms": 8.102,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga-lite: assert failed\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga-lite: assert failed\n",
+            "stage": "run",
+            "wall_ms": 16.395,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: json_encode: non-finite float\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: json_encode: non-finite float\n",
+            "stage": "run",
+            "wall_ms": 24.764,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "errors/assert_fail",
+      "category": "errors",
+      "path": "tests/conformance/errors/assert_fail.kenga",
+      "outcome": "runtime_error",
+      "description": "assert(0) runtime error exact per env",
+      "optional_envs": [],
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "wasm-run: unreachable\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "wasm-run: unreachable\n",
+            "stage": "run",
+            "wall_ms": 59.47,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga-lite: assert failed\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga-lite: assert failed\n",
+            "stage": "run",
+            "wall_ms": 7.842,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga-lite: assert failed\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga-lite: assert failed\n",
+            "stage": "run",
+            "wall_ms": 15.168,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: assert failed\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: assert failed\n",
+            "stage": "run",
+            "wall_ms": 11.391,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "errors/duplicate_local",
+      "category": "errors",
+      "path": "tests/conformance/errors/duplicate_local.kenga",
+      "outcome": "compile_error",
+      "description": "duplicate scalar let in same block compile error exact per env",
+      "optional_envs": [],
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "wasm emit error: duplicate local 'x'\n",
+            "stderr": "kenga-lite: assert failed\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "wasm emit error: duplicate local 'x'\n",
+            "stderr": "kenga-lite: assert failed\n",
+            "stage": "emit-wasm",
+            "wall_ms": 12.398,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga-lite: duplicate local name\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga-lite: duplicate local name\n",
+            "stage": "run",
+            "wall_ms": 8.226,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga-lite: assert failed\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga-lite: assert failed\n",
+            "stage": "run",
+            "wall_ms": 14.827,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga-lite: assert failed\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga-lite: assert failed\n",
+            "stage": "build",
+            "wall_ms": 13.384,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "platform/argc_env",
+      "category": "runtime",
+      "path": "tests/conformance/platform/argc_env.kenga",
+      "outcome": "run",
+      "description": "platform-only argc/getenv; WASM explicitly unsupported, not pass",
+      "optional_envs": [
+        "wasm"
+      ],
+      "envs": {
+        "wasm": {
+          "required": false,
+          "expected": null,
+          "actual": {
+            "exit": 1,
+            "stdout": "wasm emit error: unknown function 'argc'\n",
+            "stderr": "kenga-lite: assert failed\n",
+            "stage": "emit-wasm",
+            "wall_ms": 13.115,
+            "timed_out": false
+          },
+          "status": "unsupported",
+          "reason": "WASM MVP has no argc/getenv; platform-only",
+          "ok": true
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "argc_ok=1\nenv_ok=1\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "argc_ok=1\nenv_ok=1\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 7.992,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "argc_ok=1\nenv_ok=1\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "argc_ok=1\nenv_ok=1\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 16.381,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "argc_ok=1\nenv_ok=1\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "argc_ok=1\nenv_ok=1\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 23.4,
+            "timed_out": false
+          },
+          "status": "pass",
+          "ok": true
+        }
+      },
+      "status": "pass"
+    }
+  ],
+  "checks": {
+    "all_required_pass": true,
+    "zero_required_fail": true,
+    "zero_required_unsupported": true,
+    "expected_semantics_shape_ok": true,
+    "platform_only_wasm_unsupported": true,
+    "overall_ok": true
+  },
+  "summary": {
+    "tests": 18,
+    "required_env_cells": 71,
+    "status_counts": {
+      "pass": 71,
+      "fail": 0,
+      "unsupported": 1,
+      "skipped": 0
+    },
+    "required_fail": 0,
+    "required_unsupported": 0,
+    "overall_ok": true
+  }
+}

@@ -24,7 +24,7 @@ fn main() -> i64 {
     s = s + "  size_t ji;\n";
     s = s + "  i = emit_cmp(s, i + 5, n, code, vnames, fnames, faddrs, fargc);\n";
     s = s + "  snprintf(mn, sizeof mn, \"__m%d\", g_tmpn++);\n";
-    s = s + "  mslot = slot_of(vnames, mn);\n";
+    s = s + "  mslot = declare_slot(vnames, mn);\n";
     s = s + "  emit2(code, OP_STORE, mslot);\n";
     s = s + "  i64a_push(code, OP_POP);\n";
     s = s + "  i = skip(s, i, n);\n";
@@ -160,7 +160,7 @@ fn main() -> i64 {
     s = s + "    i = skip(s, i, n);\n";
     s = s + "    if (i >= n || s[i] != '=') die(\"expected =\");\n";
     s = s + "    i = emit_cmp(s, i + 1, n, code, vnames, fnames, faddrs, fargc);\n";
-    s = s + "    int sl = slot_of(vnames, id.name);\n";
+    s = s + "    int sl = declare_slot(vnames, id.name);\n";
     s = s + "    free(id.name);\n";
     s = s + "    emit2(code, OP_STORE, sl);\n";
     s = s + "    i64a_push(code, OP_POP);\n";
@@ -198,7 +198,8 @@ fn main() -> i64 {
     s = s + "      die(\"expected in after for variable\");\n";
     s = s + "    }\n";
     s = s + "    i = skip(s, i + 2, n);\n";
-    s = s + "    int vslot = slot_of(vnames, var.name);\n";
+    s = s + "    enter_scope(vnames);\n";
+    s = s + "    int vslot = declare_slot(vnames, var.name);\n";
     s = s + "    /* emit start or list expr */\n";
     s = s + "    i = emit_cmp(s, i, n, code, vnames, fnames, faddrs, fargc);\n";
     s = s + "    i = skip(s, i, n);\n";
@@ -244,6 +245,7 @@ fn main() -> i64 {
     s = s + "      code->data[jmpf_at + 1] = (int64_t)code->len;\n";
     s = s + "      loop_finish(code, code->len);\n";
     s = s + "      free(var.name);\n";
+    s = s + "      leave_scope(vnames);\n";
     s = s + "      return i;\n";
     s = s + "    }\n";
     s = s + "    /* list iteration */\n";
@@ -284,6 +286,7 @@ fn main() -> i64 {
     s = s + "      code->data[jmpf_at + 1] = (int64_t)code->len;\n";
     s = s + "      loop_finish(code, code->len);\n";
     s = s + "      free(var.name);\n";
+    s = s + "      leave_scope(vnames);\n";
     s = s + "      return i;\n";
     s = s + "    }\n";
     s = s + "  }\n";

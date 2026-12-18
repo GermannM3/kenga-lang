@@ -1,0 +1,16 @@
+fn main() -> i64 {
+    let s: str = "{\"team\":\"core\",\"n\":3,\"ok\":true,\"tags\":[\"a\",\"b\"],\"raw\":\"Привет\"}";
+    let d = json_parse(s);
+    println(json_str(json_field(d, "team")));
+    println(json_i64(json_field(d, "n")));
+    println(json_i64(json_field(d, "ok")));
+    let tags = json_field(d, "tags");
+    println(json_len(tags));
+    println(json_str(json_at(tags, 1)));
+    println(json_str(json_field(d, "raw")));
+    println(json_i64(json_has(d, "missing")));
+    println(json_encode(json_field(d, "missing")));
+    assert(json_has(d, "ok") == 1);
+    assert(json_has(d, "missing") == 0);
+    return 0;
+}

@@ -274,12 +274,36 @@ fn ensure_decl(decls: list, name: str, kind: i64) -> list {
     let i: i64 = 0;
     while i < len(decls) {
         if decls[i][0] == name {
-            decls[i] = [name, kind];
-            return decls;
+            if len(decls[i]) < 3 { return decls; }
+            if decls[i][2] == 1 {
+                decls[i] = [name, kind, 1];
+                return decls;
+            }
         }
         i = i + 1;
     }
-    return push(decls, [name, kind]);
+    return push(decls, [name, kind, 1]);
+}
+
+fn declare_decl(decls: list, name: str, kind: i64) -> list {
+    let i: i64 = 0;
+    while i < len(decls) {
+        if decls[i][0] == name {
+            if len(decls[i]) < 3 { assert(0 == 1); }
+            if decls[i][2] == 1 { assert(0 == 1); }
+        }
+        i = i + 1;
+    }
+    return push(decls, [name, kind, 1]);
+}
+fn deactivate_decls(decls: list, start: i64) -> list {
+    let i: i64 = start;
+    while i < len(decls) {
+        let e = decls[i];
+        if len(e) >= 2 { decls[i] = [e[0], e[1], 0]; }
+        i = i + 1;
+    }
+    return decls;
 }
 
 fn runtime_c() -> str {
@@ -1313,7 +1337,7 @@ fn lower_term(s: str, i: i64, decls: list) -> list {
                     r = lower_index(s, r[1], decls, r[0], r[2], r[3]);
                     pre = merge_pre(pre, r[3]);
                     kind = 0;
-                    out = "kval_i64(kval_as_i64(" + out + ") % kval_as_i64(" + r[0] + "))";
+                    out = "k_mod(" + out + ", " + r[0] + ")";
                     i = r[1];
                 } else { break; }
             }
@@ -1571,6 +1595,7 @@ fn join_parts(parts: list) -> str {
 
 fn lower_block(s: str, i: i64, ind: i64, decls: list, is_main: i64) -> list {
     i = skip(s, i); assert(s[i] == "{"); i = i + 1;
+    let dstart: i64 = len(decls);
     let parts: list = [];
     while true {
         i = skip(s, i);
@@ -1580,6 +1605,7 @@ fn lower_block(s: str, i: i64, ind: i64, decls: list, is_main: i64) -> list {
         parts = push(parts, st[0]); i = st[1]; decls = st[2];
     }
     assert(s[i] == "}");
+    decls = deactivate_decls(decls, dstart);
     return [join_parts(parts), i + 1, decls];
 }
 
@@ -1630,7 +1656,7 @@ fn lower_stmt(s: str, i: i64, ind: i64, decls: list, is_main: i64) -> list {
         i = r[1]; i = skip(s, i); if i < len(s) { if s[i] == ";" { i = i + 1; } }
         let dk: i64 = r[2];
         if tkd[0] > 0 { dk = tkd[0]; }
-        decls = ensure_decl(decls, id[0], dk);
+        decls = declare_decl(decls, id[0], dk);
         let stmt: str = pad + id[0] + " = " + r[0] + ";\n";
         if len(r[3]) > 0 {
             stmt = pad + "{\n" + r[3] + pad + "  " + id[0] + " = " + r[0] + ";\n" + pad + "}\n";
@@ -1713,7 +1739,7 @@ fn lower_stmt(s: str, i: i64, ind: i64, decls: list, is_main: i64) -> list {
             if wild == 1 { i = skip(s, i); break; }
         }
         assert(s[i] == "}"); i = i + 1;
-        decls = ensure_decl(decls, mn, 0);
+        decls = declare_decl(decls, mn, 0);
         let stmt: str = pad + mn + " = " + r[0] + ";\n" + chain;
         if len(r[3]) > 0 { stmt = pad + "{\n" + r[3] + stmt + pad + "}\n"; }
         return [stmt, i, decls];
@@ -1748,7 +1774,7 @@ fn lower_stmt(s: str, i: i64, ind: i64, decls: list, is_main: i64) -> list {
                 step_c = st[0];
                 step_pre = st[3];
             }
-            decls = ensure_decl(decls, var[0], 0);
+            decls = declare_decl(decls, var[0], 0);
             let bl = lower_block(s, body_pos, ind + 1, decls, is_main);
             let pre: str = merge_pre(lo[3], hi[3]);
             pre = merge_pre(pre, step_pre);
@@ -1764,7 +1790,7 @@ fn lower_stmt(s: str, i: i64, ind: i64, decls: list, is_main: i64) -> list {
         }
         let ti: str = "_fi" + itoa(i);
         let tl: str = "_fl" + itoa(i);
-        decls = ensure_decl(decls, var[0], 0);
+        decls = declare_decl(decls, var[0], 0);
         decls = ensure_decl(decls, ti, 0);
         decls = ensure_decl(decls, tl, 1);
         let bl = lower_block(s, i, ind + 1, decls, is_main);
@@ -1894,13 +1920,14 @@ fn lower_fn_body(body: str, params: list, stypes: list, is_main: i64) -> list {
     let decls: list = [];
     let pi: i64 = 0;
     while pi < len(params) {
-        decls = ensure_decl(decls, params[pi][0], params[pi][1]);
+        decls = declare_decl(decls, params[pi][0], params[pi][1]);
         pi = pi + 1;
     }
     decls = push(decls, ["__stypes__", stypes]);
     let bl = lower_block(body, 0, 1, decls, is_main);
     let locals: list = bl[2];
     let pre: str = "";
+    let seen_decl: list = [];
     let li: i64 = 0;
     while li < len(locals) {
         let nm: str = locals[li][0];
@@ -1908,15 +1935,19 @@ fn lower_fn_body(body: str, params: list, stypes: list, is_main: i64) -> list {
             li = li + 1;
             continue;
         }
+        let already: i64 = 0;
+        let sj: i64 = 0;
+        while sj < len(seen_decl) { if seen_decl[sj] == nm { already = 1; } sj = sj + 1; }
+        seen_decl = push(seen_decl, nm);
         let is_param: i64 = 0;
         let pj: i64 = 0;
         while pj < len(params) {
             if params[pj][0] == nm { is_param = 1; }
             pj = pj + 1;
         }
-        if is_param == 0 {
+        if is_param == 0 { if already == 0 {
             pre = pre + "  KVal " + nm + " = kval_i64(0);\n";
-        }
+        } }
         li = li + 1;
     }
     return [pre + bl[0]];
@@ -2327,7 +2358,7 @@ fn main() -> i64 {
     let em_and = lower_cmp("1 && 0", 0, []);
     assert(em_and[0] == "kval_i64(kval_as_i64(kval_i64(1LL)) && kval_as_i64(kval_i64(0LL)))");
     let em_mod = lower_cmp("10 % 3", 0, []);
-    assert(em_mod[0] == "kval_i64(kval_as_i64(kval_i64(10LL)) % kval_as_i64(kval_i64(3LL)))");
+    assert(em_mod[0] == "k_mod(kval_i64(10LL), kval_i64(3LL))");
     let em_not = lower_cmp("!0", 0, []);
     assert(em_not[0] == "kval_i64(!kval_as_i64(kval_i64(0LL)))");
     let em_typeof = lower_cmp("typeof(1)", 0, []);

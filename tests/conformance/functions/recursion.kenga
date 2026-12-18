@@ -1,0 +1,14 @@
+fn fib(n: i64) -> i64 {
+    if n < 2 { return n; }
+    return fib(n - 1) + fib(n - 2);
+}
+fn add(a: i64, b: i64) -> i64 { return a + b; }
+fn main() -> i64 {
+    println(fib(10));
+    println(add(-3, 8));
+    let p: i64 = 0;
+    let q: i64 = 4;
+    while q > 0 { p = p + q; q = q - 1; }
+    println(p);
+    return 0;
+}

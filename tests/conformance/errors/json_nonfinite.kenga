@@ -1,0 +1,5 @@
+fn main() -> i64 {
+    let nanv: f64 = 0.0 / 0.0;
+    println(json_encode(nanv));
+    return 0;
+}

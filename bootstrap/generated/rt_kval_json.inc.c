@@ -112,7 +112,7 @@ static const char *kj_enc_str(const char *s) {
 static void kj_encode_buf(KVal v, KjBuf *b) {
   char tmp[64];
   if (v.tag == KV_I64) { snprintf(tmp, sizeof tmp, "%lld", (long long)v.u.i); kj_buf_puts(b, tmp); }
-  else if (v.tag == KV_F64) { snprintf(tmp, sizeof tmp, "%.15g", v.u.f); kj_buf_puts(b, tmp); }
+  else if (v.tag == KV_F64) { if (isnan(v.u.f) || isinf(v.u.f)) k_die("json_encode: non-finite float"); snprintf(tmp, sizeof tmp, "%.15g", v.u.f); kj_buf_puts(b, tmp); }
   else if (v.tag == KV_STR) { kj_buf_puts(b, kj_enc_str(v.u.s ? v.u.s : "")); }
   else if (v.tag == KV_BOOL) { kj_buf_puts(b, v.u.i ? "true" : "false"); }
   else if (v.tag == KV_NULL) { kj_buf_puts(b, "null"); }
@@ -282,7 +282,7 @@ static KVal kj_json_f64(KVal v) {
 }
 static KVal kj_json_str(KVal v) {
   if (v.tag == KV_STR) return v;
-  return kval_str("");
+  k_die("json_str: expected str"); return kval_str("");
 }
 static int kj_json_eq(KVal a, KVal b) {
   if (kj_is_num(a) && kj_is_num(b)) return kval_as_f64(a) == kval_as_f64(b);

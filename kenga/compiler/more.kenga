@@ -493,7 +493,12 @@ fn k_json_encode_val(v) -> str {
     if k_j_is_null(v) == 1 { return "null"; }
     let t: str = typeof(v);
     if t == "i64" { return itoa(v); }
-    if t == "f64" { return f64_to_str(v); }
+    if t == "f64" {
+        let xv: f64 = v;
+        let chk: f64 = xv - xv;
+        if chk != 0.0 { assert(0); }
+        return f64_to_str(xv);
+    }
     if t == "str" { return k_j_escape_str(v); }
     if t == "list" {
         if k_j_is_map(v) == 1 {
@@ -1044,6 +1049,7 @@ fn vm_run(code: list, binds: list, start_ip: i64, init_slots: list, evq: list) -
             }
             else if op == oDiv {
                 spi = spi - 1; let b = stack[spi];
+                if typeof(b) == "i64" { if b == 0 { assert(0); } }
                 spi = spi - 1; stack[spi] = stack[spi] / b; spi = spi + 1;
             }
             else if op == oLt {
@@ -1234,6 +1240,7 @@ fn vm_run(code: list, binds: list, start_ip: i64, init_slots: list, evq: list) -
             }
             else if op == oMod {
                 spi = spi - 1; let b = stack[spi];
+                if b == 0 { assert(0); }
                 spi = spi - 1; let q = stack[spi] / b;
                 stack[spi] = stack[spi] - q * b; spi = spi + 1;
             }
@@ -2036,6 +2043,21 @@ fn slot_of(vnames: list, name: str) -> list {
     vnames = push(vnames, name);
     return [len(vnames) - 1, vnames];
 }
+fn vprefix(vnames: list, n: i64) -> list {
+    let out: list = [];
+    let i: i64 = 0;
+    while i < n { out = push(out, vnames[i]); i = i + 1; }
+    return out;
+}
+fn declare_slot(vnames: list, name: str) -> list {
+    let i: i64 = 0;
+    while i < len(vnames) {
+        if vnames[i] == name { assert(0 == 1); }
+        i = i + 1;
+    }
+    vnames = push(vnames, name);
+    return [len(vnames) - 1, vnames];
+}
 fn emit2(code: list, a: i64, b) -> list { code = push(code, a); return push(code, b); }
 fn emit3(code: list, a: i64, b: i64, c: i64) -> list {
     code = push(code, a); code = push(code, b); return push(code, c);
@@ -2827,6 +2849,7 @@ fn emit_cmp(s: str, i: i64, code: list, vnames: list, fnames: list, faddrs: list
 
 fn emit_block(s: str, i: i64, code: list, vnames: list, fnames: list, faddrs: list, fargc: list, stypes: list, patches: list, lctx: list) -> list {
     i = skip(s, i); assert(s[i] == "{"); i = i + 1;
+    let vlen: i64 = len(vnames);
     while true {
         i = skip(s, i);
         if i >= len(s) { break; }
@@ -2834,7 +2857,10 @@ fn emit_block(s: str, i: i64, code: list, vnames: list, fnames: list, faddrs: li
         let (code, i, vnames, patches, lctx) = emit_stmt(s, i, code, vnames, fnames, faddrs, fargc, stypes, patches, lctx);
     }
     assert(s[i] == "}");
-    return [code, i + 1, vnames, patches, lctx];
+    let restored: list = [];
+    let ri: i64 = 0;
+    while ri < vlen { restored = push(restored, vnames[ri]); ri = ri + 1; }
+    return [code, i + 1, restored, patches, lctx];
 }
 
 fn compound_at(s: str, i: i64) -> list {
@@ -2899,7 +2925,7 @@ fn emit_stmt(s: str, i: i64, code: list, vnames: list, fnames: list, faddrs: lis
         assert(s[i] == "="); i = i + 1;
         let r = emit_cmp(s, i, code, vnames, fnames, faddrs, fargc, stypes, patches);
         code = r[0]; i = r[1]; vnames = r[2]; patches = r[3];
-        let sl = slot_of(vnames, id[0]); vnames = sl[1];
+        let sl = declare_slot(vnames, id[0]); vnames = sl[1];
         code = emit2(code, OP_STORE(), sl[0]);
         code = push(code, OP_POP());
         i = skip(s, i); if i < len(s) { if s[i] == ";" { i = i + 1; } }
@@ -2960,7 +2986,8 @@ fn emit_stmt(s: str, i: i64, code: list, vnames: list, fnames: list, faddrs: lis
         i = skip(s, var[1]);
         assert(starts_kw(s, i, "in") == 1);
         i = skip(s, i + 2);
-        let sl = slot_of(vnames, var[0]); vnames = sl[1];
+        let vlen0: i64 = len(vnames);
+        let sl = declare_slot(vnames, var[0]); vnames = sl[1];
         let vslot: i64 = sl[0];
         let (code, i, vnames, patches) = emit_cmp(s, i, code, vnames, fnames, faddrs, fargc, stypes, patches);
         i = skip(s, i);
@@ -3023,7 +3050,7 @@ fn emit_stmt(s: str, i: i64, code: list, vnames: list, fnames: list, faddrs: lis
             code = emit2(code, OP_JMP(), loop_start);
             code[jmpf_at + 1] = len(code);
             let (code, lctx) = lctx_pop_finish(code, lctx, len(code));
-            return [code, i, vnames, patches, lctx];
+            return [code, i, vprefix(vnames, vlen0), patches, lctx];
         }
         // list iteration
         let tmpn2: i64 = lctx[3];
@@ -3072,7 +3099,7 @@ fn emit_stmt(s: str, i: i64, code: list, vnames: list, fnames: list, faddrs: lis
         code = emit2(code, OP_JMP(), loop_start2);
         code[jmpf_at2 + 1] = len(code);
         let (code, lctx) = lctx_pop_finish(code, lctx, len(code));
-        return [code, i, vnames, patches, lctx];
+        return [code, i, vprefix(vnames, vlen0), patches, lctx];
     }
     if starts_kw(s, i, "break") == 1 {
         let (code, lctx) = lctx_add_break(code, lctx);
@@ -3653,6 +3680,8 @@ fn compile_lite(src: str) -> list {
         if src[i] != ")" {
             while true {
                 let pn = parse_ident(src, i);
+                let pj0: i64 = 0;
+                while pj0 < len(params) { if params[pj0] == pn[0] { assert(0 == 1); } pj0 = pj0 + 1; }
                 params = push(params, pn[0]);
                 i = skip_type_annot(src, pn[1]);
                 i = skip(src, i);

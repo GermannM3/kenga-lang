@@ -1,0 +1,18 @@
+fn main() -> i64 {
+    let state: str = "start";
+    let count: i64 = 0;
+    let m = map_new();
+    while count < 5 {
+        if state == "start" { state = "work"; }
+        else {
+            if state == "work" { state = "done"; }
+            else { count = count + 1; }
+        }
+        m = map_set(m, "count", count);
+        count = count + 1;
+    }
+    println(state);
+    println(json_i64(json_field(m, "count")));
+    println(json_encode(m));
+    return 0;
+}

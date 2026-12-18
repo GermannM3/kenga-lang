@@ -1,0 +1,17 @@
+fn main() -> i64 {
+    let xs = [1, 2, 3];
+    xs = push(xs, 4);
+    println(len(xs));
+    println(xs[2]);
+    let m = map_new();
+    m = map_set(m, "a", 7);
+    m = map_set(m, "b", "hi");
+    println(len(m));
+    println(map_has(m, "a"));
+    println(map_get(m, "a"));
+    println(map_get(m, "b"));
+    println(map_get(m, "zz"));
+    let n: i64 = map_get(m, "a");
+    println(n + 1);
+    return 0;
+}

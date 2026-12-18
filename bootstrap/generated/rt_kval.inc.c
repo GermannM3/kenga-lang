@@ -148,7 +148,16 @@ static KVal k_mul(KVal a, KVal b) {
 }
 static KVal k_div(KVal a, KVal b) {
   if (a.tag == KV_F64 || b.tag == KV_F64) return kval_f64(kval_as_f64(a) / kval_as_f64(b));
-  return kval_i64(kval_as_i64(a) / kval_as_i64(b));
+  int64_t x = kval_as_i64(a), y = kval_as_i64(b);
+  if (y == 0) k_die("division by zero");
+  if (x == INT64_MIN && y == -1) return kval_i64(INT64_MIN);
+  return kval_i64(x / y);
+}
+static KVal k_mod(KVal a, KVal b) {
+  int64_t x = kval_as_i64(a), y = kval_as_i64(b);
+  if (y == 0) k_die("% by zero");
+  if (x == INT64_MIN && y == -1) return kval_i64(0);
+  return kval_i64(x % y);
 }
 static int64_t k_cmp(KVal a, KVal b) {
   if (a.tag == KV_F64 || b.tag == KV_F64) { double x = kval_as_f64(a), y = kval_as_f64(b); return x < y ? -1 : (x > y ? 1 : 0); }

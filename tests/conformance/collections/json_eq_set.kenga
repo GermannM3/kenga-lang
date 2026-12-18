@@ -1,0 +1,13 @@
+fn main() -> i64 {
+    let a = json_parse("{\"x\":1,\"y\":[true,null]}");
+    let b = json_parse("{\"y\":[true,null],\"x\":1}");
+    println(json_eq(a, b));
+    let l = json_parse("[1,2,3]");
+    json_set_at(l, 1, 9);
+    println(json_encode(l));
+    let m = json_parse("{\"a\":1,\"b\":2}");
+    m = map_set(m, "b", 5);
+    println(json_encode(m));
+    println(json_eq(json_parse("{\"a\":1}"), json_parse("{\"a\":1.0}")));
+    return 0;
+}

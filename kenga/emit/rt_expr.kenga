@@ -193,10 +193,11 @@ fn main() -> i64 {
     s = s + "  i = skip(s, i, n);\n";
     s = s + "  if (i >= n || s[i] != '{') die(\"expected {\");\n";
     s = s + "  i++;\n";
+    s = s + "  enter_scope(vnames);\n";
     s = s + "  for (;;) {\n";
     s = s + "    i = skip(s, i, n);\n";
     s = s + "    if (i >= n) die(\"unclosed block\");\n";
-    s = s + "    if (s[i] == '}') return i + 1;\n";
+    s = s + "    if (s[i] == '}') { leave_scope(vnames); return i + 1; }\n";
     s = s + "    i = emit_stmt(s, i, n, code, vnames, fnames, faddrs, fargc);\n";
     s = s + "  }\n";
     s = s + "}\n";

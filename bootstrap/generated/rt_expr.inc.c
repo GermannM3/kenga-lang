@@ -188,10 +188,11 @@ static size_t emit_block(const char *s, size_t i, size_t n, I64A *code, StrA *vn
   i = skip(s, i, n);
   if (i >= n || s[i] != '{') die("expected {");
   i++;
+  enter_scope(vnames);
   for (;;) {
     i = skip(s, i, n);
     if (i >= n) die("unclosed block");
-    if (s[i] == '}') return i + 1;
+    if (s[i] == '}') { leave_scope(vnames); return i + 1; }
     i = emit_stmt(s, i, n, code, vnames, fnames, faddrs, fargc);
   }
 }

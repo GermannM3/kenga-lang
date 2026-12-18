@@ -1,0 +1,11 @@
+fn main() -> i64 {
+    let hi: i64 = 9223372036854775807;
+    println(hi);
+    println(hi + 1);
+    let lo: i64 = -9223372036854775807 - 1;
+    println(lo);
+    println(lo - 1);
+    println(-7 / 2);
+    println(-7 % 2);
+    return 0;
+}

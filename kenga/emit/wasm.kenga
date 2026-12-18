@@ -1502,6 +1502,17 @@ fn parse_primary(st: list) -> i64 {
                 let k: i64 = parse_expr(st);
                 expect_punct(st, ")");
                 let b: list = st[5];
+                if k == 1 {
+                    let jtmp: i64 = add_local(st, "__jf_" + to_str(st[1]), 1);
+                    emit_local_set_box(b, jtmp);
+                    emit_local_get_box(b, jtmp);
+                    emit_local_get_box(b, jtmp);
+                    emit_op(b, 0xA1); // f64.sub -> NaN for non-finite (v-v)
+                    emit_f64_const_box(b, 0.0);
+                    emit_op(b, 0x62); // f64.ne
+                    hb(b, 0x04); hb(b, 0x40); hb(b, 0x00); hb(b, 0x0B); // if non-finite { unreachable }
+                    emit_local_get_box(b, jtmp);
+                }
                 if k == 10 || k == 11 || k == 12 {
                     emit_i64_const_box(b, k - 10);
                     emit_call_box(b, 48); // list_boxify(ptr, ek)
@@ -1562,15 +1573,32 @@ fn parse_primary(st: list) -> i64 {
         if idx < 0 { fail(st, "unknown identifier '" + name + "'"); }
         let lk: i64 = local_kind(st, name);
         st[1] = st[1] + 1;
-        emit_local_get_box(st[5], idx);
         let nt2: list = tk(st);
         if nt2[0] == 3 && nt2[1] == "[" {
             if kind_is_list(lk) == 0 || lk == 19 { fail(st, "index expects a typed list (not empty/unknown list)"); }
+            let lbase: i64 = add_local(st, "__lix_b_" + to_str(st[1]), 2);
+            let lidx: i64 = add_local(st, "__lix_i_" + to_str(st[1]), 0);
+            let b0: list = st[5];
+            emit_local_get_box(b0, idx);
+            emit_local_set_box(b0, lbase);
             st[1] = st[1] + 1;
             let ik: i64 = parse_expr(st);
             if ik != 0 { fail(st, "list index expects i64"); }
             expect_punct(st, "]");
             let b: list = st[5];
+            emit_local_set_box(b, lidx);
+            emit_local_get_box(b, lidx);
+            emit_i64_const_box(b, 0);
+            emit_op(b, 0x53); // i64.lt_s
+            hb(b, 0x04); hb(b, 0x40); hb(b, 0x00); hb(b, 0x0B); // if idx<0 unreachable
+            emit_local_get_box(b, lidx);
+            emit_local_get_box(b, lbase);
+            emit_op(b, 0x28); hb(b, 0x02); hb(b, 0x00); // i32.load len
+            emit_op(b, 0xAD); // i64.extend_i32_u
+            emit_op(b, 0x59); // i64.ge_s
+            hb(b, 0x04); hb(b, 0x40); hb(b, 0x00); hb(b, 0x0B); // if idx>=len unreachable
+            emit_local_get_box(b, lbase);
+            emit_local_get_box(b, lidx);
             emit_op(b, 0xA7); // i32.wrap_i64 index
             emit_i32_const_box(b, 3);
             emit_op(b, 0x74); // i32.shl
@@ -1580,6 +1608,7 @@ fn parse_primary(st: list) -> i64 {
             load_op(b, elem_kind(lk));
             return elem_kind(lk);
         }
+        emit_local_get_box(st[5], idx);
         if nt2[0] == 3 && nt2[1] == "." && kind_is_struct(lk) == 1 {
             let si2: i64 = lk - 40;
             expect_punct(st, ".");
@@ -1962,14 +1991,30 @@ fn parse_stmt(st: list) -> list {
                     st[5] = oldb1;
                     if rk != elem_kind(lkk) { fail(st, "list element assignment type mismatch"); }
                     let b: list = st[5];
+                    let lbase2: i64 = add_local(st, "__lax_b_" + to_str(st[1]), 2);
+                    let lidx2: i64 = add_local(st, "__lax_i_" + to_str(st[1]), 0);
                     emit_local_get_box(b, lkidx); // ptr
+                    emit_local_set_box(b, lbase2);
                     box_add(b, idxcode);
-                    emit_op(b, 0xA7); // wrap i64 -> i32
+                    emit_local_set_box(b, lidx2);
+                    emit_local_get_box(b, lidx2);
+                    emit_i64_const_box(b, 0);
+                    emit_op(b, 0x53);
+                    hb(b, 0x04); hb(b, 0x40); hb(b, 0x00); hb(b, 0x0B);
+                    emit_local_get_box(b, lidx2);
+                    emit_local_get_box(b, lbase2);
+                    emit_op(b, 0x28); hb(b, 0x02); hb(b, 0x00);
+                    emit_op(b, 0xAD);
+                    emit_op(b, 0x59);
+                    hb(b, 0x04); hb(b, 0x40); hb(b, 0x00); hb(b, 0x0B);
+                    emit_local_get_box(b, lbase2);
+                    emit_local_get_box(b, lidx2);
+                    emit_op(b, 0xA7);
                     emit_i32_const_box(b, 3);
-                    emit_op(b, 0x74); // shl 3
-                    emit_op(b, 0x6A); // ptr + idx*8
+                    emit_op(b, 0x74);
+                    emit_op(b, 0x6A);
                     emit_i32_const_box(b, 8);
-                    emit_op(b, 0x6A); // + 8 header
+                    emit_op(b, 0x6A);
                     box_add(b, rhscode);
                     store_op(b, elem_kind(lkk));
                     accept_punct(st, ";");

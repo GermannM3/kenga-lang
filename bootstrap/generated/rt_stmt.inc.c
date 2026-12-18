@@ -19,7 +19,7 @@ static size_t emit_match(const char *s, size_t i, size_t n, I64A *code, StrA *vn
   size_t ji;
   i = emit_cmp(s, i + 5, n, code, vnames, fnames, faddrs, fargc);
   snprintf(mn, sizeof mn, "__m%d", g_tmpn++);
-  mslot = slot_of(vnames, mn);
+  mslot = declare_slot(vnames, mn);
   emit2(code, OP_STORE, mslot);
   i64a_push(code, OP_POP);
   i = skip(s, i, n);
@@ -155,7 +155,7 @@ static size_t emit_stmt(const char *s, size_t i, size_t n, I64A *code, StrA *vna
     i = skip(s, i, n);
     if (i >= n || s[i] != '=') die("expected =");
     i = emit_cmp(s, i + 1, n, code, vnames, fnames, faddrs, fargc);
-    int sl = slot_of(vnames, id.name);
+    int sl = declare_slot(vnames, id.name);
     free(id.name);
     emit2(code, OP_STORE, sl);
     i64a_push(code, OP_POP);
@@ -193,7 +193,8 @@ static size_t emit_stmt(const char *s, size_t i, size_t n, I64A *code, StrA *vna
       die("expected in after for variable");
     }
     i = skip(s, i + 2, n);
-    int vslot = slot_of(vnames, var.name);
+    enter_scope(vnames);
+    int vslot = declare_slot(vnames, var.name);
     /* emit start or list expr */
     i = emit_cmp(s, i, n, code, vnames, fnames, faddrs, fargc);
     i = skip(s, i, n);
@@ -239,6 +240,7 @@ static size_t emit_stmt(const char *s, size_t i, size_t n, I64A *code, StrA *vna
       code->data[jmpf_at + 1] = (int64_t)code->len;
       loop_finish(code, code->len);
       free(var.name);
+      leave_scope(vnames);
       return i;
     }
     /* list iteration */
@@ -279,6 +281,7 @@ static size_t emit_stmt(const char *s, size_t i, size_t n, I64A *code, StrA *vna
       code->data[jmpf_at + 1] = (int64_t)code->len;
       loop_finish(code, code->len);
       free(var.name);
+      leave_scope(vnames);
       return i;
     }
   }

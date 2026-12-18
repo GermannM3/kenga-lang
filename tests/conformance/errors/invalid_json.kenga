@@ -1,0 +1,5 @@
+fn main() -> i64 {
+    let d = json_parse("{bad");
+    println(json_encode(d));
+    return 0;
+}

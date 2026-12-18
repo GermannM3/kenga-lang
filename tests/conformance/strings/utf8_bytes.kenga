@@ -1,0 +1,10 @@
+fn main() -> i64 {
+    let s: str = "Привет";
+    println(len(s));
+    println(ord(s));
+    println("Пр" == slice(s, 0, 4));
+    println("П" == slice(s, 0, 2));
+    println(len(""));
+    println("" == "");
+    return 0;
+}

@@ -254,7 +254,7 @@ static void kj_quote_into(KBuf *b, const char *s) {
 static void kj_encode(KBuf *b, Value v, StrA *strs, ListHeap *lists) {
   char buf[64];
   if (v.tag == TAG_I64) { snprintf(buf, sizeof(buf), "%lld", (long long)v.payload); kb_apps(b, buf); return; }
-  if (v.tag == TAG_F64) { snprintf(buf, sizeof(buf), "%g", f64_bits(v)); kb_apps(b, buf); return; }
+  if (v.tag == TAG_F64) { double xv = f64_bits(v); if (isnan(xv) || isinf(xv)) die("json_encode: non-finite float"); snprintf(buf, sizeof(buf), "%g", xv); kb_apps(b, buf); return; }
   if (v.tag == TAG_STR) {
     if (v.payload < 0 || (size_t)v.payload >= strs->len) die("bad str handle");
     kj_quote_into(b, strs->data[v.payload]); return;

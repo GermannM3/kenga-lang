@@ -1,5 +1,11 @@
 # Kenga Language Changelog
 
+## 2026-12-18 (Gate L1 — Core Semantics)
+
+Gate L1 выполнен: `tests/conformance/{core,types,functions,control_flow,strings,collections,errors,runtime}/` (18 тестов, 71/71 обязательных test×env pass, 1 optional unsupported — WASM для platform-only `argc/getenv`, не pass); `scripts/language_gate_l1.py`, `scripts/language_gate_l1_manifest.json`, `docs/KENGA_CORE_SEMANTICS.md`, `docs/LANGUAGE_GATE_L1.md`, `docs/LANGUAGE_GATE_L1_REPORT.json`, CI job `language-gate-l1`.
+
+Исправления семантики: i64 div0 runtime error в lite/more/native (ранее SIGFPE/без диагностики), `INT64_MIN/-1` wrap; WASM bounds-check списка (trap вместо 0) и non-finite `json_encode`; JSON NaN/Inf error в lite/more/WASM/native; duplicate scalar `let` в одном блоке — compile error в lite/more/native (блочная область, совместимая с self-host кодом; WASM остаётся unique-per-function); native `json_str` требует str.
+
 ## 2026-12-18 (Gate L0 + lower_kv fixes)
 
 Gate L0 выполнен (`docs/LANGUAGE_GATE_L0.md`, `docs/LANGUAGE_GATE_L0_REPORT.json`, CI job `language-gate-l0`): 10 эталонных программ дают одинаковый stdout на WASM/lite/more/native (`kenga build --kv`), 7/7 сценариев `examples/language/l0_tool.kenga` (CLI/файлы/loopback HTTP) проходят на lite/native, WASM negative-test подтверждён, лимиты wall/RSS выполнены; self-host fixpoint и wasm-smoke зелёные.

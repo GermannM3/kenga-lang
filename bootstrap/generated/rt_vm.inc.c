@@ -864,7 +864,18 @@ static int64_t vm_exec(Program *prog) {
       continue;
     }
     case OP_DIV: {
-      BIN_NUM(a / b, a / b, 0);
+      if (stack.len < 2) die("stack underflow");
+      Value vb = stack.data[--stack.len];
+      Value va = stack.data[--stack.len];
+      if (!is_num(va) || !is_num(vb)) die("arith expects number");
+      if (va.tag == TAG_F64 || vb.tag == TAG_F64) {
+        vala_push(&stack, V_f64(to_f64(va, "arith") / to_f64(vb, "arith")));
+      } else {
+        int64_t a = va.payload, b = vb.payload;
+        if (b == 0) die("division by zero");
+        if (a == INT64_MIN && b == -1) vala_push(&stack, V_i64(INT64_MIN));
+        else vala_push(&stack, V_i64(a / b));
+      }
       continue;
     }
     case OP_MOD: {
@@ -874,7 +885,8 @@ static int64_t vm_exec(Program *prog) {
       int64_t a = as_i64(va, "% expects i64");
       int64_t b = as_i64(vb, "% expects i64");
       if (b == 0) die("% by zero");
-      vala_push(&stack, V_i64(a % b));
+      if (a == INT64_MIN && b == -1) vala_push(&stack, V_i64(0));
+      else vala_push(&stack, V_i64(a % b));
       continue;
     }
     case OP_AND: {

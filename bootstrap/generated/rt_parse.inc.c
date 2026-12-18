@@ -88,10 +88,29 @@ static char *parse_string(const char *s, size_t *i, size_t n) {
   (*i)++; buf[len] = 0; return buf;
 }
 
+static size_t g_scope_stack[512];
+static int g_scope_top = 0;
+static void enter_scope(StrA *vnames) {
+  if (g_scope_top >= 512) die("scope too deep");
+  g_scope_stack[g_scope_top++] = vnames->len;
+}
+static void leave_scope(StrA *vnames) {
+  if (g_scope_top <= 0) die("scope underflow");
+  vnames->len = g_scope_stack[--g_scope_top];
+}
 static int slot_of(StrA *vnames, const char *name) {
   size_t i;
-  for (i = 0; i < vnames->len; i++) {
-    if (strcmp(vnames->data[i], name) == 0) return (int)i;
+  for (i = vnames->len; i > 0; i--) {
+    if (strcmp(vnames->data[i - 1], name) == 0) return (int)(i - 1);
+  }
+  stra_push(vnames, xstrdup(name));
+  return (int)vnames->len - 1;
+}
+
+static int declare_slot(StrA *vnames, const char *name) {
+  size_t i, start = g_scope_top > 0 ? g_scope_stack[g_scope_top - 1] : 0;
+  for (i = start; i < vnames->len; i++) {
+    if (strcmp(vnames->data[i], name) == 0) die("duplicate local name");
   }
   stra_push(vnames, xstrdup(name));
   return (int)vnames->len - 1;
