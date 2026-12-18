@@ -1,0 +1,12 @@
+module counter;
+export struct Counter { base: i64 }
+impl Counter {
+    export fn add(self: Counter, x: i64) -> i64 { return self.base + x; }
+    export fn twice(self: Counter, x: i64) -> i64 { return self.add(x) + 1; }
+    export fn down(self: Counter, n: i64) -> i64 {
+        if n == 0 { return self.base; }
+        return self.down(n - 1) + 1;
+    }
+    export fn bump_self(self: Counter) -> i64 { self.base = self.base + 10; return self.base; }
+}
+export fn make_counter(b: i64) -> Counter { return Counter { base: b }; }

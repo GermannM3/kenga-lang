@@ -1,0 +1,11 @@
+module app;
+import "../fixtures/geom.kenga" as g;
+fn main() -> i64 {
+    let o: Outer = g::make_outer(1, 2, 3);
+    println(o.total());
+    println(o.p.a);
+    o.p.b = 8;
+    println(o.total());
+    println(o.sum_inner());
+    return 0;
+}

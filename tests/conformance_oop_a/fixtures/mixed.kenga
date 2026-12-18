@@ -1,0 +1,11 @@
+module mixed;
+export struct Mix { i: i64, f: f64, s: str, d: dyn }
+export fn make_mix(i: i64, f: f64, s: str, d: dyn) -> Mix {
+    return Mix { i: i, f: f, s: s, d: d };
+}
+impl Mix {
+    export fn score(self: Mix) -> i64 {
+        return self.i + round(self.f) + len(self.s) + json_i64(self.d);
+    }
+}
+struct Hidden { x: i64 }

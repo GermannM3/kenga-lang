@@ -1,0 +1,11 @@
+module app;
+import "../fixtures/geom.kenga" as g;
+fn roundtrip(o: Outer) -> Outer { o.p.a = 100; return o; }
+fn main() -> i64 {
+    let o: Outer = g::make_outer(1, 2, 3);
+    let r: Outer = roundtrip(o);
+    println(o.total());
+    println(r.total());
+    println(r.p.a);
+    return 0;
+}

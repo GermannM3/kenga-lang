@@ -1,0 +1,3 @@
+module app;
+import "../fixtures/secret.kenga" as s;
+fn main() -> i64 { let v: Vault = s::make_vault(1, 2); println(v.hidden_value()); return 0; }

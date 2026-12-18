@@ -48,7 +48,7 @@ static void print_val_raw(Value v, StrA *strs, ListHeap *lists, StructHeap *stru
     printf("%s{", stypes[o->type_id].name);
     for (size_t i = 0; i < o->fields.len; i++) {
       if (i) printf(", ");
-      printf("%lld", (long long)o->fields.data[i]);
+      print_val_raw(o->fields.data[i], strs, lists, structs, stypes, nstypes);
     }
     putchar('}');
   } else {

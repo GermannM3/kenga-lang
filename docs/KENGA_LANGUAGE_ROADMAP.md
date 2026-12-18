@@ -265,6 +265,8 @@ Experience Intelligence (Stage 5.x) и Native Model (M1–M3-B) сюда не в
    `examples/selfhost/bc_files.kenga` / `telegram_bot.kenga` без сети) с
    воспроизводимым stdout/файловым результатом в CI.
 
+**Статус OOP-A (Struct Methods) на 2026-12-18: ВЫПОЛНЕН** — `docs/KENGA_OOP_A_CONTRACT.md`, `tests/conformance_oop_a/` (31 тест: 11 positive + 20 negative, 124/124 обязательных test×env pass; все 4 среды; canonical `OOP-*`), `scripts/language_gate_oop_a.py`, `docs/LANGUAGE_GATE_OOP_A_REPORT.json`, CI job `language-gate-oop-a`. `struct`/`impl` методы с явным `self`, private поля/методы, compiler-defined flat-leaf форма (не map), nested литералы/поля, value-семантика копий, межмодульные struct/методы, рекурсия методов; L2.2 заморожен тегом `language-gate-l2.2` (`8f750e7`). Без наследования/virtual/override, интерфейсов, статических методов, JSON на struct, `list`/`map`-полей.
+
 **Статус L2.2 (Real Programs) на 2026-12-18: ВЫПОЛНЕН** — `docs/KENGA_L2_2_REAL_PROGRAMS.md`, `tests/apps_l2_2/` (4 прикладных проекта × модули: `cli_tool`, `json_analyzer`, `http_client`, `file_indexer`; 22 сценария, 70/70 обязательных test×env pass, 18 optional WASM unsupported — не pass), golden stdout/exit/stderr и `report.txt`, loopback HTTP-лог, app-level и controlled runtime ошибки, source/artifact/wall/RSS-измерения и лимиты; `scripts/language_gate_l2_2.py`, `docs/LANGUAGE_GATE_L2_2_REPORT.json`, CI job `language-gate-l2-2`. L2.1 заморожен тегом `language-gate-l2.1` (`8dfa16a`); L2 front-end расширен типами `write_file`/`append_file`/`http_request`/`read_line`. OOP Level A — следующий отдельный кандидат по `docs/ADR_OOP_DESIGN.md`.
 
 **Статус L2.1 (Runtime Stress) на 2026-12-18: ВЫПОЛНЕН** — `docs/KENGA_L2_1_RUNTIME_STRESS.md`, `tests/conformance_l2_1/` (32 сценария = 8 modules-графов + 8 types + 8 memory + 8 execution; 128/128 обязательных test×env pass; 0 fail/unsupported/skipped; лимиты wall/RSS/входных данных и parity/controlled runtime проверки выполнены), `scripts/language_gate_l2_1.py`, `docs/LANGUAGE_GATE_L2_1_REPORT.json`, CI job `language-gate-l2-1`; L2.0 заморожен тегом `language-gate-l2.0` (`000a38e`). Добавлены `L2-MOD-DEPTH` (предел 256) и WASM-исправления (ternary `?:`, wrap `INT64_MIN/-1` и `% -1`). OOP-дизайн без кода: `docs/ADR_OOP_DESIGN.md`.
@@ -315,6 +317,10 @@ native (включая `kenga build --kv`), 7/7 сценариев `examples/lan
   `docs/KENGA_L2_2_REAL_PROGRAMS.md`, `docs/LANGUAGE_GATE_L2_2.md`,
   `docs/LANGUAGE_GATE_L2_2_REPORT.json` (`tests/apps_l2_2/`, CI job
   `language-gate-l2-2`)
+- `scripts/language_gate_oop_a.py`, `scripts/language-gate-oop-a.sh/.cmd`,
+  `docs/KENGA_OOP_A_CONTRACT.md`, `docs/LANGUAGE_GATE_OOP_A.md`,
+  `docs/LANGUAGE_GATE_OOP_A_REPORT.json` (`tests/conformance_oop_a/`, CI job
+  `language-gate-oop-a`)
 - `scripts/selfhost-proof.sh/.cmd`, `scripts/wasm-smoke.sh/.cmd`,
   `scripts/wasm-run.mjs`, `scripts/bench_nn.py`, `scripts/bench_ref.py`,
   `scripts/bench_qdot_ref.c`

@@ -1,0 +1,4 @@
+module nest_priv;
+export struct Leaf { a: i64, private hidden: i64 }
+export struct Wrap { leaf: Leaf }
+export fn make_wrap() -> Wrap { return Wrap { leaf: Leaf { a: 1, hidden: 2 } }; }

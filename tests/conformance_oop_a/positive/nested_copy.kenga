@@ -1,0 +1,17 @@
+module app;
+import "../fixtures/geom.kenga" as g;
+fn mutate(o: Outer) -> i64 { o.p.a = 77; return o.total(); }
+fn main() -> i64 {
+    let o: Outer = g::make_outer(1, 2, 3);
+    let o2: Outer = o;
+    o2.p.a = 9;
+    println(o.total());
+    println(o2.total());
+    println(mutate(o));
+    println(o.p.a);
+    let o3: Outer = g::copy_outer(o);
+    o3.p.b = 10;
+    println(o.total());
+    println(o3.total());
+    return 0;
+}

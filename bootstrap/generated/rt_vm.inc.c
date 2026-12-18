@@ -757,18 +757,17 @@ static int64_t vm_exec(Program *prog) {
       obj.type_id = (int)tid;
       memset(&obj.fields, 0, sizeof(obj.fields));
       /* fields were pushed in decl order; top is last field */
-      int64_t *tmp = NULL;
+      Value *tmpv = NULL;
       if (nf) {
-        tmp = (int64_t *)malloc(nf * sizeof(int64_t));
-        if (!tmp) die("oom");
+        tmpv = (Value *)malloc(nf * sizeof(Value));
+        if (!tmpv) die("oom");
       }
       for (size_t fi = nf; fi > 0;) {
         fi--;
-        Value fv = stack.data[--stack.len];
-        tmp[fi] = as_i64(fv, "struct fields must be i64");
+        tmpv[fi] = stack.data[--stack.len];
       }
-      for (size_t fi = 0; fi < nf; fi++) i64a_push(&obj.fields, tmp[fi]);
-      free(tmp);
+      for (size_t fi = 0; fi < nf; fi++) vala_push(&obj.fields, tmpv[fi]);
+      free(tmpv);
       int64_t h = (int64_t)structs.len;
       structh_push(&structs, obj);
       vala_push(&stack, V_struct(h));
@@ -786,7 +785,7 @@ static int64_t vm_exec(Program *prog) {
       int fidx = field_index_of(&prog->stypes[o->type_id], strs->data[name_idx]);
       if (fidx < 0) die("unknown field");
       if ((size_t)fidx >= o->fields.len) die("bad field index");
-      vala_push(&stack, V_i64(o->fields.data[fidx]));
+      vala_push(&stack, o->fields.data[fidx]);
       continue;
     }
     case OP_SET_FIELD: {
@@ -794,7 +793,6 @@ static int64_t vm_exec(Program *prog) {
       if (stack.len < 2) die("stack underflow SET_FIELD");
       Value vv = stack.data[--stack.len];
       Value sv = stack.data[--stack.len];
-      int64_t val = as_i64(vv, "struct fields must be i64");
       if (sv.tag != TAG_STRUCT) die("field assign: not a struct");
       if (sv.payload < 0 || (size_t)sv.payload >= structs.len) die("bad struct handle");
       if (name_idx < 0 || (size_t)name_idx >= strs->len) die("bad field name");
@@ -803,7 +801,7 @@ static int64_t vm_exec(Program *prog) {
       int fidx = field_index_of(&prog->stypes[o->type_id], strs->data[name_idx]);
       if (fidx < 0) die("unknown field");
       if ((size_t)fidx >= o->fields.len) die("bad field index");
-      o->fields.data[fidx] = val;
+      o->fields.data[fidx] = vv;
       vala_push(&stack, sv);
       continue;
     }

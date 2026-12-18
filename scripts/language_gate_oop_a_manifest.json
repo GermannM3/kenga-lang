@@ -1,0 +1,1152 @@
+{
+  "schema_version": 1,
+  "gate": "OOP-A",
+  "kind": "kenga_language_gate_oop_a",
+  "note": "Struct methods (membership, private fields/methods, static dispatch, nested flattening, value semantics via copy helpers, cross-module structs). All tests required on wasm/lite/more/native; positive stdout parity, negative canonical OOP-* compile errors exact per env. Structs are compiler-defined fields (not map sugar); legacy non-module structs remain. JSON builtins on structs rejected. Limits measured per env and source graph.",
+  "environments": [
+    "wasm",
+    "lite",
+    "more",
+    "native"
+  ],
+  "limits": {
+    "wasm": {
+      "wall_ms": 10000,
+      "peak_rss_mib": 256
+    },
+    "lite": {
+      "wall_ms": 10000,
+      "peak_rss_mib": 256
+    },
+    "more": {
+      "wall_ms": 60000,
+      "peak_rss_mib": 512
+    },
+    "native": {
+      "wall_ms": 10000,
+      "peak_rss_mib": 256
+    },
+    "build_timeout_ms": 60000,
+    "emit_timeout_ms": 60000,
+    "max_source_bytes_per_test": 131072,
+    "max_source_files_per_test": 32
+  },
+  "tests": [
+    {
+      "id": "errors/duplicate_field_decl",
+      "category": "errors",
+      "path": "tests/conformance_oop_a/errors/duplicate_field_decl.kenga",
+      "outcome": "compile_error",
+      "description": "canonical OOP compile error: duplicate_field_decl",
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 71,
+        "has_struct": 1,
+        "has_impl": 0
+      },
+      "expected": {
+        "wasm": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[OOP-DUP-FIELD]: module 'app' line 2: duplicate field 'x' in struct 'D'\n"
+        },
+        "lite": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[OOP-DUP-FIELD]: module 'app' line 2: duplicate field 'x' in struct 'D'\n"
+        },
+        "more": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[OOP-DUP-FIELD]: module 'app' line 2: duplicate field 'x' in struct 'D'\n"
+        },
+        "native": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[OOP-DUP-FIELD]: module 'app' line 2: duplicate field 'x' in struct 'D'\n"
+        }
+      }
+    },
+    {
+      "id": "errors/duplicate_method",
+      "category": "errors",
+      "path": "tests/conformance_oop_a/errors/duplicate_method.kenga",
+      "outcome": "compile_error",
+      "description": "canonical OOP compile error: duplicate_method",
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 158,
+        "has_struct": 1,
+        "has_impl": 1
+      },
+      "expected": {
+        "wasm": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[OOP-DUP-METHOD]: module 'app' line 3: duplicate method 'f' on struct 'P'\n"
+        },
+        "lite": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[OOP-DUP-METHOD]: module 'app' line 3: duplicate method 'f' on struct 'P'\n"
+        },
+        "more": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[OOP-DUP-METHOD]: module 'app' line 3: duplicate method 'f' on struct 'P'\n"
+        },
+        "native": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[OOP-DUP-METHOD]: module 'app' line 3: duplicate method 'f' on struct 'P'\n"
+        }
+      }
+    },
+    {
+      "id": "errors/field_assign_type",
+      "category": "errors",
+      "path": "tests/conformance_oop_a/errors/field_assign_type.kenga",
+      "outcome": "compile_error",
+      "description": "canonical OOP compile error: field_assign_type",
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 97,
+        "has_struct": 1,
+        "has_impl": 0
+      },
+      "expected": {
+        "wasm": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[OOP-FIELD-TYPE]: module 'app' line 3: field 'x' expects i64, got str\n"
+        },
+        "lite": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[OOP-FIELD-TYPE]: module 'app' line 3: field 'x' expects i64, got str\n"
+        },
+        "more": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[OOP-FIELD-TYPE]: module 'app' line 3: field 'x' expects i64, got str\n"
+        },
+        "native": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[OOP-FIELD-TYPE]: module 'app' line 3: field 'x' expects i64, got str\n"
+        }
+      }
+    },
+    {
+      "id": "errors/field_type_literal",
+      "category": "errors",
+      "path": "tests/conformance_oop_a/errors/field_type_literal.kenga",
+      "outcome": "compile_error",
+      "description": "canonical OOP compile error: field_type_literal",
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 102,
+        "has_struct": 1,
+        "has_impl": 0
+      },
+      "expected": {
+        "wasm": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[OOP-FIELD-TYPE]: module 'app' line 3: field 'x' of 'P' expects i64, got str\n"
+        },
+        "lite": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[OOP-FIELD-TYPE]: module 'app' line 3: field 'x' of 'P' expects i64, got str\n"
+        },
+        "more": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[OOP-FIELD-TYPE]: module 'app' line 3: field 'x' of 'P' expects i64, got str\n"
+        },
+        "native": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[OOP-FIELD-TYPE]: module 'app' line 3: field 'x' of 'P' expects i64, got str\n"
+        }
+      }
+    },
+    {
+      "id": "errors/impl_wrong_module",
+      "category": "errors",
+      "path": "tests/conformance_oop_a/errors/impl_wrong_module.kenga",
+      "outcome": "compile_error",
+      "description": "canonical OOP compile error: impl_wrong_module",
+      "input": {
+        "files": 2,
+        "modules": 1,
+        "source_bytes": 814,
+        "has_struct": 1,
+        "has_impl": 1
+      },
+      "expected": {
+        "wasm": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[OOP-IMPL-MODULE]: module 'app' line 3: impl for 'Outer' must be in its defining module\n"
+        },
+        "lite": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[OOP-IMPL-MODULE]: module 'app' line 3: impl for 'Outer' must be in its defining module\n"
+        },
+        "more": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[OOP-IMPL-MODULE]: module 'app' line 3: impl for 'Outer' must be in its defining module\n"
+        },
+        "native": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[OOP-IMPL-MODULE]: module 'app' line 3: impl for 'Outer' must be in its defining module\n"
+        }
+      }
+    },
+    {
+      "id": "errors/json_struct",
+      "category": "errors",
+      "path": "tests/conformance_oop_a/errors/json_struct.kenga",
+      "outcome": "compile_error",
+      "description": "canonical OOP compile error: json_struct",
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 108,
+        "has_struct": 1,
+        "has_impl": 0
+      },
+      "expected": {
+        "wasm": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[OOP-JSON-UNSUPPORTED]: module 'app' line 3: JSON builtins on struct values are not supported in OOP-A\n"
+        },
+        "lite": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[OOP-JSON-UNSUPPORTED]: module 'app' line 3: JSON builtins on struct values are not supported in OOP-A\n"
+        },
+        "more": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[OOP-JSON-UNSUPPORTED]: module 'app' line 3: JSON builtins on struct values are not supported in OOP-A\n"
+        },
+        "native": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[OOP-JSON-UNSUPPORTED]: module 'app' line 3: JSON builtins on struct values are not supported in OOP-A\n"
+        }
+      }
+    },
+    {
+      "id": "errors/method_arg_type",
+      "category": "errors",
+      "path": "tests/conformance_oop_a/errors/method_arg_type.kenga",
+      "outcome": "compile_error",
+      "description": "canonical OOP compile error: method_arg_type",
+      "input": {
+        "files": 2,
+        "modules": 1,
+        "source_bytes": 661,
+        "has_struct": 1,
+        "has_impl": 1
+      },
+      "expected": {
+        "wasm": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[OOP-METHOD-ARG]: module 'app' line 3: argument 1 of method 'make_public' expects i64, got str\n"
+        },
+        "lite": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[OOP-METHOD-ARG]: module 'app' line 3: argument 1 of method 'make_public' expects i64, got str\n"
+        },
+        "more": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[OOP-METHOD-ARG]: module 'app' line 3: argument 1 of method 'make_public' expects i64, got str\n"
+        },
+        "native": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[OOP-METHOD-ARG]: module 'app' line 3: argument 1 of method 'make_public' expects i64, got str\n"
+        }
+      }
+    },
+    {
+      "id": "errors/method_arity",
+      "category": "errors",
+      "path": "tests/conformance_oop_a/errors/method_arity.kenga",
+      "outcome": "compile_error",
+      "description": "canonical OOP compile error: method_arity",
+      "input": {
+        "files": 2,
+        "modules": 1,
+        "source_bytes": 658,
+        "has_struct": 1,
+        "has_impl": 1
+      },
+      "expected": {
+        "wasm": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[OOP-METHOD-ARITY]: module 'app' line 3: method 'make_public' expects 1 argument(s), got 0\n"
+        },
+        "lite": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[OOP-METHOD-ARITY]: module 'app' line 3: method 'make_public' expects 1 argument(s), got 0\n"
+        },
+        "more": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[OOP-METHOD-ARITY]: module 'app' line 3: method 'make_public' expects 1 argument(s), got 0\n"
+        },
+        "native": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[OOP-METHOD-ARITY]: module 'app' line 3: method 'make_public' expects 1 argument(s), got 0\n"
+        }
+      }
+    },
+    {
+      "id": "errors/method_on_non_struct",
+      "category": "errors",
+      "path": "tests/conformance_oop_a/errors/method_on_non_struct.kenga",
+      "outcome": "compile_error",
+      "description": "canonical OOP compile error: method_on_non_struct",
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 77,
+        "has_struct": 0,
+        "has_impl": 0
+      },
+      "expected": {
+        "wasm": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[OOP-METHOD-RECEIVER]: module 'app' line 2: field/method access requires a struct value, not i64\n"
+        },
+        "lite": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[OOP-METHOD-RECEIVER]: module 'app' line 2: field/method access requires a struct value, not i64\n"
+        },
+        "more": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[OOP-METHOD-RECEIVER]: module 'app' line 2: field/method access requires a struct value, not i64\n"
+        },
+        "native": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[OOP-METHOD-RECEIVER]: module 'app' line 2: field/method access requires a struct value, not i64\n"
+        }
+      }
+    },
+    {
+      "id": "errors/method_return_type",
+      "category": "errors",
+      "path": "tests/conformance_oop_a/errors/method_return_type.kenga",
+      "outcome": "compile_error",
+      "description": "canonical OOP compile error: method_return_type",
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 113,
+        "has_struct": 1,
+        "has_impl": 1
+      },
+      "expected": {
+        "wasm": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[OOP-METHOD-RETURN]: module 'app' line 3: return type mismatch in 'bad': expected i64, got str\n"
+        },
+        "lite": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[OOP-METHOD-RETURN]: module 'app' line 3: return type mismatch in 'bad': expected i64, got str\n"
+        },
+        "more": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[OOP-METHOD-RETURN]: module 'app' line 3: return type mismatch in 'bad': expected i64, got str\n"
+        },
+        "native": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[OOP-METHOD-RETURN]: module 'app' line 3: return type mismatch in 'bad': expected i64, got str\n"
+        }
+      }
+    },
+    {
+      "id": "errors/missing_field",
+      "category": "errors",
+      "path": "tests/conformance_oop_a/errors/missing_field.kenga",
+      "outcome": "compile_error",
+      "description": "canonical OOP compile error: missing_field",
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 91,
+        "has_struct": 1,
+        "has_impl": 0
+      },
+      "expected": {
+        "wasm": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[OOP-MISSING-FIELD]: module 'app' line 3: struct literal 'P' missing field 'y'\n"
+        },
+        "lite": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[OOP-MISSING-FIELD]: module 'app' line 3: struct literal 'P' missing field 'y'\n"
+        },
+        "more": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[OOP-MISSING-FIELD]: module 'app' line 3: struct literal 'P' missing field 'y'\n"
+        },
+        "native": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[OOP-MISSING-FIELD]: module 'app' line 3: struct literal 'P' missing field 'y'\n"
+        }
+      }
+    },
+    {
+      "id": "errors/private_field",
+      "category": "errors",
+      "path": "tests/conformance_oop_a/errors/private_field.kenga",
+      "outcome": "compile_error",
+      "description": "canonical OOP compile error: private_field",
+      "input": {
+        "files": 2,
+        "modules": 1,
+        "source_bytes": 651,
+        "has_struct": 1,
+        "has_impl": 1
+      },
+      "expected": {
+        "wasm": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[OOP-PRIVATE-FIELD]: module 'app' line 3: field 'hidden' of struct 'Vault' is private\n"
+        },
+        "lite": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[OOP-PRIVATE-FIELD]: module 'app' line 3: field 'hidden' of struct 'Vault' is private\n"
+        },
+        "more": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[OOP-PRIVATE-FIELD]: module 'app' line 3: field 'hidden' of struct 'Vault' is private\n"
+        },
+        "native": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[OOP-PRIVATE-FIELD]: module 'app' line 3: field 'hidden' of struct 'Vault' is private\n"
+        }
+      }
+    },
+    {
+      "id": "errors/private_field_nested",
+      "category": "errors",
+      "path": "tests/conformance_oop_a/errors/private_field_nested.kenga",
+      "outcome": "compile_error",
+      "description": "canonical OOP compile error: private_field_nested",
+      "input": {
+        "files": 2,
+        "modules": 1,
+        "source_bytes": 325,
+        "has_struct": 1,
+        "has_impl": 0
+      },
+      "expected": {
+        "wasm": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[OOP-PRIVATE-FIELD]: module 'app' line 3: field 'hidden' of struct 'Leaf' is private\n"
+        },
+        "lite": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[OOP-PRIVATE-FIELD]: module 'app' line 3: field 'hidden' of struct 'Leaf' is private\n"
+        },
+        "more": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[OOP-PRIVATE-FIELD]: module 'app' line 3: field 'hidden' of struct 'Leaf' is private\n"
+        },
+        "native": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[OOP-PRIVATE-FIELD]: module 'app' line 3: field 'hidden' of struct 'Leaf' is private\n"
+        }
+      }
+    },
+    {
+      "id": "errors/private_method",
+      "category": "errors",
+      "path": "tests/conformance_oop_a/errors/private_method.kenga",
+      "outcome": "compile_error",
+      "description": "canonical OOP compile error: private_method",
+      "input": {
+        "files": 2,
+        "modules": 1,
+        "source_bytes": 659,
+        "has_struct": 1,
+        "has_impl": 1
+      },
+      "expected": {
+        "wasm": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[OOP-PRIVATE-METHOD]: module 'app' line 3: method 'hidden_value' on 'Vault' is private\n"
+        },
+        "lite": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[OOP-PRIVATE-METHOD]: module 'app' line 3: method 'hidden_value' on 'Vault' is private\n"
+        },
+        "more": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[OOP-PRIVATE-METHOD]: module 'app' line 3: method 'hidden_value' on 'Vault' is private\n"
+        },
+        "native": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[OOP-PRIVATE-METHOD]: module 'app' line 3: method 'hidden_value' on 'Vault' is private\n"
+        }
+      }
+    },
+    {
+      "id": "errors/private_struct_use",
+      "category": "errors",
+      "path": "tests/conformance_oop_a/errors/private_struct_use.kenga",
+      "outcome": "compile_error",
+      "description": "canonical OOP compile error: private_struct_use",
+      "input": {
+        "files": 2,
+        "modules": 1,
+        "source_bytes": 447,
+        "has_struct": 1,
+        "has_impl": 1
+      },
+      "expected": {
+        "wasm": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[OOP-PRIVATE-STRUCT]: module 'app' line 3: struct 'Hidden' is private to module 'mixed'\n"
+        },
+        "lite": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[OOP-PRIVATE-STRUCT]: module 'app' line 3: struct 'Hidden' is private to module 'mixed'\n"
+        },
+        "more": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[OOP-PRIVATE-STRUCT]: module 'app' line 3: struct 'Hidden' is private to module 'mixed'\n"
+        },
+        "native": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[OOP-PRIVATE-STRUCT]: module 'app' line 3: struct 'Hidden' is private to module 'mixed'\n"
+        }
+      }
+    },
+    {
+      "id": "errors/recursive_struct",
+      "category": "errors",
+      "path": "tests/conformance_oop_a/errors/recursive_struct.kenga",
+      "outcome": "compile_error",
+      "description": "canonical OOP compile error: recursive_struct",
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 70,
+        "has_struct": 1,
+        "has_impl": 0
+      },
+      "expected": {
+        "wasm": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[OOP-RECURSIVE-STRUCT]: module 'app' line 2: recursive struct 'Node' by value is not allowed\n"
+        },
+        "lite": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[OOP-RECURSIVE-STRUCT]: module 'app' line 2: recursive struct 'Node' by value is not allowed\n"
+        },
+        "more": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[OOP-RECURSIVE-STRUCT]: module 'app' line 2: recursive struct 'Node' by value is not allowed\n"
+        },
+        "native": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[OOP-RECURSIVE-STRUCT]: module 'app' line 2: recursive struct 'Node' by value is not allowed\n"
+        }
+      }
+    },
+    {
+      "id": "errors/unknown_field",
+      "category": "errors",
+      "path": "tests/conformance_oop_a/errors/unknown_field.kenga",
+      "outcome": "compile_error",
+      "description": "canonical OOP compile error: unknown_field",
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 100,
+        "has_struct": 1,
+        "has_impl": 0
+      },
+      "expected": {
+        "wasm": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[OOP-UNKNOWN-FIELD]: module 'app' line 3: unknown field 'nope' in struct 'P'\n"
+        },
+        "lite": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[OOP-UNKNOWN-FIELD]: module 'app' line 3: unknown field 'nope' in struct 'P'\n"
+        },
+        "more": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[OOP-UNKNOWN-FIELD]: module 'app' line 3: unknown field 'nope' in struct 'P'\n"
+        },
+        "native": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[OOP-UNKNOWN-FIELD]: module 'app' line 3: unknown field 'nope' in struct 'P'\n"
+        }
+      }
+    },
+    {
+      "id": "errors/unknown_field_assign",
+      "category": "errors",
+      "path": "tests/conformance_oop_a/errors/unknown_field_assign.kenga",
+      "outcome": "compile_error",
+      "description": "canonical OOP compile error: unknown_field_assign",
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 95,
+        "has_struct": 1,
+        "has_impl": 0
+      },
+      "expected": {
+        "wasm": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[OOP-UNKNOWN-FIELD]: module 'app' line 3: unknown field 'nope' in struct 'P'\n"
+        },
+        "lite": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[OOP-UNKNOWN-FIELD]: module 'app' line 3: unknown field 'nope' in struct 'P'\n"
+        },
+        "more": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[OOP-UNKNOWN-FIELD]: module 'app' line 3: unknown field 'nope' in struct 'P'\n"
+        },
+        "native": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[OOP-UNKNOWN-FIELD]: module 'app' line 3: unknown field 'nope' in struct 'P'\n"
+        }
+      }
+    },
+    {
+      "id": "errors/unknown_method",
+      "category": "errors",
+      "path": "tests/conformance_oop_a/errors/unknown_method.kenga",
+      "outcome": "compile_error",
+      "description": "canonical OOP compile error: unknown_method",
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 102,
+        "has_struct": 1,
+        "has_impl": 0
+      },
+      "expected": {
+        "wasm": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[OOP-UNKNOWN-METHOD]: module 'app' line 3: unknown method 'nope' on struct 'P'\n"
+        },
+        "lite": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[OOP-UNKNOWN-METHOD]: module 'app' line 3: unknown method 'nope' on struct 'P'\n"
+        },
+        "more": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[OOP-UNKNOWN-METHOD]: module 'app' line 3: unknown method 'nope' on struct 'P'\n"
+        },
+        "native": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[OOP-UNKNOWN-METHOD]: module 'app' line 3: unknown method 'nope' on struct 'P'\n"
+        }
+      }
+    },
+    {
+      "id": "errors/unknown_struct_impl",
+      "category": "errors",
+      "path": "tests/conformance_oop_a/errors/unknown_struct_impl.kenga",
+      "outcome": "compile_error",
+      "description": "canonical OOP compile error: unknown_struct_impl",
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 108,
+        "has_struct": 0,
+        "has_impl": 1
+      },
+      "expected": {
+        "wasm": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[OOP-UNKNOWN-STRUCT]: module 'app' line 2: unknown struct 'Missing'\n"
+        },
+        "lite": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[OOP-UNKNOWN-STRUCT]: module 'app' line 2: unknown struct 'Missing'\n"
+        },
+        "more": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[OOP-UNKNOWN-STRUCT]: module 'app' line 2: unknown struct 'Missing'\n"
+        },
+        "native": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[OOP-UNKNOWN-STRUCT]: module 'app' line 2: unknown struct 'Missing'\n"
+        }
+      }
+    },
+    {
+      "id": "positive/basic_methods",
+      "category": "positive",
+      "path": "tests/conformance_oop_a/positive/basic_methods.kenga",
+      "outcome": "run",
+      "description": "positive OOP-A programs: structs/methods/private/nested/value-copy/cross-module",
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 255,
+        "has_struct": 1,
+        "has_impl": 1
+      },
+      "expected": {
+        "wasm": {
+          "exit": 0,
+          "stdout": "25\n52\n",
+          "stderr": ""
+        },
+        "lite": {
+          "exit": 0,
+          "stdout": "25\n52\n",
+          "stderr": ""
+        },
+        "more": {
+          "exit": 0,
+          "stdout": "25\n52\n",
+          "stderr": ""
+        },
+        "native": {
+          "exit": 0,
+          "stdout": "25\n52\n",
+          "stderr": ""
+        }
+      }
+    },
+    {
+      "id": "positive/cross_module_export",
+      "category": "positive",
+      "path": "tests/conformance_oop_a/positive/cross_module_export.kenga",
+      "outcome": "run",
+      "description": "positive OOP-A programs: structs/methods/private/nested/value-copy/cross-module",
+      "input": {
+        "files": 2,
+        "modules": 1,
+        "source_bytes": 899,
+        "has_struct": 1,
+        "has_impl": 1
+      },
+      "expected": {
+        "wasm": {
+          "exit": 0,
+          "stdout": "14\n20\n114\n7\n",
+          "stderr": ""
+        },
+        "lite": {
+          "exit": 0,
+          "stdout": "14\n20\n114\n7\n",
+          "stderr": ""
+        },
+        "more": {
+          "exit": 0,
+          "stdout": "14\n20\n114\n7\n",
+          "stderr": ""
+        },
+        "native": {
+          "exit": 0,
+          "stdout": "14\n20\n114\n7\n",
+          "stderr": ""
+        }
+      }
+    },
+    {
+      "id": "positive/method_calls_method",
+      "category": "positive",
+      "path": "tests/conformance_oop_a/positive/method_calls_method.kenga",
+      "outcome": "run",
+      "description": "positive OOP-A programs: structs/methods/private/nested/value-copy/cross-module",
+      "input": {
+        "files": 2,
+        "modules": 1,
+        "source_bytes": 726,
+        "has_struct": 1,
+        "has_impl": 1
+      },
+      "expected": {
+        "wasm": {
+          "exit": 0,
+          "stdout": "8\n9\n9\n",
+          "stderr": ""
+        },
+        "lite": {
+          "exit": 0,
+          "stdout": "8\n9\n9\n",
+          "stderr": ""
+        },
+        "more": {
+          "exit": 0,
+          "stdout": "8\n9\n9\n",
+          "stderr": ""
+        },
+        "native": {
+          "exit": 0,
+          "stdout": "8\n9\n9\n",
+          "stderr": ""
+        }
+      }
+    },
+    {
+      "id": "positive/method_mutation_copy",
+      "category": "positive",
+      "path": "tests/conformance_oop_a/positive/method_mutation_copy.kenga",
+      "outcome": "run",
+      "description": "positive OOP-A programs: structs/methods/private/nested/value-copy/cross-module",
+      "input": {
+        "files": 2,
+        "modules": 1,
+        "source_bytes": 805,
+        "has_struct": 1,
+        "has_impl": 1
+      },
+      "expected": {
+        "wasm": {
+          "exit": 0,
+          "stdout": "11\n11\n15\n7\n",
+          "stderr": ""
+        },
+        "lite": {
+          "exit": 0,
+          "stdout": "11\n11\n15\n7\n",
+          "stderr": ""
+        },
+        "more": {
+          "exit": 0,
+          "stdout": "11\n11\n15\n7\n",
+          "stderr": ""
+        },
+        "native": {
+          "exit": 0,
+          "stdout": "11\n11\n15\n7\n",
+          "stderr": ""
+        }
+      }
+    },
+    {
+      "id": "positive/method_returns_struct",
+      "category": "positive",
+      "path": "tests/conformance_oop_a/positive/method_returns_struct.kenga",
+      "outcome": "run",
+      "description": "positive OOP-A programs: structs/methods/private/nested/value-copy/cross-module",
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 506,
+        "has_struct": 1,
+        "has_impl": 1
+      },
+      "expected": {
+        "wasm": {
+          "exit": 0,
+          "stdout": "1\n2\n1\n42\n9\n",
+          "stderr": ""
+        },
+        "lite": {
+          "exit": 0,
+          "stdout": "1\n2\n1\n42\n9\n",
+          "stderr": ""
+        },
+        "more": {
+          "exit": 0,
+          "stdout": "1\n2\n1\n42\n9\n",
+          "stderr": ""
+        },
+        "native": {
+          "exit": 0,
+          "stdout": "1\n2\n1\n42\n9\n",
+          "stderr": ""
+        }
+      }
+    },
+    {
+      "id": "positive/mixed_fields",
+      "category": "positive",
+      "path": "tests/conformance_oop_a/positive/mixed_fields.kenga",
+      "outcome": "run",
+      "description": "positive OOP-A programs: structs/methods/private/nested/value-copy/cross-module",
+      "input": {
+        "files": 2,
+        "modules": 1,
+        "source_bytes": 591,
+        "has_struct": 1,
+        "has_impl": 1
+      },
+      "expected": {
+        "wasm": {
+          "exit": 0,
+          "stdout": "3\n3\nhello\n7\n18\n",
+          "stderr": ""
+        },
+        "lite": {
+          "exit": 0,
+          "stdout": "3\n3\nhello\n7\n18\n",
+          "stderr": ""
+        },
+        "more": {
+          "exit": 0,
+          "stdout": "3\n3\nhello\n7\n18\n",
+          "stderr": ""
+        },
+        "native": {
+          "exit": 0,
+          "stdout": "3\n3\nhello\n7\n18\n",
+          "stderr": ""
+        }
+      }
+    },
+    {
+      "id": "positive/nested_access_assign",
+      "category": "positive",
+      "path": "tests/conformance_oop_a/positive/nested_access_assign.kenga",
+      "outcome": "run",
+      "description": "positive OOP-A programs: structs/methods/private/nested/value-copy/cross-module",
+      "input": {
+        "files": 2,
+        "modules": 1,
+        "source_bytes": 907,
+        "has_struct": 1,
+        "has_impl": 1
+      },
+      "expected": {
+        "wasm": {
+          "exit": 0,
+          "stdout": "6\n1\n12\n9\n",
+          "stderr": ""
+        },
+        "lite": {
+          "exit": 0,
+          "stdout": "6\n1\n12\n9\n",
+          "stderr": ""
+        },
+        "more": {
+          "exit": 0,
+          "stdout": "6\n1\n12\n9\n",
+          "stderr": ""
+        },
+        "native": {
+          "exit": 0,
+          "stdout": "6\n1\n12\n9\n",
+          "stderr": ""
+        }
+      }
+    },
+    {
+      "id": "positive/nested_copy",
+      "category": "positive",
+      "path": "tests/conformance_oop_a/positive/nested_copy.kenga",
+      "outcome": "run",
+      "description": "positive OOP-A programs: structs/methods/private/nested/value-copy/cross-module",
+      "input": {
+        "files": 2,
+        "modules": 1,
+        "source_bytes": 1093,
+        "has_struct": 1,
+        "has_impl": 1
+      },
+      "expected": {
+        "wasm": {
+          "exit": 0,
+          "stdout": "6\n14\n82\n1\n6\n14\n",
+          "stderr": ""
+        },
+        "lite": {
+          "exit": 0,
+          "stdout": "6\n14\n82\n1\n6\n14\n",
+          "stderr": ""
+        },
+        "more": {
+          "exit": 0,
+          "stdout": "6\n14\n82\n1\n6\n14\n",
+          "stderr": ""
+        },
+        "native": {
+          "exit": 0,
+          "stdout": "6\n14\n82\n1\n6\n14\n",
+          "stderr": ""
+        }
+      }
+    },
+    {
+      "id": "positive/private_inside",
+      "category": "positive",
+      "path": "tests/conformance_oop_a/positive/private_inside.kenga",
+      "outcome": "run",
+      "description": "positive OOP-A programs: structs/methods/private/nested/value-copy/cross-module",
+      "input": {
+        "files": 2,
+        "modules": 1,
+        "source_bytes": 833,
+        "has_struct": 1,
+        "has_impl": 1
+      },
+      "expected": {
+        "wasm": {
+          "exit": 0,
+          "stdout": "5\n41\n50\n41\n42\n41\n",
+          "stderr": ""
+        },
+        "lite": {
+          "exit": 0,
+          "stdout": "5\n41\n50\n41\n42\n41\n",
+          "stderr": ""
+        },
+        "more": {
+          "exit": 0,
+          "stdout": "5\n41\n50\n41\n42\n41\n",
+          "stderr": ""
+        },
+        "native": {
+          "exit": 0,
+          "stdout": "5\n41\n50\n41\n42\n41\n",
+          "stderr": ""
+        }
+      }
+    },
+    {
+      "id": "positive/struct_param_return",
+      "category": "positive",
+      "path": "tests/conformance_oop_a/positive/struct_param_return.kenga",
+      "outcome": "run",
+      "description": "positive OOP-A programs: structs/methods/private/nested/value-copy/cross-module",
+      "input": {
+        "files": 2,
+        "modules": 1,
+        "source_bytes": 956,
+        "has_struct": 1,
+        "has_impl": 1
+      },
+      "expected": {
+        "wasm": {
+          "exit": 0,
+          "stdout": "6\n105\n100\n",
+          "stderr": ""
+        },
+        "lite": {
+          "exit": 0,
+          "stdout": "6\n105\n100\n",
+          "stderr": ""
+        },
+        "more": {
+          "exit": 0,
+          "stdout": "6\n105\n100\n",
+          "stderr": ""
+        },
+        "native": {
+          "exit": 0,
+          "stdout": "6\n105\n100\n",
+          "stderr": ""
+        }
+      }
+    },
+    {
+      "id": "positive/value_copy",
+      "category": "positive",
+      "path": "tests/conformance_oop_a/positive/value_copy.kenga",
+      "outcome": "run",
+      "description": "positive OOP-A programs: structs/methods/private/nested/value-copy/cross-module",
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 263,
+        "has_struct": 1,
+        "has_impl": 0
+      },
+      "expected": {
+        "wasm": {
+          "exit": 0,
+          "stdout": "1\n7\n99\n1\n",
+          "stderr": ""
+        },
+        "lite": {
+          "exit": 0,
+          "stdout": "1\n7\n99\n1\n",
+          "stderr": ""
+        },
+        "more": {
+          "exit": 0,
+          "stdout": "1\n7\n99\n1\n",
+          "stderr": ""
+        },
+        "native": {
+          "exit": 0,
+          "stdout": "1\n7\n99\n1\n",
+          "stderr": ""
+        }
+      }
+    }
+  ]
+}

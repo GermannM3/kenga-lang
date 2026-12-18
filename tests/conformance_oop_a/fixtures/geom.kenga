@@ -1,0 +1,18 @@
+module geom;
+export struct Inner { a: i64, b: i64 }
+export struct Outer { p: Inner, n: i64 }
+impl Inner {
+    export fn sum(self: Inner) -> i64 { return self.a + self.b; }
+}
+impl Outer {
+    export fn total(self: Outer) -> i64 { return self.p.a + self.p.b + self.n; }
+    export fn scaled(self: Outer) -> i64 { return self.p.a * 10; }
+    export fn sum_inner(self: Outer) -> i64 { return self.p.a + self.p.b; }
+}
+impl Outer {
+    export fn plus(self: Outer, x: i64) -> i64 { return self.total() + x; }
+}
+export fn make_outer(a: i64, b: i64, n: i64) -> Outer {
+    return Outer { p: Inner { a: a, b: b }, n: n };
+}
+export fn copy_outer(o: Outer) -> Outer { return o; }

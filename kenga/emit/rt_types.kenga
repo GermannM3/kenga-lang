@@ -138,7 +138,7 @@ fn main() -> i64 {
     s = s + "\n";
     s = s + "typedef struct {\n";
     s = s + "  int type_id;\n";
-    s = s + "  I64A fields; /* i64 field values */\n";
+    s = s + "  ValA fields; /* typed field values */\n";
     s = s + "} StructObj;\n";
     s = s + "\n";
     s = s + "typedef struct {\n";

@@ -1,0 +1,11 @@
+module app;
+import "../fixtures/mixed.kenga" as m;
+fn main() -> i64 {
+    let x: Mix = m::make_mix(3, 2.6, "hello", json_parse("7"));
+    println(x.i);
+    println(round(x.f));
+    println(x.s);
+    println(json_i64(x.d));
+    println(x.score());
+    return 0;
+}

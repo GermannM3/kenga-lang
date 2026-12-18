@@ -1,0 +1,3 @@
+module app;
+struct Node { next: Node }
+fn main() -> i64 { return 0; }

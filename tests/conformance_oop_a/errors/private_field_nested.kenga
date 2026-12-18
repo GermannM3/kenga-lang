@@ -1,0 +1,3 @@
+module app;
+import "../fixtures/nest_priv.kenga" as n;
+fn main() -> i64 { let w: Wrap = n::make_wrap(); println(w.leaf.hidden); return 0; }

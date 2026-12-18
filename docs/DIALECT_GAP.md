@@ -121,6 +121,19 @@ trap). OOP-дизайн зафиксирован в `docs/ADR_OOP_DESIGN.md` б�
 рекомендуемый будущий минимум — методы на `struct` + инкапсуляция, позже
 traits/interfaces; классическое наследование не рекомендуется.
 
+## Gate OOP-A update (2026-12-18)
+
+OOP-A (Struct Methods) выполнен: `tests/conformance_oop_a/` — 31 тест (11
+positive + 20 negative), 124/124 обязательных test×env pass на
+wasm/lite/more/native; `docs/KENGA_OOP_A_CONTRACT.md`,
+`docs/LANGUAGE_GATE_OOP_A_REPORT.json`. Реализованы opt-in module `struct` с
+полями `i64/f64/str/dyn` + вложенными flat-leaf структурами,
+`impl`-методы с явным `self`, private поля/методы, статическая
+диспетчеризация, nested литералы/поля, value-семантика копий, межмодульные
+struct/методы, canonical `OOP-*` ошибки. Lite получил смешанные `ValA`-поля.
+Без наследования/virtual/override, интерфейсов, JSON на struct, `list/map`
+полей. L2.2 заморожен тегом `language-gate-l2.2` (`8f750e7`).
+
 ## Gate L2.2 update (2026-12-18)
 
 Real Programs закрыт: `tests/apps_l2_2/` — 4 многомодульных приложения

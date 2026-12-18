@@ -1,0 +1,9 @@
+module app;
+import "../fixtures/counter.kenga" as c;
+fn main() -> i64 {
+    let k: Counter = c::make_counter(5);
+    println(k.add(3));
+    println(k.twice(3));
+    println(k.down(4));
+    return 0;
+}

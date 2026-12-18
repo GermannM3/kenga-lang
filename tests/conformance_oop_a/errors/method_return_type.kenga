@@ -1,0 +1,4 @@
+module app;
+struct B { v: i64 }
+impl B { fn bad(self: B) -> i64 { return "x"; } }
+fn main() -> i64 { return 0; }

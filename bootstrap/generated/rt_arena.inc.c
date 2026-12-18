@@ -59,7 +59,7 @@ static void structh_push(StructHeap *h, StructObj obj) {
 }
 static void structh_free(StructHeap *h) {
   size_t i;
-  for (i = 0; i < h->len; i++) i64a_free(&h->data[i].fields);
+  for (i = 0; i < h->len; i++) vala_free(&h->data[i].fields);
   free(h->data); h->data = NULL; h->len = h->cap = 0;
 }
 static void stypes_reset(void) {

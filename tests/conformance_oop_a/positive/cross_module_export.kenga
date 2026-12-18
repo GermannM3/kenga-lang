@@ -1,0 +1,10 @@
+module app;
+import "../fixtures/geom.kenga" as g;
+fn main() -> i64 {
+    let o: Outer = g::make_outer(2, 5, 7);
+    println(o.total());
+    println(o.scaled());
+    println(o.plus(100));
+    println(o.sum_inner());
+    return 0;
+}

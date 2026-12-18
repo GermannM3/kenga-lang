@@ -53,7 +53,7 @@ fn main() -> i64 {
     s = s + "    printf(\"%s{\", stypes[o->type_id].name);\n";
     s = s + "    for (size_t i = 0; i < o->fields.len; i++) {\n";
     s = s + "      if (i) printf(\", \");\n";
-    s = s + "      printf(\"%lld\", (long long)o->fields.data[i]);\n";
+    s = s + "      print_val_raw(o->fields.data[i], strs, lists, structs, stypes, nstypes);\n";
     s = s + "    }\n";
     s = s + "    putchar('}');\n";
     s = s + "  } else {\n";

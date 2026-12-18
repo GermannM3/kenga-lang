@@ -1,0 +1,3294 @@
+{
+  "schema_version": 1,
+  "gate": "OOP-A",
+  "kind": "kenga_language_gate_oop_a",
+  "environment": {
+    "platform": "Windows-11-10.0.26100-SP0",
+    "python": "3.14.2",
+    "node": "v24.18.0"
+  },
+  "method": {
+    "expected_actual_status_per_env": true,
+    "normalize": "CRLF->LF only",
+    "positive": "golden stdout parity on all 4 envs",
+    "negative": "canonical OOP-* compile error identical on all 4 envs",
+    "limits": "wall_ms, peak_rss_mib, source_bytes/files, all 4 envs required"
+  },
+  "limits": {
+    "wasm": {
+      "wall_ms": 10000,
+      "peak_rss_mib": 256
+    },
+    "lite": {
+      "wall_ms": 10000,
+      "peak_rss_mib": 256
+    },
+    "more": {
+      "wall_ms": 60000,
+      "peak_rss_mib": 512
+    },
+    "native": {
+      "wall_ms": 10000,
+      "peak_rss_mib": 256
+    },
+    "build_timeout_ms": 60000,
+    "emit_timeout_ms": 60000,
+    "max_source_bytes_per_test": 131072,
+    "max_source_files_per_test": 32
+  },
+  "tests": [
+    {
+      "id": "errors/duplicate_field_decl",
+      "category": "errors",
+      "outcome": "compile_error",
+      "description": "canonical OOP compile error: duplicate_field_decl",
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 71,
+        "has_struct": 1,
+        "has_impl": 0
+      },
+      "input_expected": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 71,
+        "has_struct": 1,
+        "has_impl": 0
+      },
+      "input_ok": true,
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-DUP-FIELD]: module 'app' line 2: duplicate field 'x' in struct 'D'\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-DUP-FIELD]: module 'app' line 2: duplicate field 'x' in struct 'D'\n",
+            "stage": "emit-wasm",
+            "wall_ms": 17.004,
+            "peak_rss_mib": null,
+            "rss_method": "unavailable",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-DUP-FIELD]: module 'app' line 2: duplicate field 'x' in struct 'D'\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-DUP-FIELD]: module 'app' line 2: duplicate field 'x' in struct 'D'\n",
+            "stage": "run",
+            "wall_ms": 10.136,
+            "peak_rss_mib": 4.227,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-DUP-FIELD]: module 'app' line 2: duplicate field 'x' in struct 'D'\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-DUP-FIELD]: module 'app' line 2: duplicate field 'x' in struct 'D'\n",
+            "stage": "run",
+            "wall_ms": 10.082,
+            "peak_rss_mib": 4.23,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-DUP-FIELD]: module 'app' line 2: duplicate field 'x' in struct 'D'\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-DUP-FIELD]: module 'app' line 2: duplicate field 'x' in struct 'D'\n",
+            "stage": "build",
+            "wall_ms": 12.812,
+            "peak_rss_mib": 4.758,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "errors/duplicate_method",
+      "category": "errors",
+      "outcome": "compile_error",
+      "description": "canonical OOP compile error: duplicate_method",
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 158,
+        "has_struct": 1,
+        "has_impl": 1
+      },
+      "input_expected": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 158,
+        "has_struct": 1,
+        "has_impl": 1
+      },
+      "input_ok": true,
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-DUP-METHOD]: module 'app' line 3: duplicate method 'f' on struct 'P'\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-DUP-METHOD]: module 'app' line 3: duplicate method 'f' on struct 'P'\n",
+            "stage": "emit-wasm",
+            "wall_ms": 13.036,
+            "peak_rss_mib": 4.77,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-DUP-METHOD]: module 'app' line 3: duplicate method 'f' on struct 'P'\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-DUP-METHOD]: module 'app' line 3: duplicate method 'f' on struct 'P'\n",
+            "stage": "run",
+            "wall_ms": 11.337,
+            "peak_rss_mib": 4.77,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-DUP-METHOD]: module 'app' line 3: duplicate method 'f' on struct 'P'\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-DUP-METHOD]: module 'app' line 3: duplicate method 'f' on struct 'P'\n",
+            "stage": "run",
+            "wall_ms": 10.156,
+            "peak_rss_mib": 3.668,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-DUP-METHOD]: module 'app' line 3: duplicate method 'f' on struct 'P'\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-DUP-METHOD]: module 'app' line 3: duplicate method 'f' on struct 'P'\n",
+            "stage": "build",
+            "wall_ms": 9.962,
+            "peak_rss_mib": 4.055,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "errors/field_assign_type",
+      "category": "errors",
+      "outcome": "compile_error",
+      "description": "canonical OOP compile error: field_assign_type",
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 97,
+        "has_struct": 1,
+        "has_impl": 0
+      },
+      "input_expected": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 97,
+        "has_struct": 1,
+        "has_impl": 0
+      },
+      "input_ok": true,
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-FIELD-TYPE]: module 'app' line 3: field 'x' expects i64, got str\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-FIELD-TYPE]: module 'app' line 3: field 'x' expects i64, got str\n",
+            "stage": "emit-wasm",
+            "wall_ms": 8.967,
+            "peak_rss_mib": 4.242,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-FIELD-TYPE]: module 'app' line 3: field 'x' expects i64, got str\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-FIELD-TYPE]: module 'app' line 3: field 'x' expects i64, got str\n",
+            "stage": "run",
+            "wall_ms": 10.112,
+            "peak_rss_mib": 4.285,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-FIELD-TYPE]: module 'app' line 3: field 'x' expects i64, got str\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-FIELD-TYPE]: module 'app' line 3: field 'x' expects i64, got str\n",
+            "stage": "run",
+            "wall_ms": 10.676,
+            "peak_rss_mib": 4.762,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-FIELD-TYPE]: module 'app' line 3: field 'x' expects i64, got str\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-FIELD-TYPE]: module 'app' line 3: field 'x' expects i64, got str\n",
+            "stage": "build",
+            "wall_ms": 11.782,
+            "peak_rss_mib": 4.781,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "errors/field_type_literal",
+      "category": "errors",
+      "outcome": "compile_error",
+      "description": "canonical OOP compile error: field_type_literal",
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 102,
+        "has_struct": 1,
+        "has_impl": 0
+      },
+      "input_expected": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 102,
+        "has_struct": 1,
+        "has_impl": 0
+      },
+      "input_ok": true,
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-FIELD-TYPE]: module 'app' line 3: field 'x' of 'P' expects i64, got str\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-FIELD-TYPE]: module 'app' line 3: field 'x' of 'P' expects i64, got str\n",
+            "stage": "emit-wasm",
+            "wall_ms": 8.443,
+            "peak_rss_mib": 3.406,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-FIELD-TYPE]: module 'app' line 3: field 'x' of 'P' expects i64, got str\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-FIELD-TYPE]: module 'app' line 3: field 'x' of 'P' expects i64, got str\n",
+            "stage": "run",
+            "wall_ms": 10.027,
+            "peak_rss_mib": 4.012,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-FIELD-TYPE]: module 'app' line 3: field 'x' of 'P' expects i64, got str\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-FIELD-TYPE]: module 'app' line 3: field 'x' of 'P' expects i64, got str\n",
+            "stage": "run",
+            "wall_ms": 9.664,
+            "peak_rss_mib": 4.219,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-FIELD-TYPE]: module 'app' line 3: field 'x' of 'P' expects i64, got str\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-FIELD-TYPE]: module 'app' line 3: field 'x' of 'P' expects i64, got str\n",
+            "stage": "build",
+            "wall_ms": 9.842,
+            "peak_rss_mib": 4.113,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "errors/impl_wrong_module",
+      "category": "errors",
+      "outcome": "compile_error",
+      "description": "canonical OOP compile error: impl_wrong_module",
+      "input": {
+        "files": 2,
+        "modules": 1,
+        "source_bytes": 814,
+        "has_struct": 1,
+        "has_impl": 1
+      },
+      "input_expected": {
+        "files": 2,
+        "modules": 1,
+        "source_bytes": 814,
+        "has_struct": 1,
+        "has_impl": 1
+      },
+      "input_ok": true,
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-IMPL-MODULE]: module 'app' line 3: impl for 'Outer' must be in its defining module\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-IMPL-MODULE]: module 'app' line 3: impl for 'Outer' must be in its defining module\n",
+            "stage": "emit-wasm",
+            "wall_ms": 12.678,
+            "peak_rss_mib": 4.789,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-IMPL-MODULE]: module 'app' line 3: impl for 'Outer' must be in its defining module\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-IMPL-MODULE]: module 'app' line 3: impl for 'Outer' must be in its defining module\n",
+            "stage": "run",
+            "wall_ms": 9.928,
+            "peak_rss_mib": 4.242,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-IMPL-MODULE]: module 'app' line 3: impl for 'Outer' must be in its defining module\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-IMPL-MODULE]: module 'app' line 3: impl for 'Outer' must be in its defining module\n",
+            "stage": "run",
+            "wall_ms": 9.876,
+            "peak_rss_mib": 4.238,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-IMPL-MODULE]: module 'app' line 3: impl for 'Outer' must be in its defining module\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-IMPL-MODULE]: module 'app' line 3: impl for 'Outer' must be in its defining module\n",
+            "stage": "build",
+            "wall_ms": 22.318,
+            "peak_rss_mib": 4.75,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "errors/json_struct",
+      "category": "errors",
+      "outcome": "compile_error",
+      "description": "canonical OOP compile error: json_struct",
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 108,
+        "has_struct": 1,
+        "has_impl": 0
+      },
+      "input_expected": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 108,
+        "has_struct": 1,
+        "has_impl": 0
+      },
+      "input_ok": true,
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-JSON-UNSUPPORTED]: module 'app' line 3: JSON builtins on struct values are not supported in OOP-A\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-JSON-UNSUPPORTED]: module 'app' line 3: JSON builtins on struct values are not supported in OOP-A\n",
+            "stage": "emit-wasm",
+            "wall_ms": 20.154,
+            "peak_rss_mib": 4.207,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-JSON-UNSUPPORTED]: module 'app' line 3: JSON builtins on struct values are not supported in OOP-A\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-JSON-UNSUPPORTED]: module 'app' line 3: JSON builtins on struct values are not supported in OOP-A\n",
+            "stage": "run",
+            "wall_ms": 11.161,
+            "peak_rss_mib": 4.254,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-JSON-UNSUPPORTED]: module 'app' line 3: JSON builtins on struct values are not supported in OOP-A\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-JSON-UNSUPPORTED]: module 'app' line 3: JSON builtins on struct values are not supported in OOP-A\n",
+            "stage": "run",
+            "wall_ms": 10.786,
+            "peak_rss_mib": 4.234,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-JSON-UNSUPPORTED]: module 'app' line 3: JSON builtins on struct values are not supported in OOP-A\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-JSON-UNSUPPORTED]: module 'app' line 3: JSON builtins on struct values are not supported in OOP-A\n",
+            "stage": "build",
+            "wall_ms": 11.107,
+            "peak_rss_mib": 4.355,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "errors/method_arg_type",
+      "category": "errors",
+      "outcome": "compile_error",
+      "description": "canonical OOP compile error: method_arg_type",
+      "input": {
+        "files": 2,
+        "modules": 1,
+        "source_bytes": 661,
+        "has_struct": 1,
+        "has_impl": 1
+      },
+      "input_expected": {
+        "files": 2,
+        "modules": 1,
+        "source_bytes": 661,
+        "has_struct": 1,
+        "has_impl": 1
+      },
+      "input_ok": true,
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-METHOD-ARG]: module 'app' line 3: argument 1 of method 'make_public' expects i64, got str\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-METHOD-ARG]: module 'app' line 3: argument 1 of method 'make_public' expects i64, got str\n",
+            "stage": "emit-wasm",
+            "wall_ms": 9.794,
+            "peak_rss_mib": 4.273,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-METHOD-ARG]: module 'app' line 3: argument 1 of method 'make_public' expects i64, got str\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-METHOD-ARG]: module 'app' line 3: argument 1 of method 'make_public' expects i64, got str\n",
+            "stage": "run",
+            "wall_ms": 9.775,
+            "peak_rss_mib": 4.219,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-METHOD-ARG]: module 'app' line 3: argument 1 of method 'make_public' expects i64, got str\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-METHOD-ARG]: module 'app' line 3: argument 1 of method 'make_public' expects i64, got str\n",
+            "stage": "run",
+            "wall_ms": 10.106,
+            "peak_rss_mib": 4.18,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-METHOD-ARG]: module 'app' line 3: argument 1 of method 'make_public' expects i64, got str\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-METHOD-ARG]: module 'app' line 3: argument 1 of method 'make_public' expects i64, got str\n",
+            "stage": "build",
+            "wall_ms": 10.318,
+            "peak_rss_mib": 4.262,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "errors/method_arity",
+      "category": "errors",
+      "outcome": "compile_error",
+      "description": "canonical OOP compile error: method_arity",
+      "input": {
+        "files": 2,
+        "modules": 1,
+        "source_bytes": 658,
+        "has_struct": 1,
+        "has_impl": 1
+      },
+      "input_expected": {
+        "files": 2,
+        "modules": 1,
+        "source_bytes": 658,
+        "has_struct": 1,
+        "has_impl": 1
+      },
+      "input_ok": true,
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-METHOD-ARITY]: module 'app' line 3: method 'make_public' expects 1 argument(s), got 0\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-METHOD-ARITY]: module 'app' line 3: method 'make_public' expects 1 argument(s), got 0\n",
+            "stage": "emit-wasm",
+            "wall_ms": 14.057,
+            "peak_rss_mib": 4.273,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-METHOD-ARITY]: module 'app' line 3: method 'make_public' expects 1 argument(s), got 0\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-METHOD-ARITY]: module 'app' line 3: method 'make_public' expects 1 argument(s), got 0\n",
+            "stage": "run",
+            "wall_ms": 9.801,
+            "peak_rss_mib": 4.023,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-METHOD-ARITY]: module 'app' line 3: method 'make_public' expects 1 argument(s), got 0\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-METHOD-ARITY]: module 'app' line 3: method 'make_public' expects 1 argument(s), got 0\n",
+            "stage": "run",
+            "wall_ms": 9.23,
+            "peak_rss_mib": 4.199,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-METHOD-ARITY]: module 'app' line 3: method 'make_public' expects 1 argument(s), got 0\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-METHOD-ARITY]: module 'app' line 3: method 'make_public' expects 1 argument(s), got 0\n",
+            "stage": "build",
+            "wall_ms": 11.793,
+            "peak_rss_mib": 4.32,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "errors/method_on_non_struct",
+      "category": "errors",
+      "outcome": "compile_error",
+      "description": "canonical OOP compile error: method_on_non_struct",
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 77,
+        "has_struct": 0,
+        "has_impl": 0
+      },
+      "input_expected": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 77,
+        "has_struct": 0,
+        "has_impl": 0
+      },
+      "input_ok": true,
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-METHOD-RECEIVER]: module 'app' line 2: field/method access requires a struct value, not i64\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-METHOD-RECEIVER]: module 'app' line 2: field/method access requires a struct value, not i64\n",
+            "stage": "emit-wasm",
+            "wall_ms": 12.981,
+            "peak_rss_mib": 4.762,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-METHOD-RECEIVER]: module 'app' line 2: field/method access requires a struct value, not i64\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-METHOD-RECEIVER]: module 'app' line 2: field/method access requires a struct value, not i64\n",
+            "stage": "run",
+            "wall_ms": 10.098,
+            "peak_rss_mib": 4.234,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-METHOD-RECEIVER]: module 'app' line 2: field/method access requires a struct value, not i64\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-METHOD-RECEIVER]: module 'app' line 2: field/method access requires a struct value, not i64\n",
+            "stage": "run",
+            "wall_ms": 9.899,
+            "peak_rss_mib": 3.418,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-METHOD-RECEIVER]: module 'app' line 2: field/method access requires a struct value, not i64\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-METHOD-RECEIVER]: module 'app' line 2: field/method access requires a struct value, not i64\n",
+            "stage": "build",
+            "wall_ms": 9.992,
+            "peak_rss_mib": 4.254,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "errors/method_return_type",
+      "category": "errors",
+      "outcome": "compile_error",
+      "description": "canonical OOP compile error: method_return_type",
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 113,
+        "has_struct": 1,
+        "has_impl": 1
+      },
+      "input_expected": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 113,
+        "has_struct": 1,
+        "has_impl": 1
+      },
+      "input_ok": true,
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-METHOD-RETURN]: module 'app' line 3: return type mismatch in 'bad': expected i64, got str\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-METHOD-RETURN]: module 'app' line 3: return type mismatch in 'bad': expected i64, got str\n",
+            "stage": "emit-wasm",
+            "wall_ms": 9.493,
+            "peak_rss_mib": 4.246,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-METHOD-RETURN]: module 'app' line 3: return type mismatch in 'bad': expected i64, got str\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-METHOD-RETURN]: module 'app' line 3: return type mismatch in 'bad': expected i64, got str\n",
+            "stage": "run",
+            "wall_ms": 11.446,
+            "peak_rss_mib": 4.414,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-METHOD-RETURN]: module 'app' line 3: return type mismatch in 'bad': expected i64, got str\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-METHOD-RETURN]: module 'app' line 3: return type mismatch in 'bad': expected i64, got str\n",
+            "stage": "run",
+            "wall_ms": 9.924,
+            "peak_rss_mib": 4.02,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-METHOD-RETURN]: module 'app' line 3: return type mismatch in 'bad': expected i64, got str\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-METHOD-RETURN]: module 'app' line 3: return type mismatch in 'bad': expected i64, got str\n",
+            "stage": "build",
+            "wall_ms": 9.695,
+            "peak_rss_mib": 4.254,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "errors/missing_field",
+      "category": "errors",
+      "outcome": "compile_error",
+      "description": "canonical OOP compile error: missing_field",
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 91,
+        "has_struct": 1,
+        "has_impl": 0
+      },
+      "input_expected": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 91,
+        "has_struct": 1,
+        "has_impl": 0
+      },
+      "input_ok": true,
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-MISSING-FIELD]: module 'app' line 3: struct literal 'P' missing field 'y'\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-MISSING-FIELD]: module 'app' line 3: struct literal 'P' missing field 'y'\n",
+            "stage": "emit-wasm",
+            "wall_ms": 8.737,
+            "peak_rss_mib": 4.234,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-MISSING-FIELD]: module 'app' line 3: struct literal 'P' missing field 'y'\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-MISSING-FIELD]: module 'app' line 3: struct literal 'P' missing field 'y'\n",
+            "stage": "run",
+            "wall_ms": 11.402,
+            "peak_rss_mib": 4.414,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-MISSING-FIELD]: module 'app' line 3: struct literal 'P' missing field 'y'\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-MISSING-FIELD]: module 'app' line 3: struct literal 'P' missing field 'y'\n",
+            "stage": "run",
+            "wall_ms": 11.042,
+            "peak_rss_mib": 4.234,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-MISSING-FIELD]: module 'app' line 3: struct literal 'P' missing field 'y'\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-MISSING-FIELD]: module 'app' line 3: struct literal 'P' missing field 'y'\n",
+            "stage": "build",
+            "wall_ms": 9.378,
+            "peak_rss_mib": 4.027,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "errors/private_field",
+      "category": "errors",
+      "outcome": "compile_error",
+      "description": "canonical OOP compile error: private_field",
+      "input": {
+        "files": 2,
+        "modules": 1,
+        "source_bytes": 651,
+        "has_struct": 1,
+        "has_impl": 1
+      },
+      "input_expected": {
+        "files": 2,
+        "modules": 1,
+        "source_bytes": 651,
+        "has_struct": 1,
+        "has_impl": 1
+      },
+      "input_ok": true,
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-PRIVATE-FIELD]: module 'app' line 3: field 'hidden' of struct 'Vault' is private\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-PRIVATE-FIELD]: module 'app' line 3: field 'hidden' of struct 'Vault' is private\n",
+            "stage": "emit-wasm",
+            "wall_ms": 10.0,
+            "peak_rss_mib": 4.254,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-PRIVATE-FIELD]: module 'app' line 3: field 'hidden' of struct 'Vault' is private\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-PRIVATE-FIELD]: module 'app' line 3: field 'hidden' of struct 'Vault' is private\n",
+            "stage": "run",
+            "wall_ms": 11.223,
+            "peak_rss_mib": 4.801,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-PRIVATE-FIELD]: module 'app' line 3: field 'hidden' of struct 'Vault' is private\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-PRIVATE-FIELD]: module 'app' line 3: field 'hidden' of struct 'Vault' is private\n",
+            "stage": "run",
+            "wall_ms": 7.074,
+            "peak_rss_mib": 2.863,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-PRIVATE-FIELD]: module 'app' line 3: field 'hidden' of struct 'Vault' is private\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-PRIVATE-FIELD]: module 'app' line 3: field 'hidden' of struct 'Vault' is private\n",
+            "stage": "build",
+            "wall_ms": 9.87,
+            "peak_rss_mib": 4.203,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "errors/private_field_nested",
+      "category": "errors",
+      "outcome": "compile_error",
+      "description": "canonical OOP compile error: private_field_nested",
+      "input": {
+        "files": 2,
+        "modules": 1,
+        "source_bytes": 325,
+        "has_struct": 1,
+        "has_impl": 0
+      },
+      "input_expected": {
+        "files": 2,
+        "modules": 1,
+        "source_bytes": 325,
+        "has_struct": 1,
+        "has_impl": 0
+      },
+      "input_ok": true,
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-PRIVATE-FIELD]: module 'app' line 3: field 'hidden' of struct 'Leaf' is private\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-PRIVATE-FIELD]: module 'app' line 3: field 'hidden' of struct 'Leaf' is private\n",
+            "stage": "emit-wasm",
+            "wall_ms": 9.153,
+            "peak_rss_mib": 4.246,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-PRIVATE-FIELD]: module 'app' line 3: field 'hidden' of struct 'Leaf' is private\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-PRIVATE-FIELD]: module 'app' line 3: field 'hidden' of struct 'Leaf' is private\n",
+            "stage": "run",
+            "wall_ms": 11.289,
+            "peak_rss_mib": 4.797,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-PRIVATE-FIELD]: module 'app' line 3: field 'hidden' of struct 'Leaf' is private\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-PRIVATE-FIELD]: module 'app' line 3: field 'hidden' of struct 'Leaf' is private\n",
+            "stage": "run",
+            "wall_ms": 9.642,
+            "peak_rss_mib": 4.777,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-PRIVATE-FIELD]: module 'app' line 3: field 'hidden' of struct 'Leaf' is private\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-PRIVATE-FIELD]: module 'app' line 3: field 'hidden' of struct 'Leaf' is private\n",
+            "stage": "build",
+            "wall_ms": 11.235,
+            "peak_rss_mib": 4.793,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "errors/private_method",
+      "category": "errors",
+      "outcome": "compile_error",
+      "description": "canonical OOP compile error: private_method",
+      "input": {
+        "files": 2,
+        "modules": 1,
+        "source_bytes": 659,
+        "has_struct": 1,
+        "has_impl": 1
+      },
+      "input_expected": {
+        "files": 2,
+        "modules": 1,
+        "source_bytes": 659,
+        "has_struct": 1,
+        "has_impl": 1
+      },
+      "input_ok": true,
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-PRIVATE-METHOD]: module 'app' line 3: method 'hidden_value' on 'Vault' is private\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-PRIVATE-METHOD]: module 'app' line 3: method 'hidden_value' on 'Vault' is private\n",
+            "stage": "emit-wasm",
+            "wall_ms": 9.736,
+            "peak_rss_mib": 4.254,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-PRIVATE-METHOD]: module 'app' line 3: method 'hidden_value' on 'Vault' is private\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-PRIVATE-METHOD]: module 'app' line 3: method 'hidden_value' on 'Vault' is private\n",
+            "stage": "run",
+            "wall_ms": 9.709,
+            "peak_rss_mib": 4.266,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-PRIVATE-METHOD]: module 'app' line 3: method 'hidden_value' on 'Vault' is private\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-PRIVATE-METHOD]: module 'app' line 3: method 'hidden_value' on 'Vault' is private\n",
+            "stage": "run",
+            "wall_ms": 11.256,
+            "peak_rss_mib": 4.797,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-PRIVATE-METHOD]: module 'app' line 3: method 'hidden_value' on 'Vault' is private\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-PRIVATE-METHOD]: module 'app' line 3: method 'hidden_value' on 'Vault' is private\n",
+            "stage": "build",
+            "wall_ms": 11.282,
+            "peak_rss_mib": 4.27,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "errors/private_struct_use",
+      "category": "errors",
+      "outcome": "compile_error",
+      "description": "canonical OOP compile error: private_struct_use",
+      "input": {
+        "files": 2,
+        "modules": 1,
+        "source_bytes": 447,
+        "has_struct": 1,
+        "has_impl": 1
+      },
+      "input_expected": {
+        "files": 2,
+        "modules": 1,
+        "source_bytes": 447,
+        "has_struct": 1,
+        "has_impl": 1
+      },
+      "input_ok": true,
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-PRIVATE-STRUCT]: module 'app' line 3: struct 'Hidden' is private to module 'mixed'\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-PRIVATE-STRUCT]: module 'app' line 3: struct 'Hidden' is private to module 'mixed'\n",
+            "stage": "emit-wasm",
+            "wall_ms": 9.623,
+            "peak_rss_mib": 4.227,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-PRIVATE-STRUCT]: module 'app' line 3: struct 'Hidden' is private to module 'mixed'\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-PRIVATE-STRUCT]: module 'app' line 3: struct 'Hidden' is private to module 'mixed'\n",
+            "stage": "run",
+            "wall_ms": 9.935,
+            "peak_rss_mib": 4.199,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-PRIVATE-STRUCT]: module 'app' line 3: struct 'Hidden' is private to module 'mixed'\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-PRIVATE-STRUCT]: module 'app' line 3: struct 'Hidden' is private to module 'mixed'\n",
+            "stage": "run",
+            "wall_ms": 9.837,
+            "peak_rss_mib": 4.25,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-PRIVATE-STRUCT]: module 'app' line 3: struct 'Hidden' is private to module 'mixed'\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-PRIVATE-STRUCT]: module 'app' line 3: struct 'Hidden' is private to module 'mixed'\n",
+            "stage": "build",
+            "wall_ms": 10.97,
+            "peak_rss_mib": 4.777,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "errors/recursive_struct",
+      "category": "errors",
+      "outcome": "compile_error",
+      "description": "canonical OOP compile error: recursive_struct",
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 70,
+        "has_struct": 1,
+        "has_impl": 0
+      },
+      "input_expected": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 70,
+        "has_struct": 1,
+        "has_impl": 0
+      },
+      "input_ok": true,
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-RECURSIVE-STRUCT]: module 'app' line 2: recursive struct 'Node' by value is not allowed\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-RECURSIVE-STRUCT]: module 'app' line 2: recursive struct 'Node' by value is not allowed\n",
+            "stage": "emit-wasm",
+            "wall_ms": 8.852,
+            "peak_rss_mib": 4.215,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-RECURSIVE-STRUCT]: module 'app' line 2: recursive struct 'Node' by value is not allowed\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-RECURSIVE-STRUCT]: module 'app' line 2: recursive struct 'Node' by value is not allowed\n",
+            "stage": "run",
+            "wall_ms": 9.818,
+            "peak_rss_mib": 4.23,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-RECURSIVE-STRUCT]: module 'app' line 2: recursive struct 'Node' by value is not allowed\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-RECURSIVE-STRUCT]: module 'app' line 2: recursive struct 'Node' by value is not allowed\n",
+            "stage": "run",
+            "wall_ms": 11.108,
+            "peak_rss_mib": 4.215,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-RECURSIVE-STRUCT]: module 'app' line 2: recursive struct 'Node' by value is not allowed\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-RECURSIVE-STRUCT]: module 'app' line 2: recursive struct 'Node' by value is not allowed\n",
+            "stage": "build",
+            "wall_ms": 9.897,
+            "peak_rss_mib": 3.422,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "errors/unknown_field",
+      "category": "errors",
+      "outcome": "compile_error",
+      "description": "canonical OOP compile error: unknown_field",
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 100,
+        "has_struct": 1,
+        "has_impl": 0
+      },
+      "input_expected": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 100,
+        "has_struct": 1,
+        "has_impl": 0
+      },
+      "input_ok": true,
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-UNKNOWN-FIELD]: module 'app' line 3: unknown field 'nope' in struct 'P'\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-UNKNOWN-FIELD]: module 'app' line 3: unknown field 'nope' in struct 'P'\n",
+            "stage": "emit-wasm",
+            "wall_ms": 9.665,
+            "peak_rss_mib": 4.191,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-UNKNOWN-FIELD]: module 'app' line 3: unknown field 'nope' in struct 'P'\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-UNKNOWN-FIELD]: module 'app' line 3: unknown field 'nope' in struct 'P'\n",
+            "stage": "run",
+            "wall_ms": 11.177,
+            "peak_rss_mib": 4.766,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-UNKNOWN-FIELD]: module 'app' line 3: unknown field 'nope' in struct 'P'\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-UNKNOWN-FIELD]: module 'app' line 3: unknown field 'nope' in struct 'P'\n",
+            "stage": "run",
+            "wall_ms": 7.127,
+            "peak_rss_mib": 4.766,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-UNKNOWN-FIELD]: module 'app' line 3: unknown field 'nope' in struct 'P'\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-UNKNOWN-FIELD]: module 'app' line 3: unknown field 'nope' in struct 'P'\n",
+            "stage": "build",
+            "wall_ms": 8.62,
+            "peak_rss_mib": 4.234,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "errors/unknown_field_assign",
+      "category": "errors",
+      "outcome": "compile_error",
+      "description": "canonical OOP compile error: unknown_field_assign",
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 95,
+        "has_struct": 1,
+        "has_impl": 0
+      },
+      "input_expected": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 95,
+        "has_struct": 1,
+        "has_impl": 0
+      },
+      "input_ok": true,
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-UNKNOWN-FIELD]: module 'app' line 3: unknown field 'nope' in struct 'P'\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-UNKNOWN-FIELD]: module 'app' line 3: unknown field 'nope' in struct 'P'\n",
+            "stage": "emit-wasm",
+            "wall_ms": 13.696,
+            "peak_rss_mib": 4.191,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-UNKNOWN-FIELD]: module 'app' line 3: unknown field 'nope' in struct 'P'\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-UNKNOWN-FIELD]: module 'app' line 3: unknown field 'nope' in struct 'P'\n",
+            "stage": "run",
+            "wall_ms": 10.909,
+            "peak_rss_mib": 4.781,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-UNKNOWN-FIELD]: module 'app' line 3: unknown field 'nope' in struct 'P'\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-UNKNOWN-FIELD]: module 'app' line 3: unknown field 'nope' in struct 'P'\n",
+            "stage": "run",
+            "wall_ms": 11.237,
+            "peak_rss_mib": 4.762,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-UNKNOWN-FIELD]: module 'app' line 3: unknown field 'nope' in struct 'P'\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-UNKNOWN-FIELD]: module 'app' line 3: unknown field 'nope' in struct 'P'\n",
+            "stage": "build",
+            "wall_ms": 9.709,
+            "peak_rss_mib": 4.5,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "errors/unknown_method",
+      "category": "errors",
+      "outcome": "compile_error",
+      "description": "canonical OOP compile error: unknown_method",
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 102,
+        "has_struct": 1,
+        "has_impl": 0
+      },
+      "input_expected": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 102,
+        "has_struct": 1,
+        "has_impl": 0
+      },
+      "input_ok": true,
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-UNKNOWN-METHOD]: module 'app' line 3: unknown method 'nope' on struct 'P'\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-UNKNOWN-METHOD]: module 'app' line 3: unknown method 'nope' on struct 'P'\n",
+            "stage": "emit-wasm",
+            "wall_ms": 13.058,
+            "peak_rss_mib": 4.785,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-UNKNOWN-METHOD]: module 'app' line 3: unknown method 'nope' on struct 'P'\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-UNKNOWN-METHOD]: module 'app' line 3: unknown method 'nope' on struct 'P'\n",
+            "stage": "run",
+            "wall_ms": 11.376,
+            "peak_rss_mib": 4.316,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-UNKNOWN-METHOD]: module 'app' line 3: unknown method 'nope' on struct 'P'\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-UNKNOWN-METHOD]: module 'app' line 3: unknown method 'nope' on struct 'P'\n",
+            "stage": "run",
+            "wall_ms": 9.979,
+            "peak_rss_mib": 4.207,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-UNKNOWN-METHOD]: module 'app' line 3: unknown method 'nope' on struct 'P'\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-UNKNOWN-METHOD]: module 'app' line 3: unknown method 'nope' on struct 'P'\n",
+            "stage": "build",
+            "wall_ms": 6.932,
+            "peak_rss_mib": 2.949,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "errors/unknown_struct_impl",
+      "category": "errors",
+      "outcome": "compile_error",
+      "description": "canonical OOP compile error: unknown_struct_impl",
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 108,
+        "has_struct": 0,
+        "has_impl": 1
+      },
+      "input_expected": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 108,
+        "has_struct": 0,
+        "has_impl": 1
+      },
+      "input_ok": true,
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-UNKNOWN-STRUCT]: module 'app' line 2: unknown struct 'Missing'\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-UNKNOWN-STRUCT]: module 'app' line 2: unknown struct 'Missing'\n",
+            "stage": "emit-wasm",
+            "wall_ms": 10.004,
+            "peak_rss_mib": 4.207,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-UNKNOWN-STRUCT]: module 'app' line 2: unknown struct 'Missing'\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-UNKNOWN-STRUCT]: module 'app' line 2: unknown struct 'Missing'\n",
+            "stage": "run",
+            "wall_ms": 9.8,
+            "peak_rss_mib": 3.391,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-UNKNOWN-STRUCT]: module 'app' line 2: unknown struct 'Missing'\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-UNKNOWN-STRUCT]: module 'app' line 2: unknown struct 'Missing'\n",
+            "stage": "run",
+            "wall_ms": 9.856,
+            "peak_rss_mib": 4.203,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-UNKNOWN-STRUCT]: module 'app' line 2: unknown struct 'Missing'\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-UNKNOWN-STRUCT]: module 'app' line 2: unknown struct 'Missing'\n",
+            "stage": "build",
+            "wall_ms": 10.123,
+            "peak_rss_mib": 4.266,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "positive/basic_methods",
+      "category": "positive",
+      "outcome": "run",
+      "description": "positive OOP-A programs: structs/methods/private/nested/value-copy/cross-module",
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 255,
+        "has_struct": 1,
+        "has_impl": 1
+      },
+      "input_expected": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 255,
+        "has_struct": 1,
+        "has_impl": 1
+      },
+      "input_ok": true,
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "25\n52\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "25\n52\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 82.652,
+            "peak_rss_mib": 36.844,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "25\n52\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "25\n52\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 10.659,
+            "peak_rss_mib": 4.816,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "25\n52\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "25\n52\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 41.086,
+            "peak_rss_mib": 6.02,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "25\n52\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "25\n52\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 13.38,
+            "peak_rss_mib": 3.605,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "positive/cross_module_export",
+      "category": "positive",
+      "outcome": "run",
+      "description": "positive OOP-A programs: structs/methods/private/nested/value-copy/cross-module",
+      "input": {
+        "files": 2,
+        "modules": 1,
+        "source_bytes": 899,
+        "has_struct": 1,
+        "has_impl": 1
+      },
+      "input_expected": {
+        "files": 2,
+        "modules": 1,
+        "source_bytes": 899,
+        "has_struct": 1,
+        "has_impl": 1
+      },
+      "input_ok": true,
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "14\n20\n114\n7\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "14\n20\n114\n7\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 85.185,
+            "peak_rss_mib": 36.949,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "14\n20\n114\n7\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "14\n20\n114\n7\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 7.179,
+            "peak_rss_mib": 3.141,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "14\n20\n114\n7\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "14\n20\n114\n7\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 38.328,
+            "peak_rss_mib": 6.047,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "14\n20\n114\n7\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "14\n20\n114\n7\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 14.305,
+            "peak_rss_mib": 3.387,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "positive/method_calls_method",
+      "category": "positive",
+      "outcome": "run",
+      "description": "positive OOP-A programs: structs/methods/private/nested/value-copy/cross-module",
+      "input": {
+        "files": 2,
+        "modules": 1,
+        "source_bytes": 726,
+        "has_struct": 1,
+        "has_impl": 1
+      },
+      "input_expected": {
+        "files": 2,
+        "modules": 1,
+        "source_bytes": 726,
+        "has_struct": 1,
+        "has_impl": 1
+      },
+      "input_ok": true,
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "8\n9\n9\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "8\n9\n9\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 71.592,
+            "peak_rss_mib": 36.785,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "8\n9\n9\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "8\n9\n9\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 9.564,
+            "peak_rss_mib": 4.457,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "8\n9\n9\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "8\n9\n9\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 49.192,
+            "peak_rss_mib": 6.012,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "8\n9\n9\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "8\n9\n9\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 14.427,
+            "peak_rss_mib": 3.543,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "positive/method_mutation_copy",
+      "category": "positive",
+      "outcome": "run",
+      "description": "positive OOP-A programs: structs/methods/private/nested/value-copy/cross-module",
+      "input": {
+        "files": 2,
+        "modules": 1,
+        "source_bytes": 805,
+        "has_struct": 1,
+        "has_impl": 1
+      },
+      "input_expected": {
+        "files": 2,
+        "modules": 1,
+        "source_bytes": 805,
+        "has_struct": 1,
+        "has_impl": 1
+      },
+      "input_ok": true,
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "11\n11\n15\n7\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "11\n11\n15\n7\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 72.947,
+            "peak_rss_mib": 36.801,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "11\n11\n15\n7\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "11\n11\n15\n7\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 7.309,
+            "peak_rss_mib": 3.082,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "11\n11\n15\n7\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "11\n11\n15\n7\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 29.909,
+            "peak_rss_mib": 6.02,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "11\n11\n15\n7\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "11\n11\n15\n7\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 26.032,
+            "peak_rss_mib": 3.102,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "positive/method_returns_struct",
+      "category": "positive",
+      "outcome": "run",
+      "description": "positive OOP-A programs: structs/methods/private/nested/value-copy/cross-module",
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 506,
+        "has_struct": 1,
+        "has_impl": 1
+      },
+      "input_expected": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 506,
+        "has_struct": 1,
+        "has_impl": 1
+      },
+      "input_ok": true,
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "1\n2\n1\n42\n9\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "1\n2\n1\n42\n9\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 78.123,
+            "peak_rss_mib": 36.75,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "1\n2\n1\n42\n9\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "1\n2\n1\n42\n9\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 9.912,
+            "peak_rss_mib": 4.324,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "1\n2\n1\n42\n9\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "1\n2\n1\n42\n9\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 29.942,
+            "peak_rss_mib": 6.02,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "1\n2\n1\n42\n9\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "1\n2\n1\n42\n9\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 17.711,
+            "peak_rss_mib": 4.289,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "positive/mixed_fields",
+      "category": "positive",
+      "outcome": "run",
+      "description": "positive OOP-A programs: structs/methods/private/nested/value-copy/cross-module",
+      "input": {
+        "files": 2,
+        "modules": 1,
+        "source_bytes": 591,
+        "has_struct": 1,
+        "has_impl": 1
+      },
+      "input_expected": {
+        "files": 2,
+        "modules": 1,
+        "source_bytes": 591,
+        "has_struct": 1,
+        "has_impl": 1
+      },
+      "input_ok": true,
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "3\n3\nhello\n7\n18\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "3\n3\nhello\n7\n18\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 69.49,
+            "peak_rss_mib": 36.953,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "3\n3\nhello\n7\n18\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "3\n3\nhello\n7\n18\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 6.988,
+            "peak_rss_mib": 2.977,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "3\n3\nhello\n7\n18\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "3\n3\nhello\n7\n18\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 26.041,
+            "peak_rss_mib": 6.012,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "3\n3\nhello\n7\n18\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "3\n3\nhello\n7\n18\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 15.341,
+            "peak_rss_mib": 4.559,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "positive/nested_access_assign",
+      "category": "positive",
+      "outcome": "run",
+      "description": "positive OOP-A programs: structs/methods/private/nested/value-copy/cross-module",
+      "input": {
+        "files": 2,
+        "modules": 1,
+        "source_bytes": 907,
+        "has_struct": 1,
+        "has_impl": 1
+      },
+      "input_expected": {
+        "files": 2,
+        "modules": 1,
+        "source_bytes": 907,
+        "has_struct": 1,
+        "has_impl": 1
+      },
+      "input_ok": true,
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "6\n1\n12\n9\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "6\n1\n12\n9\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 73.852,
+            "peak_rss_mib": 36.777,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "6\n1\n12\n9\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "6\n1\n12\n9\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 9.814,
+            "peak_rss_mib": 4.352,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "6\n1\n12\n9\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "6\n1\n12\n9\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 27.116,
+            "peak_rss_mib": 6.043,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "6\n1\n12\n9\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "6\n1\n12\n9\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 26.572,
+            "peak_rss_mib": 3.27,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "positive/nested_copy",
+      "category": "positive",
+      "outcome": "run",
+      "description": "positive OOP-A programs: structs/methods/private/nested/value-copy/cross-module",
+      "input": {
+        "files": 2,
+        "modules": 1,
+        "source_bytes": 1093,
+        "has_struct": 1,
+        "has_impl": 1
+      },
+      "input_expected": {
+        "files": 2,
+        "modules": 1,
+        "source_bytes": 1093,
+        "has_struct": 1,
+        "has_impl": 1
+      },
+      "input_ok": true,
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "6\n14\n82\n1\n6\n14\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "6\n14\n82\n1\n6\n14\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 64.109,
+            "peak_rss_mib": 36.836,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "6\n14\n82\n1\n6\n14\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "6\n14\n82\n1\n6\n14\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 7.227,
+            "peak_rss_mib": 3.086,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "6\n14\n82\n1\n6\n14\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "6\n14\n82\n1\n6\n14\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 44.516,
+            "peak_rss_mib": 6.152,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "6\n14\n82\n1\n6\n14\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "6\n14\n82\n1\n6\n14\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 13.816,
+            "peak_rss_mib": 3.262,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "positive/private_inside",
+      "category": "positive",
+      "outcome": "run",
+      "description": "positive OOP-A programs: structs/methods/private/nested/value-copy/cross-module",
+      "input": {
+        "files": 2,
+        "modules": 1,
+        "source_bytes": 833,
+        "has_struct": 1,
+        "has_impl": 1
+      },
+      "input_expected": {
+        "files": 2,
+        "modules": 1,
+        "source_bytes": 833,
+        "has_struct": 1,
+        "has_impl": 1
+      },
+      "input_ok": true,
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "5\n41\n50\n41\n42\n41\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "5\n41\n50\n41\n42\n41\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 69.475,
+            "peak_rss_mib": 36.828,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "5\n41\n50\n41\n42\n41\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "5\n41\n50\n41\n42\n41\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 8.269,
+            "peak_rss_mib": 4.34,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "5\n41\n50\n41\n42\n41\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "5\n41\n50\n41\n42\n41\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 27.598,
+            "peak_rss_mib": 6.023,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "5\n41\n50\n41\n42\n41\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "5\n41\n50\n41\n42\n41\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 30.092,
+            "peak_rss_mib": 4.531,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "positive/struct_param_return",
+      "category": "positive",
+      "outcome": "run",
+      "description": "positive OOP-A programs: structs/methods/private/nested/value-copy/cross-module",
+      "input": {
+        "files": 2,
+        "modules": 1,
+        "source_bytes": 956,
+        "has_struct": 1,
+        "has_impl": 1
+      },
+      "input_expected": {
+        "files": 2,
+        "modules": 1,
+        "source_bytes": 956,
+        "has_struct": 1,
+        "has_impl": 1
+      },
+      "input_ok": true,
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "6\n105\n100\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "6\n105\n100\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 69.436,
+            "peak_rss_mib": 36.816,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "6\n105\n100\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "6\n105\n100\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 9.919,
+            "peak_rss_mib": 4.414,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "6\n105\n100\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "6\n105\n100\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 30.315,
+            "peak_rss_mib": 6.043,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "6\n105\n100\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "6\n105\n100\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 31.412,
+            "peak_rss_mib": 4.539,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "positive/value_copy",
+      "category": "positive",
+      "outcome": "run",
+      "description": "positive OOP-A programs: structs/methods/private/nested/value-copy/cross-module",
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 263,
+        "has_struct": 1,
+        "has_impl": 0
+      },
+      "input_expected": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 263,
+        "has_struct": 1,
+        "has_impl": 0
+      },
+      "input_ok": true,
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "1\n7\n99\n1\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "1\n7\n99\n1\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 72.468,
+            "peak_rss_mib": 36.809,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "1\n7\n99\n1\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "1\n7\n99\n1\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 9.816,
+            "peak_rss_mib": 4.555,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "1\n7\n99\n1\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "1\n7\n99\n1\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 21.482,
+            "peak_rss_mib": 6.027,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "1\n7\n99\n1\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "1\n7\n99\n1\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 27.626,
+            "peak_rss_mib": 3.336,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        }
+      },
+      "status": "pass"
+    }
+  ],
+  "checks": {
+    "all_required_pass": true,
+    "zero_required_fail": true,
+    "zero_required_unsupported": true,
+    "zero_skipped": true,
+    "input_limits_ok": true,
+    "time_and_rss_limits_ok": true,
+    "run_stdout_parity_4env": true,
+    "compile_error_canonical_4env": true,
+    "oop_syntax_used": true,
+    "overall_ok": true
+  },
+  "summary": {
+    "tests": 31,
+    "positive": 11,
+    "negative": 20,
+    "required_env_cells": 124,
+    "status_counts": {
+      "pass": 124,
+      "fail": 0,
+      "unsupported": 0,
+      "skipped": 0
+    },
+    "required_fail": 0,
+    "input_fail": 0,
+    "budget_fail": 0,
+    "failed_cells": [],
+    "overall_ok": true
+  }
+}

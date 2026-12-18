@@ -64,7 +64,7 @@ fn main() -> i64 {
     s = s + "}\n";
     s = s + "static void structh_free(StructHeap *h) {\n";
     s = s + "  size_t i;\n";
-    s = s + "  for (i = 0; i < h->len; i++) i64a_free(&h->data[i].fields);\n";
+    s = s + "  for (i = 0; i < h->len; i++) vala_free(&h->data[i].fields);\n";
     s = s + "  free(h->data); h->data = NULL; h->len = h->cap = 0;\n";
     s = s + "}\n";
     s = s + "static void stypes_reset(void) {\n";

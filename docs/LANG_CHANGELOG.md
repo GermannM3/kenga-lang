@@ -1,5 +1,11 @@
 # Kenga Language Changelog
 
+## 2026-12-18 (Gate OOP-A — Struct Methods)
+
+Gate OOP-A выполнен: `tests/conformance_oop_a/` — 31 тест (11 положительных + 20 негативных ошибок компиляции), 124/124 обязательных test×env pass на wasm/lite/more/native, `run_stdout_parity_4env=true`, `compile_error_canonical_4env=true`; `scripts/language_gate_oop_a.py`, manifest, report, `docs/KENGA_OOP_A_CONTRACT.md`, `docs/LANGUAGE_GATE_OOP_A.md`, CI job `language-gate-oop-a`. L2.2 заморожен тегом `language-gate-l2.2` (`8f750e7`).
+
+Реализованы opt-in module `struct` (поля `i64/f64/str/dyn` + вложенные структуры), `impl` методы с явным `self`, приватные поля/методы, статическая диспетчеризация, вложенные литералы/пути полей, value-семантика через copy-хелперы, передача/возврат/рекурсия/методы из других модулей, канонические `OOP-*` ошибки до backend’а; `json_*` на struct запрещён. Lite `StructObj.fields` переведён на `ValA` (смешанные поля); legacy `struct` не изменён.
+
 ## 2026-12-18 (Gate L2.2 — Real Programs)
 
 Gate L2.2 выполнен: `tests/apps_l2_2/` — четыре прикладных проекта из нескольких модулей (`cli_tool`, `json_analyzer`, `http_client`, `file_indexer`; 17 `.kenga`-файлов), 22 сценария, **70/70 обязательных test×env pass**, 0 fail/skipped, 18 optional WASM unsupported (не pass), `optional_fail=0`, `input_fail=0`, `budget_fail=0`, `file_fail=0`; `scripts/language_gate_l2_2.py`, `scripts/language_gate_l2_2_manifest.json`, `docs/KENGA_L2_2_REAL_PROGRAMS.md`, `docs/LANGUAGE_GATE_L2_2.md`, `docs/LANGUAGE_GATE_L2_2_REPORT.json`, CI job `language-gate-l2-2`.

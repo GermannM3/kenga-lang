@@ -62,6 +62,41 @@ typedef struct {
   int line;
 } L2Import;
 
+typedef struct { int start, end; char *text; } L2Edit; /* replace tokens [start,end) */
+typedef struct L2Struct L2Struct;
+typedef struct {
+  char *name;
+  L2Type type;
+  int private_;
+  L2Module *owner;
+  int first_leaf;
+  int leaf_count;
+} L2SField;
+typedef struct {
+  char *backend;
+  L2Type type;
+  int private_;
+  L2Module *owner;
+} L2Leaf;
+struct L2Struct {
+  char *name;
+  L2Module *mod;
+  int exported;
+  L2SField *fields;
+  int nfields;
+  L2Leaf *leaves;
+  int nleaves;
+  int flatten_state;
+};
+typedef struct {
+  char *name;
+  int exported;
+  L2Struct *owner;
+  L2Module *mod;
+  L2Func sig;
+  char *backend;
+} L2Method;
+
 struct L2Module {
   int id;
   char *name;
@@ -79,12 +114,24 @@ struct L2Module {
   int nimports;
   int cap_imports;
   unsigned char *skip;
+  L2Edit *edits;
+  int nedits;
+  int cap_edits;
+  char **ins_before;
+  char **ins_after;
 };
 
 static L2Module **g_l2_mods = NULL;
 static int g_l2_nmods = 0;
 static int g_l2_capmods = 0;
 static L2Module *g_l2_root = NULL;
+static L2Struct **g_oop_structs = NULL;
+static int g_oop_nstructs = 0, g_oop_capstructs = 0;
+static L2Method *g_oop_methods = NULL;
+static int g_oop_nmethods = 0, g_oop_capmethods = 0;
+#define L2_TY_STRUCT_BASE 1000
+#define L2_IS_STRUCT_TY(t) ((t) >= L2_TY_STRUCT_BASE)
+#define L2_STRUCT_ID(t) ((t) - L2_TY_STRUCT_BASE)
 
 static const char *l2_type_name(L2Type t) {
   if (t == L2_TY_I64) return "i64";
@@ -95,6 +142,11 @@ static const char *l2_type_name(L2Type t) {
   if (t == L2_TY_DYN) return "dyn";
   if (t == L2_TY_VOID) return "void";
   if (t == L2_TY_UNKNOWN) return "unknown";
+  if (L2_IS_STRUCT_TY(t)) {
+    int sid = L2_STRUCT_ID(t);
+    if (sid >= 0 && sid < g_oop_nstructs) return g_oop_structs[sid]->name;
+    return "struct";
+  }
   return "?";
 }
 
@@ -417,6 +469,15 @@ static L2Type l2_type_from_name(L2Module *m, int tokpos, const char *name) {
   if (strcmp(name, "list") == 0) return L2_TY_LIST;
   if (strcmp(name, "map") == 0) return L2_TY_MAP;
   if (strcmp(name, "dyn") == 0) return L2_TY_DYN;
+  { int i; for (i = 0; i < g_oop_nstructs; i++) {
+      if (strcmp(g_oop_structs[i]->name, name) == 0) {
+        if (g_oop_structs[i]->mod != m && !g_oop_structs[i]->exported) {
+          l2_error_at(m, tokpos, "OOP-PRIVATE-STRUCT", "struct '%s' is private to module '%s'", name, g_oop_structs[i]->mod->name);
+        }
+        return L2_TY_STRUCT_BASE + i;
+      }
+    }
+  }
   l2_error_at(m, tokpos, "L2-TYPE-TYPE", "unknown type '%s'", name);
   return L2_TY_UNKNOWN;
 }
@@ -461,6 +522,280 @@ static char *l2_expect_str(L2Module *m, int *pos, const char *code) {
   out[j] = 0;
   (*pos)++;
   return out;
+}
+
+
+static void l2_sappend(char **buf, size_t *len, size_t *cap, const char *text) {
+  size_t n = strlen(text);
+  if (*len + n + 1 > *cap) {
+    size_t nc = *cap ? *cap * 2 : 256;
+    while (nc < *len + n + 1) nc *= 2;
+    *buf = (char *)realloc(*buf, nc);
+    if (!*buf) { fprintf(stderr, "kenga: out of memory\n"); exit(1); }
+    *cap = nc;
+  }
+  memcpy(*buf + *len, text, n + 1);
+  *len += n;
+}
+
+static void l2_edit_add(L2Module *m, int start, int end, const char *text) {
+  if (start >= end) return;
+  if (m->nedits >= m->cap_edits) {
+    int nc = m->cap_edits ? m->cap_edits * 2 : 16;
+    m->edits = (L2Edit *)realloc(m->edits, (size_t)nc * sizeof(L2Edit));
+    if (!m->edits) { fprintf(stderr, "kenga: out of memory\n"); exit(1); }
+    m->cap_edits = nc;
+  }
+  m->edits[m->nedits].start = start;
+  m->edits[m->nedits].end = end;
+  m->edits[m->nedits].text = l2_xstrdup(text);
+  m->nedits++;
+}
+
+static void l2_ins_add(char ***arr, int pos, const char *text) {
+  char *old = (*arr)[pos];
+  if (!old) { (*arr)[pos] = l2_xstrdup(text); return; }
+  size_t a = strlen(old), b = strlen(text);
+  char *nw = (char *)malloc(a + b + 1);
+  if (!nw) { fprintf(stderr, "kenga: out of memory\n"); exit(1); }
+  memcpy(nw, old, a); memcpy(nw + a, text, b + 1);
+  free(old); (*arr)[pos] = nw;
+}
+
+static char *l2_copy_fn_name(int sid) {
+  char buf[64];
+  snprintf(buf, sizeof(buf), "__oop_copy_%d", sid);
+  return l2_xstrdup(buf);
+}
+
+static void l2_wrap_copy(L2Module *m, L2Type ty, int start, int end) {
+  if (!L2_IS_STRUCT_TY(ty) || end <= start) return;
+  int sid = L2_STRUCT_ID(ty);
+  char pre[96], post[8];
+  snprintf(pre, sizeof(pre), "__oop_copy_%d(", sid);
+  strcpy(post, ")");
+  if (start < m->ntoks) l2_ins_add(&m->ins_before, start, pre);
+  if (end - 1 < m->ntoks) l2_ins_add(&m->ins_after, end - 1, post);
+}
+
+static L2Struct *l2_struct_by_name(const char *name) {
+  int i;
+  for (i = 0; i < g_oop_nstructs; i++) if (strcmp(g_oop_structs[i]->name, name) == 0) return g_oop_structs[i];
+  return NULL;
+}
+static int l2_struct_id(L2Struct *st) {
+  int i;
+  for (i = 0; i < g_oop_nstructs; i++) if (g_oop_structs[i] == st) return i;
+  return -1;
+}
+static L2SField *l2_field_find(L2Struct *st, const char *name) {
+  int i;
+  for (i = 0; i < st->nfields; i++) if (strcmp(st->fields[i].name, name) == 0) return &st->fields[i];
+  return NULL;
+}
+static L2Method *l2_method_find(L2Struct *st, const char *name) {
+  int i;
+  for (i = 0; i < g_oop_nmethods; i++) if (g_oop_methods[i].owner == st && strcmp(g_oop_methods[i].name, name) == 0) return &g_oop_methods[i];
+  return NULL;
+}
+
+static int l2_fn_is_method(L2Func *f) {
+  int i;
+  for (i = 0; i < g_oop_nmethods; i++) if (&g_oop_methods[i].sig == f) return 1;
+  return 0;
+}
+
+static void l2_struct_flatten(L2Module *m, L2Struct *st, int tok) {
+  int i, j, total = 0, out = 0;
+  if (st->flatten_state == 2) return;
+  if (st->flatten_state == 1) l2_error_at(m, tok, "OOP-RECURSIVE-STRUCT", "recursive struct '%s' by value is not allowed", st->name);
+  st->flatten_state = 1;
+  for (i = 0; i < st->nfields; i++) {
+    L2SField *f = &st->fields[i];
+    f->first_leaf = total;
+    if (L2_IS_STRUCT_TY(f->type)) {
+      int tid = L2_STRUCT_ID(f->type);
+      L2Struct *ts = g_oop_structs[tid];
+      l2_struct_flatten(m, ts, tok);
+      f->leaf_count = ts->nleaves;
+    } else {
+      f->leaf_count = 1;
+    }
+    total += f->leaf_count;
+  }
+  st->nleaves = total;
+  st->leaves = (L2Leaf *)calloc((size_t)(total ? total : 1), sizeof(L2Leaf));
+  for (i = 0; i < st->nfields; i++) {
+    L2SField *f = &st->fields[i];
+    if (L2_IS_STRUCT_TY(f->type)) {
+      L2Struct *ts = g_oop_structs[L2_STRUCT_ID(f->type)];
+      for (j = 0; j < ts->nleaves; j++) {
+        char bn[32]; snprintf(bn, sizeof(bn), "f%d", out++);
+        st->leaves[out - 1].backend = l2_xstrdup(bn);
+        st->leaves[out - 1].type = ts->leaves[j].type;
+        st->leaves[out - 1].private_ = 0;
+        st->leaves[out - 1].owner = st->mod;
+      }
+    } else {
+      char bn[32]; snprintf(bn, sizeof(bn), "f%d", out++);
+      st->leaves[out - 1].backend = l2_xstrdup(bn);
+      st->leaves[out - 1].type = f->type;
+      st->leaves[out - 1].private_ = f->private_;
+      st->leaves[out - 1].owner = st->mod;
+    }
+  }
+  st->flatten_state = 2;
+}
+
+static void l2_parse_struct_decl(L2Module *m, int *pos, int exported, int start) {
+  char *name;
+  L2Struct *st;
+  int i;
+  if (!l2_tok_is(m, *pos, "struct")) l2_error_at(m, *pos, "OOP-SYNTAX", "expected 'struct'");
+  (*pos)++;
+  name = l2_expect_ident(m, pos, "OOP-SYNTAX", "struct name");
+  if (l2_struct_by_name(name)) {
+    l2_error_at(m, start, "OOP-DUP-STRUCT", "duplicate struct '%s'", name);
+  }
+  st = (L2Struct *)calloc(1, sizeof(L2Struct));
+  st->name = name; st->mod = m; st->exported = exported;
+  if (g_oop_nstructs >= g_oop_capstructs) {
+    int nc = g_oop_capstructs ? g_oop_capstructs * 2 : 8;
+    g_oop_structs = (L2Struct **)realloc(g_oop_structs, (size_t)nc * sizeof(L2Struct *));
+    g_oop_capstructs = nc;
+  }
+  g_oop_structs[g_oop_nstructs++] = st;
+  l2_expect_tok(m, pos, "{", "OOP-SYNTAX");
+  if (l2_tok_is(m, *pos, "}")) l2_error_at(m, *pos, "OOP-SYNTAX", "struct '%s' must have at least one field", name);
+  while (1) {
+    int priv = 0;
+    int ftok; char *fname; L2Type fty;
+    if (l2_tok_is(m, *pos, "private")) { priv = 1; (*pos)++; }
+    fname = l2_expect_ident(m, pos, "OOP-SYNTAX", "field name");
+    if (l2_field_find(st, fname)) l2_error_at(m, *pos - 1, "OOP-DUP-FIELD", "duplicate field '%s' in struct '%s'", fname, name);
+    if (!l2_tok_is(m, *pos, ":")) l2_error_at(m, *pos, "OOP-FIELD-TYPE", "field '%s' requires an explicit type", fname);
+    (*pos)++;
+    if (*pos >= m->ntoks || m->toks[*pos].kind != L2_TOK_IDENT) l2_error_at(m, *pos, "OOP-FIELD-TYPE", "expected type for field '%s'", fname);
+    ftok = *pos;
+    fty = l2_type_from_name(m, ftok, m->toks[ftok].text);
+    (*pos)++;
+    st->fields = (L2SField *)realloc(st->fields, (size_t)(st->nfields + 1) * sizeof(L2SField));
+    st->fields[st->nfields].name = fname; st->fields[st->nfields].type = fty;
+    st->fields[st->nfields].private_ = priv; st->fields[st->nfields].owner = m;
+    st->fields[st->nfields].first_leaf = 0; st->fields[st->nfields].leaf_count = 0;
+    st->nfields++;
+    if (l2_tok_is(m, *pos, ",")) { (*pos)++; continue; }
+    break;
+  }
+  l2_expect_tok(m, pos, "}", "OOP-SYNTAX");
+  if (l2_tok_is(m, *pos, ";")) (*pos)++;
+  l2_struct_flatten(m, st, start);
+  {
+    char *out = NULL; size_t len = 0, cap = 0; char tmp[128];
+    l2_sappend(&out, &len, &cap, "struct ");
+    l2_sappend(&out, &len, &cap, st->name);
+    l2_sappend(&out, &len, &cap, " {");
+    for (i = 0; i < st->nleaves; i++) {
+      if (i) l2_sappend(&out, &len, &cap, ",");
+      snprintf(tmp, sizeof(tmp), " %s: %s", st->leaves[i].backend, l2_type_name(st->leaves[i].type));
+      l2_sappend(&out, &len, &cap, tmp);
+    }
+    l2_sappend(&out, &len, &cap, " }");
+    l2_edit_add(m, start, *pos, out);
+    free(out);
+  }
+}
+
+static void l2_parse_impl(L2Module *m, int *pos, int start) {
+  char *tname; L2Struct *st; int body_close;
+  if (!l2_tok_is(m, *pos, "impl")) l2_error_at(m, *pos, "OOP-SYNTAX", "expected 'impl'");
+  (*pos)++;
+  tname = l2_expect_ident(m, pos, "OOP-SYNTAX", "impl type name");
+  st = l2_struct_by_name(tname);
+  if (!st) l2_error_at(m, *pos - 1, "OOP-UNKNOWN-STRUCT", "unknown struct '%s'", tname);
+  if (st->mod != m) l2_error_at(m, start, "OOP-IMPL-MODULE", "impl for '%s' must be in its defining module", tname);
+  if (!l2_tok_is(m, *pos, "{")) l2_error_at(m, *pos, "OOP-SYNTAX", "expected '{' after impl type");
+  (*pos)++;
+  l2_edit_add(m, start, *pos, "");
+  while (!l2_tok_is(m, *pos, "}")) {
+    int mstart = *pos, exp = 0, open_i, close_i, depth, i;
+    L2Method meth; char *mn; char *hdr = NULL; size_t hlen = 0, hcap = 0;
+    memset(&meth, 0, sizeof(meth));
+    if (l2_tok_is(m, *pos, "export")) { exp = 1; (*pos)++; }
+    if (!l2_tok_is(m, *pos, "fn")) l2_error_at(m, *pos, "OOP-SYNTAX", "expected method fn in impl '%s'", tname);
+    (*pos)++;
+    mn = l2_expect_ident(m, pos, "OOP-SYNTAX", "method name");
+    if (l2_method_find(st, mn)) l2_error_at(m, mstart, "OOP-DUP-METHOD", "duplicate method '%s' on struct '%s'", mn, tname);
+    if (!l2_tok_is(m, *pos, "(")) l2_error_at(m, *pos, "OOP-SYNTAX", "expected '('");
+    (*pos)++;
+    meth.sig.name = mn;
+    meth.sig.exported = 0; /* container method visibility tracked separately */
+    meth.name = mn; meth.exported = exp; meth.owner = st; meth.mod = m;
+    if (!l2_tok_is(m, *pos, ")")) {
+      while (1) {
+        int ptok; char *pn = l2_expect_ident(m, pos, "OOP-METHOD-SIG", "parameter name");
+        if (!l2_tok_is(m, *pos, ":")) l2_error_at(m, *pos, "OOP-METHOD-SIG", "parameter '%s' requires explicit type", pn);
+        (*pos)++;
+        if (*pos >= m->ntoks || m->toks[*pos].kind != L2_TOK_IDENT) l2_error_at(m, *pos, "OOP-METHOD-SIG", "expected parameter type");
+        ptok = *pos;
+        {
+          L2Type pty = l2_type_from_name(m, ptok, m->toks[ptok].text);
+          int k;
+          for (k = 0; k < meth.sig.nparams; k++) if (strcmp(meth.sig.pnames[k], pn) == 0)
+            l2_error_at(m, mstart, "OOP-DUP-FIELD", "duplicate parameter '%s'", pn);
+          meth.sig.pnames = (char **)realloc(meth.sig.pnames, (size_t)(meth.sig.nparams + 1) * sizeof(char *));
+          meth.sig.ptypes = (L2Type *)realloc(meth.sig.ptypes, (size_t)(meth.sig.nparams + 1) * sizeof(L2Type));
+          meth.sig.pnames[meth.sig.nparams] = pn; meth.sig.ptypes[meth.sig.nparams] = pty;
+          meth.sig.nparams++;
+        }
+        (*pos)++;
+        if (l2_tok_is(m, *pos, ",")) { (*pos)++; continue; }
+        break;
+      }
+    }
+    l2_expect_tok(m, pos, ")", "OOP-SYNTAX");
+    if (meth.sig.nparams < 1 || strcmp(meth.sig.pnames[0], "self") != 0 ||
+        meth.sig.ptypes[0] != L2_TY_STRUCT_BASE + l2_struct_id(st)) {
+      l2_error_at(m, mstart, "OOP-METHOD-RECEIVER", "first parameter of method '%s' must be self: %s", mn, tname);
+    }
+    if (!l2_tok_is(m, *pos, "->")) l2_error_at(m, *pos, "OOP-METHOD-SIG", "method '%s' requires explicit return type", mn);
+    (*pos)++;
+    if (*pos >= m->ntoks || m->toks[*pos].kind != L2_TOK_IDENT) l2_error_at(m, *pos, "OOP-METHOD-SIG", "expected return type for method '%s'", mn);
+    meth.sig.ret = l2_type_from_name(m, *pos, m->toks[*pos].text);
+    (*pos)++;
+    if (!l2_tok_is(m, *pos, "{")) l2_error_at(m, *pos, "OOP-SYNTAX", "expected '{' for method '%s'", mn);
+    open_i = *pos; depth = 0; close_i = -1;
+    while (*pos < m->ntoks) {
+      if (l2_tok_is(m, *pos, "{")) depth++;
+      else if (l2_tok_is(m, *pos, "}")) { depth--; if (depth == 0) { close_i = *pos; (*pos)++; break; } }
+      (*pos)++;
+    }
+    if (close_i < 0) l2_error_at(m, open_i, "OOP-SYNTAX", "unterminated method '%s'", mn);
+    meth.sig.body_l = open_i; meth.sig.body_r = close_i; meth.sig.line = m->toks[mstart].line;
+    {
+      char b[64]; snprintf(b, sizeof(b), "__oop_m_%d_%s", l2_struct_id(st), mn);
+      meth.backend = l2_xstrdup(b);
+    }
+    if (g_oop_nmethods >= g_oop_capmethods) {
+      int nc = g_oop_capmethods ? g_oop_capmethods * 2 : 8;
+      g_oop_methods = (L2Method *)realloc(g_oop_methods, (size_t)nc * sizeof(L2Method));
+      g_oop_capmethods = nc;
+    }
+    g_oop_methods[g_oop_nmethods++] = meth;
+    l2_sappend(&hdr, &hlen, &hcap, "fn "); l2_sappend(&hdr, &hlen, &hcap, meth.backend); l2_sappend(&hdr, &hlen, &hcap, "(");
+    for (i = 0; i < meth.sig.nparams; i++) {
+      char tmp[256]; if (i) l2_sappend(&hdr, &hlen, &hcap, ", ");
+      snprintf(tmp, sizeof(tmp), "%s: %s", meth.sig.pnames[i], l2_type_name(meth.sig.ptypes[i]));
+      l2_sappend(&hdr, &hlen, &hcap, tmp);
+    }
+    l2_sappend(&hdr, &hlen, &hcap, ") -> "); l2_sappend(&hdr, &hlen, &hcap, l2_type_name(meth.sig.ret));
+    l2_sappend(&hdr, &hlen, &hcap, " {");
+    l2_edit_add(m, mstart, open_i + 1, hdr);
+    free(hdr);
+  }
+  body_close = *pos;
+  l2_edit_add(m, body_close, body_close + 1, "");
+  (*pos)++;
 }
 
 static L2Func *l2_find_func(L2Module *m, const char *name) {
@@ -725,7 +1060,9 @@ static L2Module *l2_load_module(const char *raw_path, L2Module *from, int line, 
   }
   l2_tokenize(m);
   m->skip = (unsigned char *)calloc((size_t)m->ntoks + 1, 1);
-  if (!m->skip) { fprintf(stderr, "kenga: out of memory\n"); exit(1); }
+  m->ins_before = (char **)calloc((size_t)m->ntoks + 2, sizeof(char *));
+  m->ins_after = (char **)calloc((size_t)m->ntoks + 2, sizeof(char *));
+  if (!m->skip || !m->ins_before || !m->ins_after) { fprintf(stderr, "kenga: out of memory\n"); exit(1); }
   pos = 0;
   if (!l2_tok_is(m, pos, "module")) l2_error_at(m, pos, "L2-MOD-HEADER", "expected 'module'");
   pos++;
@@ -739,14 +1076,18 @@ static L2Module *l2_load_module(const char *raw_path, L2Module *from, int line, 
       continue;
     }
     if (l2_tok_is(m, pos, "export")) {
+      if (l2_tok_is(m, pos + 1, "struct")) { pos++; l2_parse_struct_decl(m, &pos, 1, start); continue; }
+      if (l2_tok_is(m, pos + 1, "impl")) { pos++; l2_parse_impl(m, &pos, start); continue; }
       m->skip[pos] = 1;
       pos++;
       if (!l2_tok_is(m, pos, "fn")) {
-        l2_error_at(m, pos, "L2-MOD-SYNTAX", "only 'export fn' is supported in L2.0");
+        l2_error_at(m, pos, "L2-MOD-SYNTAX", "expected fn, struct or impl after export");
       }
       l2_parse_function(m, &pos, 1, start);
       continue;
     }
+    if (l2_tok_is(m, pos, "struct")) { l2_parse_struct_decl(m, &pos, 0, start); continue; }
+    if (l2_tok_is(m, pos, "impl")) { l2_parse_impl(m, &pos, start); continue; }
     if (l2_tok_is(m, pos, "fn")) {
       l2_parse_function(m, &pos, 0, start);
       continue;
@@ -859,7 +1200,9 @@ static void l2_parse_args(L2P *p, L2Args *out) {
   if (!l2_p_is(p, ")")) {
     for (;;) {
       if (out->n >= 32) l2_p_fail(p, "L2-TYPE-ARITY", "too many call arguments");
-      out->types[out->n++] = l2_expr(p);
+      { int as = p->pos; L2Type at = l2_expr(p); int ae = p->pos;
+        if (L2_IS_STRUCT_TY(at)) l2_wrap_copy(p->m, at, as, ae);
+        out->types[out->n++] = at; }
       if (l2_p_is(p, ",")) { p->pos++; continue; }
       break;
     }
@@ -887,6 +1230,10 @@ static int l2_is_num(L2Type t) {
 
 static L2Type l2_check_builtin(L2P *p, const char *name, L2Args *a) {
   int i;
+  if (strncmp(name, "json_", 5) == 0 || strncmp(name, "dyn_", 4) == 0) {
+    for (i = 0; i < a->n; i++) if (L2_IS_STRUCT_TY(a->types[i]))
+      l2_p_fail(p, "OOP-JSON-UNSUPPORTED", "JSON builtins on struct values are not supported in OOP-A");
+  }
   if (strcmp(name, "println") == 0 || strcmp(name, "print") == 0) {
     if (a->n != 1) l2_p_fail(p, "L2-TYPE-ARITY", "function '%s' expects 1 argument(s), got %d", name, a->n);
     return L2_TY_I64;
@@ -1069,6 +1416,158 @@ static L2Type l2_check_builtin(L2P *p, const char *name, L2Args *a) {
   return L2_TY_UNKNOWN;
 }
 
+
+static void l2_expr_struct_lit_body(L2P *p, L2Struct *st, L2Leaf *ctx, int ctxn, int nested) {
+  L2Module *m = p->m;
+  unsigned char seen[128]; int i;
+  if (st->nfields > 128) l2_p_fail(p, "OOP-SYNTAX", "struct '%s' has too many fields", st->name);
+  memset(seen, 0, sizeof(seen));
+  if (l2_p_is(p, "}")) l2_p_fail(p, "OOP-MISSING-FIELD", "struct literal '%s' is empty", st->name);
+  while (1) {
+    int label_pos = p->pos;
+    char *fn = l2_expect_ident(m, &p->pos, "OOP-SYNTAX", "field name in struct literal");
+    L2SField *f = l2_field_find(st, fn);
+    if (!f) l2_p_fail(p, "OOP-UNKNOWN-FIELD", "unknown field '%s' in struct '%s'", fn, st->name);
+    if (seen[f - st->fields]) l2_p_fail(p, "OOP-DUP-FIELD", "duplicate field '%s' in struct literal '%s'", fn, st->name);
+    if (f->private_ && f->owner != m) l2_p_fail(p, "OOP-PRIVATE-FIELD", "field '%s' of struct '%s' is private", fn, st->name);
+    seen[f - st->fields] = 1;
+    l2_p_expect(p, ":", "OOP-SYNTAX");
+    if (L2_IS_STRUCT_TY(f->type)) {
+      int inner_start;
+      L2Struct *ist;
+      if (p->pos >= p->end || m->toks[p->pos].kind != L2_TOK_IDENT) l2_p_fail(p, "OOP-FIELD-TYPE", "nested field '%s' requires struct literal", fn);
+      {
+        int tt = l2_type_from_name(m, p->pos, m->toks[p->pos].text);
+        if (tt != f->type) l2_p_fail(p, "OOP-FIELD-TYPE", "field '%s' expects %s, got %s", fn, l2_type_name(f->type), l2_type_name(tt));
+      }
+      p->pos++;
+      l2_p_expect(p, "{", "OOP-SYNTAX");
+      inner_start = p->pos;
+      l2_edit_add(m, label_pos, inner_start, "");
+      ist = g_oop_structs[L2_STRUCT_ID(f->type)];
+      l2_expr_struct_lit_body(p, ist, ctx + f->first_leaf, f->leaf_count, 1);
+      if (!l2_p_is(p, "}")) l2_p_fail(p, "OOP-SYNTAX", "expected '}' closing nested literal");
+      { int ci = p->pos; l2_edit_add(m, ci, ci + 1, ""); p->pos++; }
+    } else {
+      int vs = p->pos; L2Type vt;
+      l2_edit_add(m, label_pos, label_pos + 1, ctx[f->first_leaf].backend);
+      vt = l2_expr(p);
+      if (!l2_compat(vt, f->type)) {
+        l2_p_fail(p, "OOP-FIELD-TYPE", "field '%s' of '%s' expects %s, got %s", fn, st->name, l2_type_name(f->type), l2_type_name(vt));
+      }
+      if (L2_IS_STRUCT_TY(vt)) l2_wrap_copy(m, vt, vs, p->pos);
+    }
+    if (l2_p_is(p, ",")) { p->pos++; continue; }
+    break;
+  }
+  for (i = 0; i < st->nfields; i++) if (!seen[i]) l2_p_fail(p, "OOP-MISSING-FIELD", "struct literal '%s' missing field '%s'", st->name, st->fields[i].name);
+  if (nested) {
+    /* caller consumes '}', we record removal there; see below */
+  }
+}
+
+static L2Type l2_expr_struct_lit(L2P *p, L2Struct *st) {
+  L2Module *m = p->m;
+  p->pos++; /* struct name consumed by caller? no: caller consumed? we consume here */
+  return L2_TY_STRUCT_BASE + l2_struct_id(st);
+}
+
+/* parse full literal starting at type ident; pos at ident */
+static L2Type l2_parse_struct_literal(L2P *p, L2Struct *st) {
+  L2Module *m = p->m;
+  int close_idx;
+  p->pos++; /* type name */
+  l2_p_expect(p, "{", "OOP-SYNTAX");
+  l2_expr_struct_lit_body(p, st, st->leaves, st->nleaves, 0);
+  if (!l2_p_is(p, "}")) l2_p_fail(p, "OOP-SYNTAX", "expected '}' closing struct literal");
+  close_idx = p->pos;
+  p->pos++;
+  (void)close_idx;
+  return L2_TY_STRUCT_BASE + l2_struct_id(st);
+}
+
+/* parse nested literal body from after its '{'; removes its closing '}' */
+static L2Type l2_parse_nested_literal(L2P *p, L2Struct *st, L2Leaf *ctx, int ctxn) {
+  L2Module *m = p->m;
+  int close_idx;
+  l2_expr_struct_lit_body(p, st, ctx, ctxn, 1);
+  if (!l2_p_is(p, "}")) l2_p_fail(p, "OOP-SYNTAX", "expected '}' closing nested literal");
+  close_idx = p->pos;
+  l2_edit_add(m, close_idx, close_idx + 1, "");
+  p->pos++;
+  return L2_TY_STRUCT_BASE + l2_struct_id(st);
+}
+
+/* Field/method chain on a simple struct variable. pos is after base identifier. */
+static L2Type l2_struct_chain(L2P *p, int base_pos, const char *base_name, L2Type base_ty) {
+  L2Module *m = p->m;
+  int first_dot = p->pos;
+  int offset = 0;
+  L2Struct *base_st = g_oop_structs[L2_STRUCT_ID(base_ty)];
+  L2Type cur = base_ty;
+  while (l2_tok_is(m, p->pos, ".")) {
+    int dot = p->pos;
+    int mem_pos;
+    char *mem;
+    L2Struct *st;
+    L2SField *f;
+    p->pos++;
+    mem_pos = p->pos;
+    if (p->pos >= p->end || m->toks[p->pos].kind != L2_TOK_IDENT)
+      l2_p_fail(p, "OOP-UNKNOWN-FIELD", "expected field or method name");
+    mem = m->toks[p->pos].text;
+    p->pos++;
+    st = g_oop_structs[L2_STRUCT_ID(cur)];
+    if (l2_tok_is(m, p->pos, "(")) {
+      L2Method *meth;
+      L2Args args;
+      int args_start = p->pos + 1;
+      int after;
+      char *repl; char pre[512];
+      if (dot != first_dot) l2_p_fail(p, "OOP-METHOD-RECEIVER", "method receiver must be a struct variable or self");
+      meth = l2_method_find(st, mem);
+      if (!meth) l2_p_fail(p, "OOP-UNKNOWN-METHOD", "unknown method '%s' on struct '%s'", mem, st->name);
+      if (meth->mod != m && !meth->exported) l2_p_fail(p, "OOP-PRIVATE-METHOD", "method '%s' on '%s' is private", mem, st->name);
+      l2_parse_args(p, &args);
+      after = p->pos;
+      if (args.n != meth->sig.nparams - 1) l2_p_fail(p, "OOP-METHOD-ARITY", "method '%s' expects %d argument(s), got %d", mem, meth->sig.nparams - 1, args.n);
+      { int ai2; for (ai2 = 0; ai2 < args.n; ai2++) if (!l2_compat(args.types[ai2], meth->sig.ptypes[ai2 + 1])) l2_p_fail(p, "OOP-METHOD-ARG", "argument %d of method '%s' expects %s, got %s", ai2 + 1, mem, l2_type_name(meth->sig.ptypes[ai2 + 1]), l2_type_name(args.types[ai2])); }
+      if (strcmp(base_name, "self") == 0) {
+        snprintf(pre, sizeof(pre), "%s(%s", meth->backend, base_name);
+      } else {
+        snprintf(pre, sizeof(pre), "%s(__oop_copy_%d(%s)", meth->backend, l2_struct_id(st), base_name);
+      }
+      if (args.n == 0) {
+        char text[640]; snprintf(text, sizeof(text), "%s)", pre);
+        l2_edit_add(m, base_pos, after, text);
+        return meth->sig.ret;
+      } else {
+        char text[640]; snprintf(text, sizeof(text), "%s,", pre);
+        repl = l2_xstrdup(text);
+        l2_edit_add(m, base_pos, args_start, repl);
+        free(repl);
+        return meth->sig.ret;
+      }
+    }
+    f = l2_field_find(st, mem);
+    if (!f) l2_p_fail(p, "OOP-UNKNOWN-FIELD", "unknown field '%s' in struct '%s'", mem, st->name);
+    if (f->private_ && f->owner != m) l2_p_fail(p, "OOP-PRIVATE-FIELD", "field '%s' of struct '%s' is private", mem, st->name);
+    offset += f->first_leaf;
+    if (L2_IS_STRUCT_TY(f->type)) {
+      if (!l2_tok_is(m, p->pos, ".")) l2_p_fail(p, "OOP-FIELD-TYPE", "nested field '%s' must be accessed through a leaf field", mem);
+      cur = f->type;
+      continue;
+    } else {
+      char text[96];
+      snprintf(text, sizeof(text), ".%s", base_st->leaves[offset].backend);
+      l2_edit_add(m, first_dot, p->pos, text);
+      return f->type;
+    }
+  }
+  l2_p_fail(p, "OOP-UNKNOWN-FIELD", "expected field access after '%s'", base_name);
+  return L2_TY_UNKNOWN;
+}
+
 static L2Type l2_expr_primary(L2P *p) {
   L2Module *m = p->m;
   if (p->pos >= p->end) l2_p_fail(p, "L2-MOD-SYNTAX", "unexpected end of expression");
@@ -1111,6 +1610,23 @@ static L2Type l2_expr_primary(L2P *p) {
       if (strcmp(name, "true") == 0 || strcmp(name, "false") == 0) {
         p->pos++;
         return L2_TY_I64;
+      }
+      if (l2_tok_is(m, p->pos + 1, "{")) {
+        L2Struct *lst = l2_struct_by_name(name);
+        if (lst) {
+          if (lst->mod != m && !lst->exported)
+            l2_p_fail(p, "OOP-PRIVATE-STRUCT", "struct '%s' is private to module '%s'", name, lst->mod->name);
+          return l2_parse_struct_literal(p, lst);
+        }
+      }
+      if (l2_tok_is(m, p->pos + 1, ".")) {
+        L2Var *sv = l2_var_find(p, name);
+        if (sv && L2_IS_STRUCT_TY(sv->type)) {
+          int bp = p->pos;
+          p->pos++;
+          return l2_struct_chain(p, bp, name, sv->type);
+        }
+        if (sv) l2_p_fail(p, "OOP-METHOD-RECEIVER", "field/method access requires a struct value, not %s", l2_type_name(sv->type));
       }
       if (l2_tok_is(m, p->pos + 1, "::")) {
         char *member;
@@ -1422,6 +1938,49 @@ static int l2_try_assignment(L2P *p) {
   if (p->pos >= p->end || m->toks[p->pos].kind != L2_TOK_IDENT) return 0;
   base_name = m->toks[p->pos].text;
   p->pos++;
+  if (l2_tok_is(m, p->pos, ".")) {
+    L2Var *bv = l2_var_find(p, base_name);
+    if (bv && L2_IS_STRUCT_TY(bv->type)) {
+      int first_dot = p->pos, offset = 0;
+      L2Type cur = bv->type;
+      L2SField *final_f = NULL;
+      while (l2_tok_is(m, p->pos, ".")) {
+        char *mem; L2Struct *st; L2SField *f;
+        p->pos++;
+        if (p->pos >= p->end || m->toks[p->pos].kind != L2_TOK_IDENT) { p->pos = save; return 0; }
+        mem = m->toks[p->pos].text; p->pos++;
+        if (l2_tok_is(m, p->pos, "(")) { p->pos = save; return 0; }
+        st = g_oop_structs[L2_STRUCT_ID(cur)];
+        f = l2_field_find(st, mem);
+        if (!f) l2_p_fail(p, "OOP-UNKNOWN-FIELD", "unknown field '%s' in struct '%s'", mem, st->name);
+        if (f->private_ && f->owner != m) l2_p_fail(p, "OOP-PRIVATE-FIELD", "field '%s' of struct '%s' is private", mem, st->name);
+        offset += f->first_leaf;
+        if (L2_IS_STRUCT_TY(f->type)) {
+          if (!l2_tok_is(m, p->pos, ".")) l2_p_fail(p, "OOP-FIELD-TYPE", "nested field '%s' cannot be assigned as a whole in OOP-A", mem);
+          cur = f->type; continue;
+        }
+        final_f = f; cur = f->type; break;
+      }
+      if (!final_f || !l2_is_assign_op(m->toks[p->pos].text)) { p->pos = save; return 0; }
+      {
+        const char *op = m->toks[p->pos].text;
+        L2Type rhs; int rs, re; char text[96];
+        L2Struct *base_st = g_oop_structs[L2_STRUCT_ID(bv->type)];
+        snprintf(text, sizeof(text), ".%s", base_st->leaves[offset].backend);
+        l2_edit_add(m, first_dot, p->pos - 0, text); /* end adjusted below */
+        /* replace from first_dot through last field token (before assign op) */
+        m->edits[m->nedits - 1].end = p->pos;
+        p->pos++;
+        rs = p->pos; rhs = l2_expr(p); re = p->pos;
+        if (strcmp(op, "=") != 0) l2_p_fail(p, "L2-TYPE-OP", "field assignment only supports '=' in OOP-A");
+        if (!l2_compat(rhs, final_f->type)) {
+          l2_p_fail(p, "OOP-FIELD-TYPE", "field '%s' expects %s, got %s", final_f->name, l2_type_name(final_f->type), l2_type_name(rhs));
+        }
+        if (L2_IS_STRUCT_TY(rhs)) l2_wrap_copy(m, rhs, rs, re);
+        return 1;
+      }
+    }
+  }
   while (l2_p_is(p, "[")) {
     L2Type idx;
     p->pos++;
@@ -1437,9 +1996,11 @@ static int l2_try_assignment(L2P *p) {
   {
     const char *op = m->toks[p->pos].text;
     L2Type rhs, cur;
+    int rs, re;
     p->pos++;
-    rhs = l2_expr(p);
+    rs = p->pos; rhs = l2_expr(p); re = p->pos;
     var = l2_var_find(p, base_name);
+    if (var && !indexed && strcmp(op, "=") == 0 && L2_IS_STRUCT_TY(var->type)) l2_wrap_copy(m, var->type, rs, re);
     if (!var) l2_p_fail(p, "L2-TYPE-UNKNOWN", "unknown identifier '%s'", base_name);
     if (indexed) {
       if (!(var->type == L2_TY_LIST || var->type == L2_TY_MAP || var->type == L2_TY_STR ||
@@ -1522,10 +2083,12 @@ static void l2_stmt(L2P *p) {
       has_ann = 1;
     }
     l2_p_expect(p, "=", "L2-MOD-SYNTAX");
-    rhs = l2_expr(p);
-    if (has_ann && !l2_compat(rhs, ann)) {
-      l2_p_fail(p, "L2-TYPE-LET", "variable '%s' expects %s, got %s",
-                name, l2_type_name(ann), l2_type_name(rhs));
+    { int rs = p->pos; rhs = l2_expr(p); int re = p->pos; (void)rs; (void)re;
+      if (has_ann && !l2_compat(rhs, ann)) {
+        l2_p_fail(p, "L2-TYPE-LET", "variable '%s' expects %s, got %s",
+                  name, l2_type_name(ann), l2_type_name(rhs));
+      }
+      if (L2_IS_STRUCT_TY(has_ann ? ann : rhs)) l2_wrap_copy(m, has_ann ? ann : rhs, rs, re);
     }
     l2_var_add(p, name, has_ann ? ann : rhs);
     free(name);
@@ -1541,10 +2104,13 @@ static void l2_stmt(L2P *p) {
       l2_error_at(m, rtok, "L2-TYPE-RETURN", "return in '%s' requires a value of type %s",
                   p->fn->name, l2_type_name(p->fn->ret));
     }
-    t = l2_expr(p);
-    if (!l2_compat(t, p->fn->ret)) {
-      l2_error_at(m, rtok, "L2-TYPE-RETURN", "return type mismatch in '%s': expected %s, got %s",
-                  p->fn->name, l2_type_name(p->fn->ret), l2_type_name(t));
+    { int rs = p->pos; t = l2_expr(p); int re = p->pos;
+      if (!l2_compat(t, p->fn->ret)) {
+        l2_error_at(m, rtok, l2_fn_is_method(p->fn) ? "OOP-METHOD-RETURN" : "L2-TYPE-RETURN",
+                    "return type mismatch in '%s': expected %s, got %s",
+                    p->fn->name, l2_type_name(p->fn->ret), l2_type_name(t));
+      }
+      if (L2_IS_STRUCT_TY(t)) l2_wrap_copy(m, t, rs, re);
     }
     if (l2_p_is(p, ";")) p->pos++;
     return;
@@ -1721,6 +2287,9 @@ static void l2_check_all(void) {
     L2Module *m = g_l2_mods[mi];
     for (fi = 0; fi < m->nfuncs; fi++) l2_check_func_body(m, &m->funcs[fi]);
   }
+  for (mi = 0; mi < g_oop_nmethods; mi++) {
+    l2_check_func_body(g_oop_methods[mi].mod, &g_oop_methods[mi].sig);
+  }
 }
 
 /* ---------- flattening / name mangling ---------- */
@@ -1757,39 +2326,47 @@ static char *l2_mangle(L2Module *m, const char *name) {
 }
 
 static void l2_emit_module_tokens(L2Module *m, L2Buf *b) {
-  int i;
-  int *emit = (int *)calloc((size_t)m->ntoks + 1, sizeof(int));
-  if (!emit) { fprintf(stderr, "kenga: out of memory\n"); exit(1); }
-  for (i = 0; i < m->ntoks; i++) emit[i] = 1;
-  for (i = 0; i < m->nimports; i++) {
-    /* import directive tokens were marked skip at parse time; nothing else */
+  int i, ei = 0, ns;
+  L2Edit *ed = m->edits;
+  int ne = m->nedits;
+  /* insertion sort edits by start */
+  for (i = 1; i < ne; i++) {
+    L2Edit key = ed[i]; int j = i - 1;
+    while (j >= 0 && ed[j].start > key.start) { ed[j + 1] = ed[j]; j--; }
+    ed[j + 1] = key;
   }
-  for (i = 0; i < m->ntoks; i++) {
-    L2Tok *t = &m->toks[i];
+  i = 0;
+  while (i < m->ntoks) {
+    L2Tok *t;
+    if (m->ins_before[i]) l2_buf_token(b, m->ins_before[i]);
+    if (ei < ne && ed[ei].start == i) {
+      if (ed[ei].text && ed[ei].text[0]) l2_buf_token(b, ed[ei].text);
+      { int k; for (k = ed[ei].start; k < ed[ei].end && k < m->ntoks; k++) if (m->ins_after[k]) l2_buf_token(b, m->ins_after[k]); }
+      i = ed[ei].end;
+      ei++;
+      continue;
+    }
+    t = &m->toks[i];
     if (t->kind == L2_TOK_EOF) break;
-    if (m->skip[i]) continue;
+    if (m->skip[i]) { i++; continue; }
     if (t->kind == L2_TOK_IDENT) {
-      L2Import *ns = l2_import_alias(m, t->text);
-      if (ns && l2_tok_is(m, i + 1, "::") && i + 2 < m->ntoks && m->toks[i + 2].kind == L2_TOK_IDENT) {
+      L2Import *nsimp = l2_import_alias(m, t->text);
+      if (nsimp && l2_tok_is(m, i + 1, "::") && i + 2 < m->ntoks && m->toks[i + 2].kind == L2_TOK_IDENT) {
         char *fn = m->toks[i + 2].text;
-        L2Func *f = l2_find_func(ns->target, fn);
+        L2Func *f = l2_find_func(nsimp->target, fn);
         if (!f || !f->exported) {
-          l2_error_at(m, i, "L2-MOD-EXPORT", "module '%s' has no exported function '%s'", ns->target->name, fn);
+          l2_error_at(m, i, "L2-MOD-EXPORT", "module '%s' has no exported function '%s'", nsimp->target->name, fn);
         }
-        {
-          char *mg = l2_mangle(ns->target, fn);
-          l2_buf_token(b, mg);
-          free(mg);
-        }
-        i += 2;
+        { char *mg = l2_mangle(nsimp->target, fn); l2_buf_token(b, mg); free(mg); }
+        i += 3;
         continue;
       }
       {
         L2Import *sel = l2_import_local(m, t->text);
         if (sel && l2_tok_is(m, i + 1, "(")) {
           char *mg = l2_mangle(sel->target, sel->sel_name);
-          l2_buf_token(b, mg);
-          free(mg);
+          l2_buf_token(b, mg); free(mg);
+          i++;
           continue;
         }
       }
@@ -1800,16 +2377,33 @@ static void l2_emit_module_tokens(L2Module *m, L2Buf *b) {
           int next_call = l2_tok_is(m, i + 1, "(");
           if (prev_fn || next_call) {
             char *mg = l2_mangle(m, t->text);
-            l2_buf_token(b, mg);
-            free(mg);
+            l2_buf_token(b, mg); free(mg);
+            i++;
             continue;
           }
         }
       }
     }
     l2_buf_token(b, t->text);
+    if (m->ins_after[i]) l2_buf_token(b, m->ins_after[i]);
+    i++;
   }
-  free(emit);
+  /* copy helpers for module structs */
+  for (ns = 0; ns < g_oop_nstructs; ns++) {
+    L2Struct *st = g_oop_structs[ns];
+    if (st->mod != m) continue;
+    l2_buf_add(b, "\nfn __oop_copy_");
+    { char nb[16]; snprintf(nb, sizeof(nb), "%d", ns); l2_buf_add(b, nb); }
+    l2_buf_add(b, "(p: "); l2_buf_add(b, st->name); l2_buf_add(b, ") -> "); l2_buf_add(b, st->name);
+    l2_buf_add(b, " { return "); l2_buf_add(b, st->name); l2_buf_add(b, " {");
+    for (i = 0; i < st->nleaves; i++) {
+      char tmp[96];
+      if (i) l2_buf_add(b, ",");
+      snprintf(tmp, sizeof(tmp), " %s: p.%s", st->leaves[i].backend, st->leaves[i].backend);
+      l2_buf_add(b, tmp);
+    }
+    l2_buf_add(b, " }; }\n");
+  }
   l2_buf_add(b, "\n");
 }
 
@@ -1855,6 +2449,8 @@ static char *l2_resolve_file(const char *path) {
   }
   free(src);
   g_l2_mods = NULL; g_l2_nmods = 0; g_l2_capmods = 0; g_l2_root = NULL;
+  g_oop_structs = NULL; g_oop_nstructs = 0; g_oop_capstructs = 0;
+  g_oop_methods = NULL; g_oop_nmethods = 0; g_oop_capmethods = 0;
   free(g_l2_emitted); g_l2_emitted = NULL; g_l2_emitted_cap = 0;
   g_l2_depth = 0;
   root = l2_load_module(path, NULL, 0, NULL);

@@ -134,7 +134,7 @@ typedef struct {
 
 typedef struct {
   int type_id;
-  I64A fields; /* i64 field values */
+  ValA fields; /* typed field values */
 } StructObj;
 
 typedef struct {
