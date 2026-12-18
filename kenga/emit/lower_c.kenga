@@ -1829,8 +1829,8 @@ fn main() -> i64 {
     let multi: str = "fn add(a: i64, b: i64) -> i64 { return a + b; } fn main() -> i64 { let x = add(20, 22); println(x); assert(x == 42); return 0; }";
     assert(write_file("bootstrap/bin/lower_fn.c", lower_program(multi)) == true);
 
-    let lists: str = "fn main() { let xs = [1, 2, 3, 4]; xs[0] = 10; let s = 0; let i = 0; while i < len(xs) { s = s + xs[i]; i = i + 1; } println(s); assert(s == 19); return 0; }";
-    assert(write_file("bootstrap/bin/lower_list.c", lower_program(lists)) == true);
+    let list_src: str = "fn main() { let xs = [1, 2, 3, 4]; xs[0] = 10; let s = 0; let i = 0; while i < len(xs) { s = s + xs[i]; i = i + 1; } println(s); assert(s == 19); return 0; }";
+    assert(write_file("bootstrap/bin/lower_list.c", lower_program(list_src)) == true);
 
     let hello: str = "fn main() { println(\"hello\"); return 0; }";
     assert(write_file("bootstrap/bin/lower_str.c", lower_program(hello)) == true);
