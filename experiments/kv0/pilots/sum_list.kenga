@@ -1,0 +1,20 @@
+module kv0_sum;
+
+fn sum_list(xs: List<i64>) -> i64 {
+    let s: i64 = 0;
+    let i: i64 = 0;
+    while i < len(xs) {
+        s = s + xs[i];
+        i = i + 1;
+    }
+    return s;
+}
+
+fn main() -> i64 {
+    let xs: List<i64> = list_new<i64>();
+    xs = push(xs, 1);
+    xs = push(xs, 2);
+    xs = push(xs, 3);
+    println(sum_list(xs));
+    return 0;
+}

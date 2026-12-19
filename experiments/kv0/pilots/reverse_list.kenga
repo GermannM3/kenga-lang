@@ -1,0 +1,25 @@
+module kv0_rev;
+
+fn reverse_list(xs: List<i64>) -> List<i64> {
+    let out: List<i64> = list_new<i64>();
+    let j: i64 = len(xs) - 1;
+    while j >= 0 {
+        out = push(out, xs[j]);
+        j = j - 1;
+    }
+    return out;
+}
+
+fn main() -> i64 {
+    let xs: List<i64> = list_new<i64>();
+    xs = push(xs, 1);
+    xs = push(xs, 2);
+    xs = push(xs, 3);
+    let ys: List<i64> = reverse_list(xs);
+    let i: i64 = 0;
+    while i < len(ys) {
+        println(ys[i]);
+        i = i + 1;
+    }
+    return 0;
+}

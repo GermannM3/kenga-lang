@@ -1,0 +1,203 @@
+{
+  "format": "kenga-po",
+  "version": 0,
+  "semantics": "kenga-core-v0",
+  "unit": {
+    "module": "kv0_find",
+    "function": "find_index",
+    "source": "experiments/kv0/pilots/find_index.kenga",
+    "decl_span": {
+      "line": 3,
+      "start": 18,
+      "end": 63
+    },
+    "body_span": {
+      "line": 3,
+      "start": 64,
+      "end": 209
+    }
+  },
+  "params": [
+    {
+      "name": "xs",
+      "type": "List<i64>"
+    },
+    {
+      "name": "key",
+      "type": "i64"
+    }
+  ],
+  "result": {
+    "type": "i64",
+    "name": "result"
+  },
+  "spec_defs": [
+    {
+      "name": "first_index",
+      "params": [
+        "xs: List<i64>",
+        "key: i64"
+      ],
+      "return": "Int",
+      "kind": "math",
+      "definition": "first_index(xs,key) = min { i in [0,len(xs)) | xs[i] == key } if such i exists, else -1"
+    }
+  ],
+  "contract": {
+    "requires": [
+      "0 <= len(xs) && len(xs) <= 1000"
+    ],
+    "ensures": [
+      "result == -1 ==> forall i: i64. 0 <= i && i < len(xs) ==> xs[i] != key",
+      "0 <= result && result < len(xs) ==> xs[result] == key",
+      "0 <= result && result < len(xs) ==> forall i: i64. 0 <= i && i < result ==> xs[i] != key"
+    ],
+    "invariants": [
+      {
+        "id": "find_loop",
+        "where": "while i < len(xs)",
+        "expr": "0 <= i && i <= len(xs) && forall j: i64. 0 <= j && j < i ==> xs[j] != key"
+      }
+    ],
+    "total": true
+  },
+  "assumptions": [
+    {
+      "id": "i64-wrap",
+      "statement": "i64 is two's-complement 64-bit; +,-,* and unary - wrap modulo 2^64; INT64_MIN/-1=INT64_MIN; INT64_MIN%-1=0; division/remainder by 0 traps",
+      "justification": "docs/KENGA_CORE_SEMANTICS.md (L1) and docs/KENGA_CONTRACTS_V0.md"
+    },
+    {
+      "id": "list-bounds",
+      "statement": "List<T> is a finite sequence; len(xs) >= 0; xs[i] requires 0 <= i < len(xs), otherwise trap",
+      "justification": "docs/KENGA_CONTRACTS_V0.md and Stage 2.0 typed collections contract"
+    },
+    {
+      "id": "contract-math-int",
+      "statement": "Arithmetic inside requires/ensures is Int, not wrapping i64; preconditions explicitly exclude overflow",
+      "justification": "docs/KENGA_CONTRACTS_V0.md section 2.2/2.4"
+    }
+  ],
+  "trust_manifest": {
+    "path": "experiments/kv0/trust_manifest.json",
+    "required_checker": "lean4",
+    "forbid_axioms": true,
+    "forbid_sorry": true,
+    "forbid_native_ext": true
+  },
+  "obligations": [
+    {
+      "id": "find_index.wf.contract",
+      "kind": "well_formed",
+      "where": "function signature and contract",
+      "assumptions": [],
+      "goal": "All contract-v0 expressions are well-typed over List<i64>, i64, len and indexing; no forbidden calls/effects",
+      "goal_class": "well_formedness",
+      "checker_symbol": null,
+      "checked_by": null
+    },
+    {
+      "id": "find_index.no_trap.index",
+      "kind": "no_trap",
+      "where": "while body xs[i]",
+      "assumptions": [
+        "requires: len(xs) <= 1000",
+        "invariant: 0 <= i <= len(xs)",
+        "loop guard: i < len(xs)"
+      ],
+      "goal": "0 <= i && i < len(xs)",
+      "goal_class": "safety",
+      "checker_symbol": null,
+      "checked_by": null
+    },
+    {
+      "id": "find_index.invariant.entry",
+      "kind": "invariant_entry",
+      "where": "before while loop",
+      "assumptions": [
+        "requires: 0 <= len(xs) <= 1000"
+      ],
+      "goal": "0 <= 0 && 0 <= len(xs) && forall j: i64. 0 <= j && j < 0 ==> xs[j] != key",
+      "goal_class": "functional",
+      "checker_symbol": null,
+      "checked_by": null
+    },
+    {
+      "id": "find_index.invariant.preserved",
+      "kind": "invariant_preserved",
+      "where": "after non-matching iteration i = i + 1",
+      "assumptions": [
+        "invariant: 0 <= i < len(xs) && forall j: i64. 0 <= j && j < i ==> xs[j] != key",
+        "branch: xs[i] != key",
+        "i_new == i + 1"
+      ],
+      "goal": "0 <= i_new && i_new <= len(xs) && forall j: i64. 0 <= j && j < i_new ==> xs[j] != key",
+      "goal_class": "functional",
+      "checker_symbol": null,
+      "checked_by": null
+    },
+    {
+      "id": "find_index.invariant.exit",
+      "kind": "invariant_exit",
+      "where": "after loop exits without return",
+      "assumptions": [
+        "invariant: 0 <= i <= len(xs) && forall j: i64. 0 <= j && j < i ==> xs[j] != key",
+        "loop guard false: !(i < len(xs))"
+      ],
+      "goal": "i == len(xs) && forall j: i64. 0 <= j && j < len(xs) ==> xs[j] != key",
+      "goal_class": "functional",
+      "checker_symbol": null,
+      "checked_by": null
+    },
+    {
+      "id": "find_index.termination",
+      "kind": "termination",
+      "where": "while loop",
+      "assumptions": [
+        "invariant: 0 <= i <= len(xs)"
+      ],
+      "goal": "measure len(xs) - i is a natural number and decreases by 1 on every loop iteration",
+      "goal_class": "termination",
+      "checker_symbol": null,
+      "checked_by": null
+    },
+    {
+      "id": "find_index.return.found",
+      "kind": "postcondition",
+      "where": "early return i when xs[i] == key",
+      "assumptions": [
+        "invariant: 0 <= i < len(xs)",
+        "branch: xs[i] == key",
+        "result == i"
+      ],
+      "goal": "result == -1 ==> forall j: i64. 0 <= j && j < len(xs) ==> xs[j] != key; (0 <= result < len(xs)) ==> xs[result] == key; (0 <= result < len(xs)) ==> forall j: i64. 0 <= j && j < result ==> xs[j] != key",
+      "goal_class": "functional",
+      "checker_symbol": null,
+      "checked_by": null
+    },
+    {
+      "id": "find_index.return.not_found",
+      "kind": "postcondition",
+      "where": "return -1 after loop",
+      "assumptions": [
+        "invariant_exit: i == len(xs) && forall j: i64. 0 <= j && j < len(xs) ==> xs[j] != key",
+        "result == -1"
+      ],
+      "goal": "result == -1 ==> forall j: i64. 0 <= j && j < len(xs) ==> xs[j] != key; (0 <= result < len(xs)) ==> xs[result] == key; (0 <= result < len(xs)) ==> forall j: i64. 0 <= j && j < result ==> xs[j] != key",
+      "goal_class": "functional",
+      "checker_symbol": null,
+      "checked_by": null
+    }
+  ],
+  "checker_backend": {
+    "name": "lean4",
+    "status": "pending-spike",
+    "version": null,
+    "recheck_required": true
+  },
+  "metadata": {
+    "created": "2026-12-19",
+    "author_kind": "human",
+    "notes": "KV0 pilot; smoke: prints 1 then -1 on current lite runtime; no checked_by until KV0.7"
+  }
+}

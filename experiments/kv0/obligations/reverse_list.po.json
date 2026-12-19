@@ -1,0 +1,197 @@
+{
+  "format": "kenga-po",
+  "version": 0,
+  "semantics": "kenga-core-v0",
+  "unit": {
+    "module": "kv0_rev",
+    "function": "reverse_list",
+    "source": "experiments/kv0/pilots/reverse_list.kenga",
+    "decl_span": {
+      "line": 3,
+      "start": 17,
+      "end": 60
+    },
+    "body_span": {
+      "line": 3,
+      "start": 61,
+      "end": 228
+    }
+  },
+  "params": [
+    {
+      "name": "xs",
+      "type": "List<i64>"
+    }
+  ],
+  "result": {
+    "type": "List<i64>",
+    "name": "result"
+  },
+  "spec_defs": [
+    {
+      "name": "spec_reverse",
+      "params": [
+        "xs: List<i64>"
+      ],
+      "return": "List<i64>",
+      "kind": "math",
+      "definition": "for all i in [0,len(xs)): spec_reverse(xs)[i] = xs[len(xs)-1-i]; len(spec_reverse(xs)) = len(xs)"
+    }
+  ],
+  "contract": {
+    "requires": [
+      "0 <= len(xs) && len(xs) <= 1000"
+    ],
+    "ensures": [
+      "len(result) == len(xs)",
+      "forall i: i64. 0 <= i && i < len(xs) ==> result[i] == xs[len(xs)-1-i]"
+    ],
+    "invariants": [
+      {
+        "id": "reverse_loop",
+        "where": "while j >= 0",
+        "expr": "-1 <= j && j < len(xs) && len(out) == len(xs) - 1 - j && forall k: i64. 0 <= k && k < len(out) ==> out[k] == xs[len(xs)-1-k]"
+      }
+    ],
+    "total": true
+  },
+  "assumptions": [
+    {
+      "id": "i64-wrap",
+      "statement": "i64 is two's-complement 64-bit; +,-,* and unary - wrap modulo 2^64; INT64_MIN/-1=INT64_MIN; INT64_MIN%-1=0; division/remainder by 0 traps",
+      "justification": "docs/KENGA_CORE_SEMANTICS.md (L1) and docs/KENGA_CONTRACTS_V0.md"
+    },
+    {
+      "id": "list-bounds",
+      "statement": "List<T> is a finite sequence; len(xs) >= 0; xs[i] requires 0 <= i < len(xs), otherwise trap",
+      "justification": "docs/KENGA_CONTRACTS_V0.md and Stage 2.0 typed collections contract"
+    },
+    {
+      "id": "contract-math-int",
+      "statement": "Arithmetic inside requires/ensures is Int, not wrapping i64; preconditions explicitly exclude overflow",
+      "justification": "docs/KENGA_CONTRACTS_V0.md section 2.2/2.4"
+    }
+  ],
+  "trust_manifest": {
+    "path": "experiments/kv0/trust_manifest.json",
+    "required_checker": "lean4",
+    "forbid_axioms": true,
+    "forbid_sorry": true,
+    "forbid_native_ext": true
+  },
+  "obligations": [
+    {
+      "id": "reverse_list.wf.contract",
+      "kind": "well_formed",
+      "where": "function signature and contract",
+      "assumptions": [],
+      "goal": "All contract-v0 expressions are well-typed over List<i64>, len, indexing and spec_reverse; no forbidden calls/effects",
+      "goal_class": "well_formedness",
+      "checker_symbol": null,
+      "checked_by": null
+    },
+    {
+      "id": "reverse_list.no_trap.index",
+      "kind": "no_trap",
+      "where": "while body xs[j]",
+      "assumptions": [
+        "requires: 0 <= len(xs) <= 1000",
+        "invariant: -1 <= j && j < len(xs)",
+        "loop guard: j >= 0"
+      ],
+      "goal": "0 <= j && j < len(xs)",
+      "goal_class": "safety",
+      "checker_symbol": null,
+      "checked_by": null
+    },
+    {
+      "id": "reverse_list.no_trap.j",
+      "kind": "no_trap",
+      "where": "initial j = len(xs) - 1 and j = j - 1",
+      "assumptions": [
+        "requires: 0 <= len(xs) <= 1000",
+        "loop invariant: -1 <= j < len(xs)"
+      ],
+      "goal": "-2^63 <= len(xs) - 1 <= 2^63 - 1 and -2^63 <= j - 1 <= 2^63 - 1",
+      "goal_class": "safety",
+      "checker_symbol": null,
+      "checked_by": null
+    },
+    {
+      "id": "reverse_list.invariant.entry",
+      "kind": "invariant_entry",
+      "where": "before while loop",
+      "assumptions": [
+        "requires: 0 <= len(xs) <= 1000",
+        "out == [] && j == len(xs) - 1"
+      ],
+      "goal": "-1 <= j && j < len(xs) && len(out) == len(xs) - 1 - j && forall k: i64. 0 <= k && k < len(out) ==> out[k] == xs[len(xs)-1-k]",
+      "goal_class": "functional",
+      "checker_symbol": null,
+      "checked_by": null
+    },
+    {
+      "id": "reverse_list.invariant.preserved",
+      "kind": "invariant_preserved",
+      "where": "after push(out, xs[j]) and j = j - 1",
+      "assumptions": [
+        "invariant: -1 <= j < len(xs) && len(out) == len(xs) - 1 - j && forall k: i64. 0 <= k && k < len(out) ==> out[k] == xs[len(xs)-1-k]",
+        "loop guard: j >= 0"
+      ],
+      "goal": "-1 <= j_new && j_new < len(xs) && len(out_new) == len(xs) - 1 - j_new && forall k: i64. 0 <= k && k < len(out_new) ==> out_new[k] == xs[len(xs)-1-k]",
+      "goal_class": "functional",
+      "checker_symbol": null,
+      "checked_by": null
+    },
+    {
+      "id": "reverse_list.invariant.exit",
+      "kind": "invariant_exit",
+      "where": "after loop condition becomes false",
+      "assumptions": [
+        "invariant: -1 <= j < len(xs) && len(out) == len(xs) - 1 - j",
+        "loop guard false: !(j >= 0)"
+      ],
+      "goal": "j == -1 && len(out) == len(xs) && forall k: i64. 0 <= k && k < len(out) ==> out[k] == xs[len(xs)-1-k]",
+      "goal_class": "functional",
+      "checker_symbol": null,
+      "checked_by": null
+    },
+    {
+      "id": "reverse_list.termination",
+      "kind": "termination",
+      "where": "while loop",
+      "assumptions": [
+        "invariant: -1 <= j < len(xs)"
+      ],
+      "goal": "measure j + 1 is a natural number and decreases by 1 on each iteration",
+      "goal_class": "termination",
+      "checker_symbol": null,
+      "checked_by": null
+    },
+    {
+      "id": "reverse_list.postcondition",
+      "kind": "postcondition",
+      "where": "return out",
+      "assumptions": [
+        "requires",
+        "invariant_exit: j == -1 && len(out) == len(xs) && forall k: i64. 0 <= k && k < len(out) ==> out[k] == xs[len(xs)-1-k]",
+        "return: result == out"
+      ],
+      "goal": "len(result) == len(xs) && forall i: i64. 0 <= i && i < len(xs) ==> result[i] == xs[len(xs)-1-i]",
+      "goal_class": "functional",
+      "checker_symbol": null,
+      "checked_by": null
+    }
+  ],
+  "checker_backend": {
+    "name": "lean4",
+    "status": "pending-spike",
+    "version": null,
+    "recheck_required": true
+  },
+  "metadata": {
+    "created": "2026-12-19",
+    "author_kind": "human",
+    "notes": "KV0 pilot; smoke prints 3,2,1 on current lite runtime; no checked_by until KV0.7"
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "format": "kenga-trust-manifest",
+  "version": 0,
+  "created": "2026-12-19",
+  "checker": {
+    "name": "lean4",
+    "version": null,
+    "commit": null,
+    "hash": null,
+    "license": "Apache-2.0 (to verify in KV0.2 spike)",
+    "recheck_required": true,
+    "status": "pending-spike"
+  },
+  "logic": {
+    "semantics": "kenga-core-v0",
+    "spec_path": "docs/KENGA_CONTRACTS_V0.md",
+    "spec_sha256": "dcebc9202687f0929e4af876db48a6fb9d43ce2538ae3e1f985040483e2151ef"
+  },
+  "frontend": {
+    "name": "kv0-manual-sidecar",
+    "kenga_commit": "90636d1",
+    "trusted": true,
+    "notes": "Contracts/obligations are sidecar artifacts authored manually; production compiler is unchanged and trusted for source/runtime compatibility tests only."
+  },
+  "forbidden": [
+    "sorry",
+    "axiom",
+    "admit",
+    "native_ext",
+    "unsafe_proof",
+    "unproved"
+  ],
+  "assumptions": [
+    {
+      "id": "i64-wrap",
+      "source": "docs/KENGA_CORE_SEMANTICS.md"
+    },
+    {
+      "id": "list-bounds",
+      "source": "docs/KENGA_CONTRACTS_V0.md"
+    },
+    {
+      "id": "contract-math-int",
+      "source": "docs/KENGA_CONTRACTS_V0.md"
+    },
+    {
+      "id": "frontend-trusted",
+      "source": "docs/KENGA_RATTLE_VERIFICATION_AUDIT.md"
+    }
+  ],
+  "artifacts": {
+    "experiments/kv0/obligations/sum_list.po.json": "1700af66cf57b815be6be0fca3bf587a9e0a43f00fcd650bd50f625691423a3b",
+    "experiments/kv0/obligations/find_index.po.json": "228e744051fb5f03033c42f84785e6a383d88558d7b887097af7627cfc2cf09e",
+    "experiments/kv0/obligations/reverse_list.po.json": "a5461e13c58ea27d9d515960317b452e3ce84c1cd79da2aa4687100abed0cd6a",
+    "experiments/kv0/pilots/sum_list.kenga": "7edb10b23edf135c1e65813ff6735311b091f0fc04dbdae18646770d98d2c0d4",
+    "experiments/kv0/pilots/find_index.kenga": "2943b624cb5f1f7f9ea0755ed287dbc218ffac5c6d2fcac8f5a0c0b07e428abe",
+    "experiments/kv0/pilots/reverse_list.kenga": "7ba4d637250f8d443d106d10ec0373176d6817dc4584180fd671f62b32b05a81",
+    "docs/KENGA_CONTRACTS_V0.md": "dcebc9202687f0929e4af876db48a6fb9d43ce2538ae3e1f985040483e2151ef",
+    "docs/KENGA_PROOF_OBLIGATIONS_V0.md": "83c7d70048812dd1755366ea5c125f4bb87f7509bfb8f19b108061e332ac36cf",
+    "docs/KENGA_KV0_PILOTS.md": "8344369b3b578f7c4e167ec3c58ef2a997b27eb8d595aeea3f932ffbba4dfe35"
+  },
+  "verdict_rule": {
+    "require_all_obligations_checked": true,
+    "require_recheck": true,
+    "require_no_forbidden": true,
+    "require_assumptions_listed": true,
+    "require_versions_match": true,
+    "current_status": "KV0 artifacts only; no verdict yet"
+  }
+}

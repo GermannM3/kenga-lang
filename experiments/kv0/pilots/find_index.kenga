@@ -1,0 +1,22 @@
+module kv0_find;
+
+fn find_index(xs: List<i64>, key: i64) -> i64 {
+    let i: i64 = 0;
+    while i < len(xs) {
+        if xs[i] == key {
+            return i;
+        }
+        i = i + 1;
+    }
+    return -1;
+}
+
+fn main() -> i64 {
+    let xs: List<i64> = list_new<i64>();
+    xs = push(xs, 10);
+    xs = push(xs, 20);
+    xs = push(xs, 30);
+    println(find_index(xs, 20));
+    println(find_index(xs, 99));
+    return 0;
+}

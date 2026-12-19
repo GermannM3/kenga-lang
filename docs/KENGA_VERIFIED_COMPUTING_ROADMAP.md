@@ -8,6 +8,13 @@ Model не изменяются. Этот документ фиксирует а
 Основание: `docs/KENGA_RATTLE_VERIFICATION_AUDIT.md` (read-only аудит Rattle
 `3237c1496bb7566637d2bacf51c67d8c984d4e56` и Kenga `90636d1`).
 
+**Статус KV0 на 2026-12-19:** KV0.1 (аудит) выполнен; KV0.2 — ADR с
+Lean 4 как основным кандидатом готов, spike ещё не проводился; KV0.3–KV0.6 —
+черновики (`KENGA_CONTRACTS_V0.md`, `KENGA_PROOF_OBLIGATIONS_V0.md`,
+`KENGA_KV0_PILOTS.md`) и артефакты `experiments/kv0/` созданы; KV0.7/KV0.9
+(реальная проверка checker'ом и итоговый отчёт) ещё впереди. Production-
+компилятор не изменён.
+
 ## 1. Цель и границы
 
 **Kenga Verified Computing (KVC)** — направление, в котором программа считается

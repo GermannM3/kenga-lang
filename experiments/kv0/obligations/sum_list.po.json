@@ -1,0 +1,207 @@
+{
+  "format": "kenga-po",
+  "version": 0,
+  "semantics": "kenga-core-v0",
+  "unit": {
+    "module": "kv0_sum",
+    "function": "sum_list",
+    "source": "experiments/kv0/pilots/sum_list.kenga",
+    "decl_span": {
+      "line": 3,
+      "start": 17,
+      "end": 50
+    },
+    "body_span": {
+      "line": 3,
+      "start": 51,
+      "end": 180
+    }
+  },
+  "params": [
+    {
+      "name": "xs",
+      "type": "List<i64>"
+    }
+  ],
+  "result": {
+    "type": "i64",
+    "name": "result"
+  },
+  "spec_defs": [
+    {
+      "name": "spec_sum",
+      "params": [
+        "xs: List<i64>"
+      ],
+      "return": "Int",
+      "kind": "math",
+      "definition": "spec_sum([]) = 0; spec_sum(xs) = xs[0] + spec_sum(xs[1..]) for len(xs) > 0"
+    },
+    {
+      "name": "sum_fits_i64",
+      "params": [
+        "xs: List<i64>"
+      ],
+      "return": "Bool",
+      "kind": "math",
+      "definition": "-2^63 <= spec_sum(xs) <= 2^63 - 1"
+    }
+  ],
+  "contract": {
+    "requires": [
+      "0 <= len(xs) && len(xs) <= 1000",
+      "forall i: i64. 0 <= i && i < len(xs) ==> -1000000000000 <= xs[i] && xs[i] <= 1000000000000",
+      "sum_fits_i64(xs)"
+    ],
+    "ensures": [
+      "result == spec_sum(xs)"
+    ],
+    "invariants": [
+      {
+        "id": "sum_loop",
+        "where": "while i < len(xs)",
+        "expr": "0 <= i && i <= len(xs) && s == spec_sum(xs[0..i])"
+      }
+    ],
+    "total": true
+  },
+  "assumptions": [
+    {
+      "id": "i64-wrap",
+      "statement": "i64 is two's-complement 64-bit; +,-,* and unary - wrap modulo 2^64; INT64_MIN/-1=INT64_MIN; INT64_MIN%-1=0; division/remainder by 0 traps",
+      "justification": "docs/KENGA_CORE_SEMANTICS.md (L1) and docs/KENGA_CONTRACTS_V0.md"
+    },
+    {
+      "id": "list-bounds",
+      "statement": "List<T> is a finite sequence; len(xs) >= 0; xs[i] requires 0 <= i < len(xs), otherwise trap",
+      "justification": "docs/KENGA_CONTRACTS_V0.md and Stage 2.0 typed collections contract"
+    },
+    {
+      "id": "contract-math-int",
+      "statement": "Arithmetic inside requires/ensures is Int, not wrapping i64; preconditions explicitly exclude overflow",
+      "justification": "docs/KENGA_CONTRACTS_V0.md section 2.2/2.4"
+    }
+  ],
+  "trust_manifest": {
+    "path": "experiments/kv0/trust_manifest.json",
+    "required_checker": "lean4",
+    "forbid_axioms": true,
+    "forbid_sorry": true,
+    "forbid_native_ext": true
+  },
+  "obligations": [
+    {
+      "id": "sum_list.wf.contract",
+      "kind": "well_formed",
+      "where": "function signature and contract",
+      "assumptions": [],
+      "goal": "All requires/ensures expressions are well-typed contract-v0 terms over i64, List<i64>, len, indexing and spec_sum; no forbidden runtime calls/effects",
+      "goal_class": "well_formedness",
+      "checker_symbol": null,
+      "checked_by": null
+    },
+    {
+      "id": "sum_list.no_trap.index",
+      "kind": "no_trap",
+      "where": "body, loop condition/body (xs[i])",
+      "assumptions": [
+        "requires: len(xs) <= 1000",
+        "invariant_entry: i == 0",
+        "invariant_preserved: 0 <= i <= len(xs)",
+        "loop condition: i < len(xs)"
+      ],
+      "goal": "0 <= i && i < len(xs)",
+      "goal_class": "safety",
+      "checker_symbol": null,
+      "checked_by": null
+    },
+    {
+      "id": "sum_list.no_trap.add",
+      "kind": "no_trap",
+      "where": "body, loop addition s + xs[i]",
+      "assumptions": [
+        "requires: len(xs) <= 1000 and all elements in [-10^12,10^12] and sum_fits_i64(xs)",
+        "invariant: 0 <= i <= len(xs) and s == spec_sum(xs[0..i])"
+      ],
+      "goal": "-2^63 <= s + xs[i] <= 2^63 - 1",
+      "goal_class": "safety",
+      "checker_symbol": null,
+      "checked_by": null
+    },
+    {
+      "id": "sum_list.invariant.entry",
+      "kind": "invariant_entry",
+      "where": "before while loop",
+      "assumptions": [
+        "requires: 0 <= len(xs) <= 1000"
+      ],
+      "goal": "0 <= 0 && 0 <= len(xs) && 0 == spec_sum(xs[0..0])",
+      "goal_class": "functional",
+      "checker_symbol": null,
+      "checked_by": null
+    },
+    {
+      "id": "sum_list.invariant.preserved",
+      "kind": "invariant_preserved",
+      "where": "while body after i = i + 1",
+      "assumptions": [
+        "invariant: 0 <= i < len(xs) && s == spec_sum(xs[0..i])",
+        "body: s_new == s + xs[i] && i_new == i + 1"
+      ],
+      "goal": "0 <= i_new && i_new <= len(xs) && s_new == spec_sum(xs[0..i_new])",
+      "goal_class": "functional",
+      "checker_symbol": null,
+      "checked_by": null
+    },
+    {
+      "id": "sum_list.invariant.exit",
+      "kind": "invariant_exit",
+      "where": "after loop condition becomes false",
+      "assumptions": [
+        "invariant: 0 <= i <= len(xs) && s == spec_sum(xs[0..i])",
+        "loop guard false: !(i < len(xs))"
+      ],
+      "goal": "i == len(xs) && s == spec_sum(xs[0..i])",
+      "goal_class": "functional",
+      "checker_symbol": null,
+      "checked_by": null
+    },
+    {
+      "id": "sum_list.termination",
+      "kind": "termination",
+      "where": "while loop",
+      "assumptions": [
+        "invariant: 0 <= i <= len(xs)"
+      ],
+      "goal": "measure len(xs) - i is a natural number and strictly decreases by 1 on each iteration",
+      "goal_class": "termination",
+      "checker_symbol": null,
+      "checked_by": null
+    },
+    {
+      "id": "sum_list.postcondition",
+      "kind": "postcondition",
+      "where": "return s",
+      "assumptions": [
+        "requires",
+        "invariant_exit: i == len(xs) && s == spec_sum(xs[0..i])",
+        "return: result == s"
+      ],
+      "goal": "result == spec_sum(xs)",
+      "goal_class": "functional",
+      "checker_symbol": null,
+      "checked_by": null
+    }
+  ],
+  "checker_backend": {
+    "name": "lean4",
+    "status": "pending-spike",
+    "version": null,
+    "recheck_required": true
+  },
+  "metadata": {
+    "created": "2026-12-19",
+    "author_kind": "human",
+    "notes": "KV0 pilot; smoke: prints 6 on current lite runtime; no checked_by until KV0.7"
+  }
+}
