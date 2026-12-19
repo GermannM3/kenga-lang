@@ -1,0 +1,17 @@
+module traitsmod;
+
+export trait Label {
+    fn label(self: Self) -> str;
+}
+
+export struct Tag { n: i64 }
+
+impl Label for Tag {
+    export fn label(self: Tag) -> str {
+        return "tag:" + to_str(self.n);
+    }
+}
+
+export fn get_label(t: Tag) -> str {
+    return t.label();
+}

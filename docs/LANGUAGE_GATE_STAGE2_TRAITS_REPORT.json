@@ -1,0 +1,2324 @@
+{
+  "schema_version": 1,
+  "gate": "STAGE2-TRAITS",
+  "kind": "kenga_language_gate_stage2_traits",
+  "environment": {
+    "platform": "Windows-11-10.0.26100-SP0",
+    "python": "3.14.2",
+    "node": "v24.18.0"
+  },
+  "method": {
+    "expected_actual_status_per_env": true,
+    "normalize": "CRLF->LF only",
+    "positive": "trait decl/impl/bounds static dispatch golden stdout parity on all 4 envs",
+    "negative": "canonical L2-TRAIT-*/OOP compile error identical on all 4 envs",
+    "limits": "wall_ms, peak_rss_mib, source_bytes/files, all 4 envs required"
+  },
+  "limits": {
+    "wasm": {
+      "wall_ms": 10000,
+      "peak_rss_mib": 256
+    },
+    "lite": {
+      "wall_ms": 10000,
+      "peak_rss_mib": 256
+    },
+    "more": {
+      "wall_ms": 60000,
+      "peak_rss_mib": 512
+    },
+    "native": {
+      "wall_ms": 10000,
+      "peak_rss_mib": 256
+    },
+    "build_timeout_ms": 60000,
+    "emit_timeout_ms": 60000,
+    "max_source_bytes_per_test": 131072,
+    "max_source_files_per_test": 32
+  },
+  "tests": [
+    {
+      "id": "positive/trait_cross_module",
+      "category": "positive",
+      "outcome": "run",
+      "description": "trait/static dispatch positive parity: trait_cross_module",
+      "optional_envs": [],
+      "input": {
+        "files": 2,
+        "modules": 1,
+        "source_bytes": 452,
+        "has_struct": 1,
+        "has_impl": 1,
+        "has_trait": 1
+      },
+      "input_expected": {
+        "files": 2,
+        "modules": 1,
+        "source_bytes": 452,
+        "has_struct": 1,
+        "has_impl": 1,
+        "has_trait": 1
+      },
+      "input_ok": true,
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "tag:5\ntag:5\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "tag:5\ntag:5\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 63.177,
+            "peak_rss_mib": 36.898,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "tag:5\ntag:5\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "tag:5\ntag:5\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 9.613,
+            "peak_rss_mib": 4.832,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "tag:5\ntag:5\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "tag:5\ntag:5\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 21.737,
+            "peak_rss_mib": 6.023,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "tag:5\ntag:5\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "tag:5\ntag:5\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 15.284,
+            "peak_rss_mib": 3.449,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "positive/trait_eq_label",
+      "category": "positive",
+      "outcome": "run",
+      "description": "trait/static dispatch positive parity: trait_eq_label",
+      "optional_envs": [],
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 659,
+        "has_struct": 1,
+        "has_impl": 1,
+        "has_trait": 1
+      },
+      "input_expected": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 659,
+        "has_struct": 1,
+        "has_impl": 1,
+        "has_trait": 1
+      },
+      "input_ok": true,
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "1\n0\np:1:2\np:2:1\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "1\n0\np:1:2\np:2:1\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 63.345,
+            "peak_rss_mib": 36.871,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "1\n0\np:1:2\np:2:1\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "1\n0\np:1:2\np:2:1\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 9.66,
+            "peak_rss_mib": 4.852,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "1\n0\np:1:2\np:2:1\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "1\n0\np:1:2\np:2:1\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 25.962,
+            "peak_rss_mib": 6.012,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "1\n0\np:1:2\np:2:1\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "1\n0\np:1:2\np:2:1\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 20.341,
+            "peak_rss_mib": 3.641,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "positive/trait_generic_bound",
+      "category": "positive",
+      "outcome": "run",
+      "description": "trait/static dispatch positive parity: trait_generic_bound",
+      "optional_envs": [
+        "wasm"
+      ],
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 382,
+        "has_struct": 1,
+        "has_impl": 1,
+        "has_trait": 1
+      },
+      "input_expected": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 382,
+        "has_struct": 1,
+        "has_impl": 1,
+        "has_trait": 1
+      },
+      "input_ok": true,
+      "envs": {
+        "wasm": {
+          "required": false,
+          "expected": {
+            "unsupported": true,
+            "capability": "WASM MVP lacks boxing OOP struct values into dyn (type-erased generic T); generic bound on struct is explicitly unsupported, never pass"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "wasm emit error: cannot box kind 40 to dyn\n",
+            "stderr": "kenga-lite: assert failed\n",
+            "stage": "emit-wasm",
+            "wall_ms": 17.585,
+            "peak_rss_mib": 5.656,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "unsupported",
+          "budget_ok": true,
+          "capability": "WASM MVP lacks boxing OOP struct values into dyn (type-erased generic T); generic bound on struct is explicitly unsupported, never pass"
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "point:9\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "point:9\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 9.529,
+            "peak_rss_mib": 4.84,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "point:9\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "point:9\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 22.018,
+            "peak_rss_mib": 6.008,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "point:9\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "point:9\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 13.245,
+            "peak_rss_mib": 3.469,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "positive/trait_generic_struct",
+      "category": "positive",
+      "outcome": "run",
+      "description": "trait/static dispatch positive parity: trait_generic_struct",
+      "optional_envs": [],
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 386,
+        "has_struct": 1,
+        "has_impl": 0,
+        "has_trait": 1
+      },
+      "input_expected": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 386,
+        "has_struct": 1,
+        "has_impl": 0,
+        "has_trait": 1
+      },
+      "input_ok": true,
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "box\nbox\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "box\nbox\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 63.23,
+            "peak_rss_mib": 36.824,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "box\nbox\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "box\nbox\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 9.594,
+            "peak_rss_mib": 4.82,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "box\nbox\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "box\nbox\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 20.549,
+            "peak_rss_mib": 6.0,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "box\nbox\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "box\nbox\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 12.958,
+            "peak_rss_mib": 3.445,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "positive/trait_multi_bounds",
+      "category": "positive",
+      "outcome": "run",
+      "description": "trait/static dispatch positive parity: trait_multi_bounds",
+      "optional_envs": [
+        "wasm"
+      ],
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 582,
+        "has_struct": 1,
+        "has_impl": 1,
+        "has_trait": 1
+      },
+      "input_expected": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 582,
+        "has_struct": 1,
+        "has_impl": 1,
+        "has_trait": 1
+      },
+      "input_ok": true,
+      "envs": {
+        "wasm": {
+          "required": false,
+          "expected": {
+            "unsupported": true,
+            "capability": "WASM MVP lacks boxing OOP struct values into dyn (type-erased generic T); generic bound on struct is explicitly unsupported, never pass"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "wasm emit error: cannot box kind 40 to dyn\n",
+            "stderr": "kenga-lite: assert failed\n",
+            "stage": "emit-wasm",
+            "wall_ms": 17.425,
+            "peak_rss_mib": 5.848,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "unsupported",
+          "budget_ok": true,
+          "capability": "WASM MVP lacks boxing OOP struct values into dyn (type-erased generic T); generic bound on struct is explicitly unsupported, never pass"
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "4\n1\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "4\n1\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 9.27,
+            "peak_rss_mib": 4.852,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "4\n1\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "4\n1\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 21.864,
+            "peak_rss_mib": 6.02,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "4\n1\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "4\n1\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 13.768,
+            "peak_rss_mib": 3.543,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "positive/trait_show_point",
+      "category": "positive",
+      "outcome": "run",
+      "description": "trait/static dispatch positive parity: trait_show_point",
+      "optional_envs": [],
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 396,
+        "has_struct": 1,
+        "has_impl": 1,
+        "has_trait": 1
+      },
+      "input_expected": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 396,
+        "has_struct": 1,
+        "has_impl": 1,
+        "has_trait": 1
+      },
+      "input_ok": true,
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "(1,2)\n(30,4)\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "(1,2)\n(30,4)\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 66.19,
+            "peak_rss_mib": 36.891,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "(1,2)\n(30,4)\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "(1,2)\n(30,4)\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 9.659,
+            "peak_rss_mib": 4.824,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "(1,2)\n(30,4)\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "(1,2)\n(30,4)\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 21.783,
+            "peak_rss_mib": 6.02,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "(1,2)\n(30,4)\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "(1,2)\n(30,4)\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 20.892,
+            "peak_rss_mib": 4.211,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "positive/trait_with_inherent",
+      "category": "positive",
+      "outcome": "run",
+      "description": "trait/static dispatch positive parity: trait_with_inherent",
+      "optional_envs": [],
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 480,
+        "has_struct": 1,
+        "has_impl": 1,
+        "has_trait": 1
+      },
+      "input_expected": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 480,
+        "has_struct": 1,
+        "has_impl": 1,
+        "has_trait": 1
+      },
+      "input_ok": true,
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "30\n40\n4\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "30\n40\n4\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 62.31,
+            "peak_rss_mib": 36.828,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "30\n40\n4\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "30\n40\n4\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 9.79,
+            "peak_rss_mib": 4.824,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "30\n40\n4\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "30\n40\n4\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 24.414,
+            "peak_rss_mib": 6.0,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "30\n40\n4\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "30\n40\n4\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 20.34,
+            "peak_rss_mib": 3.555,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "errors/bad_self_param",
+      "category": "errors",
+      "outcome": "compile_error",
+      "description": "canonical trait error: bad_self_param",
+      "optional_envs": [],
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 79,
+        "has_struct": 0,
+        "has_impl": 0,
+        "has_trait": 1
+      },
+      "input_expected": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 79,
+        "has_struct": 0,
+        "has_impl": 0,
+        "has_trait": 1
+      },
+      "input_ok": true,
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TRAIT-SIG]: module 'app' line 2: first parameter of trait method 'f' must be self: Self\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TRAIT-SIG]: module 'app' line 2: first parameter of trait method 'f' must be self: Self\n",
+            "stage": "emit-wasm",
+            "wall_ms": 9.298,
+            "peak_rss_mib": 4.152,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TRAIT-SIG]: module 'app' line 2: first parameter of trait method 'f' must be self: Self\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TRAIT-SIG]: module 'app' line 2: first parameter of trait method 'f' must be self: Self\n",
+            "stage": "run",
+            "wall_ms": 9.703,
+            "peak_rss_mib": 4.156,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TRAIT-SIG]: module 'app' line 2: first parameter of trait method 'f' must be self: Self\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TRAIT-SIG]: module 'app' line 2: first parameter of trait method 'f' must be self: Self\n",
+            "stage": "run",
+            "wall_ms": 9.773,
+            "peak_rss_mib": 4.18,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TRAIT-SIG]: module 'app' line 2: first parameter of trait method 'f' must be self: Self\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TRAIT-SIG]: module 'app' line 2: first parameter of trait method 'f' must be self: Self\n",
+            "stage": "build",
+            "wall_ms": 9.746,
+            "peak_rss_mib": 4.184,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "errors/bound_not_impl",
+      "category": "errors",
+      "outcome": "compile_error",
+      "description": "canonical trait error: bound_not_impl",
+      "optional_envs": [],
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 219,
+        "has_struct": 1,
+        "has_impl": 0,
+        "has_trait": 1
+      },
+      "input_expected": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 219,
+        "has_struct": 1,
+        "has_impl": 0,
+        "has_trait": 1
+      },
+      "input_ok": true,
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TRAIT-BOUND]: module 'app' line 7: type 'Point' does not implement trait 'Show' required by 'keep'\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TRAIT-BOUND]: module 'app' line 7: type 'Point' does not implement trait 'Show' required by 'keep'\n",
+            "stage": "emit-wasm",
+            "wall_ms": 9.334,
+            "peak_rss_mib": 4.215,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TRAIT-BOUND]: module 'app' line 7: type 'Point' does not implement trait 'Show' required by 'keep'\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TRAIT-BOUND]: module 'app' line 7: type 'Point' does not implement trait 'Show' required by 'keep'\n",
+            "stage": "run",
+            "wall_ms": 9.6,
+            "peak_rss_mib": 4.215,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TRAIT-BOUND]: module 'app' line 7: type 'Point' does not implement trait 'Show' required by 'keep'\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TRAIT-BOUND]: module 'app' line 7: type 'Point' does not implement trait 'Show' required by 'keep'\n",
+            "stage": "run",
+            "wall_ms": 9.756,
+            "peak_rss_mib": 4.215,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TRAIT-BOUND]: module 'app' line 7: type 'Point' does not implement trait 'Show' required by 'keep'\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TRAIT-BOUND]: module 'app' line 7: type 'Point' does not implement trait 'Show' required by 'keep'\n",
+            "stage": "build",
+            "wall_ms": 9.749,
+            "peak_rss_mib": 4.219,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "errors/bound_scalar",
+      "category": "errors",
+      "outcome": "compile_error",
+      "description": "canonical trait error: bound_scalar",
+      "optional_envs": [],
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 158,
+        "has_struct": 0,
+        "has_impl": 0,
+        "has_trait": 1
+      },
+      "input_expected": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 158,
+        "has_struct": 0,
+        "has_impl": 0,
+        "has_trait": 1
+      },
+      "input_ok": true,
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TRAIT-BOUND]: module 'app' line 5: type 'i64' does not implement trait 'Show' required by 'keep'\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TRAIT-BOUND]: module 'app' line 5: type 'i64' does not implement trait 'Show' required by 'keep'\n",
+            "stage": "emit-wasm",
+            "wall_ms": 9.328,
+            "peak_rss_mib": 4.207,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TRAIT-BOUND]: module 'app' line 5: type 'i64' does not implement trait 'Show' required by 'keep'\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TRAIT-BOUND]: module 'app' line 5: type 'i64' does not implement trait 'Show' required by 'keep'\n",
+            "stage": "run",
+            "wall_ms": 9.756,
+            "peak_rss_mib": 4.227,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TRAIT-BOUND]: module 'app' line 5: type 'i64' does not implement trait 'Show' required by 'keep'\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TRAIT-BOUND]: module 'app' line 5: type 'i64' does not implement trait 'Show' required by 'keep'\n",
+            "stage": "run",
+            "wall_ms": 9.32,
+            "peak_rss_mib": 4.203,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TRAIT-BOUND]: module 'app' line 5: type 'i64' does not implement trait 'Show' required by 'keep'\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TRAIT-BOUND]: module 'app' line 5: type 'i64' does not implement trait 'Show' required by 'keep'\n",
+            "stage": "build",
+            "wall_ms": 9.826,
+            "peak_rss_mib": 4.211,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "errors/bounds_on_struct_unsupported",
+      "category": "errors",
+      "outcome": "compile_error",
+      "description": "canonical trait error: bounds_on_struct_unsupported",
+      "optional_envs": [],
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 119,
+        "has_struct": 1,
+        "has_impl": 0,
+        "has_trait": 1
+      },
+      "input_expected": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 119,
+        "has_struct": 1,
+        "has_impl": 0,
+        "has_trait": 1
+      },
+      "input_ok": true,
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TRAIT-SYNTAX]: module 'app' line 3: trait bounds are supported on generic functions in this slice\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TRAIT-SYNTAX]: module 'app' line 3: trait bounds are supported on generic functions in this slice\n",
+            "stage": "emit-wasm",
+            "wall_ms": 9.518,
+            "peak_rss_mib": 4.168,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TRAIT-SYNTAX]: module 'app' line 3: trait bounds are supported on generic functions in this slice\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TRAIT-SYNTAX]: module 'app' line 3: trait bounds are supported on generic functions in this slice\n",
+            "stage": "run",
+            "wall_ms": 9.194,
+            "peak_rss_mib": 4.141,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TRAIT-SYNTAX]: module 'app' line 3: trait bounds are supported on generic functions in this slice\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TRAIT-SYNTAX]: module 'app' line 3: trait bounds are supported on generic functions in this slice\n",
+            "stage": "run",
+            "wall_ms": 9.728,
+            "peak_rss_mib": 4.18,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TRAIT-SYNTAX]: module 'app' line 3: trait bounds are supported on generic functions in this slice\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TRAIT-SYNTAX]: module 'app' line 3: trait bounds are supported on generic functions in this slice\n",
+            "stage": "build",
+            "wall_ms": 8.936,
+            "peak_rss_mib": 4.172,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "errors/duplicate_impl",
+      "category": "errors",
+      "outcome": "compile_error",
+      "description": "canonical trait error: duplicate_impl",
+      "optional_envs": [],
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 254,
+        "has_struct": 1,
+        "has_impl": 1,
+        "has_trait": 1
+      },
+      "input_expected": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 254,
+        "has_struct": 1,
+        "has_impl": 1,
+        "has_trait": 1
+      },
+      "input_ok": true,
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TRAIT-DUP]: module 'app' line 7: trait 'Show' is already implemented for struct 'Point'\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TRAIT-DUP]: module 'app' line 7: trait 'Show' is already implemented for struct 'Point'\n",
+            "stage": "emit-wasm",
+            "wall_ms": 9.412,
+            "peak_rss_mib": 4.176,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TRAIT-DUP]: module 'app' line 7: trait 'Show' is already implemented for struct 'Point'\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TRAIT-DUP]: module 'app' line 7: trait 'Show' is already implemented for struct 'Point'\n",
+            "stage": "run",
+            "wall_ms": 9.759,
+            "peak_rss_mib": 4.27,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TRAIT-DUP]: module 'app' line 7: trait 'Show' is already implemented for struct 'Point'\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TRAIT-DUP]: module 'app' line 7: trait 'Show' is already implemented for struct 'Point'\n",
+            "stage": "run",
+            "wall_ms": 9.61,
+            "peak_rss_mib": 4.195,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TRAIT-DUP]: module 'app' line 7: trait 'Show' is already implemented for struct 'Point'\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TRAIT-DUP]: module 'app' line 7: trait 'Show' is already implemented for struct 'Point'\n",
+            "stage": "build",
+            "wall_ms": 9.306,
+            "peak_rss_mib": 4.199,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "errors/duplicate_trait",
+      "category": "errors",
+      "outcome": "compile_error",
+      "description": "canonical trait error: duplicate_trait",
+      "optional_envs": [],
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 130,
+        "has_struct": 0,
+        "has_impl": 0,
+        "has_trait": 1
+      },
+      "input_expected": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 130,
+        "has_struct": 0,
+        "has_impl": 0,
+        "has_trait": 1
+      },
+      "input_ok": true,
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TRAIT-DUP]: module 'app' line 3: duplicate trait 'Show'\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TRAIT-DUP]: module 'app' line 3: duplicate trait 'Show'\n",
+            "stage": "emit-wasm",
+            "wall_ms": 9.141,
+            "peak_rss_mib": 4.156,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TRAIT-DUP]: module 'app' line 3: duplicate trait 'Show'\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TRAIT-DUP]: module 'app' line 3: duplicate trait 'Show'\n",
+            "stage": "run",
+            "wall_ms": 9.791,
+            "peak_rss_mib": 3.805,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TRAIT-DUP]: module 'app' line 3: duplicate trait 'Show'\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TRAIT-DUP]: module 'app' line 3: duplicate trait 'Show'\n",
+            "stage": "run",
+            "wall_ms": 9.71,
+            "peak_rss_mib": 4.258,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TRAIT-DUP]: module 'app' line 3: duplicate trait 'Show'\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TRAIT-DUP]: module 'app' line 3: duplicate trait 'Show'\n",
+            "stage": "build",
+            "wall_ms": 9.648,
+            "peak_rss_mib": 4.305,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "errors/extra_method",
+      "category": "errors",
+      "outcome": "compile_error",
+      "description": "canonical trait error: extra_method",
+      "optional_envs": [],
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 229,
+        "has_struct": 1,
+        "has_impl": 1,
+        "has_trait": 1
+      },
+      "input_expected": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 229,
+        "has_struct": 1,
+        "has_impl": 1,
+        "has_trait": 1
+      },
+      "input_ok": true,
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TRAIT-EXTRA]: module 'app' line 6: method 'extra' is not declared by trait 'Show'\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TRAIT-EXTRA]: module 'app' line 6: method 'extra' is not declared by trait 'Show'\n",
+            "stage": "emit-wasm",
+            "wall_ms": 9.368,
+            "peak_rss_mib": 4.18,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TRAIT-EXTRA]: module 'app' line 6: method 'extra' is not declared by trait 'Show'\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TRAIT-EXTRA]: module 'app' line 6: method 'extra' is not declared by trait 'Show'\n",
+            "stage": "run",
+            "wall_ms": 9.459,
+            "peak_rss_mib": 4.18,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TRAIT-EXTRA]: module 'app' line 6: method 'extra' is not declared by trait 'Show'\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TRAIT-EXTRA]: module 'app' line 6: method 'extra' is not declared by trait 'Show'\n",
+            "stage": "run",
+            "wall_ms": 9.701,
+            "peak_rss_mib": 4.18,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TRAIT-EXTRA]: module 'app' line 6: method 'extra' is not declared by trait 'Show'\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TRAIT-EXTRA]: module 'app' line 6: method 'extra' is not declared by trait 'Show'\n",
+            "stage": "build",
+            "wall_ms": 9.557,
+            "peak_rss_mib": 4.18,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "errors/generic_trait_unsupported",
+      "category": "errors",
+      "outcome": "compile_error",
+      "description": "canonical trait error: generic_trait_unsupported",
+      "optional_envs": [],
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 89,
+        "has_struct": 0,
+        "has_impl": 0,
+        "has_trait": 1
+      },
+      "input_expected": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 89,
+        "has_struct": 0,
+        "has_impl": 0,
+        "has_trait": 1
+      },
+      "input_ok": true,
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TRAIT-SYNTAX]: module 'app' line 2: generic traits are not supported in this slice\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TRAIT-SYNTAX]: module 'app' line 2: generic traits are not supported in this slice\n",
+            "stage": "emit-wasm",
+            "wall_ms": 9.308,
+            "peak_rss_mib": 4.133,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TRAIT-SYNTAX]: module 'app' line 2: generic traits are not supported in this slice\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TRAIT-SYNTAX]: module 'app' line 2: generic traits are not supported in this slice\n",
+            "stage": "run",
+            "wall_ms": 9.707,
+            "peak_rss_mib": 4.172,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TRAIT-SYNTAX]: module 'app' line 2: generic traits are not supported in this slice\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TRAIT-SYNTAX]: module 'app' line 2: generic traits are not supported in this slice\n",
+            "stage": "run",
+            "wall_ms": 9.467,
+            "peak_rss_mib": 4.145,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TRAIT-SYNTAX]: module 'app' line 2: generic traits are not supported in this slice\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TRAIT-SYNTAX]: module 'app' line 2: generic traits are not supported in this slice\n",
+            "stage": "build",
+            "wall_ms": 9.72,
+            "peak_rss_mib": 4.156,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "errors/missing_method",
+      "category": "errors",
+      "outcome": "compile_error",
+      "description": "canonical trait error: missing_method",
+      "optional_envs": [],
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 210,
+        "has_struct": 1,
+        "has_impl": 1,
+        "has_trait": 1
+      },
+      "input_expected": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 210,
+        "has_struct": 1,
+        "has_impl": 1,
+        "has_trait": 1
+      },
+      "input_ok": true,
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TRAIT-MISSING]: module 'app' line 7: trait impl for 'Point' missing method 'b' of trait 'Two'\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TRAIT-MISSING]: module 'app' line 7: trait impl for 'Point' missing method 'b' of trait 'Two'\n",
+            "stage": "emit-wasm",
+            "wall_ms": 9.521,
+            "peak_rss_mib": 4.156,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TRAIT-MISSING]: module 'app' line 7: trait impl for 'Point' missing method 'b' of trait 'Two'\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TRAIT-MISSING]: module 'app' line 7: trait impl for 'Point' missing method 'b' of trait 'Two'\n",
+            "stage": "run",
+            "wall_ms": 9.63,
+            "peak_rss_mib": 4.188,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TRAIT-MISSING]: module 'app' line 7: trait impl for 'Point' missing method 'b' of trait 'Two'\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TRAIT-MISSING]: module 'app' line 7: trait impl for 'Point' missing method 'b' of trait 'Two'\n",
+            "stage": "run",
+            "wall_ms": 9.708,
+            "peak_rss_mib": 4.195,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TRAIT-MISSING]: module 'app' line 7: trait impl for 'Point' missing method 'b' of trait 'Two'\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TRAIT-MISSING]: module 'app' line 7: trait impl for 'Point' missing method 'b' of trait 'Two'\n",
+            "stage": "build",
+            "wall_ms": 9.517,
+            "peak_rss_mib": 4.184,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "errors/param_mismatch",
+      "category": "errors",
+      "outcome": "compile_error",
+      "description": "canonical trait error: param_mismatch",
+      "optional_envs": [],
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 197,
+        "has_struct": 1,
+        "has_impl": 1,
+        "has_trait": 1
+      },
+      "input_expected": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 197,
+        "has_struct": 1,
+        "has_impl": 1,
+        "has_trait": 1
+      },
+      "input_ok": true,
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TRAIT-SIG]: module 'app' line 5: method 'eq' signature does not match trait 'Eq'\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TRAIT-SIG]: module 'app' line 5: method 'eq' signature does not match trait 'Eq'\n",
+            "stage": "emit-wasm",
+            "wall_ms": 9.417,
+            "peak_rss_mib": 4.176,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TRAIT-SIG]: module 'app' line 5: method 'eq' signature does not match trait 'Eq'\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TRAIT-SIG]: module 'app' line 5: method 'eq' signature does not match trait 'Eq'\n",
+            "stage": "run",
+            "wall_ms": 9.825,
+            "peak_rss_mib": 4.316,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TRAIT-SIG]: module 'app' line 5: method 'eq' signature does not match trait 'Eq'\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TRAIT-SIG]: module 'app' line 5: method 'eq' signature does not match trait 'Eq'\n",
+            "stage": "run",
+            "wall_ms": 9.62,
+            "peak_rss_mib": 4.219,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TRAIT-SIG]: module 'app' line 5: method 'eq' signature does not match trait 'Eq'\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TRAIT-SIG]: module 'app' line 5: method 'eq' signature does not match trait 'Eq'\n",
+            "stage": "build",
+            "wall_ms": 9.824,
+            "peak_rss_mib": 4.199,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "errors/signature_mismatch",
+      "category": "errors",
+      "outcome": "compile_error",
+      "description": "canonical trait error: signature_mismatch",
+      "optional_envs": [],
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 185,
+        "has_struct": 1,
+        "has_impl": 1,
+        "has_trait": 1
+      },
+      "input_expected": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 185,
+        "has_struct": 1,
+        "has_impl": 1,
+        "has_trait": 1
+      },
+      "input_ok": true,
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TRAIT-SIG]: module 'app' line 5: method 'show' signature does not match trait 'Show'\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TRAIT-SIG]: module 'app' line 5: method 'show' signature does not match trait 'Show'\n",
+            "stage": "emit-wasm",
+            "wall_ms": 7.371,
+            "peak_rss_mib": 3.887,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TRAIT-SIG]: module 'app' line 5: method 'show' signature does not match trait 'Show'\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TRAIT-SIG]: module 'app' line 5: method 'show' signature does not match trait 'Show'\n",
+            "stage": "run",
+            "wall_ms": 11.18,
+            "peak_rss_mib": 4.707,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TRAIT-SIG]: module 'app' line 5: method 'show' signature does not match trait 'Show'\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TRAIT-SIG]: module 'app' line 5: method 'show' signature does not match trait 'Show'\n",
+            "stage": "run",
+            "wall_ms": 9.747,
+            "peak_rss_mib": 4.215,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TRAIT-SIG]: module 'app' line 5: method 'show' signature does not match trait 'Show'\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TRAIT-SIG]: module 'app' line 5: method 'show' signature does not match trait 'Show'\n",
+            "stage": "build",
+            "wall_ms": 9.638,
+            "peak_rss_mib": 4.203,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "errors/trait_method_duplicate",
+      "category": "errors",
+      "outcome": "compile_error",
+      "description": "canonical trait error: trait_method_duplicate",
+      "optional_envs": [],
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 122,
+        "has_struct": 0,
+        "has_impl": 0,
+        "has_trait": 1
+      },
+      "input_expected": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 122,
+        "has_struct": 0,
+        "has_impl": 0,
+        "has_trait": 1
+      },
+      "input_ok": true,
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TRAIT-DUP]: module 'app' line 4: duplicate trait method 'show' in 'Show'\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TRAIT-DUP]: module 'app' line 4: duplicate trait method 'show' in 'Show'\n",
+            "stage": "emit-wasm",
+            "wall_ms": 9.288,
+            "peak_rss_mib": 4.16,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TRAIT-DUP]: module 'app' line 4: duplicate trait method 'show' in 'Show'\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TRAIT-DUP]: module 'app' line 4: duplicate trait method 'show' in 'Show'\n",
+            "stage": "run",
+            "wall_ms": 9.631,
+            "peak_rss_mib": 4.242,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TRAIT-DUP]: module 'app' line 4: duplicate trait method 'show' in 'Show'\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TRAIT-DUP]: module 'app' line 4: duplicate trait method 'show' in 'Show'\n",
+            "stage": "run",
+            "wall_ms": 9.736,
+            "peak_rss_mib": 4.16,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TRAIT-DUP]: module 'app' line 4: duplicate trait method 'show' in 'Show'\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TRAIT-DUP]: module 'app' line 4: duplicate trait method 'show' in 'Show'\n",
+            "stage": "build",
+            "wall_ms": 9.793,
+            "peak_rss_mib": 4.184,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "errors/unknown_bound",
+      "category": "errors",
+      "outcome": "compile_error",
+      "description": "canonical trait error: unknown_bound",
+      "optional_envs": [],
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 92,
+        "has_struct": 0,
+        "has_impl": 0,
+        "has_trait": 0
+      },
+      "input_expected": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 92,
+        "has_struct": 0,
+        "has_impl": 0,
+        "has_trait": 0
+      },
+      "input_ok": true,
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TRAIT-UNKNOWN]: module 'app' line 2: unknown trait 'NoSuchTrait' in bound of 'T'\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TRAIT-UNKNOWN]: module 'app' line 2: unknown trait 'NoSuchTrait' in bound of 'T'\n",
+            "stage": "emit-wasm",
+            "wall_ms": 9.272,
+            "peak_rss_mib": 4.148,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TRAIT-UNKNOWN]: module 'app' line 2: unknown trait 'NoSuchTrait' in bound of 'T'\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TRAIT-UNKNOWN]: module 'app' line 2: unknown trait 'NoSuchTrait' in bound of 'T'\n",
+            "stage": "run",
+            "wall_ms": 9.667,
+            "peak_rss_mib": 4.203,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TRAIT-UNKNOWN]: module 'app' line 2: unknown trait 'NoSuchTrait' in bound of 'T'\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TRAIT-UNKNOWN]: module 'app' line 2: unknown trait 'NoSuchTrait' in bound of 'T'\n",
+            "stage": "run",
+            "wall_ms": 9.568,
+            "peak_rss_mib": 4.195,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TRAIT-UNKNOWN]: module 'app' line 2: unknown trait 'NoSuchTrait' in bound of 'T'\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TRAIT-UNKNOWN]: module 'app' line 2: unknown trait 'NoSuchTrait' in bound of 'T'\n",
+            "stage": "build",
+            "wall_ms": 9.744,
+            "peak_rss_mib": 4.156,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "errors/unknown_trait",
+      "category": "errors",
+      "outcome": "compile_error",
+      "description": "canonical trait error: unknown_trait",
+      "optional_envs": [],
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 146,
+        "has_struct": 1,
+        "has_impl": 1,
+        "has_trait": 1
+      },
+      "input_expected": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 146,
+        "has_struct": 1,
+        "has_impl": 1,
+        "has_trait": 1
+      },
+      "input_ok": true,
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TRAIT-UNKNOWN]: module 'app' line 3: unknown trait 'NoSuchTrait'\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TRAIT-UNKNOWN]: module 'app' line 3: unknown trait 'NoSuchTrait'\n",
+            "stage": "emit-wasm",
+            "wall_ms": 9.437,
+            "peak_rss_mib": 4.148,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TRAIT-UNKNOWN]: module 'app' line 3: unknown trait 'NoSuchTrait'\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TRAIT-UNKNOWN]: module 'app' line 3: unknown trait 'NoSuchTrait'\n",
+            "stage": "run",
+            "wall_ms": 9.73,
+            "peak_rss_mib": 4.477,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TRAIT-UNKNOWN]: module 'app' line 3: unknown trait 'NoSuchTrait'\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TRAIT-UNKNOWN]: module 'app' line 3: unknown trait 'NoSuchTrait'\n",
+            "stage": "run",
+            "wall_ms": 9.692,
+            "peak_rss_mib": 4.23,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TRAIT-UNKNOWN]: module 'app' line 3: unknown trait 'NoSuchTrait'\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TRAIT-UNKNOWN]: module 'app' line 3: unknown trait 'NoSuchTrait'\n",
+            "stage": "build",
+            "wall_ms": 9.501,
+            "peak_rss_mib": 4.195,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        }
+      },
+      "status": "pass"
+    }
+  ],
+  "checks": {
+    "all_required_pass": true,
+    "zero_required_fail": true,
+    "zero_required_unsupported": true,
+    "zero_optional_mismatch": true,
+    "zero_skipped": true,
+    "input_limits_ok": true,
+    "time_and_rss_limits_ok": true,
+    "run_stdout_parity_4env": true,
+    "compile_error_canonical_4env": true,
+    "trait_syntax_used": true,
+    "overall_ok": true
+  },
+  "summary": {
+    "tests": 21,
+    "positive": 7,
+    "negative": 14,
+    "required_env_cells": 82,
+    "optional_unsupported_cells": 2,
+    "status_counts": {
+      "pass": 82,
+      "fail": 0,
+      "unsupported": 2,
+      "skipped": 0
+    },
+    "required_fail": 0,
+    "optional_mismatch": 0,
+    "input_fail": 0,
+    "budget_fail": 0,
+    "failed_cells": [],
+    "overall_ok": true
+  }
+}

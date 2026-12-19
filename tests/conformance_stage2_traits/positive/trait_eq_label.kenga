@@ -1,0 +1,29 @@
+module app;
+
+trait Eq {
+    fn eq(self: Self, other: Self) -> i64;
+    fn label(self: Self) -> str;
+}
+
+struct Point { x: i64, y: i64 }
+
+impl Eq for Point {
+    export fn eq(self: Point, other: Point) -> i64 {
+        if self.x == other.x && self.y == other.y { return 1; }
+        return 0;
+    }
+    export fn label(self: Point) -> str {
+        return "p:" + to_str(self.x) + ":" + to_str(self.y);
+    }
+}
+
+fn main() -> i64 {
+    let a: Point = Point { x: 1, y: 2 };
+    let b: Point = Point { x: 1, y: 2 };
+    let c: Point = Point { x: 2, y: 1 };
+    println(a.eq(b));
+    println(a.eq(c));
+    println(a.label());
+    println(c.label());
+    return 0;
+}

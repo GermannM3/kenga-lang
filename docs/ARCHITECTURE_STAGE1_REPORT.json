@@ -35,7 +35,7 @@
       "ok": true,
       "emit": {
         "exit": 0,
-        "wall_ms": 9.596,
+        "wall_ms": 7.507,
         "peak_rss_mib": null,
         "timed_out": false,
         "stderr": ""
@@ -55,7 +55,7 @@
       "ok": true,
       "emit": {
         "exit": 0,
-        "wall_ms": 7.539,
+        "wall_ms": 6.567,
         "peak_rss_mib": null,
         "timed_out": false,
         "stderr": ""
@@ -75,7 +75,7 @@
       "ok": true,
       "emit": {
         "exit": 0,
-        "wall_ms": 7.915,
+        "wall_ms": 11.059,
         "peak_rss_mib": null,
         "timed_out": false,
         "stderr": ""
@@ -95,7 +95,7 @@
       "ok": true,
       "emit": {
         "exit": 0,
-        "wall_ms": 8.391,
+        "wall_ms": 10.793,
         "peak_rss_mib": null,
         "timed_out": false,
         "stderr": ""
@@ -115,7 +115,7 @@
       "ok": true,
       "emit": {
         "exit": 0,
-        "wall_ms": 6.819,
+        "wall_ms": 7.708,
         "peak_rss_mib": null,
         "timed_out": false,
         "stderr": ""
@@ -314,7 +314,7 @@
       "language-gate-l0": {
         "ok": true,
         "exit": 0,
-        "wall_ms": 25092.287,
+        "wall_ms": 25185.838,
         "summary": {
           "programs": 10,
           "programs_ok": 10,
@@ -326,7 +326,7 @@
       "language-gate-l1": {
         "ok": true,
         "exit": 0,
-        "wall_ms": 21860.425,
+        "wall_ms": 21944.166,
         "summary": {
           "tests": 18,
           "required_env_cells": 71,
@@ -344,7 +344,7 @@
       "language-gate-l2": {
         "ok": true,
         "exit": 0,
-        "wall_ms": 8580.107,
+        "wall_ms": 8654.551,
         "summary": {
           "tests": 29,
           "required_env_cells": 116,
@@ -362,7 +362,7 @@
       "language-gate-l2-1": {
         "ok": true,
         "exit": 0,
-        "wall_ms": 43248.817,
+        "wall_ms": 45020.834,
         "summary": {
           "tests": 32,
           "required_env_cells": 128,
@@ -382,7 +382,7 @@
       "language-gate-l2-2": {
         "ok": true,
         "exit": 0,
-        "wall_ms": 40726.34,
+        "wall_ms": 41098.19,
         "summary": {
           "projects": 4,
           "scenarios": 22,
@@ -408,7 +408,7 @@
       "language-gate-oop-a": {
         "ok": true,
         "exit": 0,
-        "wall_ms": 15760.723,
+        "wall_ms": 15676.573,
         "summary": {
           "tests": 31,
           "positive": 11,
@@ -431,13 +431,13 @@
     "selfhost": {
       "ok": true,
       "exit": 0,
-      "wall_ms": 83467.328,
+      "wall_ms": 85370.531,
       "fixpoint_bytes": 480599
     },
     "wasm_smoke": {
       "ok": true,
       "exit": 0,
-      "wall_ms": 7349.328
+      "wall_ms": 7455.112
     },
     "skipped": false,
     "ok": true
@@ -445,8 +445,8 @@
   "metrics": {
     "frontend_source": {
       "bootstrap/kenga_l2.c": {
-        "bytes": 126458,
-        "lines": 3282
+        "bytes": 137885,
+        "lines": 3511
       },
       "bootstrap/kenga_lite.c": {
         "bytes": 19481,
@@ -502,12 +502,12 @@
     },
     "total_fixture_ir_bytes": 59538,
     "total_fixture_module_source_bytes": 6149,
-    "max_fixture_ir_wall_ms": 9.596,
+    "max_fixture_ir_wall_ms": 11.059,
     "corpus_cases": 92,
     "corpus_failures": 0,
     "source_budget_checks": {
       "kenga_l2_c_bytes": {
-        "actual": 126458,
+        "actual": 137885,
         "max": 140000,
         "ok": true
       },

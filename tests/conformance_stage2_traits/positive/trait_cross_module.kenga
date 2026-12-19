@@ -1,0 +1,9 @@
+module app;
+import "../fixtures/traits.kenga" as tm;
+
+fn main() -> i64 {
+    let t: Tag = Tag { n: 5 };
+    println(t.label());
+    println(tm::get_label(t));
+    return 0;
+}

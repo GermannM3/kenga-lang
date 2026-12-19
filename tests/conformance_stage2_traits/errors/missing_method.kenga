@@ -1,0 +1,10 @@
+module app;
+trait Two {
+    fn a(self: Self) -> i64;
+    fn b(self: Self) -> i64;
+}
+struct Point { x: i64 }
+impl Two for Point {
+    fn a(self: Point) -> i64 { return self.x; }
+}
+fn main() -> i64 { return 0; }

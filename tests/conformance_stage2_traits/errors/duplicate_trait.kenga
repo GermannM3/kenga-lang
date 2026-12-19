@@ -1,0 +1,4 @@
+module app;
+trait Show { fn show(self: Self) -> str; }
+trait Show { fn other(self: Self) -> str; }
+fn main() -> i64 { return 0; }

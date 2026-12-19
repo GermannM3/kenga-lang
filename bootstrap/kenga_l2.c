@@ -28,6 +28,12 @@ typedef struct {
 } L2Tok;
 
 typedef struct L2Module L2Module;
+typedef struct L2Trait L2Trait;
+
+typedef struct {
+  int n;
+  L2Trait *list[4];
+} L2TraitBound;
 
 typedef struct {
   char *name;
@@ -43,6 +49,7 @@ typedef struct {
   int decl_end;
   L2Type *tparams;
   int ntparams;
+  L2TraitBound *tbounds;
 } L2Func;
 
 typedef struct {
@@ -97,7 +104,17 @@ typedef struct {
   char *backend;
   int span_start;
   int span_end;
+  L2Trait *trait_owner;
 } L2Method;
+
+struct L2Trait {
+  char *name;
+  L2Module *mod;
+  int exported;
+  L2Func *methods;
+  int nmethods;
+  int cap_methods;
+};
 
 struct L2Module {
   int id;
@@ -131,6 +148,14 @@ static L2Struct **g_oop_structs = NULL;
 static int g_oop_nstructs = 0, g_oop_capstructs = 0;
 static L2Method *g_oop_methods = NULL;
 static int g_oop_nmethods = 0, g_oop_capmethods = 0;
+static L2Trait **g_l2_traits = NULL;
+static int g_l2_ntraits = 0, g_l2_captraits = 0;
+typedef struct {
+  L2Trait *tr;
+  L2Struct *st;
+} L2TraitImpl;
+static L2TraitImpl *g_l2_timpls = NULL;
+static int g_l2_ntimpls = 0, g_l2_captimpls = 0;
 typedef struct {
   int module_id;
   int start_tok;
@@ -149,6 +174,7 @@ static char *l2_xstrdup(const char *s);
 static void l2_edit_add(L2Module *m, int start, int end, const char *text);
 static char *l2_expect_ident(L2Module *m, int *pos, const char *code, const char *what);
 static int l2_struct_id(L2Struct *st);
+static int l2_type_equal(L2Type a, L2Type b);
 typedef struct {
   char *name;
   int kind; /* 0 List, 1 Map, 2 generic struct instance */
@@ -227,6 +253,7 @@ static const char *l2_backend_type_name(L2Type t) {
 }
 static void l2_types_reset(void) {
   g_l2_ngtypes = 0; g_l2_ntparams = 0; g_l2_tp_scope = NULL; g_l2_ntp_scope = 0;
+  g_l2_ntraits = 0; g_l2_ntimpls = 0;
 }
 static L2Type l2_make_tparam(const char *name) {
   int i;
@@ -665,24 +692,64 @@ static int l2_tp_scope_find(const char *name, L2Type *out) {
   return 0;
 }
 static void l2_tp_scope_set(L2Type *params, int n) { g_l2_tp_scope = params; g_l2_ntp_scope = n; }
-static L2Type *l2_parse_tparams(L2Module *m, int *pos, const char *code, int *out_n, int delete_tokens) {
+static L2Trait *l2_trait_by_name(const char *name) {
+  int i;
+  for (i = 0; i < g_l2_ntraits; i++) if (strcmp(g_l2_traits[i]->name, name) == 0) return g_l2_traits[i];
+  return NULL;
+}
+static L2Func *l2_trait_find_method(L2Trait *tr, const char *name) {
+  int i;
+  for (i = 0; i < tr->nmethods; i++) if (strcmp(tr->methods[i].name, name) == 0) return &tr->methods[i];
+  return NULL;
+}
+static int l2_struct_implements_trait(L2Struct *st, L2Trait *tr) {
+  int i;
+  for (i = 0; i < g_l2_ntimpls; i++) if (g_l2_timpls[i].tr == tr && g_l2_timpls[i].st == st) return 1;
+  return 0;
+}
+static L2Type *l2_parse_tparams(L2Module *m, int *pos, const char *code, int *out_n, int delete_tokens, int allow_bounds, L2TraitBound **out_bounds) {
   L2Type *arr = NULL;
-  int n = 0, cap = 0, lt;
+  L2TraitBound *bounds = NULL;
+  int n = 0, cap = 0, lt, i;
   *out_n = 0;
+  if (out_bounds) *out_bounds = NULL;
   if (!l2_tok_is(m, *pos, "<")) return NULL;
   lt = *pos; (*pos)++;
   for (;;) {
-    int i; char *name;
+    int j; char *name;
+    L2TraitBound *bd = NULL;
     if (*pos >= m->ntoks || m->toks[*pos].kind != L2_TOK_IDENT)
       l2_error_at(m, *pos, code, "expected type parameter name");
     if (strcmp(m->toks[*pos].text, ">") == 0)
       l2_error_at(m, *pos, "L2-TYPE-GENERIC-ARITY", "empty type parameter list");
     name = l2_expect_ident(m, pos, code, "type parameter name");
-    for (i = 0; i < n; i++) if (strcmp(l2_type_name(arr[i]), name) == 0)
+    for (j = 0; j < n; j++) if (strcmp(l2_type_name(arr[j]), name) == 0)
       l2_error_at(m, *pos - 1, "L2-TYPE-GENERIC-ARITY", "duplicate type parameter '%s'", name);
     if (n >= 4) l2_error_at(m, *pos - 1, "L2-TYPE-GENERIC-ARITY", "too many type parameters (max 4)");
-    if (n >= cap) { int nc = cap ? cap * 2 : 4; arr = (L2Type *)realloc(arr, (size_t)nc * sizeof(L2Type)); cap = nc; }
-    arr[n++] = l2_make_tparam(name);
+    if (n >= cap) { int nc = cap ? cap * 2 : 4; arr = (L2Type *)realloc(arr, (size_t)nc * sizeof(L2Type)); bounds = (L2TraitBound *)realloc(bounds, (size_t)nc * sizeof(L2TraitBound)); cap = nc; }
+    arr[n] = l2_make_tparam(name);
+    memset(&bounds[n], 0, sizeof(L2TraitBound));
+    if (l2_tok_is(m, *pos, ":")) {
+      if (!allow_bounds) l2_error_at(m, *pos, "L2-TRAIT-SYNTAX", "trait bounds are supported on generic functions in this slice");
+      (*pos)++;
+      for (;;) {
+        char *tn;
+        L2Trait *tr;
+        if (*pos >= m->ntoks || m->toks[*pos].kind != L2_TOK_IDENT)
+          l2_error_at(m, *pos, "L2-TRAIT-SYNTAX", "expected trait name in bound of '%s'", name);
+        tn = l2_expect_ident(m, pos, "L2-TRAIT-SYNTAX", "trait name");
+        tr = l2_trait_by_name(tn);
+        if (!tr) l2_error_at(m, *pos - 1, "L2-TRAIT-UNKNOWN", "unknown trait '%s' in bound of '%s'", tn, name);
+        if (tr->mod != m && !tr->exported) l2_error_at(m, *pos - 1, "L2-TRAIT-UNKNOWN", "trait '%s' is private to module '%s'", tn, tr->mod->name);
+        if (bounds[n].n >= 4) l2_error_at(m, *pos - 1, "L2-TRAIT-BOUND", "too many trait bounds on '%s' (max 4)", name);
+        bd = &bounds[n];
+        bd->list[bd->n++] = tr;
+        free(tn);
+        if (l2_tok_is(m, *pos, "+")) { (*pos)++; continue; }
+        break;
+      }
+    }
+    n++;
     if (l2_tok_is(m, *pos, ",")) { (*pos)++; continue; }
     break;
   }
@@ -690,8 +757,10 @@ static L2Type *l2_parse_tparams(L2Module *m, int *pos, const char *code, int *ou
   (*pos)++;
   if (delete_tokens) l2_edit_add(m, lt, *pos, "");
   *out_n = n;
+  if (out_bounds) *out_bounds = bounds; else free(bounds);
   return arr;
 }
+
 static int l2_valid_map_key(L2Type t) { return t == L2_TY_I64 || t == L2_TY_STR; }
 static void l2_tr_expect_gt(L2TypeReader *tr) {
   L2Module *m = tr->m;
@@ -995,7 +1064,7 @@ static void l2_parse_struct_decl(L2Module *m, int *pos, int exported, int start)
   }
   st = (L2Struct *)calloc(1, sizeof(L2Struct));
   st->name = name; st->mod = m; st->exported = exported;
-  if (l2_tok_is(m, *pos, "<")) st->tparams = l2_parse_tparams(m, pos, "OOP-SYNTAX", &st->ntparams, 0);
+  if (l2_tok_is(m, *pos, "<")) st->tparams = l2_parse_tparams(m, pos, "OOP-SYNTAX", &st->ntparams, 0, 0, NULL);
   if (g_oop_nstructs >= g_oop_capstructs) {
     int nc = g_oop_capstructs ? g_oop_capstructs * 2 : 8;
     g_oop_structs = (L2Struct **)realloc(g_oop_structs, (size_t)nc * sizeof(L2Struct *));
@@ -1046,17 +1115,115 @@ static void l2_parse_struct_decl(L2Module *m, int *pos, int exported, int start)
   }
 }
 
+static void l2_parse_trait(L2Module *m, int *pos, int exported, int start) {
+  L2Trait *tr;
+  char *name;
+  if (!l2_tok_is(m, *pos, "trait")) l2_error_at(m, *pos, "L2-TRAIT-SYNTAX", "expected 'trait'");
+  (*pos)++;
+  name = l2_expect_ident(m, pos, "L2-TRAIT-SYNTAX", "trait name");
+  if (l2_trait_by_name(name)) l2_error_at(m, start, "L2-TRAIT-DUP", "duplicate trait '%s'", name);
+  if (l2_tok_is(m, *pos, "<")) l2_error_at(m, *pos, "L2-TRAIT-SYNTAX", "generic traits are not supported in this slice");
+  tr = (L2Trait *)calloc(1, sizeof(L2Trait));
+  tr->name = name; tr->mod = m; tr->exported = exported;
+  if (g_l2_ntraits >= g_l2_captraits) {
+    int nc = g_l2_captraits ? g_l2_captraits * 2 : 8;
+    g_l2_traits = (L2Trait **)realloc(g_l2_traits, (size_t)nc * sizeof(L2Trait *));
+    if (!g_l2_traits) { fprintf(stderr, "kenga: out of memory\n"); exit(1); }
+    g_l2_captraits = nc;
+  }
+  g_l2_traits[g_l2_ntraits++] = tr;
+  l2_expect_tok(m, pos, "{", "L2-TRAIT-SYNTAX");
+  while (!l2_tok_is(m, *pos, "}")) {
+    L2Func meth;
+    L2Type self_tp = l2_make_tparam("Self"), pty;
+    int exp = 0, j;
+    char *pn = NULL;
+    memset(&meth, 0, sizeof(meth));
+    if (l2_tok_is(m, *pos, "export")) { exp = 1; (*pos)++; }
+    if (!l2_tok_is(m, *pos, "fn")) l2_error_at(m, *pos, "L2-TRAIT-SYNTAX", "expected fn in trait '%s'", tr->name);
+    (*pos)++;
+    meth.name = l2_expect_ident(m, pos, "L2-TRAIT-SYNTAX", "trait method name");
+    meth.line = m->toks[*pos - 1].line;
+    if (l2_trait_find_method(tr, meth.name)) l2_error_at(m, *pos - 1, "L2-TRAIT-DUP", "duplicate trait method '%s' in '%s'", meth.name, tr->name);
+    if (!l2_tok_is(m, *pos, "(")) l2_error_at(m, *pos, "L2-TRAIT-SIG", "expected '(' for trait method '%s'", meth.name);
+    (*pos)++;
+    l2_tp_scope_set(&self_tp, 1);
+    if (!l2_tok_is(m, *pos, ")")) {
+      for (;;) {
+        pn = l2_expect_ident(m, pos, "L2-TRAIT-SIG", "parameter name");
+        if (!l2_tok_is(m, *pos, ":")) l2_error_at(m, *pos, "L2-TRAIT-SIG", "parameter '%s' requires explicit type", pn);
+        (*pos)++;
+        if (*pos >= m->ntoks || m->toks[*pos].kind != L2_TOK_IDENT) l2_error_at(m, *pos, "L2-TRAIT-SIG", "expected parameter type");
+        pty = l2_parse_type(m, pos, "L2-TRAIT-SIG");
+        for (j = 0; j < meth.nparams; j++) if (strcmp(meth.pnames[j], pn) == 0)
+          l2_error_at(m, *pos - 1, "L2-TRAIT-SIG", "duplicate parameter '%s' in trait method '%s'", pn, meth.name);
+        meth.pnames = (char **)realloc(meth.pnames, (size_t)(meth.nparams + 1) * sizeof(char *));
+        meth.ptypes = (L2Type *)realloc(meth.ptypes, (size_t)(meth.nparams + 1) * sizeof(L2Type));
+        meth.pnames[meth.nparams] = pn; meth.ptypes[meth.nparams] = pty; meth.nparams++;
+        if (l2_tok_is(m, *pos, ",")) { (*pos)++; continue; }
+        break;
+      }
+    }
+    l2_expect_tok(m, pos, ")", "L2-TRAIT-SIG");
+    if (!l2_tok_is(m, *pos, "->")) l2_error_at(m, *pos, "L2-TRAIT-SIG", "trait method '%s' requires explicit return type", meth.name);
+    (*pos)++;
+    if (*pos >= m->ntoks || m->toks[*pos].kind != L2_TOK_IDENT) l2_error_at(m, *pos, "L2-TRAIT-SIG", "expected return type for trait method '%s'", meth.name);
+    meth.ret = l2_parse_type(m, pos, "L2-TRAIT-SIG");
+    l2_tp_scope_set(NULL, 0);
+    if (meth.nparams < 1 || strcmp(meth.pnames[0], "self") != 0 || meth.ptypes[0] != self_tp)
+      l2_error_at(m, *pos - 1, "L2-TRAIT-SIG", "first parameter of trait method '%s' must be self: Self", meth.name);
+    if (l2_tok_is(m, *pos, ";")) (*pos)++;
+    else if (!l2_tok_is(m, *pos, "}")) l2_error_at(m, *pos, "L2-TRAIT-SYNTAX", "expected ';' after trait method '%s'", meth.name);
+    meth.exported = exp;
+    if (tr->nmethods >= tr->cap_methods) {
+      int nc = tr->cap_methods ? tr->cap_methods * 2 : 4;
+      tr->methods = (L2Func *)realloc(tr->methods, (size_t)nc * sizeof(L2Func));
+      if (!tr->methods) { fprintf(stderr, "kenga: out of memory\n"); exit(1); }
+      tr->cap_methods = nc;
+    }
+    tr->methods[tr->nmethods++] = meth;
+  }
+  (*pos)++;
+  if (l2_tok_is(m, *pos, ";")) (*pos)++;
+  l2_edit_add(m, start, *pos, "");
+}
+
 static void l2_parse_impl(L2Module *m, int *pos, int start) {
   char *tname; L2Struct *st; int body_close;
   L2Type *impl_tp = NULL, target_ty = L2_TY_UNKNOWN;
   int impl_ntp = 0, i;
+  L2Trait *trait_impl = NULL;
   if (!l2_tok_is(m, *pos, "impl")) l2_error_at(m, *pos, "OOP-SYNTAX", "expected 'impl'");
   (*pos)++;
   if (l2_tok_is(m, *pos, "<")) {
-    impl_tp = l2_parse_tparams(m, pos, "OOP-SYNTAX", &impl_ntp, 0);
+    impl_tp = l2_parse_tparams(m, pos, "OOP-SYNTAX", &impl_ntp, 0, 0, NULL);
     l2_tp_scope_set(impl_tp, impl_ntp);
   }
-  if (*pos < m->ntoks && m->toks[*pos].kind == L2_TOK_IDENT && !l2_tok_is(m, *pos + 1, "<")) {
+  if (*pos < m->ntoks && m->toks[*pos].kind == L2_TOK_IDENT && l2_tok_is(m, *pos + 1, "for")) {
+    char *trname = l2_expect_ident(m, pos, "OOP-SYNTAX", "impl trait name");
+    L2Trait *tr = l2_trait_by_name(trname);
+    if (!tr) l2_error_at(m, *pos - 1, "L2-TRAIT-UNKNOWN", "unknown trait '%s'", trname);
+    if (tr->mod != m && !tr->exported) l2_error_at(m, *pos - 1, "L2-TRAIT-UNKNOWN", "trait '%s' is private to module '%s'", trname, tr->mod->name);
+    free(trname);
+    (*pos)++;
+    target_ty = l2_parse_type(m, pos, "OOP-SYNTAX");
+    st = l2_type_struct(target_ty);
+    if (!st) l2_error_at(m, *pos - 1, "OOP-UNKNOWN-STRUCT", "impl trait target is not a struct");
+    tname = st->name;
+    if (l2_is_gstruct_ty(target_ty)) {
+      if (st->ntparams != impl_ntp) l2_error_at(m, start, "L2-TYPE-GENERIC-ARITY", "impl for '%s' expects %d type parameter(s), got %d", tname, st->ntparams, impl_ntp);
+      for (i = 0; i < impl_ntp; i++) {
+        if (l2_gtype_arg(target_ty, i) != impl_tp[i])
+          l2_error_at(m, start, "OOP-SYNTAX", "impl target must use its declared type parameters in order");
+      }
+    } else {
+      if (impl_ntp > 0) l2_error_at(m, start, "L2-TYPE-GENERIC-ARITY", "non-generic struct '%s' cannot have impl type parameters", tname);
+      if (!L2_IS_STRUCT_TY(target_ty)) l2_error_at(m, start, "OOP-SYNTAX", "invalid impl target");
+    }
+    if (l2_struct_implements_trait(st, tr))
+      l2_error_at(m, start, "L2-TRAIT-DUP", "trait '%s' is already implemented for struct '%s'", tr->name, tname);
+    trait_impl = tr;
+  } else if (*pos < m->ntoks && m->toks[*pos].kind == L2_TOK_IDENT && !l2_tok_is(m, *pos + 1, "<")) {
     tname = l2_expect_ident(m, pos, "OOP-SYNTAX", "impl type name");
     st = l2_struct_by_name(tname);
     if (!st) l2_error_at(m, *pos - 1, "OOP-UNKNOWN-STRUCT", "unknown struct '%s'", tname);
@@ -1088,12 +1255,15 @@ static void l2_parse_impl(L2Module *m, int *pos, int start) {
     (*pos)++;
     mn = l2_expect_ident(m, pos, "OOP-SYNTAX", "method name");
     if (l2_method_find(st, mn)) l2_error_at(m, mstart, "OOP-DUP-METHOD", "duplicate method '%s' on struct '%s'", mn, tname);
+    if (trait_impl && !l2_trait_find_method(trait_impl, mn))
+      l2_error_at(m, mstart, "L2-TRAIT-EXTRA", "method '%s' is not declared by trait '%s'", mn, trait_impl->name);
     if (!l2_tok_is(m, *pos, "(")) l2_error_at(m, *pos, "OOP-SYNTAX", "expected '('");
     (*pos)++;
     meth.sig.name = mn;
     meth.sig.exported = 0; /* container method visibility tracked separately */
     meth.sig.tparams = impl_tp; meth.sig.ntparams = impl_ntp;
     meth.name = mn; meth.exported = exp; meth.owner = st; meth.mod = m;
+    meth.trait_owner = trait_impl;
     if (!l2_tok_is(m, *pos, ")")) {
       while (1) {
         int ptok; char *pn = l2_expect_ident(m, pos, "OOP-METHOD-SIG", "parameter name");
@@ -1124,6 +1294,22 @@ static void l2_parse_impl(L2Module *m, int *pos, int start) {
     (*pos)++;
     if (*pos >= m->ntoks || m->toks[*pos].kind != L2_TOK_IDENT) l2_error_at(m, *pos, "OOP-METHOD-SIG", "expected return type for method '%s'", mn);
     meth.sig.ret = l2_parse_type(m, pos, "OOP-METHOD-SIG");
+    if (trait_impl) {
+      L2Func *tmeth = l2_trait_find_method(trait_impl, mn);
+      L2Type self_tp = l2_make_tparam("Self");
+      L2Type sub_from[1], sub_to[1];
+      int k, sig_ok = 1;
+      sub_from[0] = self_tp; sub_to[0] = target_ty;
+      if (!tmeth || meth.sig.nparams != tmeth->nparams) sig_ok = 0;
+      else {
+        for (k = 0; k < meth.sig.nparams; k++) {
+          L2Type want = l2_type_subst(tmeth->ptypes[k], sub_from, sub_to, 1);
+          if (!l2_type_equal(meth.sig.ptypes[k], want)) { sig_ok = 0; break; }
+        }
+        if (!l2_type_equal(meth.sig.ret, l2_type_subst(tmeth->ret, sub_from, sub_to, 1))) sig_ok = 0;
+      }
+      if (!sig_ok) l2_error_at(m, mstart, "L2-TRAIT-SIG", "method '%s' signature does not match trait '%s'", mn, trait_impl->name);
+    }
     if (!l2_tok_is(m, *pos, "{")) l2_error_at(m, *pos, "OOP-SYNTAX", "expected '{' for method '%s'", mn);
     open_i = *pos; depth = 0; close_i = -1;
     while (*pos < m->ntoks) {
@@ -1156,6 +1342,27 @@ static void l2_parse_impl(L2Module *m, int *pos, int start) {
     free(hdr);
   }
   l2_tp_scope_set(NULL, 0);
+  if (trait_impl) {
+    int ti;
+    for (ti = 0; ti < trait_impl->nmethods; ti++) {
+      L2Func *tm = &trait_impl->methods[ti];
+      int found = 0, mi;
+      for (mi = 0; mi < g_oop_nmethods; mi++) {
+        if (g_oop_methods[mi].owner == st && g_oop_methods[mi].trait_owner == trait_impl &&
+            strcmp(g_oop_methods[mi].name, tm->name) == 0) { found = 1; break; }
+      }
+      if (!found) l2_error_at(m, start, "L2-TRAIT-MISSING", "trait impl for '%s' missing method '%s' of trait '%s'", tname, tm->name, trait_impl->name);
+    }
+    if (g_l2_ntimpls >= g_l2_captimpls) {
+      int nc = g_l2_captimpls ? g_l2_captimpls * 2 : 8;
+      g_l2_timpls = (L2TraitImpl *)realloc(g_l2_timpls, (size_t)nc * sizeof(L2TraitImpl));
+      if (!g_l2_timpls) { fprintf(stderr, "kenga: out of memory\n"); exit(1); }
+      g_l2_captimpls = nc;
+    }
+    g_l2_timpls[g_l2_ntimpls].tr = trait_impl;
+    g_l2_timpls[g_l2_ntimpls].st = st;
+    g_l2_ntimpls++;
+  }
   body_close = *pos;
   l2_edit_add(m, body_close, body_close + 1, "");
   (*pos)++;
@@ -1334,7 +1541,7 @@ static void l2_parse_function(L2Module *m, int *pos, int exported, int start) {
     l2_error_at(m, start, "L2-MOD-DUP", "duplicate function '%s'", fn.name);
   }
   if (l2_tok_is(m, *pos, "<")) {
-    fn.tparams = l2_parse_tparams(m, pos, "L2-TYPE-SIG", &fn.ntparams, 1);
+    fn.tparams = l2_parse_tparams(m, pos, "L2-TYPE-SIG", &fn.ntparams, 1, 1, &fn.tbounds);
     l2_tp_scope_set(fn.tparams, fn.ntparams);
   }
   l2_expect_tok(m, pos, "(", "L2-MOD-SYNTAX");
@@ -1450,6 +1657,7 @@ static L2Module *l2_load_module(const char *raw_path, L2Module *from, int line, 
     if (l2_tok_is(m, pos, "export")) {
       if (l2_tok_is(m, pos + 1, "struct")) { pos++; l2_parse_struct_decl(m, &pos, 1, start); continue; }
       if (l2_tok_is(m, pos + 1, "impl")) { pos++; l2_parse_impl(m, &pos, start); continue; }
+      if (l2_tok_is(m, pos + 1, "trait")) { pos++; l2_parse_trait(m, &pos, 1, start); continue; }
       m->skip[pos] = 1;
       pos++;
       if (!l2_tok_is(m, pos, "fn")) {
@@ -1460,6 +1668,7 @@ static L2Module *l2_load_module(const char *raw_path, L2Module *from, int line, 
     }
     if (l2_tok_is(m, pos, "struct")) { l2_parse_struct_decl(m, &pos, 0, start); continue; }
     if (l2_tok_is(m, pos, "impl")) { l2_parse_impl(m, &pos, start); continue; }
+    if (l2_tok_is(m, pos, "trait")) { l2_parse_trait(m, &pos, 0, start); continue; }
     if (l2_tok_is(m, pos, "fn")) {
       l2_parse_function(m, &pos, 0, start);
       continue;
@@ -1645,9 +1854,29 @@ static L2Type l2_check_user_call(L2P *p, L2Func *f, const char *label, L2Args *a
               label, f->nparams, args->n);
   }
   if (f->ntparams > 0) {
-    L2Type to[4]; int filled[4];
+    L2Type to[4]; int filled[4], bi;
     if (!l2_unify_generic(f, args, to, filled))
       l2_p_fail(p, "L2-TYPE-GENERIC-ARG", "generic function '%s' argument types do not match its type parameters", label);
+    for (bi = 0; bi < f->ntparams; bi++) {
+      L2TraitBound *bd = f->tbounds ? &f->tbounds[bi] : NULL;
+      int ti;
+      if (!bd) continue;
+      for (ti = 0; ti < bd->n; ti++) {
+        L2Trait *tr = bd->list[ti];
+        L2Struct *base = l2_type_struct(to[bi]);
+        if (L2_IS_TPARAM(to[bi])) {
+          int found = 0, ci, cj;
+          L2Func *caller = p->fn;
+          if (caller) for (ci = 0; ci < caller->ntparams; ci++) if (caller->tparams[ci] == to[bi] && caller->tbounds)
+            for (cj = 0; cj < caller->tbounds[ci].n; cj++) if (caller->tbounds[ci].list[cj] == tr) found = 1;
+          if (!found)
+            l2_p_fail(p, "L2-TRAIT-BOUND", "type parameter '%s' does not guarantee trait '%s' required by '%s'", l2_type_name(to[bi]), tr->name, label);
+          continue;
+        }
+        if (!base || !l2_struct_implements_trait(base, tr))
+          l2_p_fail(p, "L2-TRAIT-BOUND", "type '%s' does not implement trait '%s' required by '%s'", l2_type_name(to[bi]), tr->name, label);
+      }
+    }
     return l2_type_subst(f->ret, f->tparams, to, f->ntparams);
   }
   for (i = 0; i < args->n; i++) {

@@ -1,0 +1,28 @@
+module app;
+
+struct Counter { n: i64 }
+
+impl Counter {
+    export fn bump(self: Counter) -> Counter {
+        return Counter { n: self.n + 1 };
+    }
+}
+
+trait Value {
+    fn value(self: Self) -> i64;
+}
+
+impl Value for Counter {
+    export fn value(self: Counter) -> i64 {
+        return self.n * 10;
+    }
+}
+
+fn main() -> i64 {
+    let c: Counter = Counter { n: 3 };
+    println(c.value());
+    let d: Counter = c.bump();
+    println(d.value());
+    println(d.n);
+    return 0;
+}

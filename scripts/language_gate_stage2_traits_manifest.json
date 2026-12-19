@@ -1,0 +1,833 @@
+{
+  "schema_version": 1,
+  "gate": "STAGE2-TRAITS",
+  "kind": "kenga_language_gate_stage2_traits",
+  "note": "Stage 2.2 traits slice: compile-time trait declarations, impl Trait for Struct contract checking (missing/extra/signature), concrete static dispatch through trait methods, generic trait impls (impl<T> Trait for Box<T>), generic function trait bounds (T: A + B) checked at call sites, cross-module trait impls, canonical L2-TRAIT-* errors. Trait method calls on abstract T are deferred (bounds are checked at call sites; erasure to dyn has no dispatch). Optional WASM generic-bound-on-struct is explicitly unsupported, never pass.",
+  "environments": [
+    "wasm",
+    "lite",
+    "more",
+    "native"
+  ],
+  "limits": {
+    "wasm": {
+      "wall_ms": 10000,
+      "peak_rss_mib": 256
+    },
+    "lite": {
+      "wall_ms": 10000,
+      "peak_rss_mib": 256
+    },
+    "more": {
+      "wall_ms": 60000,
+      "peak_rss_mib": 512
+    },
+    "native": {
+      "wall_ms": 10000,
+      "peak_rss_mib": 256
+    },
+    "build_timeout_ms": 60000,
+    "emit_timeout_ms": 60000,
+    "max_source_bytes_per_test": 131072,
+    "max_source_files_per_test": 32
+  },
+  "tests": [
+    {
+      "id": "positive/trait_cross_module",
+      "category": "positive",
+      "path": "tests/conformance_stage2_traits/positive/trait_cross_module.kenga",
+      "outcome": "run",
+      "description": "trait/static dispatch positive parity: trait_cross_module",
+      "input": {
+        "files": 2,
+        "modules": 1,
+        "source_bytes": 452,
+        "has_struct": 1,
+        "has_impl": 1,
+        "has_trait": 1
+      },
+      "expected": {
+        "wasm": {
+          "exit": 0,
+          "stdout": "tag:5\ntag:5\n",
+          "stderr": ""
+        },
+        "lite": {
+          "exit": 0,
+          "stdout": "tag:5\ntag:5\n",
+          "stderr": ""
+        },
+        "more": {
+          "exit": 0,
+          "stdout": "tag:5\ntag:5\n",
+          "stderr": ""
+        },
+        "native": {
+          "exit": 0,
+          "stdout": "tag:5\ntag:5\n",
+          "stderr": ""
+        }
+      }
+    },
+    {
+      "id": "positive/trait_eq_label",
+      "category": "positive",
+      "path": "tests/conformance_stage2_traits/positive/trait_eq_label.kenga",
+      "outcome": "run",
+      "description": "trait/static dispatch positive parity: trait_eq_label",
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 659,
+        "has_struct": 1,
+        "has_impl": 1,
+        "has_trait": 1
+      },
+      "expected": {
+        "wasm": {
+          "exit": 0,
+          "stdout": "1\n0\np:1:2\np:2:1\n",
+          "stderr": ""
+        },
+        "lite": {
+          "exit": 0,
+          "stdout": "1\n0\np:1:2\np:2:1\n",
+          "stderr": ""
+        },
+        "more": {
+          "exit": 0,
+          "stdout": "1\n0\np:1:2\np:2:1\n",
+          "stderr": ""
+        },
+        "native": {
+          "exit": 0,
+          "stdout": "1\n0\np:1:2\np:2:1\n",
+          "stderr": ""
+        }
+      }
+    },
+    {
+      "id": "positive/trait_generic_bound",
+      "category": "positive",
+      "path": "tests/conformance_stage2_traits/positive/trait_generic_bound.kenga",
+      "outcome": "run",
+      "description": "trait/static dispatch positive parity: trait_generic_bound",
+      "optional_envs": [
+        "wasm"
+      ],
+      "capability": "WASM MVP lacks boxing OOP struct values into dyn (type-erased generic T); generic bound on struct is explicitly unsupported, never pass",
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 382,
+        "has_struct": 1,
+        "has_impl": 1,
+        "has_trait": 1
+      },
+      "expected": {
+        "wasm": {
+          "unsupported": true,
+          "capability": "WASM MVP lacks boxing OOP struct values into dyn (type-erased generic T); generic bound on struct is explicitly unsupported, never pass"
+        },
+        "lite": {
+          "exit": 0,
+          "stdout": "point:9\n",
+          "stderr": ""
+        },
+        "more": {
+          "exit": 0,
+          "stdout": "point:9\n",
+          "stderr": ""
+        },
+        "native": {
+          "exit": 0,
+          "stdout": "point:9\n",
+          "stderr": ""
+        }
+      }
+    },
+    {
+      "id": "positive/trait_generic_struct",
+      "category": "positive",
+      "path": "tests/conformance_stage2_traits/positive/trait_generic_struct.kenga",
+      "outcome": "run",
+      "description": "trait/static dispatch positive parity: trait_generic_struct",
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 386,
+        "has_struct": 1,
+        "has_impl": 0,
+        "has_trait": 1
+      },
+      "expected": {
+        "wasm": {
+          "exit": 0,
+          "stdout": "box\nbox\n",
+          "stderr": ""
+        },
+        "lite": {
+          "exit": 0,
+          "stdout": "box\nbox\n",
+          "stderr": ""
+        },
+        "more": {
+          "exit": 0,
+          "stdout": "box\nbox\n",
+          "stderr": ""
+        },
+        "native": {
+          "exit": 0,
+          "stdout": "box\nbox\n",
+          "stderr": ""
+        }
+      }
+    },
+    {
+      "id": "positive/trait_multi_bounds",
+      "category": "positive",
+      "path": "tests/conformance_stage2_traits/positive/trait_multi_bounds.kenga",
+      "outcome": "run",
+      "description": "trait/static dispatch positive parity: trait_multi_bounds",
+      "optional_envs": [
+        "wasm"
+      ],
+      "capability": "WASM MVP lacks boxing OOP struct values into dyn (type-erased generic T); generic bound on struct is explicitly unsupported, never pass",
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 582,
+        "has_struct": 1,
+        "has_impl": 1,
+        "has_trait": 1
+      },
+      "expected": {
+        "wasm": {
+          "unsupported": true,
+          "capability": "WASM MVP lacks boxing OOP struct values into dyn (type-erased generic T); generic bound on struct is explicitly unsupported, never pass"
+        },
+        "lite": {
+          "exit": 0,
+          "stdout": "4\n1\n",
+          "stderr": ""
+        },
+        "more": {
+          "exit": 0,
+          "stdout": "4\n1\n",
+          "stderr": ""
+        },
+        "native": {
+          "exit": 0,
+          "stdout": "4\n1\n",
+          "stderr": ""
+        }
+      }
+    },
+    {
+      "id": "positive/trait_show_point",
+      "category": "positive",
+      "path": "tests/conformance_stage2_traits/positive/trait_show_point.kenga",
+      "outcome": "run",
+      "description": "trait/static dispatch positive parity: trait_show_point",
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 396,
+        "has_struct": 1,
+        "has_impl": 1,
+        "has_trait": 1
+      },
+      "expected": {
+        "wasm": {
+          "exit": 0,
+          "stdout": "(1,2)\n(30,4)\n",
+          "stderr": ""
+        },
+        "lite": {
+          "exit": 0,
+          "stdout": "(1,2)\n(30,4)\n",
+          "stderr": ""
+        },
+        "more": {
+          "exit": 0,
+          "stdout": "(1,2)\n(30,4)\n",
+          "stderr": ""
+        },
+        "native": {
+          "exit": 0,
+          "stdout": "(1,2)\n(30,4)\n",
+          "stderr": ""
+        }
+      }
+    },
+    {
+      "id": "positive/trait_with_inherent",
+      "category": "positive",
+      "path": "tests/conformance_stage2_traits/positive/trait_with_inherent.kenga",
+      "outcome": "run",
+      "description": "trait/static dispatch positive parity: trait_with_inherent",
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 480,
+        "has_struct": 1,
+        "has_impl": 1,
+        "has_trait": 1
+      },
+      "expected": {
+        "wasm": {
+          "exit": 0,
+          "stdout": "30\n40\n4\n",
+          "stderr": ""
+        },
+        "lite": {
+          "exit": 0,
+          "stdout": "30\n40\n4\n",
+          "stderr": ""
+        },
+        "more": {
+          "exit": 0,
+          "stdout": "30\n40\n4\n",
+          "stderr": ""
+        },
+        "native": {
+          "exit": 0,
+          "stdout": "30\n40\n4\n",
+          "stderr": ""
+        }
+      }
+    },
+    {
+      "id": "errors/bad_self_param",
+      "category": "errors",
+      "path": "tests/conformance_stage2_traits/errors/bad_self_param.kenga",
+      "outcome": "compile_error",
+      "description": "canonical trait error: bad_self_param",
+      "error_code": "L2-TRAIT-SIG",
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 79,
+        "has_struct": 0,
+        "has_impl": 0,
+        "has_trait": 1
+      },
+      "expected": {
+        "wasm": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TRAIT-SIG]: module 'app' line 2: first parameter of trait method 'f' must be self: Self\n"
+        },
+        "lite": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TRAIT-SIG]: module 'app' line 2: first parameter of trait method 'f' must be self: Self\n"
+        },
+        "more": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TRAIT-SIG]: module 'app' line 2: first parameter of trait method 'f' must be self: Self\n"
+        },
+        "native": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TRAIT-SIG]: module 'app' line 2: first parameter of trait method 'f' must be self: Self\n"
+        }
+      }
+    },
+    {
+      "id": "errors/bound_not_impl",
+      "category": "errors",
+      "path": "tests/conformance_stage2_traits/errors/bound_not_impl.kenga",
+      "outcome": "compile_error",
+      "description": "canonical trait error: bound_not_impl",
+      "error_code": "L2-TRAIT-BOUND",
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 219,
+        "has_struct": 1,
+        "has_impl": 0,
+        "has_trait": 1
+      },
+      "expected": {
+        "wasm": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TRAIT-BOUND]: module 'app' line 7: type 'Point' does not implement trait 'Show' required by 'keep'\n"
+        },
+        "lite": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TRAIT-BOUND]: module 'app' line 7: type 'Point' does not implement trait 'Show' required by 'keep'\n"
+        },
+        "more": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TRAIT-BOUND]: module 'app' line 7: type 'Point' does not implement trait 'Show' required by 'keep'\n"
+        },
+        "native": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TRAIT-BOUND]: module 'app' line 7: type 'Point' does not implement trait 'Show' required by 'keep'\n"
+        }
+      }
+    },
+    {
+      "id": "errors/bound_scalar",
+      "category": "errors",
+      "path": "tests/conformance_stage2_traits/errors/bound_scalar.kenga",
+      "outcome": "compile_error",
+      "description": "canonical trait error: bound_scalar",
+      "error_code": "L2-TRAIT-BOUND",
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 158,
+        "has_struct": 0,
+        "has_impl": 0,
+        "has_trait": 1
+      },
+      "expected": {
+        "wasm": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TRAIT-BOUND]: module 'app' line 5: type 'i64' does not implement trait 'Show' required by 'keep'\n"
+        },
+        "lite": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TRAIT-BOUND]: module 'app' line 5: type 'i64' does not implement trait 'Show' required by 'keep'\n"
+        },
+        "more": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TRAIT-BOUND]: module 'app' line 5: type 'i64' does not implement trait 'Show' required by 'keep'\n"
+        },
+        "native": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TRAIT-BOUND]: module 'app' line 5: type 'i64' does not implement trait 'Show' required by 'keep'\n"
+        }
+      }
+    },
+    {
+      "id": "errors/bounds_on_struct_unsupported",
+      "category": "errors",
+      "path": "tests/conformance_stage2_traits/errors/bounds_on_struct_unsupported.kenga",
+      "outcome": "compile_error",
+      "description": "canonical trait error: bounds_on_struct_unsupported",
+      "error_code": "L2-TRAIT-SYNTAX",
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 119,
+        "has_struct": 1,
+        "has_impl": 0,
+        "has_trait": 1
+      },
+      "expected": {
+        "wasm": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TRAIT-SYNTAX]: module 'app' line 3: trait bounds are supported on generic functions in this slice\n"
+        },
+        "lite": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TRAIT-SYNTAX]: module 'app' line 3: trait bounds are supported on generic functions in this slice\n"
+        },
+        "more": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TRAIT-SYNTAX]: module 'app' line 3: trait bounds are supported on generic functions in this slice\n"
+        },
+        "native": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TRAIT-SYNTAX]: module 'app' line 3: trait bounds are supported on generic functions in this slice\n"
+        }
+      }
+    },
+    {
+      "id": "errors/duplicate_impl",
+      "category": "errors",
+      "path": "tests/conformance_stage2_traits/errors/duplicate_impl.kenga",
+      "outcome": "compile_error",
+      "description": "canonical trait error: duplicate_impl",
+      "error_code": "L2-TRAIT-DUP",
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 254,
+        "has_struct": 1,
+        "has_impl": 1,
+        "has_trait": 1
+      },
+      "expected": {
+        "wasm": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TRAIT-DUP]: module 'app' line 7: trait 'Show' is already implemented for struct 'Point'\n"
+        },
+        "lite": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TRAIT-DUP]: module 'app' line 7: trait 'Show' is already implemented for struct 'Point'\n"
+        },
+        "more": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TRAIT-DUP]: module 'app' line 7: trait 'Show' is already implemented for struct 'Point'\n"
+        },
+        "native": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TRAIT-DUP]: module 'app' line 7: trait 'Show' is already implemented for struct 'Point'\n"
+        }
+      }
+    },
+    {
+      "id": "errors/duplicate_trait",
+      "category": "errors",
+      "path": "tests/conformance_stage2_traits/errors/duplicate_trait.kenga",
+      "outcome": "compile_error",
+      "description": "canonical trait error: duplicate_trait",
+      "error_code": "L2-TRAIT-DUP",
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 130,
+        "has_struct": 0,
+        "has_impl": 0,
+        "has_trait": 1
+      },
+      "expected": {
+        "wasm": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TRAIT-DUP]: module 'app' line 3: duplicate trait 'Show'\n"
+        },
+        "lite": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TRAIT-DUP]: module 'app' line 3: duplicate trait 'Show'\n"
+        },
+        "more": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TRAIT-DUP]: module 'app' line 3: duplicate trait 'Show'\n"
+        },
+        "native": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TRAIT-DUP]: module 'app' line 3: duplicate trait 'Show'\n"
+        }
+      }
+    },
+    {
+      "id": "errors/extra_method",
+      "category": "errors",
+      "path": "tests/conformance_stage2_traits/errors/extra_method.kenga",
+      "outcome": "compile_error",
+      "description": "canonical trait error: extra_method",
+      "error_code": "L2-TRAIT-EXTRA",
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 229,
+        "has_struct": 1,
+        "has_impl": 1,
+        "has_trait": 1
+      },
+      "expected": {
+        "wasm": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TRAIT-EXTRA]: module 'app' line 6: method 'extra' is not declared by trait 'Show'\n"
+        },
+        "lite": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TRAIT-EXTRA]: module 'app' line 6: method 'extra' is not declared by trait 'Show'\n"
+        },
+        "more": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TRAIT-EXTRA]: module 'app' line 6: method 'extra' is not declared by trait 'Show'\n"
+        },
+        "native": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TRAIT-EXTRA]: module 'app' line 6: method 'extra' is not declared by trait 'Show'\n"
+        }
+      }
+    },
+    {
+      "id": "errors/generic_trait_unsupported",
+      "category": "errors",
+      "path": "tests/conformance_stage2_traits/errors/generic_trait_unsupported.kenga",
+      "outcome": "compile_error",
+      "description": "canonical trait error: generic_trait_unsupported",
+      "error_code": "L2-TRAIT-SYNTAX",
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 89,
+        "has_struct": 0,
+        "has_impl": 0,
+        "has_trait": 1
+      },
+      "expected": {
+        "wasm": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TRAIT-SYNTAX]: module 'app' line 2: generic traits are not supported in this slice\n"
+        },
+        "lite": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TRAIT-SYNTAX]: module 'app' line 2: generic traits are not supported in this slice\n"
+        },
+        "more": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TRAIT-SYNTAX]: module 'app' line 2: generic traits are not supported in this slice\n"
+        },
+        "native": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TRAIT-SYNTAX]: module 'app' line 2: generic traits are not supported in this slice\n"
+        }
+      }
+    },
+    {
+      "id": "errors/missing_method",
+      "category": "errors",
+      "path": "tests/conformance_stage2_traits/errors/missing_method.kenga",
+      "outcome": "compile_error",
+      "description": "canonical trait error: missing_method",
+      "error_code": "L2-TRAIT-MISSING",
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 210,
+        "has_struct": 1,
+        "has_impl": 1,
+        "has_trait": 1
+      },
+      "expected": {
+        "wasm": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TRAIT-MISSING]: module 'app' line 7: trait impl for 'Point' missing method 'b' of trait 'Two'\n"
+        },
+        "lite": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TRAIT-MISSING]: module 'app' line 7: trait impl for 'Point' missing method 'b' of trait 'Two'\n"
+        },
+        "more": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TRAIT-MISSING]: module 'app' line 7: trait impl for 'Point' missing method 'b' of trait 'Two'\n"
+        },
+        "native": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TRAIT-MISSING]: module 'app' line 7: trait impl for 'Point' missing method 'b' of trait 'Two'\n"
+        }
+      }
+    },
+    {
+      "id": "errors/param_mismatch",
+      "category": "errors",
+      "path": "tests/conformance_stage2_traits/errors/param_mismatch.kenga",
+      "outcome": "compile_error",
+      "description": "canonical trait error: param_mismatch",
+      "error_code": "L2-TRAIT-SIG",
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 197,
+        "has_struct": 1,
+        "has_impl": 1,
+        "has_trait": 1
+      },
+      "expected": {
+        "wasm": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TRAIT-SIG]: module 'app' line 5: method 'eq' signature does not match trait 'Eq'\n"
+        },
+        "lite": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TRAIT-SIG]: module 'app' line 5: method 'eq' signature does not match trait 'Eq'\n"
+        },
+        "more": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TRAIT-SIG]: module 'app' line 5: method 'eq' signature does not match trait 'Eq'\n"
+        },
+        "native": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TRAIT-SIG]: module 'app' line 5: method 'eq' signature does not match trait 'Eq'\n"
+        }
+      }
+    },
+    {
+      "id": "errors/signature_mismatch",
+      "category": "errors",
+      "path": "tests/conformance_stage2_traits/errors/signature_mismatch.kenga",
+      "outcome": "compile_error",
+      "description": "canonical trait error: signature_mismatch",
+      "error_code": "L2-TRAIT-SIG",
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 185,
+        "has_struct": 1,
+        "has_impl": 1,
+        "has_trait": 1
+      },
+      "expected": {
+        "wasm": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TRAIT-SIG]: module 'app' line 5: method 'show' signature does not match trait 'Show'\n"
+        },
+        "lite": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TRAIT-SIG]: module 'app' line 5: method 'show' signature does not match trait 'Show'\n"
+        },
+        "more": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TRAIT-SIG]: module 'app' line 5: method 'show' signature does not match trait 'Show'\n"
+        },
+        "native": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TRAIT-SIG]: module 'app' line 5: method 'show' signature does not match trait 'Show'\n"
+        }
+      }
+    },
+    {
+      "id": "errors/trait_method_duplicate",
+      "category": "errors",
+      "path": "tests/conformance_stage2_traits/errors/trait_method_duplicate.kenga",
+      "outcome": "compile_error",
+      "description": "canonical trait error: trait_method_duplicate",
+      "error_code": "L2-TRAIT-DUP",
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 122,
+        "has_struct": 0,
+        "has_impl": 0,
+        "has_trait": 1
+      },
+      "expected": {
+        "wasm": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TRAIT-DUP]: module 'app' line 4: duplicate trait method 'show' in 'Show'\n"
+        },
+        "lite": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TRAIT-DUP]: module 'app' line 4: duplicate trait method 'show' in 'Show'\n"
+        },
+        "more": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TRAIT-DUP]: module 'app' line 4: duplicate trait method 'show' in 'Show'\n"
+        },
+        "native": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TRAIT-DUP]: module 'app' line 4: duplicate trait method 'show' in 'Show'\n"
+        }
+      }
+    },
+    {
+      "id": "errors/unknown_bound",
+      "category": "errors",
+      "path": "tests/conformance_stage2_traits/errors/unknown_bound.kenga",
+      "outcome": "compile_error",
+      "description": "canonical trait error: unknown_bound",
+      "error_code": "L2-TRAIT-UNKNOWN",
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 92,
+        "has_struct": 0,
+        "has_impl": 0,
+        "has_trait": 0
+      },
+      "expected": {
+        "wasm": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TRAIT-UNKNOWN]: module 'app' line 2: unknown trait 'NoSuchTrait' in bound of 'T'\n"
+        },
+        "lite": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TRAIT-UNKNOWN]: module 'app' line 2: unknown trait 'NoSuchTrait' in bound of 'T'\n"
+        },
+        "more": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TRAIT-UNKNOWN]: module 'app' line 2: unknown trait 'NoSuchTrait' in bound of 'T'\n"
+        },
+        "native": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TRAIT-UNKNOWN]: module 'app' line 2: unknown trait 'NoSuchTrait' in bound of 'T'\n"
+        }
+      }
+    },
+    {
+      "id": "errors/unknown_trait",
+      "category": "errors",
+      "path": "tests/conformance_stage2_traits/errors/unknown_trait.kenga",
+      "outcome": "compile_error",
+      "description": "canonical trait error: unknown_trait",
+      "error_code": "L2-TRAIT-UNKNOWN",
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 146,
+        "has_struct": 1,
+        "has_impl": 1,
+        "has_trait": 1
+      },
+      "expected": {
+        "wasm": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TRAIT-UNKNOWN]: module 'app' line 3: unknown trait 'NoSuchTrait'\n"
+        },
+        "lite": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TRAIT-UNKNOWN]: module 'app' line 3: unknown trait 'NoSuchTrait'\n"
+        },
+        "more": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TRAIT-UNKNOWN]: module 'app' line 3: unknown trait 'NoSuchTrait'\n"
+        },
+        "native": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TRAIT-UNKNOWN]: module 'app' line 3: unknown trait 'NoSuchTrait'\n"
+        }
+      }
+    }
+  ]
+}

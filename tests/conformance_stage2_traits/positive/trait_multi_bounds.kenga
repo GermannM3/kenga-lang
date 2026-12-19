@@ -1,0 +1,34 @@
+module app;
+
+trait Show {
+    fn show(self: Self) -> str;
+}
+
+trait Eq {
+    fn eq(self: Self, other: Self) -> i64;
+}
+
+struct Point { x: i64 }
+
+impl Show for Point {
+    export fn show(self: Point) -> str { return to_str(self.x); }
+}
+
+impl Eq for Point {
+    export fn eq(self: Point, other: Point) -> i64 {
+        if self.x == other.x { return 1; }
+        return 0;
+    }
+}
+
+fn keep_both<T: Show + Eq>(x: T) -> T {
+    return x;
+}
+
+fn main() -> i64 {
+    let p: Point = Point { x: 4 };
+    let q: Point = keep_both(p);
+    println(q.show());
+    println(q.eq(p));
+    return 0;
+}

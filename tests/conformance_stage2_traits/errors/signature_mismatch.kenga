@@ -1,0 +1,7 @@
+module app;
+trait Show { fn show(self: Self) -> str; }
+struct Point { x: i64 }
+impl Show for Point {
+    fn show(self: Point) -> i64 { return self.x; }
+}
+fn main() -> i64 { return 0; }

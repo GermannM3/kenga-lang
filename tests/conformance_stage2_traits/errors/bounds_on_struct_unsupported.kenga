@@ -1,0 +1,4 @@
+module app;
+trait Show { fn show(self: Self) -> str; }
+struct Box<T: Show> { value: T }
+fn main() -> i64 { return 0; }

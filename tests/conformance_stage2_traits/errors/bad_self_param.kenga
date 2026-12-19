@@ -1,0 +1,3 @@
+module app;
+trait Bad { fn f(x: Self) -> i64; }
+fn main() -> i64 { return 0; }

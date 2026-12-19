@@ -1,0 +1,24 @@
+module app;
+
+trait Show {
+    fn show(self: Self) -> str;
+}
+
+struct Point { x: i64, y: i64 }
+
+impl Show for Point {
+    export fn show(self: Point) -> str {
+        return "point:" + to_str(self.x);
+    }
+}
+
+fn keep<T: Show>(x: T) -> T {
+    return x;
+}
+
+fn main() -> i64 {
+    let p: Point = Point { x: 9, y: 1 };
+    let q: Point = keep(p);
+    println(q.show());
+    return 0;
+}
