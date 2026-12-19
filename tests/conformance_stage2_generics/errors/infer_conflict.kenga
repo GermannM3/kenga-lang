@@ -1,0 +1,6 @@
+module app;
+fn pair<T>(a: T, b: T) -> T { return a; }
+fn main() -> i64 {
+    let x: i64 = pair(1, "a");
+    return 0;
+}

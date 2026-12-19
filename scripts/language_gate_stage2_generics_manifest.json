@@ -1,0 +1,831 @@
+{
+  "schema_version": 1,
+  "gate": "STAGE2-GENERICS",
+  "kind": "kenga_language_gate_stage2_generics",
+  "note": "Stage 2.1 generics vertical slice: generic functions/structs/impl with parametric types, static unification/inference at call sites, erased runtime representation (dyn for abstract params, base struct for generic structs), cross-module generics, canonical L2-TYPE-GENERIC-*/OOP compile errors. Optional WASM list-param generic is explicitly unsupported, never counted as pass.",
+  "environments": [
+    "wasm",
+    "lite",
+    "more",
+    "native"
+  ],
+  "limits": {
+    "wasm": {
+      "wall_ms": 10000,
+      "peak_rss_mib": 256
+    },
+    "lite": {
+      "wall_ms": 10000,
+      "peak_rss_mib": 256
+    },
+    "more": {
+      "wall_ms": 60000,
+      "peak_rss_mib": 512
+    },
+    "native": {
+      "wall_ms": 10000,
+      "peak_rss_mib": 256
+    },
+    "build_timeout_ms": 60000,
+    "emit_timeout_ms": 60000,
+    "max_source_bytes_per_test": 131072,
+    "max_source_files_per_test": 32
+  },
+  "tests": [
+    {
+      "id": "positive/generic_box",
+      "category": "positive",
+      "path": "tests/conformance_stage2_generics/positive/generic_box.kenga",
+      "outcome": "run",
+      "description": "generic fn/struct/impl positive parity: generic_box",
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 628,
+        "has_struct": 1,
+        "has_impl": 0,
+        "has_generic": 1
+      },
+      "expected": {
+        "wasm": {
+          "exit": 0,
+          "stdout": "9\n9\nyo\n11\n12\n",
+          "stderr": ""
+        },
+        "lite": {
+          "exit": 0,
+          "stdout": "9\n9\nyo\n11\n12\n",
+          "stderr": ""
+        },
+        "more": {
+          "exit": 0,
+          "stdout": "9\n9\nyo\n11\n12\n",
+          "stderr": ""
+        },
+        "native": {
+          "exit": 0,
+          "stdout": "9\n9\nyo\n11\n12\n",
+          "stderr": ""
+        }
+      }
+    },
+    {
+      "id": "positive/generic_cross_module",
+      "category": "positive",
+      "path": "tests/conformance_stage2_generics/positive/generic_cross_module.kenga",
+      "outcome": "run",
+      "description": "generic fn/struct/impl positive parity: generic_cross_module",
+      "input": {
+        "files": 2,
+        "modules": 1,
+        "source_bytes": 645,
+        "has_struct": 1,
+        "has_impl": 0,
+        "has_generic": 1
+      },
+      "expected": {
+        "wasm": {
+          "exit": 0,
+          "stdout": "5\nok\n9\n11\n",
+          "stderr": ""
+        },
+        "lite": {
+          "exit": 0,
+          "stdout": "5\nok\n9\n11\n",
+          "stderr": ""
+        },
+        "more": {
+          "exit": 0,
+          "stdout": "5\nok\n9\n11\n",
+          "stderr": ""
+        },
+        "native": {
+          "exit": 0,
+          "stdout": "5\nok\n9\n11\n",
+          "stderr": ""
+        }
+      }
+    },
+    {
+      "id": "positive/generic_identity",
+      "category": "positive",
+      "path": "tests/conformance_stage2_generics/positive/generic_identity.kenga",
+      "outcome": "run",
+      "description": "generic fn/struct/impl positive parity: generic_identity",
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 326,
+        "has_struct": 0,
+        "has_impl": 0,
+        "has_generic": 1
+      },
+      "expected": {
+        "wasm": {
+          "exit": 0,
+          "stdout": "5\nhi\n2\n3\nx\n",
+          "stderr": ""
+        },
+        "lite": {
+          "exit": 0,
+          "stdout": "5\nhi\n2\n3\nx\n",
+          "stderr": ""
+        },
+        "more": {
+          "exit": 0,
+          "stdout": "5\nhi\n2\n3\nx\n",
+          "stderr": ""
+        },
+        "native": {
+          "exit": 0,
+          "stdout": "5\nhi\n2\n3\nx\n",
+          "stderr": ""
+        }
+      }
+    },
+    {
+      "id": "positive/generic_list_params",
+      "category": "positive",
+      "path": "tests/conformance_stage2_generics/positive/generic_list_params.kenga",
+      "outcome": "run",
+      "description": "generic fn/struct/impl positive parity: generic_list_params",
+      "optional_envs": [
+        "wasm"
+      ],
+      "capability": "WASM MVP lacks list params/returns and for-in over list; generic instantiated over List<T> params is explicitly unsupported, never pass",
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 269,
+        "has_struct": 0,
+        "has_impl": 0,
+        "has_generic": 1
+      },
+      "expected": {
+        "wasm": {
+          "unsupported": true,
+          "capability": "WASM MVP lacks list params/returns and for-in over list; generic instantiated over List<T> params is explicitly unsupported, never pass"
+        },
+        "lite": {
+          "exit": 0,
+          "stdout": "1\n7\n",
+          "stderr": ""
+        },
+        "more": {
+          "exit": 0,
+          "stdout": "1\n7\n",
+          "stderr": ""
+        },
+        "native": {
+          "exit": 0,
+          "stdout": "1\n7\n",
+          "stderr": ""
+        }
+      }
+    },
+    {
+      "id": "positive/generic_nested_boxes",
+      "category": "positive",
+      "path": "tests/conformance_stage2_generics/positive/generic_nested_boxes.kenga",
+      "outcome": "run",
+      "description": "generic fn/struct/impl positive parity: generic_nested_boxes",
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 277,
+        "has_struct": 1,
+        "has_impl": 0,
+        "has_generic": 1
+      },
+      "expected": {
+        "wasm": {
+          "exit": 0,
+          "stdout": "5\n0\n",
+          "stderr": ""
+        },
+        "lite": {
+          "exit": 0,
+          "stdout": "5\n0\n",
+          "stderr": ""
+        },
+        "more": {
+          "exit": 0,
+          "stdout": "5\n0\n",
+          "stderr": ""
+        },
+        "native": {
+          "exit": 0,
+          "stdout": "5\n0\n",
+          "stderr": ""
+        }
+      }
+    },
+    {
+      "id": "positive/generic_pair",
+      "category": "positive",
+      "path": "tests/conformance_stage2_generics/positive/generic_pair.kenga",
+      "outcome": "run",
+      "description": "generic fn/struct/impl positive parity: generic_pair",
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 517,
+        "has_struct": 1,
+        "has_impl": 0,
+        "has_generic": 1
+      },
+      "expected": {
+        "wasm": {
+          "exit": 0,
+          "stdout": "7\nhi\n7\n",
+          "stderr": ""
+        },
+        "lite": {
+          "exit": 0,
+          "stdout": "7\nhi\n7\n",
+          "stderr": ""
+        },
+        "more": {
+          "exit": 0,
+          "stdout": "7\nhi\n7\n",
+          "stderr": ""
+        },
+        "native": {
+          "exit": 0,
+          "stdout": "7\nhi\n7\n",
+          "stderr": ""
+        }
+      }
+    },
+    {
+      "id": "errors/cannot_infer",
+      "category": "errors",
+      "path": "tests/conformance_stage2_generics/errors/cannot_infer.kenga",
+      "outcome": "compile_error",
+      "description": "canonical generic error: cannot_infer",
+      "error_code": "L2-TYPE-GENERIC-ARG",
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 106,
+        "has_struct": 0,
+        "has_impl": 0,
+        "has_generic": 1
+      },
+      "expected": {
+        "wasm": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TYPE-GENERIC-ARG]: module 'app' line 4: generic function 'zero' argument types do not match its type parameters\n"
+        },
+        "lite": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TYPE-GENERIC-ARG]: module 'app' line 4: generic function 'zero' argument types do not match its type parameters\n"
+        },
+        "more": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TYPE-GENERIC-ARG]: module 'app' line 4: generic function 'zero' argument types do not match its type parameters\n"
+        },
+        "native": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TYPE-GENERIC-ARG]: module 'app' line 4: generic function 'zero' argument types do not match its type parameters\n"
+        }
+      }
+    },
+    {
+      "id": "errors/dup_type_param",
+      "category": "errors",
+      "path": "tests/conformance_stage2_generics/errors/dup_type_param.kenga",
+      "outcome": "compile_error",
+      "description": "canonical generic error: dup_type_param",
+      "error_code": "L2-TYPE-GENERIC-ARITY",
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 79,
+        "has_struct": 0,
+        "has_impl": 0,
+        "has_generic": 1
+      },
+      "expected": {
+        "wasm": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TYPE-GENERIC-ARITY]: module 'app' line 2: duplicate type parameter 'T'\n"
+        },
+        "lite": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TYPE-GENERIC-ARITY]: module 'app' line 2: duplicate type parameter 'T'\n"
+        },
+        "more": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TYPE-GENERIC-ARITY]: module 'app' line 2: duplicate type parameter 'T'\n"
+        },
+        "native": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TYPE-GENERIC-ARITY]: module 'app' line 2: duplicate type parameter 'T'\n"
+        }
+      }
+    },
+    {
+      "id": "errors/field_mismatch",
+      "category": "errors",
+      "path": "tests/conformance_stage2_generics/errors/field_mismatch.kenga",
+      "outcome": "compile_error",
+      "description": "canonical generic error: field_mismatch",
+      "error_code": "OOP-FIELD-TYPE",
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 121,
+        "has_struct": 1,
+        "has_impl": 0,
+        "has_generic": 1
+      },
+      "expected": {
+        "wasm": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[OOP-FIELD-TYPE]: module 'app' line 4: field 'value' of 'Box' expects i64, got str\n"
+        },
+        "lite": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[OOP-FIELD-TYPE]: module 'app' line 4: field 'value' of 'Box' expects i64, got str\n"
+        },
+        "more": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[OOP-FIELD-TYPE]: module 'app' line 4: field 'value' of 'Box' expects i64, got str\n"
+        },
+        "native": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[OOP-FIELD-TYPE]: module 'app' line 4: field 'value' of 'Box' expects i64, got str\n"
+        }
+      }
+    },
+    {
+      "id": "errors/generic_return_mismatch",
+      "category": "errors",
+      "path": "tests/conformance_stage2_generics/errors/generic_return_mismatch.kenga",
+      "outcome": "compile_error",
+      "description": "canonical generic error: generic_return_mismatch",
+      "error_code": "L2-TYPE-RETURN",
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 80,
+        "has_struct": 0,
+        "has_impl": 0,
+        "has_generic": 1
+      },
+      "expected": {
+        "wasm": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TYPE-RETURN]: module 'app' line 2: return type mismatch in 'bad': expected T, got str\n"
+        },
+        "lite": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TYPE-RETURN]: module 'app' line 2: return type mismatch in 'bad': expected T, got str\n"
+        },
+        "more": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TYPE-RETURN]: module 'app' line 2: return type mismatch in 'bad': expected T, got str\n"
+        },
+        "native": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TYPE-RETURN]: module 'app' line 2: return type mismatch in 'bad': expected T, got str\n"
+        }
+      }
+    },
+    {
+      "id": "errors/impl_missing_params",
+      "category": "errors",
+      "path": "tests/conformance_stage2_generics/errors/impl_missing_params.kenga",
+      "outcome": "compile_error",
+      "description": "canonical generic error: impl_missing_params",
+      "error_code": "L2-TYPE-GENERIC-ARITY",
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 145,
+        "has_struct": 1,
+        "has_impl": 1,
+        "has_generic": 1
+      },
+      "expected": {
+        "wasm": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TYPE-GENERIC-ARITY]: module 'app' line 3: impl for 'Box' expects 1 type parameter(s), got 0\n"
+        },
+        "lite": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TYPE-GENERIC-ARITY]: module 'app' line 3: impl for 'Box' expects 1 type parameter(s), got 0\n"
+        },
+        "more": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TYPE-GENERIC-ARITY]: module 'app' line 3: impl for 'Box' expects 1 type parameter(s), got 0\n"
+        },
+        "native": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TYPE-GENERIC-ARITY]: module 'app' line 3: impl for 'Box' expects 1 type parameter(s), got 0\n"
+        }
+      }
+    },
+    {
+      "id": "errors/impl_wrong_receiver",
+      "category": "errors",
+      "path": "tests/conformance_stage2_generics/errors/impl_wrong_receiver.kenga",
+      "outcome": "compile_error",
+      "description": "canonical generic error: impl_wrong_receiver",
+      "error_code": "OOP-METHOD-RECEIVER",
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 144,
+        "has_struct": 1,
+        "has_impl": 0,
+        "has_generic": 1
+      },
+      "expected": {
+        "wasm": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[OOP-METHOD-RECEIVER]: module 'app' line 4: first parameter of method 'get' must be self: Box\n"
+        },
+        "lite": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[OOP-METHOD-RECEIVER]: module 'app' line 4: first parameter of method 'get' must be self: Box\n"
+        },
+        "more": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[OOP-METHOD-RECEIVER]: module 'app' line 4: first parameter of method 'get' must be self: Box\n"
+        },
+        "native": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[OOP-METHOD-RECEIVER]: module 'app' line 4: first parameter of method 'get' must be self: Box\n"
+        }
+      }
+    },
+    {
+      "id": "errors/infer_conflict",
+      "category": "errors",
+      "path": "tests/conformance_stage2_generics/errors/infer_conflict.kenga",
+      "outcome": "compile_error",
+      "description": "canonical generic error: infer_conflict",
+      "error_code": "L2-TYPE-GENERIC-ARG",
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 120,
+        "has_struct": 0,
+        "has_impl": 0,
+        "has_generic": 1
+      },
+      "expected": {
+        "wasm": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TYPE-GENERIC-ARG]: module 'app' line 4: generic function 'pair' argument types do not match its type parameters\n"
+        },
+        "lite": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TYPE-GENERIC-ARG]: module 'app' line 4: generic function 'pair' argument types do not match its type parameters\n"
+        },
+        "more": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TYPE-GENERIC-ARG]: module 'app' line 4: generic function 'pair' argument types do not match its type parameters\n"
+        },
+        "native": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TYPE-GENERIC-ARG]: module 'app' line 4: generic function 'pair' argument types do not match its type parameters\n"
+        }
+      }
+    },
+    {
+      "id": "errors/method_arg_mismatch",
+      "category": "errors",
+      "path": "tests/conformance_stage2_generics/errors/method_arg_mismatch.kenga",
+      "outcome": "compile_error",
+      "description": "canonical generic error: method_arg_mismatch",
+      "error_code": "OOP-METHOD-ARG",
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 245,
+        "has_struct": 1,
+        "has_impl": 0,
+        "has_generic": 1
+      },
+      "expected": {
+        "wasm": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[OOP-METHOD-ARG]: module 'app' line 8: argument 1 of method 'put' expects i64, got str\n"
+        },
+        "lite": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[OOP-METHOD-ARG]: module 'app' line 8: argument 1 of method 'put' expects i64, got str\n"
+        },
+        "more": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[OOP-METHOD-ARG]: module 'app' line 8: argument 1 of method 'put' expects i64, got str\n"
+        },
+        "native": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[OOP-METHOD-ARG]: module 'app' line 8: argument 1 of method 'put' expects i64, got str\n"
+        }
+      }
+    },
+    {
+      "id": "errors/recursive_struct",
+      "category": "errors",
+      "path": "tests/conformance_stage2_generics/errors/recursive_struct.kenga",
+      "outcome": "compile_error",
+      "description": "canonical generic error: recursive_struct",
+      "error_code": "OOP-RECURSIVE-STRUCT",
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 76,
+        "has_struct": 1,
+        "has_impl": 0,
+        "has_generic": 1
+      },
+      "expected": {
+        "wasm": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[OOP-RECURSIVE-STRUCT]: module 'app' line 2: recursive struct 'Node' by value is not allowed\n"
+        },
+        "lite": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[OOP-RECURSIVE-STRUCT]: module 'app' line 2: recursive struct 'Node' by value is not allowed\n"
+        },
+        "more": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[OOP-RECURSIVE-STRUCT]: module 'app' line 2: recursive struct 'Node' by value is not allowed\n"
+        },
+        "native": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[OOP-RECURSIVE-STRUCT]: module 'app' line 2: recursive struct 'Node' by value is not allowed\n"
+        }
+      }
+    },
+    {
+      "id": "errors/struct_arg_untyped",
+      "category": "errors",
+      "path": "tests/conformance_stage2_generics/errors/struct_arg_untyped.kenga",
+      "outcome": "compile_error",
+      "description": "canonical generic error: struct_arg_untyped",
+      "error_code": "L2-TYPE-GENERIC-ARG",
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 122,
+        "has_struct": 1,
+        "has_impl": 0,
+        "has_generic": 1
+      },
+      "expected": {
+        "wasm": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TYPE-GENERIC-ARG]: module 'app' line 4: type 'list' is not allowed as Box type argument\n"
+        },
+        "lite": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TYPE-GENERIC-ARG]: module 'app' line 4: type 'list' is not allowed as Box type argument\n"
+        },
+        "more": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TYPE-GENERIC-ARG]: module 'app' line 4: type 'list' is not allowed as Box type argument\n"
+        },
+        "native": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TYPE-GENERIC-ARG]: module 'app' line 4: type 'list' is not allowed as Box type argument\n"
+        }
+      }
+    },
+    {
+      "id": "errors/struct_arity_extra",
+      "category": "errors",
+      "path": "tests/conformance_stage2_generics/errors/struct_arity_extra.kenga",
+      "outcome": "compile_error",
+      "description": "canonical generic error: struct_arity_extra",
+      "error_code": "L2-TYPE-GENERIC-ARITY",
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 124,
+        "has_struct": 1,
+        "has_impl": 0,
+        "has_generic": 1
+      },
+      "expected": {
+        "wasm": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TYPE-GENERIC-ARITY]: module 'app' line 4: generic struct 'Box' expects 1 type argument(s), got 2\n"
+        },
+        "lite": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TYPE-GENERIC-ARITY]: module 'app' line 4: generic struct 'Box' expects 1 type argument(s), got 2\n"
+        },
+        "more": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TYPE-GENERIC-ARITY]: module 'app' line 4: generic struct 'Box' expects 1 type argument(s), got 2\n"
+        },
+        "native": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TYPE-GENERIC-ARITY]: module 'app' line 4: generic struct 'Box' expects 1 type argument(s), got 2\n"
+        }
+      }
+    },
+    {
+      "id": "errors/struct_arity_missing",
+      "category": "errors",
+      "path": "tests/conformance_stage2_generics/errors/struct_arity_missing.kenga",
+      "outcome": "compile_error",
+      "description": "canonical generic error: struct_arity_missing",
+      "error_code": "L2-TYPE-GENERIC-ARITY",
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 109,
+        "has_struct": 1,
+        "has_impl": 0,
+        "has_generic": 1
+      },
+      "expected": {
+        "wasm": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TYPE-GENERIC-ARITY]: module 'app' line 4: generic struct 'Box' requires 1 type argument(s)\n"
+        },
+        "lite": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TYPE-GENERIC-ARITY]: module 'app' line 4: generic struct 'Box' requires 1 type argument(s)\n"
+        },
+        "more": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TYPE-GENERIC-ARITY]: module 'app' line 4: generic struct 'Box' requires 1 type argument(s)\n"
+        },
+        "native": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TYPE-GENERIC-ARITY]: module 'app' line 4: generic struct 'Box' requires 1 type argument(s)\n"
+        }
+      }
+    },
+    {
+      "id": "errors/struct_literal_type_mismatch",
+      "category": "errors",
+      "path": "tests/conformance_stage2_generics/errors/struct_literal_type_mismatch.kenga",
+      "outcome": "compile_error",
+      "description": "canonical generic error: struct_literal_type_mismatch",
+      "error_code": "L2-TYPE-LET",
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 121,
+        "has_struct": 1,
+        "has_impl": 0,
+        "has_generic": 1
+      },
+      "expected": {
+        "wasm": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TYPE-LET]: module 'app' line 4: variable 'b' expects Box<i64>, got Box<str>\n"
+        },
+        "lite": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TYPE-LET]: module 'app' line 4: variable 'b' expects Box<i64>, got Box<str>\n"
+        },
+        "more": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TYPE-LET]: module 'app' line 4: variable 'b' expects Box<i64>, got Box<str>\n"
+        },
+        "native": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TYPE-LET]: module 'app' line 4: variable 'b' expects Box<i64>, got Box<str>\n"
+        }
+      }
+    },
+    {
+      "id": "errors/type_arg_mismatch",
+      "category": "errors",
+      "path": "tests/conformance_stage2_generics/errors/type_arg_mismatch.kenga",
+      "outcome": "compile_error",
+      "description": "canonical generic error: type_arg_mismatch",
+      "error_code": "L2-TYPE-LET",
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 105,
+        "has_struct": 0,
+        "has_impl": 0,
+        "has_generic": 1
+      },
+      "expected": {
+        "wasm": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TYPE-LET]: module 'app' line 4: variable 'x' expects str, got i64\n"
+        },
+        "lite": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TYPE-LET]: module 'app' line 4: variable 'x' expects str, got i64\n"
+        },
+        "more": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TYPE-LET]: module 'app' line 4: variable 'x' expects str, got i64\n"
+        },
+        "native": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TYPE-LET]: module 'app' line 4: variable 'x' expects str, got i64\n"
+        }
+      }
+    },
+    {
+      "id": "errors/unknown_type_param",
+      "category": "errors",
+      "path": "tests/conformance_stage2_generics/errors/unknown_type_param.kenga",
+      "outcome": "compile_error",
+      "description": "canonical generic error: unknown_type_param",
+      "error_code": "L2-TYPE-TYPE",
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 76,
+        "has_struct": 0,
+        "has_impl": 0,
+        "has_generic": 1
+      },
+      "expected": {
+        "wasm": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TYPE-TYPE]: module 'app' line 2: unknown type 'U'\n"
+        },
+        "lite": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TYPE-TYPE]: module 'app' line 2: unknown type 'U'\n"
+        },
+        "more": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TYPE-TYPE]: module 'app' line 2: unknown type 'U'\n"
+        },
+        "native": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "kenga: compile error[L2-TYPE-TYPE]: module 'app' line 2: unknown type 'U'\n"
+        }
+      }
+    }
+  ]
+}

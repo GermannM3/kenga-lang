@@ -1,0 +1,2322 @@
+{
+  "schema_version": 1,
+  "gate": "STAGE2-GENERICS",
+  "kind": "kenga_language_gate_stage2_generics",
+  "environment": {
+    "platform": "Windows-11-10.0.26100-SP0",
+    "python": "3.14.2",
+    "node": "v24.18.0"
+  },
+  "method": {
+    "expected_actual_status_per_env": true,
+    "normalize": "CRLF->LF only",
+    "positive": "generic fn/struct/impl golden stdout parity on all 4 envs",
+    "negative": "canonical generic/OOP compile error identical on all 4 envs",
+    "limits": "wall_ms, peak_rss_mib, source_bytes/files, all 4 envs required"
+  },
+  "limits": {
+    "wasm": {
+      "wall_ms": 10000,
+      "peak_rss_mib": 256
+    },
+    "lite": {
+      "wall_ms": 10000,
+      "peak_rss_mib": 256
+    },
+    "more": {
+      "wall_ms": 60000,
+      "peak_rss_mib": 512
+    },
+    "native": {
+      "wall_ms": 10000,
+      "peak_rss_mib": 256
+    },
+    "build_timeout_ms": 60000,
+    "emit_timeout_ms": 60000,
+    "max_source_bytes_per_test": 131072,
+    "max_source_files_per_test": 32
+  },
+  "tests": [
+    {
+      "id": "positive/generic_box",
+      "category": "positive",
+      "outcome": "run",
+      "description": "generic fn/struct/impl positive parity: generic_box",
+      "optional_envs": [],
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 628,
+        "has_struct": 1,
+        "has_impl": 0,
+        "has_generic": 1
+      },
+      "input_expected": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 628,
+        "has_struct": 1,
+        "has_impl": 0,
+        "has_generic": 1
+      },
+      "input_ok": true,
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "9\n9\nyo\n11\n12\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "9\n9\nyo\n11\n12\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 60.561,
+            "peak_rss_mib": 36.77,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "9\n9\nyo\n11\n12\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "9\n9\nyo\n11\n12\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 9.424,
+            "peak_rss_mib": 4.426,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "9\n9\nyo\n11\n12\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "9\n9\nyo\n11\n12\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 27.31,
+            "peak_rss_mib": 6.004,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "9\n9\nyo\n11\n12\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "9\n9\nyo\n11\n12\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 13.36,
+            "peak_rss_mib": 3.395,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "positive/generic_cross_module",
+      "category": "positive",
+      "outcome": "run",
+      "description": "generic fn/struct/impl positive parity: generic_cross_module",
+      "optional_envs": [],
+      "input": {
+        "files": 2,
+        "modules": 1,
+        "source_bytes": 645,
+        "has_struct": 1,
+        "has_impl": 0,
+        "has_generic": 1
+      },
+      "input_expected": {
+        "files": 2,
+        "modules": 1,
+        "source_bytes": 645,
+        "has_struct": 1,
+        "has_impl": 0,
+        "has_generic": 1
+      },
+      "input_ok": true,
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "5\nok\n9\n11\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "5\nok\n9\n11\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 63.674,
+            "peak_rss_mib": 36.793,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "5\nok\n9\n11\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "5\nok\n9\n11\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 7.172,
+            "peak_rss_mib": 2.957,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "5\nok\n9\n11\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "5\nok\n9\n11\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 21.784,
+            "peak_rss_mib": 6.004,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "5\nok\n9\n11\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "5\nok\n9\n11\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 13.328,
+            "peak_rss_mib": 3.5,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "positive/generic_identity",
+      "category": "positive",
+      "outcome": "run",
+      "description": "generic fn/struct/impl positive parity: generic_identity",
+      "optional_envs": [],
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 326,
+        "has_struct": 0,
+        "has_impl": 0,
+        "has_generic": 1
+      },
+      "input_expected": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 326,
+        "has_struct": 0,
+        "has_impl": 0,
+        "has_generic": 1
+      },
+      "input_ok": true,
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "5\nhi\n2\n3\nx\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "5\nhi\n2\n3\nx\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 67.368,
+            "peak_rss_mib": 36.836,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "5\nhi\n2\n3\nx\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "5\nhi\n2\n3\nx\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 9.277,
+            "peak_rss_mib": 4.832,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "5\nhi\n2\n3\nx\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "5\nhi\n2\n3\nx\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 24.423,
+            "peak_rss_mib": 5.996,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "5\nhi\n2\n3\nx\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "5\nhi\n2\n3\nx\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 19.892,
+            "peak_rss_mib": 4.16,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "positive/generic_list_params",
+      "category": "positive",
+      "outcome": "run",
+      "description": "generic fn/struct/impl positive parity: generic_list_params",
+      "optional_envs": [
+        "wasm"
+      ],
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 269,
+        "has_struct": 0,
+        "has_impl": 0,
+        "has_generic": 1
+      },
+      "input_expected": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 269,
+        "has_struct": 0,
+        "has_impl": 0,
+        "has_generic": 1
+      },
+      "input_ok": true,
+      "envs": {
+        "wasm": {
+          "required": false,
+          "expected": {
+            "unsupported": true,
+            "capability": "WASM MVP lacks list params/returns and for-in over list; generic instantiated over List<T> params is explicitly unsupported, never pass"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "wasm emit error: index expects a typed list (not empty/unknown list)\n",
+            "stderr": "kenga-lite: assert failed\n",
+            "stage": "emit-wasm",
+            "wall_ms": 13.494,
+            "peak_rss_mib": 5.273,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "unsupported",
+          "budget_ok": true,
+          "capability": "WASM MVP lacks list params/returns and for-in over list; generic instantiated over List<T> params is explicitly unsupported, never pass"
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "1\n7\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "1\n7\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 9.442,
+            "peak_rss_mib": 4.832,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "1\n7\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "1\n7\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 18.174,
+            "peak_rss_mib": 6.012,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "1\n7\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "1\n7\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 13.072,
+            "peak_rss_mib": 3.688,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "positive/generic_nested_boxes",
+      "category": "positive",
+      "outcome": "run",
+      "description": "generic fn/struct/impl positive parity: generic_nested_boxes",
+      "optional_envs": [],
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 277,
+        "has_struct": 1,
+        "has_impl": 0,
+        "has_generic": 1
+      },
+      "input_expected": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 277,
+        "has_struct": 1,
+        "has_impl": 0,
+        "has_generic": 1
+      },
+      "input_ok": true,
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "5\n0\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "5\n0\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 63.025,
+            "peak_rss_mib": 36.789,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "5\n0\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "5\n0\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 9.862,
+            "peak_rss_mib": 4.832,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "5\n0\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "5\n0\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 19.039,
+            "peak_rss_mib": 6.0,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "5\n0\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "5\n0\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 16.401,
+            "peak_rss_mib": 3.602,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "positive/generic_pair",
+      "category": "positive",
+      "outcome": "run",
+      "description": "generic fn/struct/impl positive parity: generic_pair",
+      "optional_envs": [],
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 517,
+        "has_struct": 1,
+        "has_impl": 0,
+        "has_generic": 1
+      },
+      "input_expected": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 517,
+        "has_struct": 1,
+        "has_impl": 0,
+        "has_generic": 1
+      },
+      "input_ok": true,
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "7\nhi\n7\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "7\nhi\n7\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 61.372,
+            "peak_rss_mib": 36.805,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "7\nhi\n7\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "7\nhi\n7\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 9.492,
+            "peak_rss_mib": 4.832,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "7\nhi\n7\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "7\nhi\n7\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 20.517,
+            "peak_rss_mib": 6.008,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 0,
+            "stdout": "7\nhi\n7\n",
+            "stderr": ""
+          },
+          "actual": {
+            "exit": 0,
+            "stdout": "7\nhi\n7\n",
+            "stderr": "",
+            "stage": "run",
+            "wall_ms": 20.071,
+            "peak_rss_mib": 3.945,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "errors/cannot_infer",
+      "category": "errors",
+      "outcome": "compile_error",
+      "description": "canonical generic error: cannot_infer",
+      "optional_envs": [],
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 106,
+        "has_struct": 0,
+        "has_impl": 0,
+        "has_generic": 1
+      },
+      "input_expected": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 106,
+        "has_struct": 0,
+        "has_impl": 0,
+        "has_generic": 1
+      },
+      "input_ok": true,
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-GENERIC-ARG]: module 'app' line 4: generic function 'zero' argument types do not match its type parameters\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-GENERIC-ARG]: module 'app' line 4: generic function 'zero' argument types do not match its type parameters\n",
+            "stage": "emit-wasm",
+            "wall_ms": 7.443,
+            "peak_rss_mib": 3.965,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-GENERIC-ARG]: module 'app' line 4: generic function 'zero' argument types do not match its type parameters\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-GENERIC-ARG]: module 'app' line 4: generic function 'zero' argument types do not match its type parameters\n",
+            "stage": "run",
+            "wall_ms": 9.768,
+            "peak_rss_mib": 4.18,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-GENERIC-ARG]: module 'app' line 4: generic function 'zero' argument types do not match its type parameters\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-GENERIC-ARG]: module 'app' line 4: generic function 'zero' argument types do not match its type parameters\n",
+            "stage": "run",
+            "wall_ms": 9.797,
+            "peak_rss_mib": 4.301,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-GENERIC-ARG]: module 'app' line 4: generic function 'zero' argument types do not match its type parameters\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-GENERIC-ARG]: module 'app' line 4: generic function 'zero' argument types do not match its type parameters\n",
+            "stage": "build",
+            "wall_ms": 9.672,
+            "peak_rss_mib": 4.199,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "errors/dup_type_param",
+      "category": "errors",
+      "outcome": "compile_error",
+      "description": "canonical generic error: dup_type_param",
+      "optional_envs": [],
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 79,
+        "has_struct": 0,
+        "has_impl": 0,
+        "has_generic": 1
+      },
+      "input_expected": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 79,
+        "has_struct": 0,
+        "has_impl": 0,
+        "has_generic": 1
+      },
+      "input_ok": true,
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-GENERIC-ARITY]: module 'app' line 2: duplicate type parameter 'T'\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-GENERIC-ARITY]: module 'app' line 2: duplicate type parameter 'T'\n",
+            "stage": "emit-wasm",
+            "wall_ms": 7.727,
+            "peak_rss_mib": 3.984,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-GENERIC-ARITY]: module 'app' line 2: duplicate type parameter 'T'\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-GENERIC-ARITY]: module 'app' line 2: duplicate type parameter 'T'\n",
+            "stage": "run",
+            "wall_ms": 9.442,
+            "peak_rss_mib": 4.121,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-GENERIC-ARITY]: module 'app' line 2: duplicate type parameter 'T'\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-GENERIC-ARITY]: module 'app' line 2: duplicate type parameter 'T'\n",
+            "stage": "run",
+            "wall_ms": 7.361,
+            "peak_rss_mib": 2.949,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-GENERIC-ARITY]: module 'app' line 2: duplicate type parameter 'T'\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-GENERIC-ARITY]: module 'app' line 2: duplicate type parameter 'T'\n",
+            "stage": "build",
+            "wall_ms": 9.627,
+            "peak_rss_mib": 4.234,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "errors/field_mismatch",
+      "category": "errors",
+      "outcome": "compile_error",
+      "description": "canonical generic error: field_mismatch",
+      "optional_envs": [],
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 121,
+        "has_struct": 1,
+        "has_impl": 0,
+        "has_generic": 1
+      },
+      "input_expected": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 121,
+        "has_struct": 1,
+        "has_impl": 0,
+        "has_generic": 1
+      },
+      "input_ok": true,
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-FIELD-TYPE]: module 'app' line 4: field 'value' of 'Box' expects i64, got str\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-FIELD-TYPE]: module 'app' line 4: field 'value' of 'Box' expects i64, got str\n",
+            "stage": "emit-wasm",
+            "wall_ms": 9.392,
+            "peak_rss_mib": 4.207,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-FIELD-TYPE]: module 'app' line 4: field 'value' of 'Box' expects i64, got str\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-FIELD-TYPE]: module 'app' line 4: field 'value' of 'Box' expects i64, got str\n",
+            "stage": "run",
+            "wall_ms": 9.848,
+            "peak_rss_mib": 4.273,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-FIELD-TYPE]: module 'app' line 4: field 'value' of 'Box' expects i64, got str\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-FIELD-TYPE]: module 'app' line 4: field 'value' of 'Box' expects i64, got str\n",
+            "stage": "run",
+            "wall_ms": 9.802,
+            "peak_rss_mib": 4.223,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-FIELD-TYPE]: module 'app' line 4: field 'value' of 'Box' expects i64, got str\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-FIELD-TYPE]: module 'app' line 4: field 'value' of 'Box' expects i64, got str\n",
+            "stage": "build",
+            "wall_ms": 9.865,
+            "peak_rss_mib": 4.465,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "errors/generic_return_mismatch",
+      "category": "errors",
+      "outcome": "compile_error",
+      "description": "canonical generic error: generic_return_mismatch",
+      "optional_envs": [],
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 80,
+        "has_struct": 0,
+        "has_impl": 0,
+        "has_generic": 1
+      },
+      "input_expected": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 80,
+        "has_struct": 0,
+        "has_impl": 0,
+        "has_generic": 1
+      },
+      "input_ok": true,
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-RETURN]: module 'app' line 2: return type mismatch in 'bad': expected T, got str\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-RETURN]: module 'app' line 2: return type mismatch in 'bad': expected T, got str\n",
+            "stage": "emit-wasm",
+            "wall_ms": 9.224,
+            "peak_rss_mib": 4.188,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-RETURN]: module 'app' line 2: return type mismatch in 'bad': expected T, got str\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-RETURN]: module 'app' line 2: return type mismatch in 'bad': expected T, got str\n",
+            "stage": "run",
+            "wall_ms": 9.726,
+            "peak_rss_mib": 4.238,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-RETURN]: module 'app' line 2: return type mismatch in 'bad': expected T, got str\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-RETURN]: module 'app' line 2: return type mismatch in 'bad': expected T, got str\n",
+            "stage": "run",
+            "wall_ms": 9.781,
+            "peak_rss_mib": 4.211,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-RETURN]: module 'app' line 2: return type mismatch in 'bad': expected T, got str\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-RETURN]: module 'app' line 2: return type mismatch in 'bad': expected T, got str\n",
+            "stage": "build",
+            "wall_ms": 8.747,
+            "peak_rss_mib": 4.211,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "errors/impl_missing_params",
+      "category": "errors",
+      "outcome": "compile_error",
+      "description": "canonical generic error: impl_missing_params",
+      "optional_envs": [],
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 145,
+        "has_struct": 1,
+        "has_impl": 1,
+        "has_generic": 1
+      },
+      "input_expected": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 145,
+        "has_struct": 1,
+        "has_impl": 1,
+        "has_generic": 1
+      },
+      "input_ok": true,
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-GENERIC-ARITY]: module 'app' line 3: impl for 'Box' expects 1 type parameter(s), got 0\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-GENERIC-ARITY]: module 'app' line 3: impl for 'Box' expects 1 type parameter(s), got 0\n",
+            "stage": "emit-wasm",
+            "wall_ms": 9.463,
+            "peak_rss_mib": 4.176,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-GENERIC-ARITY]: module 'app' line 3: impl for 'Box' expects 1 type parameter(s), got 0\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-GENERIC-ARITY]: module 'app' line 3: impl for 'Box' expects 1 type parameter(s), got 0\n",
+            "stage": "run",
+            "wall_ms": 9.415,
+            "peak_rss_mib": 4.184,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-GENERIC-ARITY]: module 'app' line 3: impl for 'Box' expects 1 type parameter(s), got 0\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-GENERIC-ARITY]: module 'app' line 3: impl for 'Box' expects 1 type parameter(s), got 0\n",
+            "stage": "run",
+            "wall_ms": 8.476,
+            "peak_rss_mib": 4.168,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-GENERIC-ARITY]: module 'app' line 3: impl for 'Box' expects 1 type parameter(s), got 0\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-GENERIC-ARITY]: module 'app' line 3: impl for 'Box' expects 1 type parameter(s), got 0\n",
+            "stage": "build",
+            "wall_ms": 9.758,
+            "peak_rss_mib": 4.207,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "errors/impl_wrong_receiver",
+      "category": "errors",
+      "outcome": "compile_error",
+      "description": "canonical generic error: impl_wrong_receiver",
+      "optional_envs": [],
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 144,
+        "has_struct": 1,
+        "has_impl": 0,
+        "has_generic": 1
+      },
+      "input_expected": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 144,
+        "has_struct": 1,
+        "has_impl": 0,
+        "has_generic": 1
+      },
+      "input_ok": true,
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-METHOD-RECEIVER]: module 'app' line 4: first parameter of method 'get' must be self: Box\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-METHOD-RECEIVER]: module 'app' line 4: first parameter of method 'get' must be self: Box\n",
+            "stage": "emit-wasm",
+            "wall_ms": 9.438,
+            "peak_rss_mib": 4.152,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-METHOD-RECEIVER]: module 'app' line 4: first parameter of method 'get' must be self: Box\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-METHOD-RECEIVER]: module 'app' line 4: first parameter of method 'get' must be self: Box\n",
+            "stage": "run",
+            "wall_ms": 9.248,
+            "peak_rss_mib": 4.211,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-METHOD-RECEIVER]: module 'app' line 4: first parameter of method 'get' must be self: Box\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-METHOD-RECEIVER]: module 'app' line 4: first parameter of method 'get' must be self: Box\n",
+            "stage": "run",
+            "wall_ms": 9.483,
+            "peak_rss_mib": 4.176,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-METHOD-RECEIVER]: module 'app' line 4: first parameter of method 'get' must be self: Box\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-METHOD-RECEIVER]: module 'app' line 4: first parameter of method 'get' must be self: Box\n",
+            "stage": "build",
+            "wall_ms": 9.792,
+            "peak_rss_mib": 4.238,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "errors/infer_conflict",
+      "category": "errors",
+      "outcome": "compile_error",
+      "description": "canonical generic error: infer_conflict",
+      "optional_envs": [],
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 120,
+        "has_struct": 0,
+        "has_impl": 0,
+        "has_generic": 1
+      },
+      "input_expected": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 120,
+        "has_struct": 0,
+        "has_impl": 0,
+        "has_generic": 1
+      },
+      "input_ok": true,
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-GENERIC-ARG]: module 'app' line 4: generic function 'pair' argument types do not match its type parameters\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-GENERIC-ARG]: module 'app' line 4: generic function 'pair' argument types do not match its type parameters\n",
+            "stage": "emit-wasm",
+            "wall_ms": 9.446,
+            "peak_rss_mib": 4.207,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-GENERIC-ARG]: module 'app' line 4: generic function 'pair' argument types do not match its type parameters\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-GENERIC-ARG]: module 'app' line 4: generic function 'pair' argument types do not match its type parameters\n",
+            "stage": "run",
+            "wall_ms": 9.799,
+            "peak_rss_mib": 4.207,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-GENERIC-ARG]: module 'app' line 4: generic function 'pair' argument types do not match its type parameters\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-GENERIC-ARG]: module 'app' line 4: generic function 'pair' argument types do not match its type parameters\n",
+            "stage": "run",
+            "wall_ms": 9.896,
+            "peak_rss_mib": 4.207,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-GENERIC-ARG]: module 'app' line 4: generic function 'pair' argument types do not match its type parameters\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-GENERIC-ARG]: module 'app' line 4: generic function 'pair' argument types do not match its type parameters\n",
+            "stage": "build",
+            "wall_ms": 7.745,
+            "peak_rss_mib": 3.875,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "errors/method_arg_mismatch",
+      "category": "errors",
+      "outcome": "compile_error",
+      "description": "canonical generic error: method_arg_mismatch",
+      "optional_envs": [],
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 245,
+        "has_struct": 1,
+        "has_impl": 0,
+        "has_generic": 1
+      },
+      "input_expected": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 245,
+        "has_struct": 1,
+        "has_impl": 0,
+        "has_generic": 1
+      },
+      "input_ok": true,
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-METHOD-ARG]: module 'app' line 8: argument 1 of method 'put' expects i64, got str\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-METHOD-ARG]: module 'app' line 8: argument 1 of method 'put' expects i64, got str\n",
+            "stage": "emit-wasm",
+            "wall_ms": 9.455,
+            "peak_rss_mib": 4.203,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-METHOD-ARG]: module 'app' line 8: argument 1 of method 'put' expects i64, got str\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-METHOD-ARG]: module 'app' line 8: argument 1 of method 'put' expects i64, got str\n",
+            "stage": "run",
+            "wall_ms": 9.806,
+            "peak_rss_mib": 4.285,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-METHOD-ARG]: module 'app' line 8: argument 1 of method 'put' expects i64, got str\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-METHOD-ARG]: module 'app' line 8: argument 1 of method 'put' expects i64, got str\n",
+            "stage": "run",
+            "wall_ms": 9.805,
+            "peak_rss_mib": 4.211,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-METHOD-ARG]: module 'app' line 8: argument 1 of method 'put' expects i64, got str\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-METHOD-ARG]: module 'app' line 8: argument 1 of method 'put' expects i64, got str\n",
+            "stage": "build",
+            "wall_ms": 9.769,
+            "peak_rss_mib": 4.227,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "errors/recursive_struct",
+      "category": "errors",
+      "outcome": "compile_error",
+      "description": "canonical generic error: recursive_struct",
+      "optional_envs": [],
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 76,
+        "has_struct": 1,
+        "has_impl": 0,
+        "has_generic": 1
+      },
+      "input_expected": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 76,
+        "has_struct": 1,
+        "has_impl": 0,
+        "has_generic": 1
+      },
+      "input_ok": true,
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-RECURSIVE-STRUCT]: module 'app' line 2: recursive struct 'Node' by value is not allowed\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-RECURSIVE-STRUCT]: module 'app' line 2: recursive struct 'Node' by value is not allowed\n",
+            "stage": "emit-wasm",
+            "wall_ms": 9.059,
+            "peak_rss_mib": 4.141,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-RECURSIVE-STRUCT]: module 'app' line 2: recursive struct 'Node' by value is not allowed\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-RECURSIVE-STRUCT]: module 'app' line 2: recursive struct 'Node' by value is not allowed\n",
+            "stage": "run",
+            "wall_ms": 9.74,
+            "peak_rss_mib": 4.164,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-RECURSIVE-STRUCT]: module 'app' line 2: recursive struct 'Node' by value is not allowed\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-RECURSIVE-STRUCT]: module 'app' line 2: recursive struct 'Node' by value is not allowed\n",
+            "stage": "run",
+            "wall_ms": 9.808,
+            "peak_rss_mib": 4.223,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-RECURSIVE-STRUCT]: module 'app' line 2: recursive struct 'Node' by value is not allowed\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[OOP-RECURSIVE-STRUCT]: module 'app' line 2: recursive struct 'Node' by value is not allowed\n",
+            "stage": "build",
+            "wall_ms": 9.733,
+            "peak_rss_mib": 4.219,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "errors/struct_arg_untyped",
+      "category": "errors",
+      "outcome": "compile_error",
+      "description": "canonical generic error: struct_arg_untyped",
+      "optional_envs": [],
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 122,
+        "has_struct": 1,
+        "has_impl": 0,
+        "has_generic": 1
+      },
+      "input_expected": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 122,
+        "has_struct": 1,
+        "has_impl": 0,
+        "has_generic": 1
+      },
+      "input_ok": true,
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-GENERIC-ARG]: module 'app' line 4: type 'list' is not allowed as Box type argument\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-GENERIC-ARG]: module 'app' line 4: type 'list' is not allowed as Box type argument\n",
+            "stage": "emit-wasm",
+            "wall_ms": 8.84,
+            "peak_rss_mib": 4.168,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-GENERIC-ARG]: module 'app' line 4: type 'list' is not allowed as Box type argument\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-GENERIC-ARG]: module 'app' line 4: type 'list' is not allowed as Box type argument\n",
+            "stage": "run",
+            "wall_ms": 9.622,
+            "peak_rss_mib": 4.184,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-GENERIC-ARG]: module 'app' line 4: type 'list' is not allowed as Box type argument\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-GENERIC-ARG]: module 'app' line 4: type 'list' is not allowed as Box type argument\n",
+            "stage": "run",
+            "wall_ms": 18.016,
+            "peak_rss_mib": 4.191,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-GENERIC-ARG]: module 'app' line 4: type 'list' is not allowed as Box type argument\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-GENERIC-ARG]: module 'app' line 4: type 'list' is not allowed as Box type argument\n",
+            "stage": "build",
+            "wall_ms": 9.608,
+            "peak_rss_mib": 4.207,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "errors/struct_arity_extra",
+      "category": "errors",
+      "outcome": "compile_error",
+      "description": "canonical generic error: struct_arity_extra",
+      "optional_envs": [],
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 124,
+        "has_struct": 1,
+        "has_impl": 0,
+        "has_generic": 1
+      },
+      "input_expected": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 124,
+        "has_struct": 1,
+        "has_impl": 0,
+        "has_generic": 1
+      },
+      "input_ok": true,
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-GENERIC-ARITY]: module 'app' line 4: generic struct 'Box' expects 1 type argument(s), got 2\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-GENERIC-ARITY]: module 'app' line 4: generic struct 'Box' expects 1 type argument(s), got 2\n",
+            "stage": "emit-wasm",
+            "wall_ms": 9.125,
+            "peak_rss_mib": 4.168,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-GENERIC-ARITY]: module 'app' line 4: generic struct 'Box' expects 1 type argument(s), got 2\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-GENERIC-ARITY]: module 'app' line 4: generic struct 'Box' expects 1 type argument(s), got 2\n",
+            "stage": "run",
+            "wall_ms": 8.776,
+            "peak_rss_mib": 4.211,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-GENERIC-ARITY]: module 'app' line 4: generic struct 'Box' expects 1 type argument(s), got 2\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-GENERIC-ARITY]: module 'app' line 4: generic struct 'Box' expects 1 type argument(s), got 2\n",
+            "stage": "run",
+            "wall_ms": 9.599,
+            "peak_rss_mib": 4.176,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-GENERIC-ARITY]: module 'app' line 4: generic struct 'Box' expects 1 type argument(s), got 2\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-GENERIC-ARITY]: module 'app' line 4: generic struct 'Box' expects 1 type argument(s), got 2\n",
+            "stage": "build",
+            "wall_ms": 9.826,
+            "peak_rss_mib": 4.211,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "errors/struct_arity_missing",
+      "category": "errors",
+      "outcome": "compile_error",
+      "description": "canonical generic error: struct_arity_missing",
+      "optional_envs": [],
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 109,
+        "has_struct": 1,
+        "has_impl": 0,
+        "has_generic": 1
+      },
+      "input_expected": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 109,
+        "has_struct": 1,
+        "has_impl": 0,
+        "has_generic": 1
+      },
+      "input_ok": true,
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-GENERIC-ARITY]: module 'app' line 4: generic struct 'Box' requires 1 type argument(s)\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-GENERIC-ARITY]: module 'app' line 4: generic struct 'Box' requires 1 type argument(s)\n",
+            "stage": "emit-wasm",
+            "wall_ms": 7.524,
+            "peak_rss_mib": 4.121,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-GENERIC-ARITY]: module 'app' line 4: generic struct 'Box' requires 1 type argument(s)\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-GENERIC-ARITY]: module 'app' line 4: generic struct 'Box' requires 1 type argument(s)\n",
+            "stage": "run",
+            "wall_ms": 9.741,
+            "peak_rss_mib": 4.211,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-GENERIC-ARITY]: module 'app' line 4: generic struct 'Box' requires 1 type argument(s)\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-GENERIC-ARITY]: module 'app' line 4: generic struct 'Box' requires 1 type argument(s)\n",
+            "stage": "run",
+            "wall_ms": 7.23,
+            "peak_rss_mib": 2.98,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-GENERIC-ARITY]: module 'app' line 4: generic struct 'Box' requires 1 type argument(s)\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-GENERIC-ARITY]: module 'app' line 4: generic struct 'Box' requires 1 type argument(s)\n",
+            "stage": "build",
+            "wall_ms": 9.779,
+            "peak_rss_mib": 4.234,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "errors/struct_literal_type_mismatch",
+      "category": "errors",
+      "outcome": "compile_error",
+      "description": "canonical generic error: struct_literal_type_mismatch",
+      "optional_envs": [],
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 121,
+        "has_struct": 1,
+        "has_impl": 0,
+        "has_generic": 1
+      },
+      "input_expected": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 121,
+        "has_struct": 1,
+        "has_impl": 0,
+        "has_generic": 1
+      },
+      "input_ok": true,
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-LET]: module 'app' line 4: variable 'b' expects Box<i64>, got Box<str>\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-LET]: module 'app' line 4: variable 'b' expects Box<i64>, got Box<str>\n",
+            "stage": "emit-wasm",
+            "wall_ms": 7.655,
+            "peak_rss_mib": 4.074,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-LET]: module 'app' line 4: variable 'b' expects Box<i64>, got Box<str>\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-LET]: module 'app' line 4: variable 'b' expects Box<i64>, got Box<str>\n",
+            "stage": "run",
+            "wall_ms": 7.208,
+            "peak_rss_mib": 2.953,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-LET]: module 'app' line 4: variable 'b' expects Box<i64>, got Box<str>\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-LET]: module 'app' line 4: variable 'b' expects Box<i64>, got Box<str>\n",
+            "stage": "run",
+            "wall_ms": 9.74,
+            "peak_rss_mib": 4.199,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-LET]: module 'app' line 4: variable 'b' expects Box<i64>, got Box<str>\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-LET]: module 'app' line 4: variable 'b' expects Box<i64>, got Box<str>\n",
+            "stage": "build",
+            "wall_ms": 9.524,
+            "peak_rss_mib": 4.203,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "errors/type_arg_mismatch",
+      "category": "errors",
+      "outcome": "compile_error",
+      "description": "canonical generic error: type_arg_mismatch",
+      "optional_envs": [],
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 105,
+        "has_struct": 0,
+        "has_impl": 0,
+        "has_generic": 1
+      },
+      "input_expected": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 105,
+        "has_struct": 0,
+        "has_impl": 0,
+        "has_generic": 1
+      },
+      "input_ok": true,
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-LET]: module 'app' line 4: variable 'x' expects str, got i64\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-LET]: module 'app' line 4: variable 'x' expects str, got i64\n",
+            "stage": "emit-wasm",
+            "wall_ms": 10.253,
+            "peak_rss_mib": 4.734,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-LET]: module 'app' line 4: variable 'x' expects str, got i64\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-LET]: module 'app' line 4: variable 'x' expects str, got i64\n",
+            "stage": "run",
+            "wall_ms": 9.624,
+            "peak_rss_mib": 4.211,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-LET]: module 'app' line 4: variable 'x' expects str, got i64\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-LET]: module 'app' line 4: variable 'x' expects str, got i64\n",
+            "stage": "run",
+            "wall_ms": 8.766,
+            "peak_rss_mib": 4.309,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-LET]: module 'app' line 4: variable 'x' expects str, got i64\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-LET]: module 'app' line 4: variable 'x' expects str, got i64\n",
+            "stage": "build",
+            "wall_ms": 9.802,
+            "peak_rss_mib": 4.266,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "id": "errors/unknown_type_param",
+      "category": "errors",
+      "outcome": "compile_error",
+      "description": "canonical generic error: unknown_type_param",
+      "optional_envs": [],
+      "input": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 76,
+        "has_struct": 0,
+        "has_impl": 0,
+        "has_generic": 1
+      },
+      "input_expected": {
+        "files": 1,
+        "modules": 0,
+        "source_bytes": 76,
+        "has_struct": 0,
+        "has_impl": 0,
+        "has_generic": 1
+      },
+      "input_ok": true,
+      "envs": {
+        "wasm": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-TYPE]: module 'app' line 2: unknown type 'U'\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-TYPE]: module 'app' line 2: unknown type 'U'\n",
+            "stage": "emit-wasm",
+            "wall_ms": 9.057,
+            "peak_rss_mib": 4.137,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "lite": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-TYPE]: module 'app' line 2: unknown type 'U'\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-TYPE]: module 'app' line 2: unknown type 'U'\n",
+            "stage": "run",
+            "wall_ms": 9.666,
+            "peak_rss_mib": 4.219,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "more": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-TYPE]: module 'app' line 2: unknown type 'U'\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-TYPE]: module 'app' line 2: unknown type 'U'\n",
+            "stage": "run",
+            "wall_ms": 9.801,
+            "peak_rss_mib": 4.238,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        },
+        "native": {
+          "required": true,
+          "expected": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-TYPE]: module 'app' line 2: unknown type 'U'\n"
+          },
+          "actual": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "kenga: compile error[L2-TYPE-TYPE]: module 'app' line 2: unknown type 'U'\n",
+            "stage": "build",
+            "wall_ms": 9.761,
+            "peak_rss_mib": 4.258,
+            "rss_method": "peak_wset",
+            "timed_out": false
+          },
+          "status": "pass",
+          "budget_ok": true
+        }
+      },
+      "status": "pass"
+    }
+  ],
+  "checks": {
+    "all_required_pass": true,
+    "zero_required_fail": true,
+    "zero_required_unsupported": true,
+    "zero_optional_mismatch": true,
+    "zero_skipped": true,
+    "input_limits_ok": true,
+    "time_and_rss_limits_ok": true,
+    "run_stdout_parity_4env": true,
+    "compile_error_canonical_4env": true,
+    "generic_syntax_used": true,
+    "overall_ok": true
+  },
+  "summary": {
+    "tests": 21,
+    "positive": 6,
+    "negative": 15,
+    "required_env_cells": 83,
+    "optional_unsupported_cells": 1,
+    "status_counts": {
+      "pass": 83,
+      "fail": 0,
+      "unsupported": 1,
+      "skipped": 0
+    },
+    "required_fail": 0,
+    "optional_mismatch": 0,
+    "input_fail": 0,
+    "budget_fail": 0,
+    "failed_cells": [],
+    "overall_ok": true
+  }
+}

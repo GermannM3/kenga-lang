@@ -1,0 +1,21 @@
+module app;
+
+fn id<T>(x: T) -> T {
+    return x;
+}
+
+fn choose<T>(a: T, b: T) -> T {
+    return a;
+}
+
+fn main() -> i64 {
+    let a: i64 = id(5);
+    println(a);
+    let s: str = id("hi");
+    println(s);
+    let f: f64 = id(1.5);
+    println(round(f));
+    println(choose(3, 4));
+    println(choose("x", "y"));
+    return 0;
+}

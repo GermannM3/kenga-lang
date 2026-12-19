@@ -274,7 +274,7 @@ WASM-неподдерживаемые возможности по-прежнем
    `run`/`runtime_error` обязаны дать валидный IR, `compile_error` — тот же
    канонический stderr, что и существующий gate. В корпусе 48 успешных IR и
    44 канонических compile-error (0 падений).
-5. **Source/duplicate budget**: `bootstrap/kenga_l2.c` ≤ 112000 байт,
+5. **Source/duplicate budget**: `bootstrap/kenga_l2.c` ≤ 140000 байт (бюджет Stage 1 был 112000; поднят при Stage 2.1 generics),
    `bootstrap/kenga_lite.c` ≤ 25000 байт, число определений `resolve_imports`
    в `kenga/**/*.kenga` ≤ 4 (baseline Stage 0 — 4; новых дублирующих
    резолверов/парсеров не добавлено).

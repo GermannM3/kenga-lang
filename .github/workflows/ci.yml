@@ -245,6 +245,20 @@ jobs:
       - name: "Gate Stage 2.0 Typed Collections (List<T>/Map<K,V>, 29 tests x envs, canonical L2-TYPE-GENERIC-*/L2-TYPE-COL-*, optional WASM unsupported never pass)"
         run: python3 scripts/language_gate_stage2_collections.py --json-out "$RUNNER_TEMP/LANGUAGE_GATE_STAGE2_COLLECTIONS_REPORT.json"
 
+  language-gate-stage2-generics:
+    name: language-gate-stage2-generics
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: "Build kenga-lite"
+        run: |
+          mkdir -p bootstrap/bin
+          cc -O2 -std=c99 bootstrap/kenga_lite.c -lm -o bootstrap/bin/kenga-lite
+
+      - name: "Gate Stage 2.1 Generics (generic fn/struct/impl + inference/erasure/cross-module, 21 tests, canonical L2-TYPE-GENERIC-*/OOP errors, optional WASM unsupported never pass)"
+        run: python3 scripts/language_gate_stage2_generics.py --json-out "$RUNNER_TEMP/LANGUAGE_GATE_STAGE2_GENERICS_REPORT.json"
+
   living-research:
     name: living-research
     if: github.event_name == 'workflow_dispatch'

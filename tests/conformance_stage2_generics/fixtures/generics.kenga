@@ -1,0 +1,20 @@
+module genmod;
+
+export struct Box<T> { value: T }
+
+impl<T> Box<T> {
+    export fn get(self: Box<T>) -> T {
+        return self.value;
+    }
+    export fn put(self: Box<T>, v: T) -> Box<T> {
+        return Box<T> { value: v };
+    }
+}
+
+export fn id<T>(x: T) -> T {
+    return x;
+}
+
+export fn wrap<T>(v: T) -> Box<T> {
+    return Box<T> { value: v };
+}

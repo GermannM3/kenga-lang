@@ -1,0 +1,6 @@
+module app;
+struct Box<T> { value: T }
+fn main() -> i64 {
+    let b: Box<i64> = Box<str> { value: "a" };
+    return 0;
+}

@@ -1,0 +1,3 @@
+module app;
+fn bad<T>(x: T) -> T { return "s"; }
+fn main() -> i64 { return 0; }

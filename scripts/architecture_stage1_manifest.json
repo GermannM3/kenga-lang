@@ -218,7 +218,7 @@
     "ir_timeout_ms": 10000,
     "max_ir_bytes": 262144,
     "max_ir_seconds": 30,
-    "max_kenga_l2_c_bytes": 112000,
+    "max_kenga_l2_c_bytes": 140000,
     "max_kenga_lite_c_bytes": 25000,
     "max_module_resolver_defs_in_kenga": 4,
     "max_ir_peak_rss_mib": 512,

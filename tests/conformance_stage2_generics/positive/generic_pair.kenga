@@ -1,0 +1,21 @@
+module app;
+
+struct Pair<A, B> { first: A, second: B }
+
+impl<A, B> Pair<A, B> {
+    export fn swap(self: Pair<A, B>) -> Pair<B, A> {
+        return Pair<B, A> { first: self.second, second: self.first };
+    }
+    export fn get_first(self: Pair<A, B>) -> A {
+        return self.first;
+    }
+}
+
+fn main() -> i64 {
+    let p: Pair<i64, str> = Pair<i64, str> { first: 7, second: "hi" };
+    println(p.get_first());
+    let q: Pair<str, i64> = p.swap();
+    println(q.get_first());
+    println(q.second);
+    return 0;
+}

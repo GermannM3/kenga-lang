@@ -1,0 +1,33 @@
+module app;
+
+struct Box<T> { value: T }
+
+impl<T> Box<T> {
+    export fn get(self: Box<T>) -> T {
+        return self.value;
+    }
+    export fn replace(self: Box<T>, v: T) -> Box<T> {
+        return Box<T> { value: v };
+    }
+}
+
+fn wrap<T>(v: T) -> Box<T> {
+    return Box<T> { value: v };
+}
+
+fn unwrap<T>(b: Box<T>) -> T {
+    return b.value;
+}
+
+fn main() -> i64 {
+    let b: Box<i64> = wrap(9);
+    println(b.get());
+    println(unwrap(b));
+    let s: Box<str> = Box<str> { value: "yo" };
+    println(s.get());
+    let c: Box<i64> = b.replace(11);
+    println(c.get());
+    c.value = 12;
+    println(c.value);
+    return 0;
+}

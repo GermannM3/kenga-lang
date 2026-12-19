@@ -1,0 +1,10 @@
+module app;
+struct Box<T> { value: T }
+impl<T> Box<T> {
+    fn put(self: Box<T>, v: T) -> Box<T> { return Box<T> { value: v }; }
+}
+fn main() -> i64 {
+    let b: Box<i64> = Box<i64> { value: 1 };
+    let c: Box<i64> = b.put("s");
+    return 0;
+}

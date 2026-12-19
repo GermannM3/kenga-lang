@@ -19,7 +19,7 @@
     "ir_timeout_ms": 10000,
     "max_ir_bytes": 262144,
     "max_ir_seconds": 30,
-    "max_kenga_l2_c_bytes": 112000,
+    "max_kenga_l2_c_bytes": 140000,
     "max_kenga_lite_c_bytes": 25000,
     "max_module_resolver_defs_in_kenga": 4,
     "max_ir_peak_rss_mib": 512,
@@ -35,7 +35,7 @@
       "ok": true,
       "emit": {
         "exit": 0,
-        "wall_ms": 9.898,
+        "wall_ms": 9.596,
         "peak_rss_mib": null,
         "timed_out": false,
         "stderr": ""
@@ -55,7 +55,7 @@
       "ok": true,
       "emit": {
         "exit": 0,
-        "wall_ms": 19.326,
+        "wall_ms": 7.539,
         "peak_rss_mib": null,
         "timed_out": false,
         "stderr": ""
@@ -75,7 +75,7 @@
       "ok": true,
       "emit": {
         "exit": 0,
-        "wall_ms": 7.271,
+        "wall_ms": 7.915,
         "peak_rss_mib": null,
         "timed_out": false,
         "stderr": ""
@@ -95,7 +95,7 @@
       "ok": true,
       "emit": {
         "exit": 0,
-        "wall_ms": 9.439,
+        "wall_ms": 8.391,
         "peak_rss_mib": null,
         "timed_out": false,
         "stderr": ""
@@ -115,7 +115,7 @@
       "ok": true,
       "emit": {
         "exit": 0,
-        "wall_ms": 7.766,
+        "wall_ms": 6.819,
         "peak_rss_mib": null,
         "timed_out": false,
         "stderr": ""
@@ -314,7 +314,7 @@
       "language-gate-l0": {
         "ok": true,
         "exit": 0,
-        "wall_ms": 25218.365,
+        "wall_ms": 25092.287,
         "summary": {
           "programs": 10,
           "programs_ok": 10,
@@ -326,7 +326,7 @@
       "language-gate-l1": {
         "ok": true,
         "exit": 0,
-        "wall_ms": 21802.118,
+        "wall_ms": 21860.425,
         "summary": {
           "tests": 18,
           "required_env_cells": 71,
@@ -344,7 +344,7 @@
       "language-gate-l2": {
         "ok": true,
         "exit": 0,
-        "wall_ms": 8604.336,
+        "wall_ms": 8580.107,
         "summary": {
           "tests": 29,
           "required_env_cells": 116,
@@ -362,7 +362,7 @@
       "language-gate-l2-1": {
         "ok": true,
         "exit": 0,
-        "wall_ms": 43310.0,
+        "wall_ms": 43248.817,
         "summary": {
           "tests": 32,
           "required_env_cells": 128,
@@ -382,7 +382,7 @@
       "language-gate-l2-2": {
         "ok": true,
         "exit": 0,
-        "wall_ms": 40926.182,
+        "wall_ms": 40726.34,
         "summary": {
           "projects": 4,
           "scenarios": 22,
@@ -408,7 +408,7 @@
       "language-gate-oop-a": {
         "ok": true,
         "exit": 0,
-        "wall_ms": 15710.492,
+        "wall_ms": 15760.723,
         "summary": {
           "tests": 31,
           "positive": 11,
@@ -431,13 +431,13 @@
     "selfhost": {
       "ok": true,
       "exit": 0,
-      "wall_ms": 83230.219,
+      "wall_ms": 83467.328,
       "fixpoint_bytes": 480599
     },
     "wasm_smoke": {
       "ok": true,
       "exit": 0,
-      "wall_ms": 7284.568
+      "wall_ms": 7349.328
     },
     "skipped": false,
     "ok": true
@@ -445,8 +445,8 @@
   "metrics": {
     "frontend_source": {
       "bootstrap/kenga_l2.c": {
-        "bytes": 102549,
-        "lines": 2786
+        "bytes": 126458,
+        "lines": 3282
       },
       "bootstrap/kenga_lite.c": {
         "bytes": 19481,
@@ -502,13 +502,13 @@
     },
     "total_fixture_ir_bytes": 59538,
     "total_fixture_module_source_bytes": 6149,
-    "max_fixture_ir_wall_ms": 19.326,
+    "max_fixture_ir_wall_ms": 9.596,
     "corpus_cases": 92,
     "corpus_failures": 0,
     "source_budget_checks": {
       "kenga_l2_c_bytes": {
-        "actual": 102549,
-        "max": 112000,
+        "actual": 126458,
+        "max": 140000,
         "ok": true
       },
       "kenga_lite_c_bytes": {

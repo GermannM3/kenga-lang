@@ -1,0 +1,11 @@
+module app;
+
+struct Box<T> { value: T }
+
+fn main() -> i64 {
+    let b: Box<Box<i64>> = Box<Box<i64>> { value: Box<i64> { value: 5 } };
+    println(b.value.value);
+    let m: Box<List<i64>> = Box<List<i64>> { value: list_new<i64>() };
+    println(len(m.value));
+    return 0;
+}
